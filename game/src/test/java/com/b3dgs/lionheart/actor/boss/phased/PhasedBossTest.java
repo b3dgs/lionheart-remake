@@ -460,7 +460,7 @@ final class PhasedBossTest
         final OriginalRandom random = BossRandom.create();
         random.reseed(PhasedBoss.BALL_SEED);
         final List<Integer> speeds = new ArrayList<>();
-        for (int i = 0; i < PhasedBoss.BALL_COUNT; i++)
+        for (int i = 0; i < PhasedAttacks.BALL_COUNT; i++)
         {
             speeds.add(Integer.valueOf(PhasedBalls.getSpeed(random.next())));
         }

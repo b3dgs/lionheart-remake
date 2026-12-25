@@ -161,8 +161,8 @@ final class BroodTrunk
     }
 
     /**
-     * Create the next segment of the trunk, with the effect {@value BroodBoss#SOUND_SEGMENT}, asked by {@code PLAYFX}
-     * (audio.md effects table): the new segment is not yet visible, and the sound does not wait for it.
+     * Create the next segment of the trunk, with the effect {@value BroodBoss#SOUND_SEGMENT}, asked whether it is seen
+     * or not (audio.md effects table): the new segment is not yet visible, and the sound does not wait for it.
      * 
      * @param actors The actors of the play.
      * @param actor The trait of the boss.

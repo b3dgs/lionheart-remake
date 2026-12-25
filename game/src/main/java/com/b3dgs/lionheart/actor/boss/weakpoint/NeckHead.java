@@ -624,16 +624,6 @@ public final class NeckHead implements ActorBehaviour
     }
 
     /**
-     * Get the point 0 of the neck, y.
-     *
-     * @return The y, pixels from the top of the map.
-     */
-    public int getY()
-    {
-        return y >> FRACTION;
-    }
-
-    /**
      * Get a point of the neck.
      *
      * @param index The point, 0 to 14.

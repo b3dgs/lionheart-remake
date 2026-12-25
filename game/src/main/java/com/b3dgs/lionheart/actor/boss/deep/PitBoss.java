@@ -285,16 +285,6 @@ public final class PitBoss implements ActorBehaviour
     }
 
     /**
-     * Get the height of its feet over the place where it is hidden.
-     * 
-     * @return The height, pixels.
-     */
-    public double getHeight()
-    {
-        return height;
-    }
-
-    /**
      * Tell which bubbles its attacks have.
      * 
      * @return {@code true} for the second kind.

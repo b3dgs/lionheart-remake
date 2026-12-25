@@ -29,7 +29,7 @@ import com.b3dgs.lionheart.actor.walker.WalkerRegistry;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * Test the common reaction to the strokes ({@code GegnerHitCheck}, docs/reference/specs/objects.md): the landing of a
+ * Test the common reaction to the strokes (docs/reference/specs/objects.md, "GegnerHitCheck"): the landing of a
  * pushed object searches from the row of its feet minus 16 pixels (B.3), and an object that dies by falling explodes
  * under the water line (C, {@code m > realWaterLine}).
  */

@@ -283,7 +283,7 @@ public final class TimedShooter implements ActorBehaviour
     }
 
     /**
-     * Show the stump: no bits, nothing else runs ({@code DeadManagement}, objects.md, "DeadManagement").
+     * Show the stump: no bits, nothing else runs (objects.md, "DeadManagement").
      * 
      * @param actor Its trait.
      */

@@ -47,7 +47,10 @@ public final class DroppedBall implements ActorBehaviour
     static final int FALL_LIMIT = 4 * ActorUnits.ONE;
     /** Line of the search of the ground under the position, pixels ({@code y + 16}). */
     static final int GROUND_LINE = 16;
-    /** Place of the blast from the position, pixels: (-8, -16). */
+    /**
+     * Place of the blast from the position, pixels: (-8, -16)
+     * (objects-castle-flight.md, "Shots and other objects created").
+     */
     static final int BLAST_X = -8;
     /** Place of the blast from the position, pixels. */
     static final int BLAST_Y = -16;

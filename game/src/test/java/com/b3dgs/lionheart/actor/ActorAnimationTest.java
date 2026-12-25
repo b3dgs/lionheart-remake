@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test of {@link ActorAnimation}: the codes of {@code UpdateFramePointer} (objects.md, "Animations"), counted in steps.
+ * Test of {@link ActorAnimation}: the codes of the animations (objects.md, "UpdateFramePointer"), counted in steps.
  */
 final class ActorAnimationTest
 {

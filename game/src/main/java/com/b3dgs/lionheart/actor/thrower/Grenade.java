@@ -40,9 +40,9 @@ public final class Grenade implements ActorBehaviour
     static final int START = 2;
     /** Speed added by step, 16.16: 0.09375 pixel. */
     static final int GRAVITY = 0x1800;
-    /** Place of the blast, pixels. */
+    /** Place of the blast, pixels (objects-castle-flight.md, "Shots and other objects created"). */
     static final int BLAST_X = -6;
-    /** Place of the blast, pixels. */
+    /** Place of the blast, pixels (objects-castle-flight.md, "Shots and other objects created"). */
     static final int BLAST_Y = -10;
     /** Parameter of the height. */
     private static final int PARAM_HEIGHT = 1;

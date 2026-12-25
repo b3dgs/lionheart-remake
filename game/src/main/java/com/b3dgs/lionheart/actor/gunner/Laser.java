@@ -85,7 +85,10 @@ public final class Laser implements ActorBehaviour
     private static final int COLUMN = ~15;
     /** Width of a tile minus one, pixels. */
     private static final int TILE_LAST = 15;
-    /** Cells of the search of the ground: down to the bottom of the map. */
+    /**
+     * Cells of the search of the ground: down to the bottom of the map
+     * (a choice of the remake: enough cells for any map).
+     */
     private static final int GROUND_CELLS = 128;
     /** Parameter of the pause. */
     private static final int PARAM_PAUSE = 1;

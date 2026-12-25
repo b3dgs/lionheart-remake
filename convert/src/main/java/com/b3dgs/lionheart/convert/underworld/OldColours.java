@@ -21,6 +21,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import com.b3dgs.lionheart.convert.picture.IndexedPicture;
+import com.b3dgs.lionheart.core.Rgb12;
 import com.b3dgs.lionheart.theme.ThemeColor;
 
 /**
@@ -36,8 +37,6 @@ final class OldColours
     private static final int DIGIT_BITS = 4;
     /** Mask of a digit. */
     private static final int DIGIT = 0xF;
-    /** A digit of 4 bits to a component of 8 bits. */
-    private static final int NIBBLE = 17;
     /** Components of a colour. */
     private static final int COMPONENTS = 3;
     /** Bit of a fade that subtracts the red, then green and blue on the next lower bits ({@link ThemeColor#fade}). */
@@ -54,7 +53,7 @@ final class OldColours
         int converted = 0;
         for (int i = COMPONENTS - 1; i >= 0; i--)
         {
-            converted = converted << BITS | digit(rgb, i) * NIBBLE;
+            converted = converted << BITS | Rgb12.widen(digit(rgb, i));
         }
         return converted;
     }
@@ -194,7 +193,8 @@ final class OldColours
         long error = 0;
         for (int x = 0; x < water.getWidth(); x++)
         {
-            final int faded = Math.clamp((long) digit(palette[water.get(x, 0)], component) + step, 0, DIGIT) * NIBBLE;
+            final int dry = digit(palette[water.get(x, 0)], component);
+            final int faded = Rgb12.widen(Math.clamp((long) dry + step, 0, DIGIT));
             final int wet = palette[water.get(x, 1)] >> component * BITS & (1 << BITS) - 1;
             error += (long) (faded - wet) * (faded - wet);
         }
@@ -221,7 +221,7 @@ final class OldColours
                 for (int i = COMPONENTS - 1; i >= 0; i--)
                 {
                     final int component = wet >> i * BITS & (1 << BITS) - 1;
-                    rounded = rounded << BITS | (int) Math.round((double) component / NIBBLE) * NIBBLE;
+                    rounded = rounded << BITS | Rgb12.widen((int) Math.round((double) component / Rgb12.widen(1)));
                 }
                 return rounded;
             }

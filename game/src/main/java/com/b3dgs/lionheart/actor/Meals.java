@@ -26,7 +26,7 @@ public final class Meals
 {
     /** No plant. */
     public static final long NO_PLANT = 0L;
-    /** Players ready at the start. */
+    /** Players ready at the start (a size of the remake). */
     private static final int PLAYERS = 4;
 
     /** The plant eating each player. */

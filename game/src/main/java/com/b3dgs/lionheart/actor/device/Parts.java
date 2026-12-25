@@ -25,7 +25,7 @@ import java.util.Arrays;
  */
 final class Parts
 {
-    /** Parts ready at the start. */
+    /** Parts ready at the start (a size of the remake). */
     private static final int CAPACITY = 32;
 
     /** The parts, the first {@link #count}. */

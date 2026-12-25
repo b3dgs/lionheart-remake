@@ -32,7 +32,7 @@ import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * The search of the ground of an actor on one column ({@code EnemyGroundCheck}, docs/reference/specs/objects.md,
+ * The search of the ground of an actor on one column (docs/reference/specs/objects.md, "EnemyGroundCheck",
  * "Objects on the ground"), on the tiles the stage gave to the collision of the engine: the height of the first floor
  * from a cell downwards, its value as in the original and the walls seen on either side.
  * 
@@ -73,17 +73,26 @@ public final class ActorGround
     public static final int WALL_LEFT = 1 << 9;
     /** Bit of a ground that hurts or kills. */
     public static final int HURTS = 1 << 15;
-    /** Gradient under which a slope is of 30 degrees (0.5 per meter). */
+    /**
+     * Gradient under which a slope is of 30 degrees (0.5 per meter)
+     * (a threshold of the remake between the slopes of collisions.md, "Height of the ground").
+     */
     private static final double GRADIENT_30 = 0.75;
     /** Width of the picture of the original, m (docs/reference/specs/camera-display.md, "Size of the picture"). */
     private static final double ORIGINAL_WIDTH = Scale.toMeters(280.0);
-    /** Gradient under which a slope is of 45 degrees (1 per meter), above of 60 degrees (2 per meter). */
+    /**
+     * Gradient under which a slope is of 45 degrees (1 per meter), above of 60 degrees (2 per meter)
+     * (a threshold of the remake between the slopes of collisions.md, "Height of the ground").
+     */
     private static final double GRADIENT_45 = 1.5;
     /** Size of the area that finds a slope or a wall at a point. */
     private static final double POINT = 0.125;
     /** Results of a query. */
     private static final int RESULTS = 8;
-    /** Distance under a rope where the search goes on: a rope is no ground for the objects (objects.md, 2). */
+    /**
+     * Distance under a rope where the search goes on: a rope is no ground for the objects (objects.md,
+     * "EnemyGroundCheck", point 2).
+     */
     private static final double ROPE_SKIP = 1.0E-6;
     /** Error of the sums of the positions, m: a start that far over a cell boundary is on it. */
     private static final double EPSILON = 1.0E-6;
@@ -149,7 +158,7 @@ public final class ActorGround
 
     /**
      * Search the ground on a column, from the cell that holds a point down over a number of cells
-     * ({@code EnemyGroundCheck}, objects.md): a rope is no ground, the search goes on under it, and a rope that hurts
+     * (objects.md, "EnemyGroundCheck"): a rope is no ground, the search goes on under it, and a rope that hurts
      * still tells it.
      * 
      * @param x The column, meters.

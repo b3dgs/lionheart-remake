@@ -75,8 +75,6 @@ public final class WallLander implements ActorBehaviour
     static final int TURN_STEPS = 28;
     /** Step of the shot in the shoot. */
     static final int SHOT_STEP = 35;
-    /** Step of the end of the picture of the shot. */
-    static final int SHOT_END = 45;
     /** Steps of the shoot. */
     static final int SHOOT_STEPS = 75;
     /** Farthest distance of a shot, pixels. */

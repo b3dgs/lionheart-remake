@@ -30,8 +30,8 @@ import com.b3dgs.lionheart.actor.part.PassivePart;
  * <p>
  * The dragon steps before its parts, so what it tells of its saddle is the one of the step before; the scene reads the
  * {@code dracheOffset} of the saddle again after the actors moved ({@link #readSaddle(Actors)}): in the original the
- * saddle sets it in {@code MoveGegner}, before the hero and the camera of the same step (camera-display.md, "Order"),
- * so the vertical camera of a hero carried by the bobbing saddle does not move.
+ * saddle sets it in the step of the objects, before the hero and the camera of the same step (camera-display.md,
+ * "Order"), so the vertical camera of a hero carried by the bobbing saddle does not move.
  */
 public final class Flight
 {

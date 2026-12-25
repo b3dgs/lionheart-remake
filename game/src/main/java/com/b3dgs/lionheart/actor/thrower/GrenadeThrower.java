@@ -59,7 +59,7 @@ public final class GrenadeThrower implements ActorBehaviour
     static final int LOW = 80;
     /** Height of the aim over the feet of the hero, pixels. */
     static final int AIM_HEIGHT = 30;
-    /** Line of the grenade under the position, pixels. */
+    /** Line of the grenade under the position, pixels (objects-castle-flight.md, "Shots and other objects created"). */
     static final int GRENADE_Y = 18;
     /** Column of the screen from which it comes back. */
     static final int BACK = 304;

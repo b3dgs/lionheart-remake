@@ -27,6 +27,7 @@ import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.Output;
 import com.b3dgs.lionheart.convert.Provenance;
 import com.b3dgs.lionheart.convert.picture.IndexedPicture;
+import com.b3dgs.lionheart.core.Rgb12;
 
 /**
  * The pictures of a cinematic program to {@code cinematics/<set>/}: one paletted PNG per picture, its frames side by
@@ -98,8 +99,6 @@ public final class CinematicPictures
     private static final int BYTE = 8;
     /** Mask of a component of the original. */
     private static final int MASK = 0xF;
-    /** Factor from a component of the original to a byte, without the index. */
-    private static final int EXPAND = 17;
     /** Mask of a byte. */
     private static final int BYTE_MASK = 0xFF;
     /** Indexes of a palette held by the low half of the red byte. */
@@ -124,7 +123,7 @@ public final class CinematicPictures
     {
         final int red = (rgb12 >> NIBBLE * 2 & MASK) << NIBBLE | index % LOW;
         final int green = (rgb12 >> NIBBLE & MASK) << NIBBLE | index / LOW;
-        final int blue = (rgb12 & MASK) * EXPAND;
+        final int blue = Rgb12.widen(rgb12 & MASK);
         return red << BYTE * 2 | green << BYTE | blue;
     }
 
@@ -136,9 +135,9 @@ public final class CinematicPictures
      */
     public static int toOriginal(int rgb)
     {
-        final int red = (rgb >> BYTE * 2 & BYTE_MASK) / EXPAND;
-        final int green = (rgb >> BYTE & BYTE_MASK) / EXPAND;
-        final int blue = (rgb & BYTE_MASK) / EXPAND;
+        final int red = Rgb12.narrow(rgb >> BYTE * 2 & BYTE_MASK);
+        final int green = Rgb12.narrow(rgb >> BYTE & BYTE_MASK);
+        final int blue = Rgb12.narrow(rgb & BYTE_MASK);
         return red << NIBBLE * 2 | green << NIBBLE | blue;
     }
 

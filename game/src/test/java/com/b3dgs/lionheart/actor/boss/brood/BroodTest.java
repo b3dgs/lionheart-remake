@@ -247,7 +247,7 @@ final class BroodTest
         assertEquals(BroodBoss.SEGMENTS, boss.getSegments());
         assertEquals(BroodBoss.SEGMENTS,
                      play.countEvents(EventKind.SOUND, BroodBoss.SOUND_SEGMENT),
-                     "effect 8 by PLAYFX at each new segment, not yet visible (15889)");
+                     "effect 8 at each new segment, not yet visible");
         final List<Long> segments = find(play, 25);
         assertEquals(BroodBoss.SEGMENTS, segments.size());
         play.step(100);
@@ -421,7 +421,7 @@ final class BroodTest
             sounds += play.countEvents(EventKind.SOUND, BroodBoss.SOUND_LAND);
         }
         assertEquals(34, explosions.size(), "34 explosions in 139 steps");
-        assertEquals(34, sounds, "effect 12 by PLAYFX with each explosion of the death (16366)");
+        assertEquals(34, sounds, "effect 12 with each explosion of the death");
         for (int step = 0; step < 32; step++)
         {
             play.step(1);

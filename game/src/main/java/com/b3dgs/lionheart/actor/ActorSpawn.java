@@ -310,8 +310,8 @@ public final class ActorSpawn implements GameSystem
     }
 
     /**
-     * Create the object of a record by another object, a generator ({@code InitGegner} with -1): at the place of the
-     * record, refused if its own area, not widened by the reach of its parts, touches the view of a camera unless
+     * Create the object of a record by another object, a generator (objects.md, "InitGegner", with -1): at the place of
+     * the record, refused if its own area, not widened by the reach of its parts, touches the view of a camera unless
      * allowed. The record is not marked as used.
      * 
      * @param placed The record.
