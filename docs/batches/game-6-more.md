@@ -11,8 +11,11 @@ the lionengine skill: read it before any call.
 
 ## G29: other modes
 
-One session per mode, in this order, each played by the owner before the next: battle, versus, co-op on one screen then split, network
-with `lionengine-multiplayer`. The speedrun is built ([remake/speedrun.md](../remake/speedrun.md)); the owner plays it before the battle.
+One session for the four modes (owner, 2026-12-25), the main agent as orchestrator: a sequential run file
+([template](../templates/orchestration-run.md)), one block per mode in this order, each started from the commit of the one before, built
+and tested before the next: battle, versus, co-op on one screen then split, network with `lionengine-multiplayer`. A point only a play of
+the owner can settle takes the simplest choice, written TO BE DEFINED in [game.md](../game.md), and the run goes on. One pull request; the
+owner plays the four modes from it before it is merged. The speedrun is built ([remake/speedrun.md](../remake/speedrun.md)).
 
 [remake/modes.md](../remake/modes.md) has what the old remake had, what the game has today, the places of the code written for one player,
 and the questions, whose defaults are taken (owner, 2026-12-22). The modes are listed in `menu.GameMode` and cannot be started; a mode

@@ -13,7 +13,7 @@ column names is there. The blocks are in [game-6-more.md](game-6-more.md).
 | Order | Session | Orchestrator | Paste | After |
 |---|---|---|---|---|
 | 1 | G34, gamepad on the desktop, safe area. **You try it** with a pad | Opus, high | `Run batch G34 of docs/batches/game-6-more.md.` | |
-| 2 | G29, battle, then versus, co-op, network: one session each. **You play** each before the next | Opus, high | `Run mode <battle, versus, co-op or network> of batch G29 of docs/batches/game-6-more.md.` | The owner played the mode before it (the speedrun for the battle). Versus, co-op: G34 |
+| 2 | G29, battle, versus, co-op, network: one session, the main agent as orchestrator. **You play** the four modes before the merge | Opus, high | `Run batch G29 of docs/batches/game-6-more.md.` | Versus, co-op: two devices without G34 (keyboard sets or touch) |
 | 3 | G35, sound of the remake, sword level | Opus, high | `Run batch G35 of docs/batches/game-6-more.md.` | |
 
 ## Which model does what
