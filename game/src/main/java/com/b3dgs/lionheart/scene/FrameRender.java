@@ -32,6 +32,7 @@ import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.debug.DebugStatistics;
 import com.b3dgs.lionheart.debug.Screenshots;
 import com.b3dgs.lionheart.gallery.GalleryScene;
 import com.b3dgs.lionheart.input.Actions;
@@ -42,9 +43,10 @@ import com.b3dgs.lionheart.menu.MenuScene;
  * The drawing of a frame of the window: the scene drawn in the cleared frame and presented, then the screenshot asked
  * by the key F12 of the first player ({@link Screenshots}, owner 2026-12-21) and the system cursor shown over the
  * menus, which take the clicks of the mouse, and the gallery, hidden over the play, the cinematics and the loading
- * pictures (owner, 2026-12-21).
+ * pictures (owner, 2026-12-21). In a development build, the statistics of the frames are drawn over every scene
+ * ({@link DebugStatistics}).
  */
-final class FrameRender implements RenderCallback
+final class FrameRender implements RenderCallback, AutoCloseable
 {
     /** The platform, with the logical size of the frame. */
     private final Platform platform;
@@ -60,6 +62,8 @@ final class FrameRender implements RenderCallback
     private final SystemCursor cursor;
     /** The input of the first player. */
     private final InputState input;
+    /** The statistics of the frames, {@code null} outside a development build. */
+    private DebugStatistics statistics;
     /** {@code true} when the key was pressed in a step since the last frame drawn. */
     private boolean tapped;
 
@@ -115,6 +119,16 @@ final class FrameRender implements RenderCallback
     }
 
     /**
+     * Count the frames and the steps from now on, drawn when their action switches them on: a development build.
+     * 
+     * @param counted The statistics, closed with this.
+     */
+    void setStatistics(DebugStatistics counted)
+    {
+        statistics = counted;
+    }
+
+    /**
      * Show the system cursor over the menus, the launcher menu included, and the gallery, hide it elsewhere; asked only
      * on a change.
      * 
@@ -165,11 +179,16 @@ final class FrameRender implements RenderCallback
 
     /**
      * Keep the press of the key seen by the step just run, called after each update step: the edge of a step is seen by
-     * that step only, so a tap shorter than a frame, or a frame of several steps, would be missed at the render.
+     * that step only, so a tap shorter than a frame, or a frame of several steps, would be missed at the render. The
+     * statistics count the step.
      */
     void step()
     {
         tapped |= input.wasPressed(Actions.SCREENSHOT);
+        if (statistics != null)
+        {
+            statistics.step(input);
+        }
     }
 
     @Override
@@ -180,10 +199,24 @@ final class FrameRender implements RenderCallback
         screenshots.follow(pressed, () -> describe(scenes.getActive()));
         frame.clear();
         scenes.render(alpha, unscaledDeltaSeconds);
+        if (statistics != null)
+        {
+            statistics.render(frame, renderer, unscaledDeltaSeconds);
+        }
         renderer.present(frame);
         screenshots.take(LocalDateTime.now(ZoneId.systemDefault()),
                          platform.getLogicalWidth(),
                          platform.getLogicalHeight());
         showCursor(cursor, scenes.getActive());
+    }
+
+    @Override
+    public void close()
+    {
+        if (statistics != null)
+        {
+            statistics.close();
+            statistics = null;
+        }
     }
 }

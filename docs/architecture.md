@@ -40,7 +40,7 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `scene` | `Game`, `Startup`, the scenes and the way from one to the next (`MenuScenes`, `LauncherFlow`); builds a play: world, systems, views, listeners | all |
 | `reach` | The tool "can this place be reached": `Reach` searches a route (`Route`) with the real hero to a `Goal` within a `Budget`, headless, or plays one again (docs/levels.md, "Can this place be reached"). Never created during a play | core, input, actor, hero, fight, stage, strings, view, scene |
 | `random` | The random levels: `RandomStage` makes the files of the level of a seed from blocks (`BlockChooser`, `JoinedLevel`), served in memory before those of the game (docs/remake/random-levels.md) | core, actor, stage |
-| `debug`, `gallery` | Debug view, plus the F12 screenshots in every build; gallery of the converted material. Development builds only, but the screenshots | all, read only |
+| `debug`, `gallery` | Debug view (a class by family, switched by `DebugSwitches`: docs/remake/debug-view.md) and the statistics of the frames, plus the F12 screenshots in every build; gallery of the converted material. Development builds only, but the screenshots | all, read only |
 
 `convert` has `convert` (command line; `Converters` lists every converter), `convert.level`, `convert.picture`, `convert.theme`, `convert.sound`, `convert.text`, `convert.menu`, `convert.cinematic`, `convert.cave`, `convert.underworld`, `convert.desert`. It may call `game`.
 A development build ([0009](decisions/0009-development-build.md)): desktop `--development`, Android a debuggable APK with the extra `development`; it starts on the gallery.

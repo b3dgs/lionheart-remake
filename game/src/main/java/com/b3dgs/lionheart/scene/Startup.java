@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.scene;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
@@ -30,9 +31,11 @@ import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.LoopConfig;
+import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.debug.DebugStatistics;
 import com.b3dgs.lionheart.gallery.AudioJukebox;
 import com.b3dgs.lionheart.gallery.GalleryScene;
 import com.b3dgs.lionheart.input.Actions;
@@ -52,7 +55,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  * stage takes is not caught up ({@link LoadSteps}). The key F12 takes a screenshot of the frame drawn
  * ({@code debug.Screenshots}); the system cursor shows over the menus only ({@link FrameRender}). The dynamic effects
  * of the cinematics are registered on the renderer, and shown if the options ask for them, never on the original
- * display ({@link CinematicEffects}).
+ * display ({@link CinematicEffects}). A development build counts its frames ({@link DebugStatistics}).
  */
 final class Startup
 {
@@ -95,6 +98,10 @@ final class Startup
         bind(players, saves, launch.devices().apply(loop.getInbox()));
         platform.addLifecycleListener(saves);
         final Resources resources = Game.createResources();
+        if (launch.development())
+        {
+            render.setStatistics(DebugStatistics.create(resources, renderer.getTextureStore()));
+        }
         final AudioBackend backend = launch.audio().apply(loop.getInbox());
         final AudioSetup audio = AudioSetup.create(backend, resources, log);
         BackgroundAudioPause.attach(platform, audio.getAudio());
@@ -127,26 +134,46 @@ final class Startup
                            players,
                            scenes::switchTo,
                            effects);
-        if (launch.development() && System.getProperty(EXTRO) != null)
+        open(scenes,
+             menus,
+             launch.development(),
+             () -> new GalleryScene(frame,
+                                    size,
+                                    players.get(0).getState(),
+                                    resources,
+                                    renderer.getTextureStore(),
+                                    log,
+                                    () -> scenes.switchTo(menus.start()),
+                                    new AudioJukebox(audio, resources)));
+        return GameRun.of(platform, loop, scenes, () ->
+        {
+            menus.stopSounds();
+            render.close();
+        }, backend);
+    }
+
+    /**
+     * Open the first scene: the launcher menu, or in a development build the gallery or the ending asked.
+     * 
+     * @param scenes The scenes.
+     * @param menus The menus.
+     * @param development {@code true} for a development build.
+     * @param gallery Creates the gallery.
+     */
+    private static void open(SceneManager scenes, MenuScenes menus, boolean development, Supplier<Scene> gallery)
+    {
+        if (development && System.getProperty(EXTRO) != null)
         {
             menus.end(AMULET.equals(System.getProperty(EXTRO)));
         }
-        else if (launch.development())
+        else if (development)
         {
-            scenes.switchTo(new GalleryScene(frame,
-                                             size,
-                                             players.get(0).getState(),
-                                             resources,
-                                             renderer.getTextureStore(),
-                                             log,
-                                             () -> scenes.switchTo(menus.start()),
-                                             new AudioJukebox(audio, resources)));
+            scenes.switchTo(gallery.get());
         }
         else
         {
             scenes.switchTo(menus.start());
         }
-        return GameRun.of(platform, loop, scenes, menus::stopSounds, backend);
     }
 
     /**

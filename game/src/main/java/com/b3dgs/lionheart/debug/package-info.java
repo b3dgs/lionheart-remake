@@ -15,9 +15,10 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * The debug view of the development builds: layers, collision, boxes, markers, hit points, state of the hero
- * (requirement G8). Owner: batch G11. It reads every package of the play and calls the engine; nothing calls it but the
- * scenes of a development build. The screenshots of the key F12 (owner, 2026-12-21) work in every build: the drawing of
- * the frames of the scene package takes them.
+ * The debug view of the development builds (requirement G8, docs/remake/debug-view.md): layers, collision, boxes,
+ * markers, hit points, state of the hero, window of the logic, statistics of the frames, each family switched by its
+ * action. It reads every package of the play and calls the engine; nothing calls it but the scenes of a development
+ * build. The screenshots of the key F12 (owner, 2026-12-21) work in every build: the drawing of the frames of the scene
+ * package takes them.
  */
 package com.b3dgs.lionheart.debug;

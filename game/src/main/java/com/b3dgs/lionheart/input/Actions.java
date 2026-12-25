@@ -43,7 +43,8 @@ import com.b3dgs.lionengine.input.PointerButton;
  * 2026-12-20), Return the main enter key. Only the play reads them, and only once the cheat mode is on, but
  * {@link #HELP} and {@link #CONTROL} also switch it on and off during a pause, and {@link #SKY} works without it, as in
  * the original. {@link #SCREENSHOT} (F12, which the
- * original does not have) works in every scene.
+ * original does not have) works in every scene. The actions of the debug view (requirement G8,
+ * docs/remake/debug-view.md) are read by a development build only, on keys that nothing else uses.
  */
 public final class Actions
 {
@@ -100,6 +101,24 @@ public final class Actions
     public static final Action SCREENSHOT = new Action(STEP.id() + 1, "screenshot", ActionKind.DIGITAL);
     /** Switches the alternating sky of the stage (I), with or without the cheat mode. */
     public static final Action SKY = new Action(SCREENSHOT.id() + 1, "sky", ActionKind.DIGITAL);
+    /** Development build: switches the state of the heroes (H). */
+    public static final Action DEBUG_STATE = new Action(SKY.id() + 1, "debug-state", ActionKind.DIGITAL);
+    /** Development build: switches the hit points of the actors (E). */
+    public static final Action DEBUG_HIT_POINTS = new Action(DEBUG_STATE.id() + 1,
+                                                             "debug-hit-points", ActionKind.DIGITAL);
+    /** Development build: switches the layers of the picture (L). */
+    public static final Action DEBUG_LAYERS = new Action(DEBUG_HIT_POINTS.id() + 1, "debug-layers", ActionKind.DIGITAL);
+    /** Development build: switches the collision of the tiles (T). */
+    public static final Action DEBUG_TILES = new Action(DEBUG_LAYERS.id() + 1, "debug-tiles", ActionKind.DIGITAL);
+    /** Development build: switches the boxes of the heroes and of the actors (B). */
+    public static final Action DEBUG_BOXES = new Action(DEBUG_TILES.id() + 1, "debug-boxes", ActionKind.DIGITAL);
+    /** Development build: switches the start, the checkpoints and the exits (K). */
+    public static final Action DEBUG_MARKERS = new Action(DEBUG_BOXES.id() + 1, "debug-markers", ActionKind.DIGITAL);
+    /** Development build: switches the window the actors are created around (W). */
+    public static final Action DEBUG_WINDOW = new Action(DEBUG_MARKERS.id() + 1, "debug-window", ActionKind.DIGITAL);
+    /** Development build: switches the statistics of the frames (F). */
+    public static final Action DEBUG_STATISTICS = new Action(DEBUG_WINDOW.id() + 1,
+                                                             "debug-statistics", ActionKind.DIGITAL);
     /** Every action, by id. */
     public static final List<Action> LIST = List.copyOf(createList());
     /** The keys of the stages of the cheat mode: F1 to F10, then 1 to 4. */
@@ -156,6 +175,14 @@ public final class Actions
                            .bind(STEP, PointerButton.LEFT)
                            .bind(SCREENSHOT, Key.F12)
                            .bind(SKY, Key.I)
+                           .bind(DEBUG_STATE, Key.H)
+                           .bind(DEBUG_HIT_POINTS, Key.E)
+                           .bind(DEBUG_LAYERS, Key.L)
+                           .bind(DEBUG_TILES, Key.T)
+                           .bind(DEBUG_BOXES, Key.B)
+                           .bind(DEBUG_MARKERS, Key.K)
+                           .bind(DEBUG_WINDOW, Key.W)
+                           .bind(DEBUG_STATISTICS, Key.F)
                            .build();
     }
 
@@ -189,6 +216,14 @@ public final class Actions
         list.addAll(List.of(NO_STAGE, SOUND_PREVIOUS, SOUND_NEXT, SOUND_TEST, QUAKE, DIE, MUSIC, STEP_MODE, STEP));
         list.add(SCREENSHOT);
         list.add(SKY);
+        list.addAll(List.of(DEBUG_STATE,
+                            DEBUG_HIT_POINTS,
+                            DEBUG_LAYERS,
+                            DEBUG_TILES,
+                            DEBUG_BOXES,
+                            DEBUG_MARKERS,
+                            DEBUG_WINDOW,
+                            DEBUG_STATISTICS));
         return list;
     }
 

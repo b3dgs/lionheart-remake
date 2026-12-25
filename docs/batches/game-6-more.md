@@ -5,14 +5,13 @@ the lionengine skill: read it before any call.
 
 | Batch | Subject | Model, effort | Waits for | Can run with |
 |---|---|---|---|---|
-| G26 | Beginner levels | Sonnet, medium. Opus, high for the match of the cells | | G31 |
-| G29 | Battle, versus, co-op, network | Opus, high | The owner plays each mode before the next | G31 |
-| G31 | Debug view of the development build | Opus, high | | all |
-| G32 | Themes: tints, ambience, day, dawn, cold, generator, fade | Opus, high | | G31 |
-| G33 | Routes of the hard levels | Opus, high | | G31 |
-| G34 | Gamepad on the desktop, safe area of the touch controls | Opus, high | | G31 |
-| G35 | Sound of the remake, sword level in the panel | Opus, high | The decisions of the owner | G31 |
-| G36 | Leftovers of the code | Sonnet, medium. Opus, high for the colours and the hang | | G31 |
+| G26 | Beginner levels | Sonnet, medium. Opus, high for the match of the cells | | |
+| G29 | Battle, versus, co-op, network | Opus, high | The owner plays each mode before the next | |
+| G32 | Themes: tints, ambience, day, dawn, cold, generator, fade | Opus, high | | |
+| G33 | Routes of the hard levels | Opus, high | | |
+| G34 | Gamepad on the desktop, safe area of the touch controls | Opus, high | | |
+| G35 | Sound of the remake, sword level in the panel | Opus, high | The decisions of the owner | |
+| G36 | Leftovers of the code | Sonnet, medium. Opus, high for the colours and the hang | | |
 
 ## G26: beginner levels
 
@@ -45,14 +44,6 @@ starts in `scene.LauncherFlow`. Each mode built gets its own page in `docs/remak
   screen of the first player read by the actors of the ride and the flight, one `Flight` and one `DragonFight` for all, the dragon
   that follows the nearest hero and not its rider.
 - Network: last.
-
-## G31: debug view
-
-Requirement G8. The debug view of the development build shows the state of the hero and the hit points only (`debug.DebugView`), always on.
-Add the layers, the collision of the tiles, the boxes of the hero and of the actors, the start, the checkpoints and the exits, with
-what `lionengine-debug` draws (skill task "Draw over the game what the collision sees of a tile map and what a level holds": `WorldDrawing`,
-`TileCollisionDrawing`, `LevelMarkersDrawing`; `CollisionBoxes` of the task of the debug overlay), and an action that switches each family.
-`lionengine-debug` becomes a dependency of `game` and of the Android build, or the reason why not is written.
 
 ## G32: themes
 

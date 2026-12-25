@@ -27,7 +27,6 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.core.Stock;
-import com.b3dgs.lionheart.debug.DebugView;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.input.TouchControls;
 import com.b3dgs.lionheart.sound.Sounds;
@@ -99,7 +98,7 @@ public final class PlayScene implements Scene
     /** The touch controls, {@code null} for none. */
     private PlayTouch touch;
     /** The debug view, {@code null} outside a development build. */
-    private DebugView debug;
+    private final PlayDebug debug;
     /** The loading picture shown, {@code null} when none. */
     private PlayLoading loading;
     /** {@code true} for the original display. */
@@ -172,6 +171,7 @@ public final class PlayScene implements Scene
         this.services = services;
         this.setup = setup;
         this.original = original;
+        debug = PlayDebug.create(services);
         views = original ? splitOriginal(players.size()) : PlayTouch.split(size, players.size());
         for (int player = 0; player < players.size(); player++)
         {
@@ -268,6 +268,16 @@ public final class PlayScene implements Scene
     Sounds getSounds()
     {
         return sounds;
+    }
+
+    /**
+     * Get the debug view.
+     * 
+     * @return The debug view, {@code null} outside a development build.
+     */
+    PlayDebug getDebug()
+    {
+        return debug;
     }
 
     /**
@@ -854,8 +864,10 @@ public final class PlayScene implements Scene
                 play.getPanel(player).refresh();
             }
         }
-        // Its font is in the sheets of the stage, which leave with it.
-        debug = services.development() ? new DebugView(services.resources(), stage.getGroup()) : null;
+        if (debug != null)
+        {
+            debug.open(stage);
+        }
         if (speedrun != null)
         {
             speedrun.open(play, clock, services, stage.getCache());
@@ -896,6 +908,10 @@ public final class PlayScene implements Scene
         if (speedrun != null)
         {
             speedrun.close();
+        }
+        if (debug != null)
+        {
+            debug.close();
         }
         if (stage != null)
         {
@@ -981,6 +997,10 @@ public final class PlayScene implements Scene
                 services.pointer().hold(false);
             }
         }
+        if (debug != null)
+        {
+            debug.step(players.get(0).getState());
+        }
         step(inputs);
     }
 
@@ -1000,9 +1020,9 @@ public final class PlayScene implements Scene
         {
             touch.render(frame);
         }
-        if (debug != null && !play.isBlack())
+        if (debug != null)
         {
-            debug.render(frame, play.getSimulation(), play.getHeroes(), play.getFights(), play.getActors(), views);
+            debug.render(frame, stage, views, alpha);
         }
     }
 
