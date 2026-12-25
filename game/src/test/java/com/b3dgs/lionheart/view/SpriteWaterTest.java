@@ -38,7 +38,7 @@ import com.b3dgs.lionheart.theme.ThemeColor;
 /**
  * Test the colours of the sprites by line of the screen (formats/copper.md, "Water", "Colours under the surface"):
  * the hero keeps his colours above the water and takes them changed by the fade under it ({@link SpriteWater}); the
- * objects take the registers of the tiles ({@link ActorSprites#getSlots(int[], int[])}).
+ * objects take the registers of the tiles ({@link ActorSheets#getSlots(int[], int[])}).
  */
 final class SpriteWaterTest
 {
@@ -136,6 +136,6 @@ final class SpriteWaterTest
         assertArrayEquals(new byte[]
         {
             0, 0, 1, 2, 3, 5, 0, 0
-        }, ActorSprites.getSlots(pixels, registers));
+        }, ActorSheets.getSlots(pixels, registers));
     }
 }

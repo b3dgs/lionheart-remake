@@ -55,7 +55,7 @@ public final class HeroSprites implements AutoCloseable
     public static final ResourceKey TRAIL = new ResourceKey("hero/hero-trail.json");
     /** Prefix of the templates of the sword levels. */
     public static final String SWORD = "sword-";
-    /** Number of sword levels, each a template. */
+    /** Number of sword levels, each a template (hero-fight.md, "Sword levels"). */
     public static final int SWORDS = 4;
     /** No trail. */
     public static final int NO_TRAIL = -1;

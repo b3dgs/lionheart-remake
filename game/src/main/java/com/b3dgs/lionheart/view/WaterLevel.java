@@ -36,7 +36,7 @@ public final class WaterLevel
     public static final int SINE_AMPLITUDE = WaterLine.SINE_AMPLITUDE;
     /** Advance of the place in the sine table by step. */
     public static final int WAVE_SPEED = WaterLine.WAVE_SPEED;
-    /** Line of the wave before the first step of a start: under any map. */
+    /** Line of the wave before the first step of a start: under any map (camera-display.md, "State"). */
     public static final int NONE = 32_767;
     /** Rise of the water by unit of speed, in 1/65536 pixel by step. */
     public static final int CLIMB_BY_SPEED = WaterLine.CLIMB_BY_SPEED;

@@ -314,16 +314,6 @@ public final class StageTextures
     }
 
     /**
-     * Get the number of pieces.
-     * 
-     * @return The number, made or not.
-     */
-    public int getCount()
-    {
-        return pieces.size();
-    }
-
-    /**
      * Take the releases of the pieces made, one handle each: they are forgotten here. Runtime thread only.
      * 
      * @param textures The texture store they were given to.

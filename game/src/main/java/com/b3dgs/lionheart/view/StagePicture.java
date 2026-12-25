@@ -16,7 +16,6 @@
  */
 package com.b3dgs.lionheart.view;
 
-import java.util.Arrays;
 import java.util.List;
 
 import com.b3dgs.lionengine.composition.view.ViewFrame;
@@ -29,14 +28,9 @@ import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionheart.actor.WaterLine;
-import com.b3dgs.lionheart.theme.ThemeBand;
-import com.b3dgs.lionheart.theme.ThemeGround;
-import com.b3dgs.lionheart.theme.ThemeLayer;
-import com.b3dgs.lionheart.theme.ThemeLight;
-import com.b3dgs.lionheart.theme.ThemePlace;
 import com.b3dgs.lionheart.theme.ThemeWater;
 
-// CHECKSTYLE OFF: ClassFanOutComplexity
+// CHECKSTYLE OFF: ClassFanOutComplexity|ClassDataAbstractionCoupling
 /**
  * The picture of a stage in the view of a player: the sky, the light, the layers and the 2.5D ground of the second
  * playfield, the tiles, the objects and the hero given by a {@link PictureHook}, the waves, the foreground of the ride
@@ -70,7 +64,7 @@ import com.b3dgs.lionheart.theme.ThemeWater;
  * </p>
  */
 public final class StagePicture implements AutoCloseable
-// CHECKSTYLE ON: ClassFanOutComplexity
+// CHECKSTYLE ON: ClassFanOutComplexity|ClassDataAbstractionCoupling
 {
     /** Layer of the sky, colour 0 behind everything. */
     public static final int LAYER_SKY = 0;
@@ -90,27 +84,18 @@ public final class StagePicture implements AutoCloseable
     public static final int LAYER_FOREGROUND = 7;
     /** Key of the pictures of the waves. */
     public static final ResourceKey WAVES_FILE = new ResourceKey("panel/waves.png");
-    /**
-     * Height of the lower part of the mount at the offset 0, lines: {@code s} = 42 - offset, 41 to 46 (copper.md,
-     * "Parallax of the ride"). The table of the lines is not in the specs: inferred from its range and the offsets of
-     * the mount (hero.md, "Ride, world 5"), TO BE DEFINED by a frame of the original.
-     */
-    public static final int MOUNT_LOWER = 42;
-    /** Columns from {@code heroX} of the original to the middle of the hero (collisions.md: {@code heroX + 16}). */
-    private static final int HERO_MIDDLE = 16;
     /** Width of a picture of the waves: their period on the map (camera-display.md, "What is drawn"). */
     public static final int WAVE_WIDTH = 32;
     /** Height of a picture of the waves (copper.md, "Water", "Surface"). */
     public static final int WAVE_HEIGHT = 16;
-    /** Number of pictures of the waves. */
+    /** Number of pictures of the waves (copper.md, "Water", "Surface"). */
     public static final int WAVE_PICTURES = 7;
     /**
-     * Lines from the wave line of the map to the top of the waves: they start at {@code surface - 8}, the surface
-     * counted from the camera of the original, {@value StageCamera#TOP} lines above the first line of the picture.
+     * Lines from the wave line of the map to the top of the waves (copper.md, "Water", "Surface"): they start at
+     * {@code surface - 8}, the surface counted from the camera of the original, {@value StageCamera#TOP} lines above
+     * the first line of the picture.
      */
     public static final int WAVE_TOP = 8;
-    /** Opacity of what the original shows one step out of two, without the flicker of the original game (V4). */
-    private static final float MEAN = 0.5F;
     /** Mask of the colour of a pixel. */
     static final int RGB = 0xFFFFFF;
     /** Shift of the alpha of a pixel. */
@@ -152,18 +137,14 @@ public final class StagePicture implements AutoCloseable
     private final int backgroundPalette;
     /** Texture of the tileset, the colour 0 transparent, and its index map. */
     private final IndexedPicture tiles;
-    /** Picture of each layer, a pixel for a plain colour. */
-    private final IndexedPicture[] layerPictures;
-    /** Picture of the ground, {@code null} if none. */
-    private final IndexedPicture ground;
-    /** Picture of the light, {@code null} if none. */
-    private final Paletted light;
-    /** Picture of the waves, {@code null} without water. */
-    private final Paletted waves;
-    /** Pictures of a bubble, {@code null} without bubbles. */
-    private final IndexedPicture bubblePictures;
-    /** The bubbles of the surface, {@code null} without bubbles. */
-    private final SurfaceBubbles bubbles;
+    /** The drawing of the layers. */
+    private final LayerDrawing layers;
+    /** The drawing of the ground, {@code null} if none. */
+    private final GroundDrawing ground;
+    /** The drawing of the light, {@code null} if none. */
+    private final LightDrawing light;
+    /** The surface of the water, {@code null} without water. */
+    private final WaterSurface surface;
     /** The camera of the view. */
     private final StageCamera camera;
 
@@ -273,13 +254,27 @@ public final class StagePicture implements AutoCloseable
         foregroundPalette = given.getForegroundPalette();
         backgroundPalette = given.getBackgroundPalette();
         tiles = given.getTiles();
-        layerPictures = given.getLayers();
-        ground = given.getGround();
-        final boolean lit = setup.parts().light() != null;
-        light = lit ? new Paletted(given.getLight(), given.getLightPalette(), given.getLightTable()) : null;
-        waves = water == null ? null : new Paletted(given.getWaves(), given.getWavesPalette(), new int[0]);
-        bubblePictures = water == null ? null : given.getBubbles();
-        bubbles = SurfaceBubbles.create(setup.parts().water(), bubblePictures, map.getWidth() * map.getTileWidth());
+        layers = new LayerDrawing(setup.parts().layers(),
+                                  view,
+                                  copper,
+                                  counters,
+                                  given.getLayers(),
+                                  backgroundPalette);
+        ground = given.getGround() == null ? null
+                                           : new GroundDrawing(setup.parts(),
+                                                               given.getGround(),
+                                                               view,
+                                                               copper,
+                                                               backgroundPalette,
+                                                               options.groundContinued());
+        light = setup.parts().light() == null ? null : new LightDrawing(setup.parts(), given, view, copper, textures);
+        surface = water == null ? null
+                                : new WaterSurface(setup.parts().water(),
+                                                   water,
+                                                   given,
+                                                   view,
+                                                   options.flicker(),
+                                                   map.getWidth() * map.getTileWidth());
     }
 
     /**
@@ -362,9 +357,9 @@ public final class StagePicture implements AutoCloseable
         {
             water.step();
         }
-        if (bubbles != null)
+        if (surface != null)
         {
-            bubbles.step();
+            surface.step();
         }
     }
 
@@ -403,45 +398,49 @@ public final class StagePicture implements AutoCloseable
                 .position(0, 0)
                 .layer(LAYER_SKY)
                 .raster(sky.indexMap(), skyPalette);
-        renderLight(commands, frameLine);
+        if (light != null)
+        {
+            light.render(commands, frameLine, alternation.getShown(options.flicker()));
+        }
         final boolean waveStep = water != null && (!options.flicker() || water.isWaveStep());
         final int wavesLine = getWavesLine(frame.getAlpha());
         final int backgroundEnd = waveStep && options.flicker() ? Math.clamp(wavesLine, 0, height) : height;
-        renderLayers(commands, backgroundEnd);
-        renderGround(commands, backgroundEnd);
+        layers.render(commands, backgroundEnd);
+        if (ground != null)
+        {
+            ground.render(commands, backgroundEnd);
+        }
         if (waveStep && !options.flicker())
         {
-            renderHalfBackground(commands, Math.clamp(wavesLine, 0, height));
+            surface.renderHalfBackground(commands, sky, skyPalette, Math.clamp(wavesLine, 0, height));
         }
         renderTiles(commands, left - view.getGuardLeft(), top);
         hook.draw(commands, frame, LAYER_OBJECTS);
         hook.draw(commands, frame, LAYER_HERO);
         renderWobble(commands, frameLine);
-        if (waveStep)
-        {
-            renderWaves(commands, left - view.getGuardLeft(), wavesLine);
-        }
-        if (bubbles != null)
-        {
-            bubbles.render(commands,
-                           bubblePictures,
-                           waves.palette(),
-                           left - view.getGuardLeft(),
-                           wavesLine,
-                           view.getDrawnWidth(),
-                           height);
-        }
+        renderSurface(commands, left - view.getGuardLeft(), wavesLine, waveStep);
     }
 
     /**
-     * Get the columns of the drawing left of the picture of the original: those of the view
-     * ({@link Copper#getShiftX()}) and its guard columns.
+     * Draw the surface of the water, if any, in front of the hero: its waves at the steps that show them, then its
+     * bubbles.
      * 
-     * @return The columns.
+     * @param commands The buffer.
+     * @param left The left of the drawing, the view and its guard columns, in pixels of the map.
+     * @param line The line of the view of the top of the waves.
+     * @param waveStep {@code true} if the waves are shown.
      */
-    private int getDrawnShiftX()
+    private void renderSurface(CommandBuffer commands, int left, int line, boolean waveStep)
     {
-        return copper.getShiftX() + view.getGuardLeft();
+        if (surface == null)
+        {
+            return;
+        }
+        if (waveStep)
+        {
+            surface.renderWaves(commands, left, line);
+        }
+        surface.renderBubbles(commands, left, line);
     }
 
     /**
@@ -478,485 +477,6 @@ public final class StagePicture implements AutoCloseable
     public int getWobble(int line)
     {
         return hasWobble() ? water.getWobble().getShift(line, copper.getWaterLine()) : 0;
-    }
-
-    /**
-     * Draw the light: its colours are those of the sky shifted down, the colour of the sky shown, the mean in the
-     * modern mode (copper.md, "Moon"; camera-display.md, "Modern mode"). It is fixed on the screen: at the same
-     * distance from the middle of the view as in the view of the original (copper.md, "Position": the middle of the
-     * moon 45 pixels right of the middle), whatever the camera and its limits; vertically it follows the sky.
-     * 
-     * @param commands The buffer.
-     * @param frameLine The line of the frame of the first line of the view.
-     */
-    private void renderLight(CommandBuffer commands, int frameLine)
-    {
-        if (light == null)
-        {
-            return;
-        }
-        final ThemeLight source = setup.parts().light();
-        final int line = source.line() + copper.getShiftY();
-        final int colors = source.sources().length;
-        final int entry = Copper.SKY_LINE - copper.getHorizon();
-        final IndexedPicture picture = light.picture();
-        for (int j = 0; j < picture.height(); j++)
-        {
-            final int row = frameLine + line + j;
-            if (row >= 0 && row < skyTable.length)
-            {
-                for (int k = 0; k < colors; k++)
-                {
-                    light.table()[row * colors + k] = setup.parts()
-                                                           .sky()
-                                                           .color(entry + source.offsets()[k] + j,
-                                                                  alternation.getShown(options.flicker()));
-                }
-            }
-        }
-        textures.update(light.palette());
-        final int x = getLightX(source, view.getWidth()) + view.getGuardLeft();
-        commands.add(picture.texture(), 0, 0, picture.width(), picture.height())
-                .position((float) x, (float) line)
-                .layer(LAYER_LIGHT)
-                .raster(picture.indexMap(), light.palette());
-    }
-
-    /**
-     * Get the column of the view of the left side of the light, fixed on the screen: its column in the picture of the
-     * original, moved by half the columns the view adds to the original (copper.md, "Position").
-     * 
-     * @param light The light of the theme.
-     * @param width The width of the view.
-     * @return The column of the view.
-     */
-    public static int getLightX(ThemeLight light, int width)
-    {
-        return light.x() + Math.floorDiv(width - PlayerView.ORIGINAL_WIDTH, 2);
-    }
-
-    /**
-     * Draw the layers, from the farthest.
-     * 
-     * @param commands The buffer.
-     * @param backgroundEnd The line of the view where the second playfield stops.
-     */
-    private void renderLayers(CommandBuffer commands, int backgroundEnd)
-    {
-        if (setup.parts().layers() == null)
-        {
-            return;
-        }
-        final List<ThemeLayer> list = setup.parts().layers().list();
-        final int shiftY = copper.getShiftY();
-        for (int i = 0; i < list.size(); i++)
-        {
-            final ThemeLayer layer = list.get(i);
-            if (layer.playfield() != 0)
-            {
-                renderLayerOf(commands, layer, i, backgroundEnd, shiftY);
-            }
-        }
-    }
-
-    /**
-     * Draw one layer of a playfield.
-     * 
-     * @param commands The buffer.
-     * @param layer The layer.
-     * @param i The index of the layer.
-     * @param backgroundEnd The line of the view where the second playfield stops.
-     * @param shiftY The vertical shift of the copper.
-     */
-    private void renderLayerOf(CommandBuffer commands, ThemeLayer layer, int i, int backgroundEnd, int shiftY)
-    {
-        final int depth = getLayer(layer);
-        final int end = depth == LAYER_BACKGROUND ? backgroundEnd : view.getHeight();
-        final int first = Math.max(0, copper.getFirst(i) + shiftY);
-        final int last = Math.min(end, copper.getEnd(i) + shiftY);
-        if (layer.image() == null)
-        {
-            if (last > first)
-            {
-                final int lines = last - first;
-                commands.add(layerPictures[i].texture(), 0, 0, 1, 1)
-                        .position(0, (float) first)
-                        .scale((float) view.getDrawnWidth(), (float) lines)
-                        .layer(depth);
-            }
-        }
-        else
-        {
-            if (layer.bands().isEmpty())
-            {
-                renderLayer(commands, i, first, last, depth);
-            }
-            else
-            {
-                renderBands(commands, i, end, depth);
-            }
-        }
-    }
-
-    /**
-     * Draw the mount of the ride, the sprites of the layers of the playfield 0 (copper.md, "Parallax of the ride"),
-     * on the layer of the hero: the part of each picture of the mount, placed from the hero by its {@code follow},
-     * from the line of its layer minus the height {@code s} of the lower part ({@link #MOUNT_LOWER} minus the offset
-     * of the mount), {@code s} lines at most. Call it from the hook before the hero.
-     * 
-     * @param commands The buffer of the frame, with the viewport of the view.
-     * @param heroColumn The column of the view of the middle of the hero.
-     * @param mount The picture of the mount, 0 to 13.
-     * @param offset The vertical offset of the mount, pixels, y downwards.
-     */
-    public void renderMount(CommandBuffer commands, int heroColumn, int mount, int offset)
-    {
-        if (setup.parts().layers() == null)
-        {
-            return;
-        }
-        final int lower = MOUNT_LOWER - offset;
-        final List<ThemeLayer> list = setup.parts().layers().list();
-        for (int i = 0; i < list.size(); i++)
-        {
-            final ThemeLayer layer = list.get(i);
-            final IndexedPicture image = layerPictures[i];
-            if (layer.playfield() == 0 && layer.frames() > 0 && layer.image() != null)
-            {
-                final int width = image.width() / layer.frames();
-                final int rows = Math.min(image.height(), lower);
-                final int line = copper.getFirst(i) + copper.getShiftY() - lower;
-                final int left = heroColumn + view.getGuardLeft() - HERO_MIDDLE + layer.follow();
-                commands.add(image.texture(), Math.floorMod(mount, layer.frames()) * width, 0, width, rows)
-                        .position((float) left, (float) line)
-                        .layer(LAYER_HERO);
-            }
-        }
-    }
-
-    /**
-     * Tell whether the stage has a mount to draw: a layer of sprites with pictures (the ride).
-     * 
-     * @return {@code true} if a mount is drawn by {@link #renderMount(CommandBuffer, int, int, int)}.
-     */
-    public boolean hasMount()
-    {
-        boolean found = false;
-        if (setup.parts().layers() != null)
-        {
-            for (final ThemeLayer layer : setup.parts().layers().list())
-            {
-                found |= layer.playfield() == 0 && layer.frames() > 0;
-            }
-        }
-        return found;
-    }
-
-    /**
-     * Get the layer of the frame of a layer of the theme.
-     * 
-     * @param layer The layer of the theme.
-     * @return The layer of the frame.
-     */
-    private static int getLayer(ThemeLayer layer)
-    {
-        if (ThemePlace.RIDE_FOREGROUND.equals(layer.place().anchor()))
-        {
-            return LAYER_FOREGROUND;
-        }
-        return layer.playfield() == ThemeLayer.BACKGROUND ? LAYER_BACKGROUND : LAYER_TILES;
-    }
-
-    /**
-     * Draw a layer moved by its scroll.
-     * 
-     * @param commands The buffer.
-     * @param index The index of the layer.
-     * @param first The first line of the view.
-     * @param last The line of the view after the last one.
-     * @param depth The layer of the frame.
-     */
-    private void renderLayer(CommandBuffer commands, int index, int first, int last, int depth)
-    {
-        final ThemeLayer layer = setup.parts().layers().list().get(index);
-        final IndexedPicture image = layerPictures[index];
-        final int shiftY = copper.getShiftY();
-        final int x = layer.scroll().position(copper.getLayersX()) + layer.scroll().origin();
-        final int rowFirst;
-        if (layer.place().bottom())
-        {
-            rowFirst = getBottomRow(image.height(), copper.getEnd(index) + shiftY - first);
-        }
-        else
-        {
-            rowFirst = first - (copper.getFirst(index) + shiftY);
-        }
-        final int start = Math.max(first, first - rowFirst);
-        final int stop = Math.min(last, first - rowFirst + image.height());
-        if (stop > start)
-        {
-            renderRows(commands,
-                       image,
-                       x,
-                       getLayerRepeat(image.width(), layer.scroll().wrap()),
-                       rowFirst + start - first,
-                       start,
-                       stop - start,
-                       depth);
-        }
-    }
-
-    /**
-     * Get the columns after which the picture of a layer repeats across the view: the largest multiple of the wrap of
-     * its scroll that the picture holds, or its width without wrap. The original only reads the columns from the
-     * scroll ({@code 0} to {@code wrap - 1}, plus the origin) to the 280th after it: a picture wider than that but not
-     * a multiple of its wrap (the mountains of 4-1: 576 for a wrap of 256) is repeated by whole periods, so that a
-     * wider view shows no seam.
-     * 
-     * @param width The width of the picture.
-     * @param wrap The wrap of the scroll of the layer, 0 for none.
-     * @return The columns of the repetition, from 1 to the width.
-     */
-    public static int getLayerRepeat(int width, int wrap)
-    {
-        return wrap > 0 && wrap <= width ? width - width % wrap : width;
-    }
-
-    /**
-     * Get the row of a picture aligned on the bottom of its lines shown on their first line: the bottom of the
-     * picture always on the last line (owner: a sky is anchored on its bottom, so that the view is the one of the
-     * original at the bottom of the map, where the play mostly is). When the lines are more than the rows of the
-     * picture (the stars of 4-1 with the horizon at its highest in a taller view), the row is negative: the lines above
-     * the picture show the colour of the sky behind it.
-     * 
-     * @param height The rows of the picture.
-     * @param lines The lines from the first line of the layer to the line after its last one.
-     * @return The row of the picture on the first line, negative above its top.
-     */
-    public static int getBottomRow(int height, int lines)
-    {
-        return height - lines;
-    }
-
-    /**
-     * Draw the bands of clouds, stacked upward from the first line of the layer.
-     * 
-     * @param commands The buffer.
-     * @param index The index of the layer.
-     * @param end The line of the view where the layer stops.
-     * @param depth The layer of the frame.
-     */
-    private void renderBands(CommandBuffer commands, int index, int end, int depth)
-    {
-        final ThemeLayer layer = setup.parts().layers().list().get(index);
-        final IndexedPicture image = layerPictures[index];
-        int bottom = copper.getEnd(index) + copper.getShiftY();
-        for (int j = 0; j < layer.bands().size(); j++)
-        {
-            final ThemeBand band = layer.bands().get(j);
-            final int bandTop = bottom - band.lines();
-            final int start = Math.max(0, bandTop);
-            final int stop = Math.min(end, bottom);
-            if (stop > start)
-            {
-                final int x = counters.getBand(index, j) + band.origin();
-                renderWrapped(commands,
-                              image,
-                              Math.floorMod(x - getDrawnShiftX(), band.wrap()),
-                              band.wrap(),
-                              band.row() + start - bandTop,
-                              start,
-                              stop - start,
-                              depth);
-            }
-            bottom = bandTop;
-        }
-    }
-
-    /**
-     * Draw the 2.5D ground: each line moved by its own period (copper.md, "Marsh and lava").
-     * 
-     * @param commands The buffer.
-     * @param end The line of the view where the second playfield stops.
-     */
-    private void renderGround(CommandBuffer commands, int end)
-    {
-        if (ground == null)
-        {
-            return;
-        }
-        final ThemeGround theme = setup.parts().ground();
-        final int index = setup.parts().layers() == null ? 0 : setup.parts().layers().list().size();
-        final int first = copper.getFirst(index) + copper.getShiftY();
-        final int last = options.groundContinued() ? end : Math.min(end, copper.getEnd(index) + copper.getShiftY());
-        final int d = theme.scroll().position(copper.getLayersX());
-        final int width = ground.width();
-        for (int line = Math.max(0, first); line < last; line++)
-        {
-            final int n = line - first;
-            final int x = theme.period(n) * d / theme.divisor() + theme.scroll().origin();
-            final int repeat = getGroundRepeat(theme.period(n), width);
-            renderGroundLine(commands, x, repeat, Math.min(n, ground.height() - 1), line);
-        }
-    }
-
-    /**
-     * Get the columns after which a line of the 2.5D ground repeats: {@code period[n] / 2} (copper.md, "Marsh and
-     * lava": "The picture repeats every period[n] / 2 pixels on the line n"), at least 1 and at most the width of the
-     * picture.
-     * 
-     * @param period The period of the line, {@code period[n]}.
-     * @param width The width of the picture.
-     * @return The columns of the repetition.
-     */
-    public static int getGroundRepeat(int period, int width)
-    {
-        return Math.clamp(period / 2, 1, Math.max(1, width));
-    }
-
-    /**
-     * Get the column of a line of the 2.5D ground shown at the column 0 of the view. The original shows the column
-     * {@code x} at its column 0 and never reads left of the picture; a wider view starts {@code shiftX} columns left of
-     * it, which is the same picture one or more repetitions of the line further right.
-     * 
-     * @param x The column of the picture at the column 0 of the picture of the original.
-     * @param shiftX The columns of the view left of the picture of the original.
-     * @param repeat The columns after which the line repeats ({@link #getGroundRepeat(int, int)}).
-     * @return The column of the picture, {@code x - shiftX} when it is not negative.
-     */
-    public static int getGroundStart(int x, int shiftX, int repeat)
-    {
-        final int start = x - shiftX;
-        return start >= 0 ? start : Math.floorMod(start, repeat);
-    }
-
-    /**
-     * Draw rows of a picture across the view, repeated by whole periods of its scroll.
-     * 
-     * @param commands The buffer.
-     * @param image The picture.
-     * @param x The column of the picture at the column 0 of the picture of the original.
-     * @param repeat The columns after which the picture repeats ({@link #getLayerRepeat(int, int)}).
-     * @param row The first row of the picture.
-     * @param line The first line of the view.
-     * @param rows The number of rows.
-     * @param depth The layer of the frame.
-     */
-    private void renderRows(CommandBuffer commands,
-                            IndexedPicture image,
-                            int x,
-                            int repeat,
-                            int row,
-                            int line,
-                            int rows,
-                            int depth)
-    {
-        renderWrapped(commands,
-                      image,
-                      Math.floorMod(x - getDrawnShiftX(), repeat),
-                      repeat,
-                      row,
-                      line,
-                      rows,
-                      depth);
-    }
-
-    /**
-     * Draw rows of the first columns of a picture across the view, repeated by a width.
-     * 
-     * @param commands The buffer.
-     * @param image The picture.
-     * @param start The column of the picture at the column 0 of the drawing, from 0 to the wrap excluded.
-     * @param wrap The columns repeated.
-     * @param row The first row of the picture.
-     * @param line The first line of the view.
-     * @param rows The number of rows.
-     * @param depth The layer of the frame.
-     */
-    private void renderWrapped(CommandBuffer commands,
-                               IndexedPicture image,
-                               int start,
-                               int wrap,
-                               int row,
-                               int line,
-                               int rows,
-                               int depth)
-    {
-        final int width = view.getDrawnWidth();
-        int column = 0;
-        int source = start;
-        while (column < width)
-        {
-            final int length = Math.min(wrap - source, width - column);
-            commands.add(image.texture(), source, row, length, rows)
-                    .position((float) column, (float) line)
-                    .layer(depth);
-            if (image.indexMap() != 0)
-            {
-                commands.raster(image.indexMap(), backgroundPalette);
-            }
-            column += length;
-            source = 0;
-        }
-    }
-
-    /**
-     * Draw one line of the 2.5D ground across the view. The columns of the picture of the original are drawn from
-     * {@code x}, as the original does; the columns of a wider view left of them come from one or more repetitions of
-     * the line further right ({@link #getGroundStart(int, int, int)}); after the last column of the picture, the line
-     * goes on from the column one or more repetitions back.
-     * 
-     * @param commands The buffer.
-     * @param x The column of the picture at the column 0 of the picture of the original.
-     * @param repeat The columns after which the line repeats ({@link #getGroundRepeat(int, int)}).
-     * @param row The row of the picture.
-     * @param line The line of the view.
-     */
-    private void renderGroundLine(CommandBuffer commands, int x, int repeat, int row, int line)
-    {
-        final int width = view.getDrawnWidth();
-        final int pictureWidth = ground.width();
-        final int shiftX = getDrawnShiftX();
-        final int start = x - shiftX;
-        int column = 0;
-        int source = start;
-        if (start < 0)
-        {
-            column = Math.min(-start, width);
-            renderGroundSpan(commands, getGroundStart(x, shiftX, repeat), row, 0, line, column);
-            source = 0;
-        }
-        while (column < width)
-        {
-            final int length = Math.min(pictureWidth - source, width - column);
-            if (length > 0)
-            {
-                renderGroundSpan(commands, source, row, column, line, length);
-                column += length;
-            }
-            source = pictureWidth % repeat;
-        }
-    }
-
-    /**
-     * Draw columns of a row of the 2.5D ground at a place of the view.
-     * 
-     * @param commands The buffer.
-     * @param source The first column of the picture.
-     * @param row The row of the picture.
-     * @param column The column of the view.
-     * @param line The line of the view.
-     * @param length The number of columns.
-     */
-    private void renderGroundSpan(CommandBuffer commands, int source, int row, int column, int line, int length)
-    {
-        commands.add(ground.texture(), source, row, length, 1)
-                .position((float) column, (float) line)
-                .layer(LAYER_BACKGROUND);
-        if (ground.indexMap() != 0)
-        {
-            commands.raster(ground.indexMap(), backgroundPalette);
-        }
     }
 
     /**
@@ -1001,49 +521,28 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
-     * Show the second playfield at half opacity from the top of the waves down, without the flicker of the original
-     * game (camera-display.md, "Alternating effects": the mean of the step with the playfield and of the step without
-     * it): the colour 0 of each line, the sky, drawn over it at half opacity, behind the tiles.
+     * Draw the mount of the ride, the sprites of the layers of the playfield 0 (copper.md, "Parallax of the ride"),
+     * on the layer of the hero: the part of each picture of the mount, placed from the hero by its {@code follow}.
+     * Call it from the hook before the hero.
      * 
-     * @param commands The buffer.
-     * @param line The line of the view of the top of the waves.
+     * @param commands The buffer of the frame, with the viewport of the view.
+     * @param heroColumn The column of the view of the middle of the hero.
+     * @param mount The picture of the mount, 0 to 13.
+     * @param offset The vertical offset of the mount, pixels, y downwards.
      */
-    private void renderHalfBackground(CommandBuffer commands, int line)
+    public void renderMount(CommandBuffer commands, int heroColumn, int mount, int offset)
     {
-        final int lines = view.getHeight() - line;
-        if (lines > 0)
-        {
-            commands.add(sky.texture(), 0, line, view.getDrawnWidth(), lines)
-                    .position(0, (float) line)
-                    .alpha(MEAN)
-                    .layer(LAYER_BACKGROUND)
-                    .raster(sky.indexMap(), skyPalette);
-        }
+        layers.renderMount(commands, heroColumn, mount, offset);
     }
 
     /**
-     * Draw the waves: pictures fixed to the map, from {@code surface - 8} (copper.md, "Water").
+     * Tell whether the stage has a mount to draw: a layer of sprites with pictures (the ride).
      * 
-     * @param commands The buffer.
-     * @param left The left of the drawing, the view and its guard columns, in pixels of the map.
-     * @param line The line of the view of the top of the waves.
+     * @return {@code true} if a mount is drawn by {@link #renderMount(CommandBuffer, int, int, int)}.
      */
-    private void renderWaves(CommandBuffer commands, int left, int line)
+    public boolean hasMount()
     {
-        if (line >= view.getHeight() || line + WAVE_HEIGHT <= 0)
-        {
-            return;
-        }
-        final int picture = water.getCounter() / WaterLevel.WAVE_SPEED / setup.parts().water().steps() % WAVE_PICTURES;
-        final float alpha = options.flicker() ? 1.0F : MEAN;
-        for (int x = -Math.floorMod(left, WAVE_WIDTH); x < view.getDrawnWidth(); x += WAVE_WIDTH)
-        {
-            commands.add(waves.picture().texture(), 0, picture * WAVE_HEIGHT, WAVE_WIDTH, WAVE_HEIGHT)
-                    .position((float) x, (float) line)
-                    .alpha(alpha)
-                    .layer(LAYER_WAVES)
-                    .raster(waves.picture().indexMap(), waves.palette());
-        }
+        return layers.hasMount();
     }
 
     /**
@@ -1148,48 +647,5 @@ public final class StagePicture implements AutoCloseable
     public void close()
     {
         takeReleases().forEach(Runnable::run);
-    }
-
-    /**
-     * A picture drawn with a line palette that the picture owns.
-     * 
-     * @param picture The picture.
-     * @param palette The handle of the line palette.
-     * @param table The colours of the palette, by line of the frame.
-     */
-    private record Paletted(IndexedPicture picture, int palette, int[] table)
-    {
-        @Override
-        public boolean equals(Object object)
-        {
-            return object instanceof Paletted other && Arrays.deepEquals(components(), other.components());
-        }
-
-        @Override
-        public int hashCode()
-        {
-            return Arrays.deepHashCode(components());
-        }
-
-        @Override
-        public String toString()
-        {
-            return "Paletted[picture=" + picture + ", palette=" + palette + ", table=" + Arrays.toString(table) + "]";
-        }
-
-        /**
-         * Get the components, compared and hashed with the content of their arrays.
-         * 
-         * @return The components.
-         */
-        private Object[] components()
-        {
-            return new Object[]
-            {
-                picture,
-                Integer.valueOf(palette),
-                table
-            };
-        }
     }
 }
