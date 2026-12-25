@@ -35,6 +35,7 @@ import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.resources.FileStorageProvider;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionheart.core.DataFolder;
+import com.b3dgs.lionheart.scene.DeveloperMode;
 import com.b3dgs.lionheart.scene.Launch;
 
 /**
@@ -121,7 +122,7 @@ final class DesktopLaunch
      * 
      * @param platform The platform of the window.
      * @param storage The storage of the options and the saves of the player.
-     * @param development {@code true} for a development build.
+     * @param developer What is added for a developer.
      * @param original {@code true} for the original display.
      * @param refreshRate The refresh rate of the display, hertz, 0 when it is not known.
      * @param log The log of the game; it gets a warning when there is no sound line, the game then plays unheard.
@@ -129,7 +130,7 @@ final class DesktopLaunch
      */
     static Launch create(AwtPlatform platform,
                          ResourceProvider storage,
-                         boolean development,
+                         DeveloperMode developer,
                          boolean original,
                          int refreshRate,
                          Log log)
@@ -137,7 +138,7 @@ final class DesktopLaunch
         return new Launch(inbox -> List.of(new AwtInput(platform, inbox)),
                           inbox -> JavaSoundBackend.openOrSilent(inbox, log),
                           storage,
-                          development,
+                          developer,
                           null,
                           System::nanoTime,
                           Desktop.getMaxFrameRate(original),

@@ -60,6 +60,14 @@ public final class EffectFilter implements CustomFilter
     public static final EffectFilter RAYS_3 = new EffectFilter(CpuEffects.RAYS, "-3", RaysCpu.EXTRAS);
     /** The same for a fourth light of a frame. */
     public static final EffectFilter RAYS_4 = new EffectFilter(CpuEffects.RAYS, "-4", RaysCpu.EXTRAS);
+    /** The same for a fifth light of a frame. */
+    public static final EffectFilter RAYS_5 = new EffectFilter(CpuEffects.RAYS, "-5", RaysCpu.EXTRAS);
+    /** The same for a sixth light of a frame. */
+    public static final EffectFilter RAYS_6 = new EffectFilter(CpuEffects.RAYS, "-6", RaysCpu.EXTRAS);
+    /** The same for a seventh light of a frame. */
+    public static final EffectFilter RAYS_7 = new EffectFilter(CpuEffects.RAYS, "-7", RaysCpu.EXTRAS);
+    /** The same for an eighth light of a frame. */
+    public static final EffectFilter RAYS_8 = new EffectFilter(CpuEffects.RAYS, "-8", RaysCpu.EXTRAS);
     /** The flame of a candle, which dances, and its light. */
     public static final EffectFilter CANDLE = new EffectFilter(CpuEffects.CANDLE, CandleCpu.EXTRAS);
     /** The dust that falls from a door shut for long, as it opens. */
@@ -82,13 +90,24 @@ public final class EffectFilter implements CustomFilter
                                                           RAYS_2,
                                                           RAYS_3,
                                                           RAYS_4,
+                                                          RAYS_5,
+                                                          RAYS_6,
+                                                          RAYS_7,
+                                                          RAYS_8,
                                                           FALL,
                                                           CANDLE,
                                                           HAZE,
                                                           DUST,
                                                           WIND);
     /** The rays, one effect for each light a frame can show. */
-    private static final List<EffectFilter> LIGHTS = List.of(RAYS, RAYS_2, RAYS_3, RAYS_4);
+    private static final List<EffectFilter> LIGHTS = List.of(RAYS,
+                                                             RAYS_2,
+                                                             RAYS_3,
+                                                             RAYS_4,
+                                                             RAYS_5,
+                                                             RAYS_6,
+                                                             RAYS_7,
+                                                             RAYS_8);
 
     /** The identifier of the filter. */
     private final OutputFilter filter;

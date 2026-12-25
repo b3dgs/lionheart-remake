@@ -73,6 +73,14 @@ final class LineColors
     }
 
     /**
+     * Step the colours toward black: the fade of a skip.
+     */
+    void fadeOut()
+    {
+        Palettes.step(colors, black, 0, colors.length);
+    }
+
+    /**
      * Get the colours shown, kept by the shot until it is drawn.
      * 
      * @return The colours, 12 bits each, not a copy.

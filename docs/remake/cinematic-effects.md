@@ -267,9 +267,10 @@ An effect changes what the shot holds before it. What comes after it is drawn ov
 | `flight` | Picture `castle`, **wind**, picture `ride` | 5364 to 5406 and 5416 to 5454 |
 
 **Rays.** For each light, x = its x - column of the picture at the left of the screen, y = its y. The column is 0 before pass 438
-of the landscape, then (pass - 438 + 2) / 2, whole: a light moves by one pixel every two steps, with its picture. Among the lights
-with x + reach > 0 and x - reach < 320, the four nearest to x 160 are shown, the nearest first, each with its own filter
-(`lionheart:rays`, `-2`, `-3`, `-4`) and one layer above the one before. dirX = cos angle, dirY = -sin angle.
+of the landscape, then (pass - 438 + 2) / 2, whole: a light moves by one pixel every two steps, with its picture. Every light
+with x + reach > 0 and x - reach < 320 is shown, in the order of the data, each with its own filter (`lionheart:rays`, `-2` to
+`-8`) and one layer above the one before: a light starts and ends out of the screen, never inside it (owner, 2026-12-25). At most
+eight reach the screen at once. dirX = cos angle, dirY = -sin angle. Test: `IntroEffectsTest.testRaysStartAndEndOutside`.
 
 **Fall.** `age` = frames since frame 2533, / 50. The strength is the level of the screen x min(1, (62 - frames) / 15).
 
@@ -320,9 +321,9 @@ At each frame drawn, `CinematicPlayer.getShot`, then `CinematicDrawing.render`:
 
 ## The two versions
 
-Each effect is a post filter of the engine (`cinematic.effect.EffectFilter`, a `CustomFilter`), named `lionheart:rays` (and `lionheart:rays-2`, `-3`, `-4`, the same
-shader and CPU version with their own values, for four lights in a frame), `lionheart:fall`, `lionheart:candle`, `lionheart:haze`, `lionheart:dust`, `lionheart:wind`. `CommandBuffer.effect` runs it after a
-layer, on the frame drawn so far, at the logical size, before the scaling to the window. `Startup` registers the nine on the
+Each effect is a post filter of the engine (`cinematic.effect.EffectFilter`, a `CustomFilter`), named `lionheart:rays` (and `lionheart:rays-2` to `-8`, the same
+shader and CPU version with their own values, for eight lights in a frame), `lionheart:fall`, `lionheart:candle`, `lionheart:haze`, `lionheart:dust`, `lionheart:wind`. `CommandBuffer.effect` runs it after a
+layer, on the frame drawn so far, at the logical size, before the scaling to the window. `Startup` registers the thirteen on the
 renderer at every start, with or without the option.
 
 | | On the GPU | On the CPU |
@@ -389,6 +390,7 @@ as the pictures of the cinematic. Several frames drawn in the same step show the
 | `cinematic.IntroEffectsTest#testNoneWithoutTheOption` | No shot of the intro holds an effect without the option |
 | `#testSamePictures` | With it, the same pictures, texts, colours, frames and end |
 | `#testRays` | Place, values, order over the landscape, scroll, none at frame 1400 |
+| `#testRaysStartAndEndOutside` | No light starts or ends inside the screen while the landscape scrolls; eight at most |
 | `#testFall` | None before the gate moves, place, `age`, fade over 15 frames, none in the zoom |
 | `#testCandleHazeAndDust` | Places and values from the projection of the corridor, order, over every object |
 | `#testHallUnderTheNextScenes` | The hero over the effects, the fade, the end under `dressing` |
@@ -405,7 +407,7 @@ as the pictures of the cinematic. Several frames drawn in the same step show the
 | `scene.GameTest#testCinematicEffects` | From `options.json` to the renderer; none on the original display |
 | `save.OptionsFileTest#testCinematicEffects` | Off by default and in an old file, written and read again |
 
-Not tested: the first and last frame of the rays, the haze and the glow in a frame wider than 320, the shaders inside a part of
+Not tested: the haze and the glow in a frame wider than 320, the shaders inside a part of
 the frame (the comparison uses the whole one), the effects on an Android device.
 
 ## To be defined

@@ -27,7 +27,7 @@ import com.b3dgs.lionheart.debug.DebugView;
 import com.b3dgs.lionheart.view.PlayerView;
 
 /**
- * The debug view of a play scene in a development build (docs/remake/debug-view.md): the families switched on, kept
+ * The debug view of a play scene (docs/remake/debug-view.md): the families switched on, kept
  * from stage to stage, and the drawing of the stage loaded. It only reads the play.
  */
 final class PlayDebug
@@ -55,11 +55,11 @@ final class PlayDebug
      * Create the debug view of a scene.
      * 
      * @param services The services of the launcher.
-     * @return The debug view, {@code null} outside a development build.
+     * @return The debug view, {@code null} when it is not asked ({@link DeveloperMode#hasDebug}).
      */
     static PlayDebug create(PlayServices services)
     {
-        return services.development() ? new PlayDebug(services) : null;
+        return services.developer().hasDebug() ? new PlayDebug(services) : null;
     }
 
     /**

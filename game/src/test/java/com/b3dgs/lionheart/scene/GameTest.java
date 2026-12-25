@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -210,11 +211,11 @@ final class GameTest
      * Run the game on a headless platform for {@link #FRAMES} frames.
      * 
      * @param storage The storage of the player.
-     * @param development {@code true} for a development build.
+     * @param developer What is added for a developer.
      * @param warnings The warnings logged by the game.
      * @return The renderer, with the frames presented.
      */
-    private static RecordingBackend run(MemoryProvider storage, boolean development, List<String> warnings)
+    private static RecordingBackend run(MemoryProvider storage, DeveloperMode developer, List<String> warnings)
     {
         final long[] nanos =
         {
@@ -239,7 +240,7 @@ final class GameTest
                    new Launch(inbox -> List.of(),
                               inbox -> new SilentAudioBackend(),
                               storage,
-                              development,
+                              developer,
                               null,
                               () -> nanos[0],
                               LoopDriver.UNCAPPED,
@@ -265,7 +266,7 @@ final class GameTest
         final MemoryProvider storage = new MemoryProvider();
         final List<String> warnings = new ArrayList<>();
 
-        final RecordingBackend backend = run(storage, false, warnings);
+        final RecordingBackend backend = run(storage, DeveloperMode.OFF, warnings);
 
         assertTrue(backend.getFrameCount() >= FRAMES - 1, () -> "Frames " + backend.getFrameCount());
         assertFalse(backend.getLastFrame().isEmpty());
@@ -289,7 +290,7 @@ final class GameTest
         }
         final List<String> warnings = new ArrayList<>();
 
-        final RecordingBackend backend = run(storage, false, warnings);
+        final RecordingBackend backend = run(storage, DeveloperMode.OFF, warnings);
 
         assertTrue(backend.getFrameCount() >= FRAMES - 1, () -> "Frames " + backend.getFrameCount());
         assertTrue(warnings.containsAll(getMusicWarnings()), warnings.toString());
@@ -303,10 +304,25 @@ final class GameTest
     @Test
     void testStartDevelopment()
     {
-        final RecordingBackend backend = run(new MemoryProvider(), true, new ArrayList<>());
+        final RecordingBackend backend = run(new MemoryProvider(), DeveloperMode.DEVELOPMENT, new ArrayList<>());
 
         assertTrue(backend.getFrameCount() >= FRAMES - 1, () -> "Frames " + backend.getFrameCount());
         assertTrue(!backend.getLastFrame().isEmpty());
+    }
+
+    /**
+     * Test that the debug view alone changes nothing of the start: the launcher menu, as for a player.
+     */
+    @Test
+    void testStartDebug()
+    {
+        final RecordingBackend player = run(new MemoryProvider(), DeveloperMode.OFF, new ArrayList<>());
+        final RecordingBackend debug = run(new MemoryProvider(), DeveloperMode.DEBUG, new ArrayList<>());
+        final RecordingBackend development = run(new MemoryProvider(), DeveloperMode.DEVELOPMENT, new ArrayList<>());
+
+        assertEquals(player.getFrameCount(), debug.getFrameCount());
+        assertEquals(player.getLastFrame().size(), debug.getLastFrame().size());
+        assertNotEquals(player.getLastFrame().size(), development.getLastFrame().size());
     }
 
     /**
@@ -344,7 +360,7 @@ final class GameTest
                    new Launch(inbox -> List.of(keys),
                               inbox -> new SilentAudioBackend(),
                               storage,
-                              false,
+                              DeveloperMode.OFF,
                               null,
                               () -> nanos[0],
                               Scale.RATE,
@@ -405,7 +421,7 @@ final class GameTest
     @Test
     void testCinematicEffects() throws IOException
     {
-        assertEquals(4, effects(false));
+        assertEquals(5, effects(false));
         assertEquals(0, effects(true));
     }
 
@@ -441,7 +457,7 @@ final class GameTest
                    new Launch(inbox -> List.of(),
                               inbox -> new SilentAudioBackend(),
                               new MemoryProvider(),
-                              false,
+                              DeveloperMode.OFF,
                               null,
                               System::nanoTime,
                               Scale.RATE,

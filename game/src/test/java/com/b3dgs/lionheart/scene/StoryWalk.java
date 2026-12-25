@@ -166,7 +166,7 @@ final class StoryWalk implements AutoCloseable
         final Launch launch = new Launch(inbox -> List.of(),
                                          FakeAudioBackend::new,
                                          storage,
-                                         false,
+                                         DeveloperMode.OFF,
                                          null,
                                          () -> nanos,
                                          LoopDriver.UNCAPPED,

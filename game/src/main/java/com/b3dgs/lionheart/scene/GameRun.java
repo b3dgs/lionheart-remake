@@ -50,7 +50,7 @@ public final class GameRun implements AutoCloseable
     private final GameLoop loop;
     /** The scenes. */
     private final SceneManager scenes;
-    /** Releases what is kept between the scenes: the sounds of the menu, the statistics of a development build. */
+    /** Releases what is kept between the scenes: the sounds of the menu, the statistics of the debug view. */
     private final Runnable sounds;
     /** The audio backend of the launcher. */
     private final AudioBackend audio;

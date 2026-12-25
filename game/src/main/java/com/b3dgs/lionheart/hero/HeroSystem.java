@@ -136,7 +136,7 @@ final class HeroSystem implements GameSystem
         transformables = simulation.getTransformables().createReader(query);
         movables = simulation.getMovables().createReader(query);
         collidables = simulation.getCollidables();
-        ropes = new HeroRopes(moves, simulation.getCollision());
+        ropes = new HeroRopes(moves, simulation);
         jumps = new HeroJumps(moves);
         death = new HeroDeath(moves);
         run = new HeroRun(moves, ropes);
@@ -315,6 +315,11 @@ final class HeroSystem implements GameSystem
                 collidables.get(id).setTrigger(hero.hurt.dead > 0);
             }
             step(hero, transformables.get(i), movables.get(i));
+            if (noGround)
+            {
+                hero.climb = false;
+            }
+            ropes.prepare(id, hero, noGround || HeroContacts.isLoose(hero));
         }
     }
 

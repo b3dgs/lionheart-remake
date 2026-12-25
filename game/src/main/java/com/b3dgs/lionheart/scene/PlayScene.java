@@ -35,7 +35,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  * The scene of the play, the one the launchers start on: a stage alone (the test level of a development build) or a
  * story in a difficulty from its saved progress. Each stage is a {@link StagePlay}, stepped with the actions of the
  * devices of each player and the touch controls of the first one, drawn by {@link PlayDrawing}, with its sounds and,
- * in a development build, the debug view. Each player has his view, side by side. {@link CurrentStage} holds the stage
+ * if asked, the debug view. Each player has his view, side by side. {@link CurrentStage} holds the stage
  * and loads it, {@link PlayFlow} follows its steps.
  * 
  * <p>
@@ -74,7 +74,7 @@ public final class PlayScene implements Scene
     private final PlayServices services;
     /** The actions of each player in a step. */
     private final List<ActionFrame> inputs = new ArrayList<>();
-    /** The debug view, {@code null} outside a development build. */
+    /** The debug view, {@code null} when it is not asked. */
     private final PlayDebug debug;
     /** The time of the play since the scene was entered. */
     private final SpeedrunClock clock = SpeedrunClock.create();
@@ -205,7 +205,7 @@ public final class PlayScene implements Scene
     /**
      * Get the debug view.
      * 
-     * @return The debug view, {@code null} outside a development build.
+     * @return The debug view, {@code null} when it is not asked.
      */
     PlayDebug getDebug()
     {

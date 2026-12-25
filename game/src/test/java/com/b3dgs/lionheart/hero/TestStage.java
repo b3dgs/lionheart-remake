@@ -266,6 +266,17 @@ final class TestStage
     }
 
     /**
+     * Put the hero elsewhere, as the game does at a restart.
+     * 
+     * @param x The middle of the body, pixels.
+     * @param feet The feet, pixels, y upwards.
+     */
+    void put(double x, double feet)
+    {
+        HeroSystem.place(transformable, Scale.toMeters(x), Scale.toMeters(feet));
+    }
+
+    /**
      * Close the maps.
      */
     void close()

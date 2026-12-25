@@ -25,7 +25,7 @@ reader always knows which game a rule comes from.
 | [random-levels.md](random-levels.md) | The random levels: the 27 blocks cut from the swamp, the joiner, the mode and its seed, the proof that each level can be ended | E7 | `random`, `scene`, `menu` |
 | [speedrun.md](speedrun.md) | The speedrun: the clock counted in steps, the end of a run, the best times and their file | G5, S9 | `scene`, `panel`, `save`, `menu` |
 | [views.md](views.md) | The larger views (320 x 240 and the wide view up to 426 x 240): every effect on the drawing and on the play, its state, the tests that prove it, the fixes proposed and the questions for the owner | V1, V2, V3 | `view`, `actor`, `scene`, `panel` |
-| [debug-view.md](debug-view.md) | The debug view of a development build: its eight families, their keys, what each one draws and where | G8 | `debug`, `scene`, `input` |
+| [debug-view.md](debug-view.md) | The debug view (`--debug`, or a development build): its eight families, their keys, what each one draws and where | G8 | `debug`, `scene`, `input` |
 | [themes.md](themes.md) | What a theme file holds beyond the original: tints by group, filled sky, layer on y, ground by three numbers, period of the wave, sun, particles | T1 | `theme`, `view`, `editor.theme` |
 | [passage.md](passage.md) | The passage without interruption: the preload, the change in one step, the wall, the two stages that meet, the budget | T5 | `scene`, `stage`, `view`, `editor` |
 | [modes.md](modes.md) | The other modes (speedrun, battle, versus, co-op, network): what the old remake had, what the game has today, the questions for the owner with the default taken. One page of questions; the spec of each mode built is its own page | G5, S9 | none yet |

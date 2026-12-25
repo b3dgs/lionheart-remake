@@ -39,7 +39,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  * @param audio The audio of the launcher, silent when it has no sound line.
  * @param quit Called when the player confirms to quit.
  * @param touch The layout of the touch controls of the first player, {@code null} for none.
- * @param development {@code true} for a development build: the debug view is drawn, the test level is played.
+ * @param developer What is added for a developer: the debug view, the test level of a development build.
  * @param saves The saves of the user, the progress of a story written at each stage (requirement P2); {@code null}
  *            for none.
  * @param menus The scenes of the menu, where a game over, the end of the story and a quit go; {@code null} for none:
@@ -55,7 +55,7 @@ public record PlayServices(Resources resources,
                            AudioSetup audio,
                            Runnable quit,
                            TouchLayout touch,
-                           boolean development,
+                           DeveloperMode developer,
                            Saves saves,
                            MenuScenes menus,
                            PlayPointer pointer,
@@ -86,7 +86,17 @@ public record PlayServices(Resources resources,
                         MenuScenes menus,
                         PlayPointer pointer)
     {
-        this(resources, textures, strings, audio, quit, touch, development, saves, menus, pointer, null);
+        this(resources,
+             textures,
+             strings,
+             audio,
+             quit,
+             touch,
+             development ? DeveloperMode.DEVELOPMENT : DeveloperMode.OFF,
+             saves,
+             menus,
+             pointer,
+             null);
     }
 
     /**
@@ -187,8 +197,21 @@ public record PlayServices(Resources resources,
                                 audio,
                                 quit,
                                 launch.touch(),
-                                launch.development(),
-                                saves);
+                                launch.developer(),
+                                saves,
+                                null,
+                                null,
+                                null);
+    }
+
+    /**
+     * Tell if the game is a development build.
+     * 
+     * @return {@code true} for the test level in place of the story.
+     */
+    public boolean development()
+    {
+        return developer.isDevelopment();
     }
 
     /**
@@ -199,7 +222,17 @@ public record PlayServices(Resources resources,
      */
     public PlayServices withResources(Resources other)
     {
-        return new PlayServices(other, textures, strings, audio, quit, touch, development, saves, menus, pointer);
+        return new PlayServices(other,
+                                textures,
+                                strings,
+                                audio,
+                                quit,
+                                touch,
+                                developer,
+                                saves,
+                                menus,
+                                pointer,
+                                null);
     }
 
     /**
@@ -216,7 +249,7 @@ public record PlayServices(Resources resources,
                                 audio,
                                 quit,
                                 touch,
-                                development,
+                                developer,
                                 saves,
                                 menus,
                                 pointer,
@@ -237,7 +270,7 @@ public record PlayServices(Resources resources,
                                 audio,
                                 quit,
                                 other,
-                                development,
+                                developer,
                                 saves,
                                 menus,
                                 pointer,
@@ -258,7 +291,7 @@ public record PlayServices(Resources resources,
                                 audio,
                                 quit,
                                 touch,
-                                development,
+                                developer,
                                 saves,
                                 other,
                                 pointer,
@@ -279,7 +312,7 @@ public record PlayServices(Resources resources,
                                 audio,
                                 quit,
                                 touch,
-                                development,
+                                developer,
                                 saves,
                                 menus,
                                 other,
@@ -300,7 +333,7 @@ public record PlayServices(Resources resources,
                                 audio,
                                 quit,
                                 touch,
-                                development,
+                                developer,
                                 saves,
                                 menus,
                                 pointer,
@@ -380,7 +413,7 @@ public record PlayServices(Resources resources,
      */
     public Scene createPlay(CommandBuffer frame, ViewSize size, List<Player> players, boolean original)
     {
-        return createPlay(frame, size, players, original, development ? PlaySetup.TEST : PlaySetup.ORIGINAL_STORY);
+        return createPlay(frame, size, players, original, development() ? PlaySetup.TEST : PlaySetup.ORIGINAL_STORY);
     }
 
     /**

@@ -30,7 +30,7 @@ import com.b3dgs.lionheart.view.Copper;
 import com.b3dgs.lionheart.view.PlayerView;
 
 /**
- * The debug view of a development build over each view of a play (requirement G8, docs/remake/debug-view.md): the
+ * The debug view over each view of a play (requirement G8, docs/remake/debug-view.md): the
  * families of {@link DebugFamily} that are switched on, but the statistics ({@link DebugStatistics}). Developer text in
  * English, not localized. It reads the play between two steps and changes nothing of it. Call {@link #close()} when the
  * stage is left.

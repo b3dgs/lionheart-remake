@@ -143,8 +143,8 @@ final class EffectFilterTest
     }
 
     /**
-     * Test the effects: nine post filters of the game, four of them the rays, for four lights in a frame, each with the parameters of every effect then its own, each
-     * making its own CPU version.
+     * Test the effects: thirteen post filters of the game, eight of them the rays, for eight lights in a frame, each
+     * with the parameters of every effect then its own, each making its own CPU version.
      */
     @Test
     void testEffects()
@@ -153,6 +153,10 @@ final class EffectFilterTest
                              "lionheart:rays-2",
                              "lionheart:rays-3",
                              "lionheart:rays-4",
+                             "lionheart:rays-5",
+                             "lionheart:rays-6",
+                             "lionheart:rays-7",
+                             "lionheart:rays-8",
                              "lionheart:fall",
                              "lionheart:candle",
                              "lionheart:haze",

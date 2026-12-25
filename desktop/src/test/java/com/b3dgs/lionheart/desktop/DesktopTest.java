@@ -55,6 +55,7 @@ import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.WindowSize;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.scene.DeveloperMode;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -78,6 +79,18 @@ final class DesktopTest
     {
         // Silent
     });
+
+    /**
+     * Test what the arguments add for a developer: the debug view alone, or a development build, in any order.
+     */
+    @Test
+    void testGetDeveloperMode()
+    {
+        assertEquals(DeveloperMode.OFF, Desktop.getDeveloperMode());
+        assertEquals(DeveloperMode.OFF, Desktop.getDeveloperMode(Desktop.ORIGINAL));
+        assertEquals(DeveloperMode.DEBUG, Desktop.getDeveloperMode(Desktop.ORIGINAL, Desktop.DEBUG));
+        assertEquals(DeveloperMode.DEVELOPMENT, Desktop.getDeveloperMode(Desktop.DEBUG, Desktop.DEVELOPMENT));
+    }
 
     /**
      * Test the constructor.

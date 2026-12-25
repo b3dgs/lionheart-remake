@@ -518,6 +518,7 @@ drawing.
   option "Original game": Original game, View and Dynamic effects are disabled and show On, Original and Off; the display panel
   opens with its cursor on Filter. The members `originalGame`, `view` and `cinematicEffects` are kept in the file, and have no
   effect there.
+- **Debug view alone (`--debug`).** The launcher menu and the story are those of a player.
 - **Development build.** The gallery comes first, then the launcher menu. The story plays the test level from "Start game" of the
   main menu, whatever the story set. A stage mode plays the stage chosen.
 - **Story set without stages, without difficulties, or an empty list of sets.** Refused when the file is read: each list has one

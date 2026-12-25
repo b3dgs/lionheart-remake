@@ -55,7 +55,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  * stage takes is not caught up ({@link LoadSteps}). The key F12 takes a screenshot of the frame drawn
  * ({@code debug.Screenshots}); the system cursor shows over the menus only ({@link FrameRender}). The dynamic effects
  * of the cinematics are registered on the renderer, and shown if the options ask for them, never on the original
- * display ({@link CinematicEffects}). A development build counts its frames ({@link DebugStatistics}).
+ * display ({@link CinematicEffects}). With the debug view the frames are counted ({@link DebugStatistics}).
  */
 final class Startup
 {
@@ -98,7 +98,7 @@ final class Startup
         bind(players, saves, launch.devices().apply(loop.getInbox()));
         platform.addLifecycleListener(saves);
         final Resources resources = Game.createPlayerResources(launch.dataFolder());
-        if (launch.development())
+        if (launch.developer().hasDebug())
         {
             render.setStatistics(DebugStatistics.create(resources, renderer.getTextureStore()));
         }
@@ -136,7 +136,7 @@ final class Startup
                            effects);
         open(scenes,
              menus,
-             launch.development(),
+             launch.developer().isDevelopment(),
              () -> new GalleryScene(frame,
                                     size,
                                     players.get(0).getState(),

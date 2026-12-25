@@ -26,6 +26,8 @@ import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionheart.core.OriginalRandom;
 
@@ -330,6 +332,73 @@ final class ExtroScenesTest
             player.step(false);
         }
         assertTrue(player.isFinished());
+    }
+
+    /**
+     * Get the brightest component of the colours of a shot, those that change by line included.
+     * 
+     * @param shot The shot.
+     * @return The component, from 0 for a black screen to 15.
+     */
+    private static int brightest(Shot shot)
+    {
+        int brightest = 0;
+        for (int line = 0; line < shot.getLines(); line++)
+        {
+            for (int i = 0; i < Palettes.COLORS; i++)
+            {
+                final int color = shot.getColor(line, i);
+                brightest = Math.max(brightest, Math.max(color >> 8, Math.max(color >> 4 & 0xF, color & 0xF)));
+            }
+        }
+        return brightest;
+    }
+
+    /**
+     * Test the fade of a skip in every scene of both endings: each step darkens the screen, the colours of the lines of
+     * the sky and of the plain with it, to black before the end.
+     * 
+     * @param amulet {@code true} for the ending with the amulet.
+     */
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void testSkipFadesEveryScene(boolean amulet)
+    {
+        for (final Timeline.Entry entry : Extro.player(amulet).getTimeline().getEntries())
+        {
+            final CinematicPlayer player = Extro.player(amulet);
+            Extro.until(player, entry.scene().first() + 150);
+            assertEquals(entry.scene().name(), player.getScene().name());
+            player.step(true);
+            int last = brightest(player.getShot());
+            assertTrue(last > 7, entry.scene().name());
+            for (int i = 0; i < 3 * 15; i++)
+            {
+                player.step(false);
+                final int now = brightest(player.getShot());
+                assertTrue(now <= last && now >= last - 1, entry.scene().name());
+                last = now;
+            }
+            assertFalse(player.isFinished());
+            assertEquals(0, last, entry.scene().name());
+            player.step(false);
+            assertTrue(player.isFinished());
+        }
+    }
+
+    /**
+     * Test the fades between the parts, without a press: the screen is black at the end of the fortress, of the plain
+     * and of the story.
+     */
+    @Test
+    void testPartsEndBlack()
+    {
+        final CinematicPlayer player = Extro.player(false);
+        for (final int frame : new int[] {1040, 1760, 4311})
+        {
+            Extro.until(player, frame);
+            assertEquals(0, brightest(player.getShot()), () -> "Frame " + frame);
+        }
     }
 
     /**

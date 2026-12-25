@@ -88,7 +88,7 @@ final class GameRunTest
                                                       return backend;
                                                   },
                                                   new MemoryProvider(),
-                                                  false,
+                                                  DeveloperMode.OFF,
                                                   null,
                                                   () -> nanos,
                                                   LoopDriver.UNCAPPED,

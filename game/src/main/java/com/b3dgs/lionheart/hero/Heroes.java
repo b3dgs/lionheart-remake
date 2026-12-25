@@ -124,6 +124,7 @@ public final class Heroes
         collidable.setSize(WIDTH, HEIGHT);
         collidable.setLayer(CollisionLayers.HERO);
         collidable.setMask(MASK);
+        control.getRopes().create(id);
         final Hero hero = storage.add(id);
         hero.player = player;
         hero.assist.enabled = assistedJump;

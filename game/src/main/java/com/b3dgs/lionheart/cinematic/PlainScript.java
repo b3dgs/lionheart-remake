@@ -106,6 +106,15 @@ final class PlainScript implements Script
         return pass;
     }
 
+    /**
+     * Fade the colours of the lines with the screen.
+     */
+    @Override
+    public void fadeOut()
+    {
+        colors.fadeOut();
+    }
+
     @Override
     public void draw(Shot shot)
     {

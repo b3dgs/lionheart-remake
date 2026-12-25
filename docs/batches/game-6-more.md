@@ -1,4 +1,4 @@
-# G26 to G36: after the story
+# G26 to G35: after the story
 
 What is still to do, one session per batch; the owner chooses the order ([README.md](README.md)). The names of the engine below are those of
 the lionengine skill: read it before any call.
@@ -10,7 +10,6 @@ the lionengine skill: read it before any call.
 | G33 | Routes of the hard levels | Opus, high | | |
 | G34 | Gamepad on the desktop, safe area of the touch controls | Opus, high | | |
 | G35 | Sound of the remake, sword level in the panel | Opus, high | | |
-| G36 | Hang of the engine | Opus, high | What the engine lacks ([game.md](../game.md), "Hang of the engine") | |
 
 ## G26: beginner levels
 
@@ -80,10 +79,3 @@ The option "Original game" keeps the sound and the panel of the original: one ce
 - Sword level (S1): a row of the launcher menu sets `swordLevel` (off by default, strings in six languages); on, the panel shows the picture
   of the sword pickup (type 54), small, beside the crystal counter, in the colours of the trail of the current level (hud-text.md, "The
   sword"), in every view but "Original game". The place fits the panel in the three views and with two players.
-
-## G36: hang of the engine
-
-The hero on the `HangSystem` of the engine, once the engine has what the row "Hang of the engine" of [game.md](../game.md) names (a line
-that follows a slope, letting go past the end of a line, the cancel of a climb). The hang code of the hero is in one class,
-`hero.HeroRopes`, which goes; `hero.HeroHangTest` holds its numbers and the recorded playtests pass unchanged. To settle: the engine
-catches before the collision, so a hero pressed on the ground by the slope tolerance would catch a line he never reaches.

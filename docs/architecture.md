@@ -43,7 +43,7 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `debug`, `gallery` | Debug view (a class by family, switched by `DebugSwitches`: docs/remake/debug-view.md) and the statistics of the frames, plus the F12 screenshots in every build; gallery of the converted material. Development builds only, but the screenshots | all, read only |
 
 `convert` has `convert` (command line; `Converters` lists every converter), `convert.level`, `convert.picture`, `convert.theme`, `convert.sound`, `convert.text`, `convert.menu`, `convert.cinematic`, `convert.cave`, `convert.underworld`, `convert.desert`. It may call `game`.
-A development build ([0009](decisions/0009-development-build.md)): desktop `--development`, Android a debuggable APK with the extra `development`; it starts on the gallery.
+A development build ([0009](decisions/0009-development-build.md)): desktop `--development`, Android a debuggable APK with the extra `development`; it starts on the gallery. The debug view alone, in the game of the player: desktop `--debug`, Android the extra `debug`.
 
 ## One step
 
@@ -52,7 +52,7 @@ A development build ([0009](decisions/0009-development-build.md)): desktop `--de
 1. the inputs of each player advance (from the devices, or from recorded `ActionFrame`s in tests and playtests);
 2. each camera captures its position;
 3. the world runs its systems by slot: transform capture (engine, first), hero `Slots.HERO` 500, actors `ACTORS` 1500, movement
-   (engine) 3000, collision (engine) 4000, hero contacts `HERO_CONTACTS` 4100, fight `FIGHT` 4500, pickups `PICKUPS` 4600, spawn `SPAWN` 6000, stage rules `STAGE` 7000;
+   (engine) 3000, collision (engine) 4000, hero on the ropes (`HangSystem` of the engine) `HERO_HANG` 4050, hero contacts `HERO_CONTACTS` 4100, fight `FIGHT` 4500, pickups `PICKUPS` 4600, spawn `SPAWN` 6000, stage rules `STAGE` 7000;
    then the world applies the creations and removals;
 4. `Events.dispatch` gives the events of the step (sound, hit, pickup, end of stage) to the listeners in posting order;
 5. each camera moves (follow, bounds, shake).

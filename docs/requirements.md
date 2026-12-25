@@ -16,7 +16,7 @@ The specs give the numbers. Nothing has to be bit-perfect.
 | G5 | Ready for several players, then for the network, from the first hero: no global hero, inputs by player, one camera per view, seeded random, no logic in the drawing | R8, wishes |
 | G6 | Windows, Linux and Android. Android is built by each long build and playable at each step, with touch controls made for it | R9, wishes |
 | G7 | Easy to change: texts, pictures, sounds, levels, themes and worlds are files in folders, replaced or added without building: a data folder beside the application, read before the packaged resources | Wishes. Owner, 2026-12-25 |
-| G8 | Debug view in development builds: layers, collision of the tiles, boxes, start, checkpoints, exits, hit points, state of the hero, and what `lionengine-debug` already shows | Wishes |
+| G8 | Debug view, in the game with `--debug` and in development builds: layers, collision of the tiles, boxes, start, checkpoints, exits, hit points, state of the hero, and what `lionengine-debug` already shows | Wishes |
 
 ## 2 Accepted when
 
