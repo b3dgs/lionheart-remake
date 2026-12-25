@@ -20,7 +20,7 @@ import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionheart.input.Actions;
 
 /**
- * The families of the debug view of a development build (requirement G8, docs/remake/debug-view.md), each with the
+ * The families of the debug view (requirement G8, docs/remake/debug-view.md), each with the
  * action that switches it. The state of the heroes and the hit points are shown at the start of a play, as before the
  * other ones existed.
  */

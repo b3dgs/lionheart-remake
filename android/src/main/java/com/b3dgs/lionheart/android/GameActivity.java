@@ -35,6 +35,7 @@ import com.b3dgs.lionengine.resources.android.ApplicationStorage;
 import com.b3dgs.lionheart.core.DataFolder;
 import com.b3dgs.lionheart.input.TouchLayout;
 import com.b3dgs.lionheart.save.Options;
+import com.b3dgs.lionheart.scene.DeveloperMode;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.scene.GameRun;
 import com.b3dgs.lionheart.scene.Launch;
@@ -47,12 +48,15 @@ import com.b3dgs.lionheart.view.ViewSize;
  * files of the game. The scenes are left and the sound is closed when the activity is destroyed.
  * A debuggable build started with the boolean extra
  * {@value #DEVELOPMENT} set is a development build, on the gallery (docs/decisions/0009-development-build.md):
- * {@code adb shell am start -n com.b3dgs.lionheart/.android.GameActivity --ez development true}.
+ * {@code adb shell am start -n com.b3dgs.lionheart/.android.GameActivity --ez development true}. The extra
+ * {@value #DEBUG} adds the debug view to the game instead, which starts as for a player.
  */
 public final class GameActivity extends Activity
 {
     /** Boolean extra of the intent of a development build, read by a debuggable build only. */
     public static final String DEVELOPMENT = "development";
+    /** Boolean extra of the intent of the debug view, read by a debuggable build only. */
+    public static final String DEBUG = "debug";
 
     /** The game, {@code null} until started. */
     private GameRun game;
@@ -85,7 +89,7 @@ public final class GameActivity extends Activity
         final Launch launch = new Launch(inbox -> Devices.create(platform, inbox),
                                          inbox -> AndroidAudioBackend.openOrSilent(this, inbox, log),
                                          storage,
-                                         isDevelopment(),
+                                         getDeveloperMode(),
                                          TouchLayout.DEFAULT,
                                          System::nanoTime,
                                          LoopDriver.UNCAPPED,
@@ -124,13 +128,18 @@ public final class GameActivity extends Activity
     }
 
     /**
-     * Tell if the activity runs a development build: a debuggable build asked with the extra {@value #DEVELOPMENT}.
+     * Get what the intent adds for a developer: in a debuggable build, a development build with the extra
+     * {@value #DEVELOPMENT}, else the debug view with the extra {@value #DEBUG}.
      * 
-     * @return {@code true} for a development build.
+     * @return The mode.
      */
-    private boolean isDevelopment()
+    private DeveloperMode getDeveloperMode()
     {
         final boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
-        return debuggable && getIntent().getBooleanExtra(DEVELOPMENT, false);
+        if (debuggable && getIntent().getBooleanExtra(DEVELOPMENT, false))
+        {
+            return DeveloperMode.DEVELOPMENT;
+        }
+        return debuggable && getIntent().getBooleanExtra(DEBUG, false) ? DeveloperMode.DEBUG : DeveloperMode.OFF;
     }
 }

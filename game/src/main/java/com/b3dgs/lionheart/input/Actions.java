@@ -44,7 +44,7 @@ import com.b3dgs.lionengine.input.PointerButton;
  * {@link #HELP} and {@link #CONTROL} also switch it on and off during a pause, and {@link #SKY} works without it, as in
  * the original. {@link #SCREENSHOT} (F12, which the
  * original does not have) works in every scene. The actions of the debug view (requirement G8,
- * docs/remake/debug-view.md) are read by a development build only, on keys that nothing else uses.
+ * docs/remake/debug-view.md) are read with the debug view only, on keys that nothing else uses.
  */
 public final class Actions
 {
@@ -101,22 +101,22 @@ public final class Actions
     public static final Action SCREENSHOT = new Action(STEP.id() + 1, "screenshot", ActionKind.DIGITAL);
     /** Switches the alternating sky of the stage (I), with or without the cheat mode. */
     public static final Action SKY = new Action(SCREENSHOT.id() + 1, "sky", ActionKind.DIGITAL);
-    /** Development build: switches the state of the heroes (H). */
+    /** Debug view: switches the state of the heroes (H). */
     public static final Action DEBUG_STATE = new Action(SKY.id() + 1, "debug-state", ActionKind.DIGITAL);
-    /** Development build: switches the hit points of the actors (E). */
+    /** Debug view: switches the hit points of the actors (E). */
     public static final Action DEBUG_HIT_POINTS = new Action(DEBUG_STATE.id() + 1,
                                                              "debug-hit-points", ActionKind.DIGITAL);
-    /** Development build: switches the layers of the picture (L). */
+    /** Debug view: switches the layers of the picture (L). */
     public static final Action DEBUG_LAYERS = new Action(DEBUG_HIT_POINTS.id() + 1, "debug-layers", ActionKind.DIGITAL);
-    /** Development build: switches the collision of the tiles (T). */
+    /** Debug view: switches the collision of the tiles (T). */
     public static final Action DEBUG_TILES = new Action(DEBUG_LAYERS.id() + 1, "debug-tiles", ActionKind.DIGITAL);
-    /** Development build: switches the boxes of the heroes and of the actors (B). */
+    /** Debug view: switches the boxes of the heroes and of the actors (B). */
     public static final Action DEBUG_BOXES = new Action(DEBUG_TILES.id() + 1, "debug-boxes", ActionKind.DIGITAL);
-    /** Development build: switches the start, the checkpoints and the exits (K). */
+    /** Debug view: switches the start, the checkpoints and the exits (K). */
     public static final Action DEBUG_MARKERS = new Action(DEBUG_BOXES.id() + 1, "debug-markers", ActionKind.DIGITAL);
-    /** Development build: switches the window the actors are created around (W). */
+    /** Debug view: switches the window the actors are created around (W). */
     public static final Action DEBUG_WINDOW = new Action(DEBUG_MARKERS.id() + 1, "debug-window", ActionKind.DIGITAL);
-    /** Development build: switches the statistics of the frames (F). */
+    /** Debug view: switches the statistics of the frames (F). */
     public static final Action DEBUG_STATISTICS = new Action(DEBUG_WINDOW.id() + 1,
                                                              "debug-statistics", ActionKind.DIGITAL);
     /** Every action, by id. */

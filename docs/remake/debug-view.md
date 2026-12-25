@@ -1,11 +1,12 @@
 # Debug view
 
-What a development build draws over the play to show its state: eight families, each with its switch. A normal build has none of it.
+What a start with the debug view (`--debug`, or a development build) draws over the play to show its state: eight families, each with its
+switch. A normal start has none of it.
 
 ## Scope
 
 Covered: requirement G8 ([requirements.md](../requirements.md)): the families, their switches, what each one draws and where.
-Elsewhere: how a development build starts ([decision 0009](../decisions/0009-development-build.md)), the three views and the window
+Elsewhere: how the debug view is asked and how a development build starts ([decision 0009](../decisions/0009-development-build.md)), the three views and the window
 of the play ([views.md](views.md)), the boxes, marks and markers themselves (the specs of the original and [levels.md](../levels.md)).
 
 Units: pixels of the view, y downwards; steps of the play of 1/50 second.
@@ -88,7 +89,7 @@ picture (`DebugCamera`), in 280 x 208, 320 x 240 and up to 426 x 240, with one o
 ## Input
 
 The keys are those of the table, read from the first player at the press, during a pause too. They are actions of `input.Actions` with a
-default binding, and act in a development build only. Without a keyboard, on Android:
+default binding, and act with the debug view only. Without a keyboard, on Android:
 
 ```sh
 adb shell input keyevent KEYCODE_T   # H, E, L, T, B, K, W or F

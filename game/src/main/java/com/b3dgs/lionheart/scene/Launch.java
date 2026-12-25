@@ -37,8 +37,8 @@ import com.b3dgs.lionheart.input.TouchLayout;
  * @param audio Creates the audio backend of the launcher over the inbox of the loop, a
  *            {@link com.b3dgs.lionengine.audio.SilentAudioBackend} without a sound line.
  * @param storage The writable storage of the options and the saves of the player.
- * @param development {@code true} for a development build: the game starts on the gallery, the play shows the debug
- *            view.
+ * @param developer What is added for a developer: nothing, the debug view, or a development build, which starts on the
+ *            gallery.
  * @param touch The layout of the touch controls of the first player, {@code null} without a touch screen.
  * @param clock The clock of the loop.
  * @param maxFrameRate The highest number of frames per second the platform presents, {@code LoopDriver.UNCAPPED} to
@@ -59,7 +59,7 @@ import com.b3dgs.lionheart.input.TouchLayout;
 public record Launch(Function<Inbox, List<InputDevice>> devices,
                      Function<Inbox, AudioBackend> audio,
                      ResourceProvider storage,
-                     boolean development,
+                     DeveloperMode developer,
                      TouchLayout touch,
                      Clock clock,
                      int maxFrameRate,
@@ -75,7 +75,7 @@ public record Launch(Function<Inbox, List<InputDevice>> devices,
      * @param devices The input devices.
      * @param audio The audio backend.
      * @param storage The writable storage.
-     * @param development {@code true} for a development build.
+     * @param developer What is added for a developer.
      * @param touch The layout of the touch controls, {@code null} for none.
      * @param clock The clock of the loop.
      * @param maxFrameRate The highest number of frames per second.
@@ -87,7 +87,7 @@ public record Launch(Function<Inbox, List<InputDevice>> devices,
     public Launch(Function<Inbox, List<InputDevice>> devices,
                   Function<Inbox, AudioBackend> audio,
                   ResourceProvider storage,
-                  boolean development,
+                  DeveloperMode developer,
                   TouchLayout touch,
                   Clock clock,
                   int maxFrameRate,
@@ -99,7 +99,7 @@ public record Launch(Function<Inbox, List<InputDevice>> devices,
         this(devices,
              audio,
              storage,
-             development,
+             developer,
              touch,
              clock,
              maxFrameRate,
@@ -121,7 +121,7 @@ public record Launch(Function<Inbox, List<InputDevice>> devices,
         return new Launch(devices,
                           audio,
                           storage,
-                          development,
+                          developer,
                           touch,
                           clock,
                           maxFrameRate,

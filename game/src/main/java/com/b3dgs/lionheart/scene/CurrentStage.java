@@ -46,7 +46,7 @@ final class CurrentStage
     private final boolean original;
     /** The views of the players. */
     private final List<PlayerView> views;
-    /** The debug view, {@code null} outside a development build. */
+    /** The debug view, {@code null} when it is not asked. */
     private final PlayDebug debug;
     /** The time of the play. */
     private final SpeedrunClock clock;

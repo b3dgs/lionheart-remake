@@ -21,6 +21,7 @@ import java.awt.GraphicsEnvironment;
 import java.net.URL;
 import java.security.CodeSource;
 import java.util.Arrays;
+import java.util.List;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LoopDriver;
@@ -35,6 +36,7 @@ import com.b3dgs.lionheart.core.DataFolder;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.scene.DeveloperMode;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.scene.GameRun;
 import com.b3dgs.lionheart.scene.Launch;
@@ -44,11 +46,14 @@ import com.b3dgs.lionheart.view.ViewSize;
  * Borderless desktop launcher. Close with the system window shortcut: the scenes are left, then the sound line is
  * closed. The options and the saves go to the per-user data folder of the game, the screenshots of F12 to the pictures
  * folder of the user ({@link DesktopLaunch}); the folder {@code data} beside the application replaces and adds files
- * of the game; the argument {@value #DEVELOPMENT} starts a development build, on the
- * gallery (docs/decisions/0009-development-build.md).
+ * of the game; the argument {@value #DEBUG} adds the debug view to the game, the argument {@value #DEVELOPMENT} starts
+ * a development build, on the gallery (docs/decisions/0009-development-build.md).
  */
 public final class Desktop
 {
+    /** Argument of the debug view in the plays of the game, which starts as for a player. */
+    public static final String DEBUG = "--debug";
+
     /** Argument of a development build. */
     public static final String DEVELOPMENT = "--development";
 
@@ -66,7 +71,8 @@ public final class Desktop
     /**
      * Main function.
      * 
-     * @param args The arguments: none, or {@value #DEVELOPMENT} and {@value #ORIGINAL}, in any order.
+     * @param args The arguments: none, or {@value #DEBUG}, {@value #DEVELOPMENT} and {@value #ORIGINAL}, in
+     *            any order.
      */
     public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
@@ -90,7 +96,7 @@ public final class Desktop
                                                      log.getSink());
         final Launch launch = DesktopLaunch.create(platform,
                                                    storage,
-                                                   Arrays.asList(args).contains(DEVELOPMENT),
+                                                   getDeveloperMode(args),
                                                    original,
                                                    getRefreshRate(original, mode),
                                                    log)
@@ -99,6 +105,22 @@ public final class Desktop
         {
             game.start();
         }
+    }
+
+    /**
+     * Get what the arguments add for a developer.
+     * 
+     * @param args The arguments.
+     * @return The mode: a development build with {@value #DEVELOPMENT}, else the debug view with {@value #DEBUG}.
+     */
+    static DeveloperMode getDeveloperMode(String... args)
+    {
+        final List<String> arguments = Arrays.asList(args);
+        if (arguments.contains(DEVELOPMENT))
+        {
+            return DeveloperMode.DEVELOPMENT;
+        }
+        return arguments.contains(DEBUG) ? DeveloperMode.DEBUG : DeveloperMode.OFF;
     }
 
     /**

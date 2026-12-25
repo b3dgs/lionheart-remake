@@ -43,7 +43,7 @@ import com.b3dgs.lionheart.menu.MenuScene;
  * The drawing of a frame of the window: the scene drawn in the cleared frame and presented, then the screenshot asked
  * by the key F12 of the first player ({@link Screenshots}, owner 2026-12-21) and the system cursor shown over the
  * menus, which take the clicks of the mouse, and the gallery, hidden over the play, the cinematics and the loading
- * pictures (owner, 2026-12-21). In a development build, the statistics of the frames are drawn over every scene
+ * pictures (owner, 2026-12-21). With the debug view, the statistics of the frames are drawn over every scene
  * ({@link DebugStatistics}).
  */
 final class FrameRender implements RenderCallback, AutoCloseable
@@ -62,7 +62,7 @@ final class FrameRender implements RenderCallback, AutoCloseable
     private final SystemCursor cursor;
     /** The input of the first player. */
     private final InputState input;
-    /** The statistics of the frames, {@code null} outside a development build. */
+    /** The statistics of the frames, {@code null} without the debug view. */
     private DebugStatistics statistics;
     /** {@code true} when the key was pressed in a step since the last frame drawn. */
     private boolean tapped;
@@ -119,7 +119,7 @@ final class FrameRender implements RenderCallback, AutoCloseable
     }
 
     /**
-     * Count the frames and the steps from now on, drawn when their action switches them on: a development build.
+     * Count the frames and the steps from now on, drawn when their action switches them on: the debug view.
      * 
      * @param counted The statistics, closed with this.
      */

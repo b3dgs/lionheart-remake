@@ -29,7 +29,7 @@ import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
- * The statistics of the frames of a development build, the overlay of the engine ({@link DebugOverlay}): the frames and
+ * The statistics of the frames with the debug view, the overlay of the engine ({@link DebugOverlay}): the frames and
  * the steps by second, the time of a frame, the commands and the draw calls, the memory, and the times of the last
  * frames as bars. At the bottom left of the frame, over every scene, once for all the views.
  */

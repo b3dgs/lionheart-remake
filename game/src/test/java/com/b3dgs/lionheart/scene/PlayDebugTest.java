@@ -78,6 +78,8 @@ final class PlayDebugTest
     private static final int STATE = 0xFFFFFF60;
     /** Tolerance of a place, pixels. */
     private static final double PRECISION = 1.0;
+    /** Most presses before the first stage of the story is drawn, after its loading picture. */
+    private static final int START = 1000;
 
     /**
      * Create the scene of a stage alone, entered.
@@ -263,6 +265,43 @@ final class PlayDebugTest
         assertNull(release.getDebug());
         assertTrue(draw(release, frame, 1.0).isEmpty());
         release.exit();
+    }
+
+    /**
+     * Test the debug view alone: it is drawn over the play, and the game is not a development build.
+     */
+    @Test
+    void testDebugAlone()
+    {
+        final Resources resources = Game.createResources();
+        final PlayServices services = new PlayServices(resources,
+                                                       new RecordingBackend(),
+                                                       Strings.load(resources, Strings.REFERENCE),
+                                                       AudioSetup.createSilent(resources),
+                                                       null,
+                                                       null,
+                                                       DeveloperMode.DEBUG,
+                                                       null,
+                                                       null,
+                                                       null,
+                                                       null);
+        final CommandBuffer frame = frame(SIZE);
+        final List<Player> players = Actions.createPlayers(1);
+        final InputState state = players.get(0).getState();
+        final PlayScene scene = (PlayScene) services.createPlay(frame, SIZE, players, false);
+        scene.enter();
+        for (int i = 0; i < START && draw(scene, frame, 1.0).isEmpty(); i++)
+        {
+            state.press(Key.SPACE);
+            step(scene, 1);
+            state.release(Key.SPACE);
+            step(scene, 1);
+        }
+
+        assertFalse(services.development());
+        assertNotNull(scene.getDebug());
+        assertFalse(draw(scene, frame, 1.0).isEmpty());
+        scene.exit();
     }
 
     /**
