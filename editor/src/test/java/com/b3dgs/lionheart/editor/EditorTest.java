@@ -28,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -36,6 +37,7 @@ import com.b3dgs.lionengine.editor.EditorLauncher;
 import com.b3dgs.lionengine.editor.LevelData;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.core.Marks;
+import com.b3dgs.lionheart.editor.theme.ThemeChoices;
 import com.b3dgs.lionheart.scene.Game;
 
 /**
@@ -310,6 +312,17 @@ final class EditorTest
         assertEquals(Marks.DESTRUCTIBLE, 1 << levels.getMarkNames().indexOf("destructible"));
         assertEquals(List.of(new ResourceKey("worlds/world-1/levels/1-1/level.json"), DuskStage.LEVEL),
                      levels.getStartLevels());
+    }
+
+    /**
+     * Test that the window is given the component of the inspector registered for the source of the choices of a theme.
+     */
+    @Test
+    void testInspectors()
+    {
+        final String name = EditorLauncher.createRegistry(new Editor()).getInspector(ThemeChoices.getSourceSchema());
+
+        assertEquals(Set.of(name), Editor.getInspectors().keySet());
     }
 
     /**

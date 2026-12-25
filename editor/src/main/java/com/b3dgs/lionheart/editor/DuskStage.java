@@ -52,13 +52,14 @@ import com.b3dgs.lionengine.tilemap.TileCollision;
 /**
  * The short stage made with the brush of the editor (batch G14): its shape drawn as classes of tiles (the floor, the
  * slopes up and down, a hole, the ground under the floor), the tiles found by the {@link LevelBrush} learnt from the
- * maps of the swamp, the sky left as the most frequent tile of the swamp; its theme made by {@link DuskTheme} from the
- * one of 1-1. The same data give the same bytes ({@link #SEED}). The cells left without a solution keep the tile of
- * their class with the fewest pairs never seen: the collision is the one drawn, only the picture may show a seam.
+ * maps of the swamp, the sky left as the most frequent tile of the swamp; its theme is made by the generator of the
+ * themes ({@link com.b3dgs.lionheart.editor.theme.ThemeTool}). The same data give the same bytes ({@link #SEED}). The
+ * cells left without a solution keep the tile of their class with the fewest pairs never seen: the collision is the one
+ * drawn, only the picture may show a seam.
  * 
  * <p>
  * Run {@code java -cp editor/target/lionheart-remake-editor.jar com.b3dgs.lionheart.editor.DuskStage
- * game/src/main/resources} from the root to write the level and the theme again.
+ * game/src/main/resources} from the root to write the level again.
  * </p>
  */
 // CHECKSTYLE OFF: ClassDataAbstractionCoupling
@@ -71,10 +72,8 @@ public final class DuskStage
     public static final ResourceKey STAGE = new ResourceKey("worlds/custom/levels/dusk/stage.json");
     /** The theme file of the stage. */
     public static final ResourceKey THEME = new ResourceKey("worlds/custom/theme/dusk.json");
-    /** The base theme. */
+    /** The theme its own is made from, the one of 1-1. */
     public static final ResourceKey BASE_THEME = new ResourceKey("worlds/world-1/theme/1-1.json");
-    /** The prefix of the pictures of the theme. */
-    public static final String PICTURES = "dusk-";
     /** The tileset, the one of the swamp. */
     public static final ResourceKey TILESET = BrushMeasure.SWAMP;
     /** The maps learnt, the swamp. */
@@ -122,7 +121,7 @@ public final class DuskStage
     private static final double LOW_HALF = 0.5;
 
     /**
-     * Write the level and the theme of the stage into the data folder.
+     * Write the level of the stage into the data folder.
      * 
      * @param args The data folder of the game.
      */
@@ -135,11 +134,9 @@ public final class DuskStage
         final File data = new File(args[0]);
         final Resources resources = new Resources(new FileProvider(data));
         final byte[] level = makeLevel(resources).bytes();
-        final byte[] theme = DuskTheme.generate(resources, BASE_THEME, PICTURES);
         try
         {
             write(new File(data, LEVEL.path()), level);
-            write(new File(data, THEME.path()), theme);
         }
         catch (final IOException exception)
         {

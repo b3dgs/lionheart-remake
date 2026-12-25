@@ -1,0 +1,46 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "dusk.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.6",
+        "lionheart-remake-editor (theme.ThemeTool, the theme generator of the engine)"
+      ],
+      "comment": "Choices the theme dusk is made from: the same ones give the same bytes"
+    },
+    "day.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.6",
+        "lionheart-remake-editor (theme.ThemeTool, the theme generator of the engine)"
+      ],
+      "comment": "Choices the theme day is made from: the same ones give the same bytes"
+    },
+    "dawn.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.6",
+        "lionheart-remake-editor (theme.ThemeTool, the theme generator of the engine)"
+      ],
+      "comment": "Choices the theme dawn is made from: the same ones give the same bytes"
+    },
+    "cold.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.6",
+        "lionheart-remake-editor (theme.ThemeTool, the theme generator of the engine)"
+      ],
+      "comment": "Choices the theme cold is made from: the same ones give the same bytes"
+    }
+  }
+}

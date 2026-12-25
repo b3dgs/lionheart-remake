@@ -1,0 +1,11 @@
+{
+  "format": "lionheart.theme-choices",
+  "version": 1,
+  "hour": "day",
+  "warmth": 0.0,
+  "contrast": 0.55,
+  "limits": true,
+  "source": {
+    "theme": "worlds/world-1/theme/1-1.json"
+  }
+}

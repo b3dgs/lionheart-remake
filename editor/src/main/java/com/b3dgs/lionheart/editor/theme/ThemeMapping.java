@@ -1,0 +1,327 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.editor.theme;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import com.b3dgs.lionengine.JsonArray;
+import com.b3dgs.lionengine.JsonObject;
+import com.b3dgs.lionengine.JsonValue;
+import com.b3dgs.lionengine.JsonWriter;
+
+/**
+ * Writes a base theme again with the generated colours: the lists, the registers, the pictures and the sky; every
+ * other value is copied.
+ * 
+ * @param tones The colours.
+ * @param maxLine The last line of the list written, 0 out of a list.
+ * @param sky The lines of the sky of the base.
+ * @param basePrefix The prefix of the pictures of the base.
+ * @param prefix The prefix of the pictures of the new theme.
+ */
+record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String basePrefix, String prefix)
+{
+    /**
+     * Factor of the offsets of the light source, the entries of the sky its colours are taken from under its own: the
+     * generated sky goes evenly to its horizon, where the one of the swamp does most of its way in its lower half.
+     */
+    private static final int LIGHT_DEPTH = 2;
+    /** Member of a layer: its playfield. */
+    private static final String PLAYFIELD = "playfield";
+    /** Member of a layer: the colours of the indexes in its picture. */
+    private static final String KEYS = "keys";
+    /** Member of a colour of the light source: the colour in its picture. */
+    private static final String SOURCE = "source";
+    /** Member of a colour of the light source: the entries under its own. */
+    private static final String OFFSET = "offset";
+
+    /**
+     * Write a value of the base with its colours changed.
+     * 
+     * @param writer The writer.
+     * @param value The value.
+     * @param key The member of the value, {@code null} for an element.
+     * @param color {@code true} if a string of the value is a colour.
+     * @param weight The share of the list of the value, {@link Double#NaN} outside a list.
+     */
+    void write(JsonWriter writer, JsonValue value, String key, boolean color, double weight)
+    {
+        switch (value.getKind())
+        {
+            case OBJECT -> writeObject(writer, value.asObject(), weight);
+            case ARRAY -> writeArray(writer, value.asArray(), color, weight);
+            case STRING -> writeString(writer, value.asString(), key, color, weight);
+            default -> writer.value(value);
+        }
+    }
+
+    /**
+     * Write an array of the base.
+     * 
+     * @param writer The writer.
+     * @param array The array.
+     * @param color {@code true} if a string of the array is a colour.
+     * @param weight The share of the list of the array, {@link Double#NaN} outside a list.
+     */
+    private void writeArray(JsonWriter writer, JsonArray array, boolean color, double weight)
+    {
+        writer.beginArray();
+        for (int i = 0; i < array.size(); i++)
+        {
+            write(writer, array.get(i), null, color, weight);
+        }
+        writer.endArray();
+    }
+
+    /**
+     * Write an object of the base. A layer whose pixels are found by its colours is given those of the base as its
+     * keys: its picture is not changed, and its colours can be changed by hand.
+     * 
+     * @param writer The writer.
+     * @param object The object.
+     * @param weight The share of the list of the object, {@link Double#NaN} outside a list.
+     */
+    private void writeObject(JsonWriter writer, JsonObject object, double weight)
+    {
+        writer.beginObject();
+        for (int i = 0; i < object.size(); i++)
+        {
+            final String key = object.getKey(i);
+            writer.name(key);
+            switch (key)
+            {
+                case ThemeMaker.SKY -> writeSky(writer, object.getValue(i).asObject());
+                case ThemeMaker.LIGHT -> writeLight(writer, object.getValue(i));
+                case ThemeMaker.GROUND -> writeGround(writer, object.getValue(i).asObject());
+                case ThemeMaker.GRADATION -> writeLists(writer, object.getValue(i).asObject());
+                default ->
+                {
+                    final boolean color = ThemeColors.COLOR.contains(key) || ThemeColors.COLORS.contains(key);
+                    write(writer, object.getValue(i), key, color, getShare(object, weight));
+                }
+            }
+        }
+        if (object.has(PLAYFIELD) && object.has(ThemeMaker.COLORS) && !object.has(KEYS))
+        {
+            writer.name(KEYS).value(object.get(ThemeMaker.COLORS));
+        }
+        writer.endObject();
+    }
+
+    /**
+     * Write the lists of colour changes: each one goes from the light to the shade, at its own last line.
+     * 
+     * @param writer The writer.
+     * @param lists The lists of the base.
+     */
+    private void writeLists(JsonWriter writer, JsonObject lists)
+    {
+        writer.beginObject();
+        for (int i = 0; i < lists.size(); i++)
+        {
+            writer.name(lists.getKey(i));
+            new ThemeMapping(tones, ThemeMaker.lastLine(lists.getValue(i)), sky, basePrefix, prefix)
+                .writeObject(writer, lists.getValue(i).asObject(), ThemeMaker.MIDDLE);
+        }
+        writer.endObject();
+    }
+
+    /**
+     * Get the share of the colours of an object between the light and the shade.
+     * 
+     * @param object The object.
+     * @param weight The share of the list of the object, {@link Double#NaN} outside a list.
+     * @return The share of its line in a list, else the one given.
+     */
+    private double getShare(JsonObject object, double weight)
+    {
+        if (!Double.isNaN(weight) && object.has(ThemeMaker.LINE) && maxLine > 0)
+        {
+            return object.get(ThemeMaker.LINE).asInt() / (double) maxLine;
+        }
+        return weight;
+    }
+
+    /**
+     * Write a string of the base.
+     * 
+     * @param writer The writer.
+     * @param text The string.
+     * @param key The member of the string, {@code null} for an element.
+     * @param color {@code true} if the string is a colour.
+     * @param weight The share of the list.
+     */
+    private void writeString(JsonWriter writer, String text, String key, boolean color, double weight)
+    {
+        if (color)
+        {
+            writer.value(ThemeColors.format(tones.color(ThemeColors.parse(text),
+                                                        Double.isNaN(weight) ? ThemeMaker.MIDDLE : weight)));
+        }
+        else if (ThemeMaker.IMAGE.equals(key) && text.startsWith(basePrefix))
+        {
+            writer.value(prefix + text.substring(basePrefix.length()));
+        }
+        else
+        {
+            writer.value(text);
+        }
+    }
+
+    /**
+     * Write the ground: its colours find the pixels of its picture, so that each one must be its own.
+     * 
+     * @param writer The writer.
+     * @param ground The ground of the base.
+     */
+    private void writeGround(JsonWriter writer, JsonObject ground)
+    {
+        writer.beginObject();
+        for (int i = 0; i < ground.size(); i++)
+        {
+            final String key = ground.getKey(i);
+            writer.name(key);
+            if (ThemeMaker.COLORS.equals(key))
+            {
+                final JsonArray colors = ground.getValue(i).asArray();
+                final Set<Integer> taken = new HashSet<>();
+                writer.beginArray();
+                for (int j = 0; j < colors.size(); j++)
+                {
+                    final int source = ThemeColors.parse(colors.get(j).asString());
+                    final int rgb = tones.free(tones.color(source, ThemeMaker.MIDDLE), taken);
+                    taken.add(Integer.valueOf(rgb));
+                    writer.value(ThemeColors.format(rgb));
+                }
+                writer.endArray();
+            }
+            else
+            {
+                write(writer, ground.getValue(i), key, false, Double.NaN);
+            }
+        }
+        writer.endObject();
+    }
+
+    /**
+     * Write the light source: its picture is the one of the base, its colours are taken from the sky.
+     * 
+     * @param writer The writer.
+     * @param light The light source of the base.
+     */
+    private static void writeLight(JsonWriter writer, JsonValue light)
+    {
+        final JsonObject object = light.asObject();
+        writer.beginObject();
+        for (int i = 0; i < object.size(); i++)
+        {
+            writer.name(object.getKey(i));
+            if (ThemeMaker.COLORS.equals(object.getKey(i)))
+            {
+                final JsonArray colors = object.getValue(i).asArray();
+                writer.beginArray();
+                for (int j = 0; j < colors.size(); j++)
+                {
+                    final JsonObject color = colors.get(j).asObject();
+                    writer.beginObject()
+                          .name(SOURCE)
+                          .value(color.get(SOURCE))
+                          .name(OFFSET)
+                          .value(color.get(OFFSET).asInt() * LIGHT_DEPTH)
+                          .endObject();
+                }
+                writer.endArray();
+            }
+            else
+            {
+                writer.value(object.getValue(i));
+            }
+        }
+        writer.endObject();
+    }
+
+    /**
+     * Write the sky: the members of the base, its stops generated, a stop where the colour changes.
+     * 
+     * @param writer The writer.
+     * @param base The sky of the base.
+     */
+    private void writeSky(JsonWriter writer, JsonObject base)
+    {
+        writer.beginObject();
+        for (int i = 0; i < base.size(); i++)
+        {
+            writer.name(base.getKey(i));
+            if (ThemeMaker.STOPS.equals(base.getKey(i)))
+            {
+                writer.beginArray();
+                int[] last = new int[0];
+                for (int line = 0; line <= sky.horizon(); line++)
+                {
+                    final int[] two = tones.sky(line / (double) Math.max(1, sky.horizon()));
+                    if (last.length == 0 || two[0] != last[0] || two[1] != last[1])
+                    {
+                        writeStop(writer, line, two[0], two[1]);
+                        last = two;
+                    }
+                }
+                for (final ThemeSkyLines.Stop stop : sky.ground())
+                {
+                    writeStop(writer,
+                              stop.line(),
+                              tones.color(stop.first(), ThemeMaker.MIDDLE),
+                              tones.color(stop.second(), ThemeMaker.MIDDLE));
+                }
+                writer.endArray();
+            }
+            else
+            {
+                writer.value(base.getValue(i));
+            }
+        }
+        writer.endObject();
+    }
+
+    /**
+     * Write a stop of the sky.
+     * 
+     * @param writer The writer.
+     * @param line The entry.
+     * @param first The first colour, {@code 0xRRGGBB}.
+     * @param second The colour shown in turn with the first.
+     */
+    private static void writeStop(JsonWriter writer, int line, int first, int second)
+    {
+        int mean = 0;
+        for (int i = 0; i < ThemeColors.COMPONENTS; i++)
+        {
+            final int sum = ThemeColors.component(first, i) + ThemeColors.component(second, i);
+            mean = mean << ThemeColors.BYTE | (sum + 1) / 2;
+        }
+        writer.beginObject()
+              .name(ThemeMaker.LINE)
+              .value(line)
+              .name("first")
+              .value(ThemeColors.format(first))
+              .name(ThemeSkyLines.SECOND)
+              .value(ThemeColors.format(second))
+              .name("mean")
+              .value(ThemeColors.formatLong(mean))
+              .endObject();
+    }
+}

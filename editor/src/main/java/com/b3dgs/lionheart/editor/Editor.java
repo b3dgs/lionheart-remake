@@ -17,10 +17,12 @@
 package com.b3dgs.lionheart.editor;
 
 import java.util.List;
+import java.util.Map;
 
 import com.b3dgs.lionengine.editor.EditorExtension;
 import com.b3dgs.lionengine.editor.EditorRegistry;
 import com.b3dgs.lionengine.editor.LevelData;
+import com.b3dgs.lionengine.editor.swing.CustomInspector;
 import com.b3dgs.lionengine.editor.swing.SwingLauncher;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
@@ -31,6 +33,8 @@ import com.b3dgs.lionheart.cinematic.Credits;
 import com.b3dgs.lionheart.cinematic.PictureTable;
 import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.editor.theme.ThemeChoices;
+import com.b3dgs.lionheart.editor.theme.ThemeInspector;
 import com.b3dgs.lionheart.fight.StrokesFile;
 import com.b3dgs.lionheart.gallery.Contents;
 import com.b3dgs.lionheart.hero.MovesFile;
@@ -56,14 +60,15 @@ import com.b3dgs.lionheart.view.ViewMode;
 /**
  * The editor launcher of the game: the desktop editor of the engine, its window or its command line, with the
  * extension of the engine and this one, which gives the actions of the game, its scale and base view, its formats
- * (docs/architecture.md, "Data files": world, stage, theme, actor type, placement, differences, difficulty, story,
- * places of the blocks of the random levels, options, save, gallery list) and its playtest hook ({@link
- * PlayScenePlaytest}, any stage file), the names of the marks of its cells and the levels where a play starts, for
- * the stage map (the start of the story, and the stage made with the brush, played alone); a stage file is checked
+ * (docs/architecture.md, "Data files": world, stage, theme, choices of a theme, actor type, placement, differences,
+ * difficulty, story, places of the blocks of the random levels, options, save, gallery list) and its playtest hook
+ * ({@link PlayScenePlaytest}, any stage file), the names of the marks of its cells and the levels where a play starts,
+ * for the stage map (the start of the story, and the stage made with the brush, played alone); a stage file is checked
  * with the levels it plays ({@link StageChecks}). Register here what the game adds: its trait factories and formats.
- * The brush of the editor is measured by {@link BrushMeasure}; {@link DuskStage} made a short stage with it. The data
- * of the game is at the root of the class path ({@link Game#RESOURCES} is empty), so the root of the keys added here is
- * the folder {@code resources} itself: {@code game/src/main/resources}, given to a command or found in a project.
+ * The brush of the editor is measured by {@link BrushMeasure}; {@link DuskStage} made a short stage with it. The
+ * choices of a theme ({@link ThemeChoices}) have a button that makes it ({@link ThemeInspector}). The data of the
+ * game is at the root of the class path ({@link Game#RESOURCES} is empty), so the root of the keys added here is the
+ * folder {@code resources} itself: {@code game/src/main/resources}, given to a command or found in a project.
  */
 public final class Editor implements EditorExtension
 {
@@ -98,6 +103,17 @@ public final class Editor implements EditorExtension
     }
 
     /**
+     * Get the components of the window for the inspectors of the game, by name: the button that makes a theme from its
+     * choices.
+     * 
+     * @return The components.
+     */
+    static Map<String, CustomInspector> getInspectors()
+    {
+        return Map.of(ThemeInspector.NAME, new ThemeInspector());
+    }
+
+    /**
      * Open the editor window on the data folders given, or on none, when a display is there; otherwise run a command
      * of the editor with the extension of the game, then exit with its code.
      * 
@@ -106,7 +122,7 @@ public final class Editor implements EditorExtension
      */
     public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
-        SwingLauncher.run(args, new Editor());
+        SwingLauncher.run(args, getInspectors(), new Editor());
     }
 
     /**
@@ -132,7 +148,7 @@ public final class Editor implements EditorExtension
         levels.setStartLevels(List.of(startLevel(), DuskStage.LEVEL));
         registry.addFormat(WorldFile.FORMAT, WorldFile.getSchema(), file -> WorldFile.read(file.root()));
         registry.addFormat(StageFile.FORMAT, StageFile.getSchema(), StageChecks::check);
-        registry.addFormat(ThemeFile.FORMAT, ThemeFile.getSchema(), file -> ThemeFile.read(file.root()));
+        registerThemes(registry);
         registry.addFormat(ActorTypeFile.FORMAT, ActorTypeFile.getSchema(), file -> ActorTypeFile.read(file.root()));
         registry.addFormat(PlacementFile.FORMAT, PlacementFile.getSchema(), file -> PlacementFile.read(file.root()));
         registry.addFormat(DifferencesFile.FORMAT,
@@ -152,6 +168,18 @@ public final class Editor implements EditorExtension
         registry.addFormat(HeroFrames.FORMAT, HeroFrames.getSchema(), file -> HeroFrames.read(file.root()));
         registry.addFormat(Contents.FORMAT, Contents.getSchema(), file -> Contents.read(file.root()));
         registerCinematics(registry);
+    }
+
+    /**
+     * Register the formats of the themes, with the button that makes one.
+     * 
+     * @param registry The registry.
+     */
+    private static void registerThemes(EditorRegistry registry)
+    {
+        registry.addFormat(ThemeFile.FORMAT, ThemeFile.getSchema(), file -> ThemeFile.read(file.root()));
+        registry.addFormat(ThemeChoices.FORMAT, ThemeChoices.getSchema(), file -> ThemeChoices.read(file.root()));
+        registry.addInspector(ThemeChoices.getSourceSchema(), ThemeInspector.NAME);
     }
 
     /**
