@@ -128,18 +128,19 @@ public final class Levels
      * @param objects The objects, in the order of the records.
      * @param types The types of the objects, {@link Placement#readTypes}.
      * @param exits Where the exits lead.
+     * @param order The order of the checkpoints of the level.
      * @throws IllegalStateException If the story has no link for an exit of the level.
      */
     public Levels(Stage stage, OriginalMap map, Tilesets tilesets, List<Placement> objects, Map<String, Integer> types,
-                  Exits exits)
+                  Exits exits, CheckpointOrder order)
     {
         super();
 
         final double heightPixels = (double) map.height() * Scale.TILE_PIXELS;
         final List<LevelEntry> entries = new ArrayList<>();
-        final List<LevelCheckpoint> checkpoints = new ArrayList<>();
         final List<LevelExit> found = new ArrayList<>();
-        places(stage, heightPixels, objects, types, exits, entries, checkpoints, found);
+        final List<Placement> points = places(stage, heightPixels, objects, types, exits, entries, found);
+        final List<LevelCheckpoint> checkpoints = checkpoints(points, order, heightPixels);
         final List<LevelLayer> layers = new ArrayList<>();
         layers.add(tiles(stage, map, tilesets));
         layers.add(new ObjectLayer(OBJECTS, List.<LevelObject>of(), List.<LevelShape>of(), entries, checkpoints,
@@ -163,7 +164,7 @@ public final class Levels
     public static Levels alone(Stage stage, OriginalMap map, Tilesets tilesets, List<Placement> objects,
                                Map<String, Integer> types)
     {
-        return new Levels(stage, map, tilesets, objects, types, Exits.ALONE);
+        return new Levels(stage, map, tilesets, objects, types, Exits.ALONE, CheckpointOrder.NONE);
     }
 
     /**
@@ -375,7 +376,7 @@ public final class Levels
 
     // CHECKSTYLE OFF: CyclomaticComplexity
     /**
-     * Find the start, the checkpoints and the exits among the objects.
+     * Find the start, the revive points of the checkpoints and the exits among the objects.
      * 
      * @param stage The stage.
      * @param heightPixels The height of the map in pixels.
@@ -383,12 +384,12 @@ public final class Levels
      * @param types The types of the objects.
      * @param story Where the exits lead.
      * @param entries Receives the entries.
-     * @param checkpoints Receives the checkpoints.
      * @param exits Receives the exits.
+     * @return The revive points, in the order of the objects.
      */
-    private static void places(Stage stage, double heightPixels, List<Placement> objects, Map<String, Integer> types,
-                               Exits story, List<LevelEntry> entries, List<LevelCheckpoint> checkpoints,
-                               List<LevelExit> exits)
+    private static List<Placement> places(Stage stage, double heightPixels, List<Placement> objects,
+                                          Map<String, Integer> types, Exits story, List<LevelEntry> entries,
+                                          List<LevelExit> exits)
     {
         Placement start = null;
         final List<Placement> points = new ArrayList<>();
@@ -418,7 +419,7 @@ public final class Levels
             }
         }
         entries.add(0, startEntry(start, heightPixels));
-        checkpoints.addAll(checkpoints(points, CheckpointOrder.load(stage), heightPixels));
+        return points;
     }
     // CHECKSTYLE ON: CyclomaticComplexity
 

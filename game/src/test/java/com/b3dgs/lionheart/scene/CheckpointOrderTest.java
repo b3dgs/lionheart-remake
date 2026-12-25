@@ -35,8 +35,6 @@ import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.composition.level.LevelProgress;
-import com.b3dgs.lionengine.graphics.ImageCache;
-import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.level.LevelArea;
@@ -46,7 +44,6 @@ import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.physics.Box;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
@@ -54,12 +51,11 @@ import com.b3dgs.lionheart.actor.device.Checkpoint;
 import com.b3dgs.lionheart.actor.device.DeviceRegistry;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.stage.StageProgress;
-import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * Replay each playtest of a stage in its normal levels and check that the checkpoints of its level are in the order
- * the hero first touches them (docs/game.md, "Order of the checkpoints"; docs/levels.md, "Order of the checkpoints"):
+ * Replay each playtest of a stage in its levels, normal or hard, and check that the checkpoints of its level are in the
+ * order the hero first touches them (docs/game.md, "Order of the checkpoints"; docs/levels.md, "Order of the checkpoints"):
  * the touched ones in the order of their first touch, all before the untouched ones. The order is written by the
  * converter from its order files; a stage of a new playtest without an order file fails here when its order by x then
  * y is not the order of the route. A boss part played alone starts at the boss point of its host, its farthest
@@ -307,16 +303,7 @@ final class CheckpointOrderTest
         final ResourceKey stage = new ResourceKey(script.get("level").asString());
         final JsonArray events = script.get("input").asArray();
         final int steps = script.get("steps").asInt();
-        try (StagePlay play = new StagePlay(RESOURCES,
-                                            new SheetGroup(new ImageCache(RESOURCES, new RecordingBackend())),
-                                            new StageStart(stage,
-                                                           StageStart.NORMAL,
-                                                           1.0,
-                                                           LevelProgress.NO_ORDER,
-                                                           false),
-                                            Actions.createPlayers(1),
-                                            PlayTouch.split(SIZE, 1),
-                                            Strings.load(RESOURCES, Strings.REFERENCE)))
+        try (StagePlay play = RouteSearch.create(stage, SIZE))
         {
             final List<LevelCheckpoint> all = checkpoints(play.getStage().getLevel().layers());
             final int start = play.getProgress().getOrder();

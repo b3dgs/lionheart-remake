@@ -17,10 +17,13 @@
 package com.b3dgs.lionheart.scene;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionheart.stage.StageDifficulty;
+import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.StoryFile;
 
 /**
@@ -45,6 +48,12 @@ public record StageStart(ResourceKey stage, String levels, double strength, int 
 {
     /** Version of the levels of the normal difficulty. */
     public static final String NORMAL = "normal";
+    /** Name of the stage file in the folder of a stage. */
+    private static final String STAGE_FILE = "stage.json";
+    /** Separator of the folders of a key. */
+    private static final char SEPARATOR = '/';
+    /** Folders over the level of a difficulty where its stage file is: its own, then the one over it. */
+    private static final int LEVEL_DEPTH = 2;
 
     /**
      * Start a stage without the amulet.
@@ -120,6 +129,54 @@ public record StageStart(ResourceKey stage, String levels, double strength, int 
     public static StageStart of(ResourceKey stage)
     {
         return new StageStart(stage, NORMAL, 1.0, LevelProgress.NO_ORDER, false);
+    }
+
+    /**
+     * Start a stage at once, as {@link #of(ResourceKey)}, in the levels its key names. The file of the levels of a
+     * difficulty (its own level or its differences, {@code stage.StageDifficulty}), beside its stage file or in a
+     * folder beside it, plays this version: a playtest names its hard level so (docs/levels.md, "The hard routes").
+     * 
+     * @param resources The resources.
+     * @param level The key of the stage file, or of the level or the differences of one of its difficulties.
+     * @return The start.
+     */
+    public static StageStart ofLevel(Resources resources, ResourceKey level)
+    {
+        String folder = level.path();
+        for (int i = 0; i < LEVEL_DEPTH && folder.indexOf(SEPARATOR) != -1; i++)
+        {
+            folder = folder.substring(0, folder.lastIndexOf(SEPARATOR));
+            final ResourceKey stage = new ResourceKey(folder + SEPARATOR + STAGE_FILE);
+            final Optional<String> levels = findLevels(resources, stage, level);
+            if (levels.isPresent())
+            {
+                return new StageStart(stage, levels.get(), 1.0, LevelProgress.NO_ORDER, false);
+            }
+        }
+        return of(level);
+    }
+
+    /**
+     * Find the version of the levels of a stage that a file holds.
+     * 
+     * @param resources The resources.
+     * @param stage The key of the stage file, which may not exist.
+     * @param level The key of the file.
+     * @return The version of the difficulty that has this level or these differences, empty for none.
+     */
+    private static Optional<String> findLevels(Resources resources, ResourceKey stage, ResourceKey level)
+    {
+        if (stage.equals(level) || !resources.exists(stage))
+        {
+            return Optional.empty();
+        }
+        return StageFile.load(resources, stage)
+                        .difficulties()
+                        .stream()
+                        .filter(difficulty -> level.equals(difficulty.level())
+                                              || level.equals(difficulty.differences()))
+                        .map(StageDifficulty::levels)
+                        .findFirst();
     }
 
     /**

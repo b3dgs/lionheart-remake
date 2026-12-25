@@ -105,13 +105,14 @@ final class CheckpointOrderTest
     }
 
     /**
-     * Test that a level without one of the listed records (the hard level of its own of a stage) stays by place.
+     * Test that a list with a record that is no revive point of the level is refused.
      */
     @Test
-    void testOtherLevel()
+    void testUnknownRecord()
     {
-        assertEquals(List.of("checkpoint-3", "checkpoint-5", "checkpoint-2", "checkpoint-1", "checkpoint-4"),
-                     names(new CheckpointOrder(List.of(Integer.valueOf(4), Integer.valueOf(99)))));
+        final CheckpointOrder order = new CheckpointOrder(List.of(Integer.valueOf(4), Integer.valueOf(99)));
+
+        assertThrows(IllegalArgumentException.class, () -> names(order));
     }
 
     /**
@@ -141,12 +142,15 @@ final class CheckpointOrderTest
     }
 
     /**
-     * Test that a stage without a file is ordered by place, and that the file of a stage is found.
+     * Test that a stage without a file is ordered by place, and that the files of the normal and of the hard level of a
+     * stage are found.
      */
     @Test
     void testLoad()
     {
         assertSame(CheckpointOrder.NONE, CheckpointOrder.load(stage("7_1")));
         assertEquals(6, CheckpointOrder.load(stage("1_1")).records().size());
+        assertSame(CheckpointOrder.NONE, CheckpointOrder.loadHard(stage("7_1")));
+        assertEquals(6, CheckpointOrder.loadHard(stage("1_1")).records().size());
     }
 }

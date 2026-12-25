@@ -751,7 +751,7 @@ final class StoryWalk implements AutoCloseable
     /**
      * Play the recorded route of a stage with the keys of the player, a step of the route in each frame, until its end.
      * 
-     * @param id The id of the stage, {@code playtests/stage-<id>.json}.
+     * @param id The id of the stage, {@code playtests/stage-<id>.json}, followed by {@code -hard} for its hard level.
      * @param end The end of the route.
      * @return The steps played.
      */

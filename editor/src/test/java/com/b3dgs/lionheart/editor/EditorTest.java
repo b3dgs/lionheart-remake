@@ -32,6 +32,8 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.editor.EditorLauncher;
 import com.b3dgs.lionengine.editor.LevelData;
@@ -207,17 +209,24 @@ final class EditorTest
     }
 
     /**
-     * Test the playtest script of the stage 1-1 through the hook of the game: the stage ends within the script.
+     * Test the playtest script of a stage through the hook of the game: the stage ends within the script. That of 1-1 names
+     * its stage file, those of the hard levels their level (2-1, a level of its own) or their differences (7-1).
      * 
+     * @param name The name of the script.
      * @param folder The folder of the report.
      * @throws IOException If the report cannot be read.
      */
-    @Test
-    void testPlaytestStage11(@TempDir Path folder) throws IOException
+    @ParameterizedTest
+    @ValueSource(strings =
+    {
+        "stage-1-1.json", "stage-2-1-hard.json", "stage-7-1-hard.json"
+    })
+    void testPlaytestStage(String name, @TempDir Path folder) throws IOException
     {
         final Path report = folder.resolve("report.json");
+        final Path script = STAGE_1_1.resolveSibling(name);
 
-        final String[] result = launch("playtest", STAGE_1_1.toString(), "--report", report.toString(), DATA.toString());
+        final String[] result = launch("playtest", script.toString(), "--report", report.toString(), DATA.toString());
 
         assertEquals("0", result[0], result[1]);
         assertTrue(Files.readString(report).contains("\"result\": \"passed\""), Files.readString(report));

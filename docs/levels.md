@@ -89,8 +89,9 @@ The `order` of the checkpoints of a stage is the order in which its playtest fir
 checkpoints"); the restart is the farthest checkpoint reached by that order. The converter (`convert.level.CheckpointOrder`) reads
 the order file `convert/src/main/resources/com/b3dgs/lionheart/convert/level/checkpoint-order/<stage>.json`
 (`"format": "lionheart.checkpoint-order"`, `"records"`: the record numbers in first-touch order); the checkpoints not listed follow
-by x, then y, then record, and a stage without a file is ordered by x, then y. The list applies to a level only if each listed record
-is a checkpoint of it: a hard level of its own (1_1, 2_1, 2_2, 3_1, 3_2) has other records and stays by x then y. Files: 1-1
+by x, then y, then record, and a level without a file is ordered by x, then y. The converter refuses a listed record that is no
+checkpoint of its level. A hard level has its own file, `<stage>-hard.json`, in the order of its own playtest ("The hard routes"): its
+records are not those of the normal level. Hard files: 1-1, 1-2, 1-3, 2-1, 2-2, 3-1, 3-2, 3-3, 4-1, 8-1 (7-1 has no checkpoint). Normal files: 1-1
 (76, 89, 94, 103, 108, 124; 64 never touched), 1-2 (113, 119, 153, 131, 134, 138, 144, 174, 189, 198, 211, 102, 100, 90, 146, 38,
 41, 47, 15; 66 never touched), 1-3 (102, 99, 178, 189, 197, 49, 141, 143, 229, 146, 234, 237, 161, 165, 247, then the boss point 248;
 26, 29, 47, 211, 213 and 226 never touched), 2-1 (3, 14, 30), 2-2 (3, 34, 39, 45, 10, 66; 33 never touched), 3-1 (85, 56, 53, 52, 58, 37, 34, 22, 17, 4; 46 never touched), 3-2 (25, 32, 54, 127,
@@ -414,7 +415,8 @@ A playtest plays alike in the base and the wide views, which share the window of
 scrolling (5-1, 5-e, 6-1, 6-e), which holds the hero by the edges of the view drawn (docs/game.md, "Playtests and the size of the
 view"): search at the size `StagePlaytestTest` plays, 320 x 240. The view of the original mode plays otherwise, as before the
 window; `PlaytestViewsTest` checks it against the hashes of the traces measured with the code before the window (commit
-0102680): after a playtest changes, measure its hash again with that code and write it in the test.
+0102680): after a playtest changes, measure its hash again with that code and write it in the test. The hashes of the hard routes,
+whose levels that code cannot start, were measured with the code that recorded them.
 
 The playtests repaired for the window of the logic (2026-12-24) followed the trace of their old play at 320 x 240, recorded with
 the code before the window (the place, the feet and the hit points of each step), with a tool not committed, on
@@ -437,6 +439,44 @@ while the hero is kept on the old place step by step (L and R changed where the 
 until the grenade thrower, which follows the window, hits him on the deck. The swings of 5-e were pumped again by a rule (kneel while the platform
 swings away from its middle), and its helmsman beaten by a rule played step by step (stand under the guard, strike while it is
 low, spin at a diving flyer nearer than 4 m).
+
+### The hard routes
+
+The playtests of the hard levels, `playtests/stage-<stage>-hard.json`, played by `scene.HardPlaytestTest` at 320 x 240 with the three
+hearts of the hard difficulty and no restart. Their `level` is the hard level (`.../1-1/hard/level.json`) or the differences
+(`.../1-2/hard.json`): `StageStart.ofLevel` finds the stage file and the version of the levels from it, for the play scene and the editor hook
+alike. The potions are taken where they lie on the way; the sword is left, since the chain of the story counts on the strength of a new game.
+
+| Playtest | Steps | Ends by | Hits taken |
+|---|---|---|---|
+| `stage-1-1-hard.json` | 5,753 | its exit | 1 |
+| `stage-2-1-hard.json` | 2,651 | its exit | 3 |
+| `stage-2-2-hard.json` | 4,179 | its exit | 4 |
+| `stage-3-1-hard.json` | 10,120 | its exit | 4 |
+| `stage-3-2-hard.json` | 7,374 | its exit | 2 |
+| `stage-1-2-hard.json` | 9,290 | its exit | 4 |
+| `stage-1-3-hard.json` | 12,283 | the switch to its boss part | 3 |
+| `stage-3-3-hard.json` | 9,701 | its exit | 4 |
+| `stage-4-1-hard.json` | 13,866 | the victory over boss 4, fought in place, without the secret exit | 3 |
+| `stage-7-1-hard.json` | 4,120 | its exit to 7-2, ahead of the rising water | 5 |
+| `stage-8-1-hard.json` | 5,328 | the amulet and the pose of its end | 4 |
+| `stage-7-2-hard.json` | 17,951 | the victory over the demon and the end of the story | 2 |
+
+The other stages have no hard level, and their normal routes hold with three hearts, but in 7-2: hurt three times there, the
+normal route would lose a life, so 7-2 has a hard route in the same level (the normal route to step 15990, then the fight against the demon
+searched again).
+
+They were found with tools not committed, on `RouteSearch.Run.fork`: a hard map is the normal one with changes, extended to the
+right (2-1 is moved 20 rows up), so the search is guided by the trace of the normal route, then by points placed by hand on the
+part that the normal level does not have. An archive keeps the cells reached (place, pose, hit points, damage dealt to the enemies near), copies of
+the run play from them random holds or the keys of the normal route at the nearest step of its trace, and the search passes a
+milestone every 15 steps of the guide on the ground; stuck, it goes back some milestones. A route takes one to five minutes. By hand:
+
+- 1-3, the trunk at x 58: the moving platform that carries the hero up comes back every 719 steps from its creation. A beam that only
+  keeps the hero unhurt waits for it beside the trunk, under the shots of the hard level.
+- 7-1, the swing of 23, 44: pumped by a rule (kneel toward its middle, stand away from it) until it throws the hero through the floor.
+- 4-1, boss 4, and 7-2, the demon: a beam over holds of 8 steps scored by the hit points of the hero and of the boss; the last
+  hit of 4-1 by an up stroke placed by hand.
 
 ### The beginner routes
 
@@ -567,8 +607,9 @@ sounds and the saves of a start, no window (`scene.StoryWalk` drives them). They
   and its amulet, the return to 4-1, to the ending with the amulet, a game started from the save alone at three places; beginner by its
   two secret ways, the spider cave and the amulet. Other tests
   there: the way from the launcher menu, a game over answered YES then NO, "Start game" that forgets the save.
-- `scene.WholeStoryRoutesTest` plays it in the normal difficulty with the recorded routes of the 13 stages and the 3 boss parts, one after the
-  other, the stock carried, the boss way in 4-1; the route of 8-1 is played apart, from the secret exit to the return with the amulet.
+- `scene.WholeStoryRoutesTest` plays it in the normal and in the hard difficulty with the recorded routes of the 13 stages and the 3 boss
+  parts, one after the other, the stock carried, the boss way in 4-1; the route of 8-1 is played apart, from the secret exit to the return
+  with the amulet. Hard plays the hard routes where they exist, else the normal ones, with three hearts.
 
 A route starts at the first step the game plays, 3 steps after the load, under the black steps. A route of a boss part (1-e, 5-e, 6-e) was
 recorded from the boss point loaded alone: in the play that reaches it the hero is elsewhere at the switch and the route loses him, so the test starts the game again from its save at the boss point

@@ -204,11 +204,12 @@ final class PlayFlow
     /**
      * Get how the stage played alone starts.
      * 
-     * @return The start of the stage mode, else the start of the stage at once in its normal levels.
+     * @return The start of the stage mode, else the start of the stage at once in the levels its key names,
+     *         the normal ones for its stage file.
      */
     private StageStart startAlone()
     {
-        return alone != null ? alone : StageStart.of(setup.stage());
+        return alone != null ? alone : StageStart.ofLevel(services.resources(), setup.stage());
     }
 
     /**
