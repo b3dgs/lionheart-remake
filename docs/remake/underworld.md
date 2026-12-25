@@ -17,7 +17,8 @@ data intends, where the running result was not checked. "On `old`" is the old re
   a folder, code only for a new behaviour. P7: no new move, swimming is linked to no action.
 - The three stages are `stage3.xml`, `stage4.xml` and `stage5.xml` of the sets `veteran` and `beginner`. The set `original` of
   `old` has none of them. The names 1, 2 and 3 below are the numbers of the map files: the stages `u-1`, `u-2` and `u-e` of the
-  game, in `worlds/underworld/`, made from the set `veteran` for every difficulty.
+  game, in `worlds/underworld/`, made from the set `veteran`, and `u-1-small`, `u-2-small`, `u-e-small` from the set
+  `beginner`.
 - The code of the other worlds does not change. What the world adds is data, three actor types (102 to 104) with the values of
   their type files, and two optional members: `tide` of the water of a theme and `ending` of a story file.
 
@@ -140,8 +141,9 @@ The menu of `old` offers the sets `Original`, `Beginner` and `Veteran`, then a d
 Within a set, the difficulty changes the hearts and lives of the hero; Lionhard doubles the hit points of every actor (boss: 40).
 There is no hard variant of an Underworld stage: normal, hard and Lionhard play the same map and the same objects.
 
-In the game every difficulty plays the large maps. The small ones are in `original/underworld/`, read by the test of the reader
-only: they are for the beginner levels (G26).
+In the game normal, hard and Lionhard play the large maps, beginner the small ones: the stages `u-1-small`, `u-2-small` and
+`u-e-small` of the chain `beginner` of `stories/underworld/story.json` ([beginner.md](beginner.md), "The chain"), on the same tileset, with
+a theme each for their tide.
 
 ## Files
 
@@ -151,11 +153,12 @@ list is `gallery/underworld.json`.
 | In `original/underworld/` | From, on `old` | Becomes |
 |---|---|---|
 | `level/veteran/stage1..3.lvl` | `level/underworld/` | Tile layer of `levels/<stage>/level.json` |
-| `level/beginner/stage1..3.lvl`, `level/*/stage1..3.png` | the same | Nothing: read by the test of the reader |
+| `level/beginner/stage1..3.lvl` | the same | The same, of the stages `u-1-small`, `u-2-small`, `u-e-small` |
+| `level/*/stage1..3.png` | the same | Nothing: read by the test of the reader |
 | `level/0.png`, 224 x 1088, 14 columns, 68 rows | the same | `tilesets/u-1.png`, 20 columns, 48 rows, the first cell empty |
 | `level/groups.xml`, 143 tiles | the same | `tilesets/u-1.json` ([table](#collision-of-the-tiles)) |
 | `stage/veteran/stage3..5.xml` | `stage/story/` | `stage.json`, `placement.json`, places of `level.json`, `tide` of `theme/<stage>.json` |
-| `stage/beginner/stage3..5.xml` | the same | Nothing yet |
+| `stage/beginner/stage3..5.xml` | the same | The same, of the small stages |
 | `entity/*.png`, `effect/*.png` | `entity/underworld/surface/`, `effect/underworld/` | `sprites/<actor>.png` and `.json` ([Actors](#actors)) |
 | `entity/*.xml`, `effect/*.xml` | `entity/underworld/`, `effect/underworld/` | Nothing: their numbers are in this document and in the type files |
 | `boss/*.png` | `boss/underworld/` | `sprites/pit-boss` and `sprites/aimed-bubble`, `.png` and `.json` ([Boss](#boss)) |
@@ -574,8 +577,7 @@ Owner, 2026-12-22: the default of each one.
 2. Swimming: the old hero never swam, he walks in the water and drowns when it is too deep. Keep exactly this, and drown at 64 px
    as in the other worlds instead of 51? **Default: yes, 64 px, one rule for the hero everywhere.**
 3. Difficulties: `old` has a large set (veteran) and a small one (beginner). **Default: the large maps for normal, hard and
-   Lionhard, without hard differences; the small maps for beginner, in G26 with the other beginner levels.** Until then beginner
-   plays the large ones.
+   Lionhard, without hard differences; the small maps for beginner.**
 4. Story: on `old` these stages come between the swamp and the ancient town. In the menu, a story `Underworld` of its own, of
    three stages, that ends after the boss with a return to the menu and no ending? **Default: yes, second in the list, after the
    original story.**

@@ -76,8 +76,15 @@ public final class Levels
     private static final int SCREEN_X = 144;
     /** Start of the hero from the screen 0, 0, pixels. */
     private static final int SCREEN_Y = 152;
-    /** Left limit of the camera of 1_e, pixels. */
-    private static final int BOSS_LEFT = 9136;
+    /**
+     * Left limit of the camera of the stages that have one, pixels: 1_e, and the boss part of the swamp of the
+     * beginner, whose arena is the one of 1_e moved to the end of a map of 381 tiles (docs/remake/beginner.md, "Boss
+     * of the swamp").
+     */
+    private static final Map<String, Integer> CAMERA_LEFT = Map.of("1_e",
+                                                                   Integer.valueOf(9136),
+                                                                   "swamp_boss",
+                                                                   Integer.valueOf(5472));
     /** Name of the tile layer. */
     private static final String GROUND = "ground";
     /** The slope of a ground byte, bits 0 and 1 (docs/reference/formats/map.md, "Height of the ground"). */
@@ -123,8 +130,8 @@ public final class Levels
      * @param exits Where the exits lead.
      * @throws IllegalStateException If the story has no link for an exit of the level.
      */
-    Levels(Stage stage, OriginalMap map, Tilesets tilesets, List<Placement> objects, Map<String, Integer> types,
-           Exits exits)
+    public Levels(Stage stage, OriginalMap map, Tilesets tilesets, List<Placement> objects, Map<String, Integer> types,
+                  Exits exits)
     {
         super();
 
@@ -549,7 +556,7 @@ public final class Levels
         writer.beginObject();
         writer.name("format").value(PLACEMENT_FORMAT);
         writer.name("version").value(VERSION);
-        final double left = "1_e".equals(stage.id()) ? Scale.toMeters(BOSS_LEFT) : 0.0;
+        final double left = Scale.toMeters(CAMERA_LEFT.getOrDefault(stage.id(), Integer.valueOf(0)).intValue());
         writer.name("camera").beginObject();
         writer.name("x").value(left);
         writer.name("y").value(0.0);

@@ -48,7 +48,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  * window of the logic, measured on it (the hashes below, {@link PlaytestTrace}). The base view of 320 x 240 and the wide
  * view of 426 x 240 share the window of the logic, so their play is the same at every step, the hero, the actors and
  * the window, but in the playtests of the forced scrolling, which holds the hero by the edges of the view drawn (the
- * ride of 5-1 and 5-e, the flight of 6-1 and 6-e: recorded in the base view, where their tests play them). No actor
+ * ride of 5-1 and 5-e, the flight of 6-1 and 6-e, the same stages of the beginner: recorded in the base view, where their tests play them). No actor
  * created from the level appears or is removed for its distance inside the frame of the base and the wide view.
  */
 final class PlaytestViewsTest
@@ -61,7 +61,10 @@ final class PlaytestViewsTest
     private static final Set<String> BY_VIEW = Set.of("stage-5-1.json",
                                                       "stage-5-e.json",
                                                       "stage-6-1.json",
-                                                      "stage-6-e.json");
+                                                      "stage-6-e.json",
+                                                      "stage-airship.json",
+                                                      "stage-airship-boss.json",
+                                                      "stage-dragonfly.json");
     /** The resources of the game. */
     private static final Resources RESOURCES = Game.createResources();
 
@@ -100,6 +103,18 @@ final class PlaytestViewsTest
                          Arguments.of("stage-u-1.json", "554b3c9c2a97e044"),
                          Arguments.of("stage-u-2.json", "cf1fe3ecf9381acd"),
                          Arguments.of("stage-u-e.json", "7d0dd190ecc8d11f"));
+    }
+
+    /**
+     * Get the playtests of the larger views: those of the original mode, then those of the beginner levels, which did not
+     * exist before the window of the logic, so have no hash to keep.
+     * 
+     * @return The files.
+     */
+    static Stream<String> largerPlaytests()
+    {
+        return Stream.concat(playtests().map(arguments -> (String) arguments.get()[0]),
+                             BeginnerPlaytestTest.getFiles().stream());
     }
 
     /**
@@ -280,11 +295,10 @@ final class PlaytestViewsTest
      * the hero by the edges of the view; no object of the level appears or vanishes inside the frame of either.
      * 
      * @param file The playtest.
-     * @param hash The hash of its trace in the view of the original mode, not used here.
      */
     @ParameterizedTest
-    @MethodSource("playtests")
-    void testLargerViews(String file, String hash)
+    @MethodSource("largerPlaytests")
+    void testLargerViews(String file)
     {
         final PlaytestTrace trace = new PlaytestTrace(RESOURCES, file);
         final boolean same = !BY_VIEW.contains(file);

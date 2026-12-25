@@ -1,0 +1,2 @@
+record	enemy	x	y	x2	y2	attached	delay	flags	params	source
+1	0	729	458	745	474	0	0	8000	0	1_e record 2

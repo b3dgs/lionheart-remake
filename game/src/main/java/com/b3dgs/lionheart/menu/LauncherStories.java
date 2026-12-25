@@ -182,26 +182,41 @@ public final class LauncherStories
     }
 
     /**
+     * Read the story of a difficulty: the story file of the set, with the chain of the levels of the difficulty
+     * ({@link StoryFile#getChain(String)}).
+     * 
+     * @param story The name of the story set.
+     * @param difficulty The difficulty.
+     * @return The story.
+     */
+    private StoryFile load(String story, String difficulty)
+    {
+        return load(story).getChain(DifficultyFile.load(resources, getDifficultyFile(difficulty)).levels());
+    }
+
+    /**
      * Get the stages of a story set, which a stage mode plays alone.
      * 
      * @param story The name of the story set.
+     * @param difficulty The difficulty, whose levels may have a chain of their own.
      * @return The ids of its stages, in the order of the story file.
      */
-    public List<String> getStages(String story)
+    public List<String> getStages(String story, String difficulty)
     {
-        return load(story).stages().stream().map(StoryStage::id).toList();
+        return load(story, difficulty).stages().stream().map(StoryStage::id).toList();
     }
 
     /**
      * Get the stage of a story set of an id of the options.
      * 
      * @param story The name of the story set.
+     * @param difficulty The difficulty, whose levels may have a chain of their own.
      * @param stage The id of the stage of the options.
      * @return The id, or the first stage of the story when it has none of that id.
      */
-    public String getStage(String story, String stage)
+    public String getStage(String story, String difficulty, String stage)
     {
-        final StoryFile file = load(story);
+        final StoryFile file = load(story, difficulty);
         return file.getStage(stage) == null ? file.start() : stage;
     }
 
@@ -209,12 +224,13 @@ public final class LauncherStories
      * Get the stage file of a stage of a story set.
      * 
      * @param story The name of the story set.
+     * @param difficulty The difficulty, whose levels may have a chain of their own.
      * @param stage The id of the stage of the options.
-     * @return The key of the stage file of {@link #getStage(String, String)}.
+     * @return The key of the stage file of {@link #getStage(String, String, String)}.
      */
-    public ResourceKey getStageFile(String story, String stage)
+    public ResourceKey getStageFile(String story, String difficulty, String stage)
     {
-        final StoryFile file = load(story);
-        return file.getStage(getStage(story, stage)).stage();
+        final StoryFile file = load(story, difficulty);
+        return file.getStage(getStage(story, difficulty, stage)).stage();
     }
 }

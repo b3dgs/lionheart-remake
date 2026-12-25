@@ -45,5 +45,47 @@
     "u-1",
     "u-2",
     "u-e"
+  ],
+  "chains": [
+    {
+      "levels": "beginner",
+      "start": "u-1-small",
+      "stages": [
+        {
+          "id": "u-1-small",
+          "stage": "worlds/underworld/levels/u-1-small/stage.json",
+          "links": [
+            {
+              "kind": "next",
+              "to": "u-2-small"
+            }
+          ]
+        },
+        {
+          "id": "u-2-small",
+          "stage": "worlds/underworld/levels/u-2-small/stage.json",
+          "links": [
+            {
+              "kind": "next",
+              "to": "u-e-small"
+            }
+          ]
+        },
+        {
+          "id": "u-e-small",
+          "stage": "worlds/underworld/levels/u-e-small/stage.json",
+          "links": [
+            {
+              "kind": "boss-victory"
+            }
+          ]
+        }
+      ],
+      "cheats": [
+        "u-1-small",
+        "u-2-small",
+        "u-e-small"
+      ]
+    }
   ]
 }

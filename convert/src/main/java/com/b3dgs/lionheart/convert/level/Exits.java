@@ -36,12 +36,12 @@ import com.b3dgs.lionheart.stage.StoryStage;
  * {@code return}. A stage whose exit has no fitting link fails the conversion. The exit of a stage alone in its story
  * ({@link #ALONE}) names its own level, as an exit needs one: the end of the story takes it.
  */
-final class Exits
+public final class Exits
 {
     /** The story of the game, in the resources of the game. */
     static final String STORY = "stories/lionheart/story.json";
     /** The exits of a stage alone in its story. */
-    static final Exits ALONE = new Exits(null);
+    static final Exits ALONE = new Exits(null, List.of());
     /** Name of the stage file of a stage. */
     private static final String STAGE_FILE = "/stage.json";
     /** Name of the level file of a stage. */
@@ -51,26 +51,43 @@ final class Exits
 
     /** The story, {@code null} for a stage alone in its story. */
     private final StoryFile storyFile;
+    /** The stages an exit can lead to. */
+    private final List<Stage> targets;
 
     /**
      * Create the exits of a story.
      * 
      * @param story The story, {@code null} for a stage alone in its story.
+     * @param stages The stages an exit can lead to.
      */
-    Exits(StoryFile story)
+    Exits(StoryFile story, List<Stage> stages)
     {
         super();
 
         storyFile = story;
+        targets = List.copyOf(stages);
     }
 
     /**
      * Read the story of the game from the class path, where the resources of the game are.
      * 
-     * @return The exits.
+     * @return The exits of the stages of the original.
      * @throws IOException If the story cannot be read.
      */
     static Exits load() throws IOException
+    {
+        return load("normal", Stage.ALL);
+    }
+
+    /**
+     * Read a chain of the story of the game from the class path, where the resources of the game are.
+     * 
+     * @param levels The version of the levels that plays the chain.
+     * @param stages The stages an exit can lead to.
+     * @return The exits.
+     * @throws IOException If the story cannot be read.
+     */
+    public static Exits load(String levels, List<Stage> stages) throws IOException
     {
         try (InputStream input = Exits.class.getClassLoader().getResourceAsStream(STORY))
         {
@@ -78,7 +95,8 @@ final class Exits
             {
                 throw new IOException("No story " + STORY + " on the class path");
             }
-            return new Exits(StoryFile.read(new JsonReader().read(input.readAllBytes(), STORY)));
+            return new Exits(StoryFile.read(new JsonReader().read(input.readAllBytes(), STORY)).getChain(levels),
+                             stages);
         }
     }
 
@@ -106,7 +124,7 @@ final class Exits
                                             + "exit");
         }
         final StoryStage to = storyFile.getStage(link.to());
-        for (final Stage target : Stage.ALL)
+        for (final Stage target : targets)
         {
             if (to != null && to.stage().path().equals(target.getFolder() + STAGE_FILE))
             {

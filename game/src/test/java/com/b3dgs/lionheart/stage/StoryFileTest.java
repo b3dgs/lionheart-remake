@@ -69,6 +69,38 @@ final class StoryFileTest
     }
 
     /**
+     * Test the chains: the version that has one plays it, the others play the stages of the story; a stage started apart
+     * finds the chain that holds it.
+     */
+    @Test
+    void testChains()
+    {
+        final String chain = "{\"levels\": \"%s\", \"start\": \"%s\", \"stages\": [{\"id\": \"short\","
+                             + " \"stage\": \"data/short.json\", \"links\": [{\"kind\": \"next\"}]}]}";
+        final String easy = chain.formatted("easy", "short");
+        final String format = "\"version\": 1,";
+        final StoryFile story = StoryFile.read(DataExamples.change(EXAMPLE, format, format + "\"chains\": [" + easy + "],"));
+        final ResourceKey stage = new ResourceKey("data/short.json");
+
+        final StoryFile played = story.getChain("easy");
+        assertEquals("short", played.start());
+        assertEquals(List.of("short"), played.stages().stream().map(StoryStage::id).toList());
+        assertEquals(List.of(), played.cheats());
+        assertEquals(story.title(), played.title());
+        assertEquals("first", story.getChain("normal").start());
+
+        assertEquals("short", story.getChain("easy", stage).start());
+        assertEquals("short", story.getChain("normal", stage).start());
+        assertEquals("first", story.getChain("easy", DataExamples.key("stage")).start());
+        assertEquals("first", story.getChain("normal", new ResourceKey("data/none.json")).start());
+
+        DataExamples.assertRefused(StoryFile::read, EXAMPLE, format,
+                                   format + "\"chains\": [" + easy + ", " + easy + "],", "levels");
+        DataExamples.assertRefused(StoryFile::read, EXAMPLE, format,
+                                   format + "\"chains\": [" + chain.formatted("easy", "none") + "],", "start");
+    }
+
+    /**
      * Test the passage of a link: a link that names {@code fade} is not a link that names none.
      */
     @Test

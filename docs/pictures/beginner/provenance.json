@@ -1,0 +1,15 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "levels.png": {
+      "author": "Thalion Software GmbH, 1993; Byron 3D Games Studio",
+      "source": "Screenshots of the desktop game, the beginner levels in the order of their worlds, then the Underworld",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "ImageMagick"
+      ],
+      "comment": "Drawings of the original in the levels of the old remake. All rights reserved by their holders, published by decision of the repository owner"
+    }
+  }
+}

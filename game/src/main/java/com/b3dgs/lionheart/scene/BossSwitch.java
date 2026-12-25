@@ -62,7 +62,8 @@ import com.b3dgs.lionheart.view.StageCamera;
  * </ul>
  * The values of the switch are in the type file of the boss of the set of the boss part, the kind that has
  * {@value #START}: its start (x, y in pixels from the top of the map), {@value #CAGE} (left x, right in tiles from the
- * right of the map), {@value #HERO_CENTER} (from, to) and {@value #HERO_LINE}, the line of the hero in the picture.
+ * right of the map), {@value #HERO_CENTER} (from, to) and {@value #HERO_LINE}, the line of the hero in the picture,
+ * and {@value #MEASURED_MAP}, the size of the map they are measured in.
  *
  * <p>
  * A stage whose placement has revive points of parameter {@value Checkpoint#IN_PLACE} switches in place, without a set
@@ -106,6 +107,12 @@ final class BossSwitch
     static final String HERO_CENTER = "heroCenter";
     /** Name of the value of the type file of the boss: the line of the hero in the picture of the boss part. */
     static final String HERO_LINE = "heroLine";
+    /**
+     * Name of the value of the type file of the boss: the width and the height, in pixels, of the map its places are
+     * measured in. A map of another size has the same arena against its right and bottom sides (the swamp of the
+     * beginner, docs/remake/beginner.md, "Boss of the swamp"), so the places move by the difference of the sizes.
+     */
+    static final String MEASURED_MAP = "map";
     /** Name of the value of the type file of a boss part with its own map: the speed of the forced scrolling, 16.16. */
     static final String FORCE = "force";
     /** Name of the value of the type file of a boss part with its own map: the columns added to the screen. */
@@ -165,6 +172,10 @@ final class BossSwitch
     private StageFile file;
     /** The kind of the boss. */
     private ActorKind boss;
+    /** Shift of the places of the boss part in the map played, pixels ({@value #MEASURED_MAP}). */
+    private int shiftX;
+    /** Height of the map the places of the boss part are measured in, pixels ({@value #MEASURED_MAP}). */
+    private int partHeight;
     /** The place of the boss part. */
     private final BossPlace zone;
     /** The end of the boss part. */
@@ -578,11 +589,12 @@ final class BossSwitch
             switched = true;
             return;
         }
-        BossPart.get(actors).start(set, zone.mapHeight);
+        measurePart();
+        BossPart.get(actors).start(set, partHeight);
         actors.setSet(withExplosions(actors.getSet(), set));
         ShotField.get(actors).setBoss(true);
         final int[] cage = boss.getInts(CAGE);
-        zone.cageLeft = cage.length == BossPlace.PAIR ? cage[0] : 0;
+        zone.cageLeft = cage.length == BossPlace.PAIR ? cage[0] + shiftX : 0;
         zone.cageRight = cage.length == BossPlace.PAIR ? zone.mapWidth - cage[1] * Scale.TILE_PIXELS : zone.mapWidth;
         zone.leftLimit = map.readLeftLimit(file);
         final int[] center = boss.getInts(HERO_CENTER);
@@ -593,6 +605,18 @@ final class BossSwitch
         zone.heroLine = boss.getInt(HERO_LINE, NO_LINE);
         switched = true;
         createBoss();
+    }
+
+    /**
+     * Measure the shift of the places of the boss: those of its map, aligned on the bottom right corner of the map of
+     * the stage.
+     */
+    private void measurePart()
+    {
+        final int[] measured = boss.getInts(MEASURED_MAP);
+        final boolean given = measured.length == BossPlace.PAIR;
+        shiftX = given ? zone.mapWidth - measured[0] : 0;
+        partHeight = given ? measured[1] : zone.mapHeight;
     }
 
     /**
@@ -674,8 +698,8 @@ final class BossSwitch
         {
             return;
         }
-        final double x = Scale.toMeters(start[0]);
-        final double top = Scale.toMetersY(start[1], zone.mapHeight);
+        final double x = Scale.toMeters((double) start[0] + shiftX);
+        final double top = Scale.toMetersY(start[1], partHeight);
         final Placed placed = Placed.at(boss.getType(), x, top, Placed.LARGE_WINDOW);
         actors.create(boss, placed, x, top, Actors.CREATED_DELAY, false);
     }

@@ -232,7 +232,7 @@
       "source": "hand-made",
       "license": "GPL-3.0-or-later",
       "tools": [
-        "Claude Opus 5.6"
+        "Claude Code"
       ],
       "comment": "Route of the stage meet-1 to its exit, the seam to meet-2 (batch C6): right held, one jump over the hole"
     },
@@ -308,6 +308,134 @@
         "scene.PlaytestSearch"
       ],
       "comment": "Plays d-e (batch G39) from its start to the end of the celebration of the victory over the giant of bones at 50 steps per second, 320 x 240, normal levels, the first sword (120 hit points): 1527 steps, no restart, the skull struck by the jump stroke and the stroke up. Written by scene.PlaytestSearch, seed 1, budget 5000, all the options (a stage that fights its boss in the whole stage)"
+    },
+    "stage-swamp.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "an exploration of the headless play on the copies of scene.RouteSearch, a tool not committed (batch G26)"
+      ],
+      "comment": "Plays the beginner stage swamp from its start to the switch to its boss part (the boss point of 1-3 moved with its arena), at 50 steps per second (batch G26, 320 x 240, docs/levels.md, \"The beginner routes\")"
+    },
+    "stage-swamp-boss.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "Plays the beginner stage swamp-boss from its start to the victory over the boss: the input of stage-1-e.json, whose arena it has, 229 tiles to the left, at 50 steps per second (batch G26, 320 x 240, docs/levels.md, \"The beginner routes\")"
+    },
+    "stage-spider-cave.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "an exploration of the headless play on the copies of scene.RouteSearch, a tool not committed (batch G26)"
+      ],
+      "comment": "Plays the beginner stage spider-cave from its start to its exit, back to the swamp, at 50 steps per second (batch G26, 320 x 240, docs/levels.md, \"The beginner routes\")"
+    },
+    "stage-ancient-town.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "an exploration of the headless play on the copies of scene.RouteSearch, a tool not committed (batch G26)"
+      ],
+      "comment": "Plays the beginner stage ancient-town from its start to its exit, at 50 steps per second (batch G26, 320 x 240, docs/levels.md, \"The beginner routes\")"
+    },
+    "stage-lava.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "an exploration of the headless play on the copies of scene.RouteSearch, a tool not committed (batch G26)"
+      ],
+      "comment": "Plays the beginner stage lava from its start to the victory over the boss, fought in place, at 50 steps per second (batch G26, 320 x 240, docs/levels.md, \"The beginner routes\")"
+    },
+    "stage-secret.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "an exploration of the headless play on the copies of scene.RouteSearch, a tool not committed (batch G26)"
+      ],
+      "comment": "Plays the beginner stage secret from its start to the amulet and the pose of its end, at 50 steps per second (batch G26, 320 x 240, docs/levels.md, \"The beginner routes\")"
+    },
+    "stage-airship.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "an exploration of the headless play on the copies of scene.RouteSearch, a tool not committed (batch G26)"
+      ],
+      "comment": "Plays the beginner stage airship from its start to the switch to the ship, at 50 steps per second (batch G26, 320 x 240, docs/levels.md, \"The beginner routes\")"
+    },
+    "stage-airship-boss.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "an exploration of the headless play on the copies of scene.RouteSearch, a tool not committed (batch G26)"
+      ],
+      "comment": "Plays the beginner stage airship-boss from its start to the victory over the helmsman, at 50 steps per second (batch G26, 320 x 240, docs/levels.md, \"The beginner routes\")"
+    },
+    "stage-dragonfly.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "an exploration of the headless play on the copies of scene.RouteSearch, a tool not committed (batch G26)"
+      ],
+      "comment": "Plays the beginner stage dragonfly from its start to the switch to the metal dragon, at 50 steps per second (batch G26, 320 x 240, docs/levels.md, \"The beginner routes\")"
+    },
+    "stage-tower.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "an exploration of the headless play on the copies of scene.RouteSearch, a tool not committed (batch G26)"
+      ],
+      "comment": "Plays the beginner stage tower from its start to its exit, at 50 steps per second (batch G26, 320 x 240, docs/levels.md, \"The beginner routes\")"
+    },
+    "stage-u-1-small.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "an exploration of the headless play on the copies of scene.RouteSearch, a tool not committed (batch G26)"
+      ],
+      "comment": "Plays the beginner stage u-1-small from its start to its exit, at 50 steps per second (batch G26, 320 x 240, docs/levels.md, \"The beginner routes\")"
+    },
+    "stage-u-2-small.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "an exploration of the headless play on the copies of scene.RouteSearch, a tool not committed (batch G26)"
+      ],
+      "comment": "Plays the beginner stage u-2-small from its start to its exit, at 50 steps per second (batch G26, 320 x 240, docs/levels.md, \"The beginner routes\")"
+    },
+    "stage-u-e-small.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "Plays the beginner stage u-e-small from its start to the victory over the boss: the input of stage-u-e.json, at 50 steps per second (batch G26, 320 x 240, docs/levels.md, \"The beginner routes\")"
     }
   }
 }

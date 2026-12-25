@@ -50,14 +50,14 @@ final class GalleryContentsTest
 {
     /**
      * Number of stages, with the hard version of five of them, the third cave, three of the Underworld and three of the
-     * Desert: levels shown.
+     * Desert: levels shown, with the ten of the beginner and the three small ones of the Underworld.
      */
-    private static final int LEVELS = 29;
+    private static final int LEVELS = 42;
     /**
      * Number of themes: one per stage, the third cave, the three of the Underworld, and the nine of the Desert with the
-     * colours its tiles were drawn with.
+     * colours its tiles were drawn with, and the three of the small levels of the Underworld.
      */
-    private static final int THEMES = 31;
+    private static final int THEMES = 34;
     /** Number of worlds, those of the original, the Underworld and the Desert. */
     private static final int WORLDS = 10;
     /** Size of the frame. */

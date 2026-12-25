@@ -202,5 +202,154 @@
     "7-1",
     "7-2",
     "8-1"
+  ],
+  "chains": [
+    {
+      "levels": "beginner",
+      "start": "swamp",
+      "stages": [
+        {
+          "id": "swamp",
+          "stage": "worlds/world-1/levels/swamp/stage.json",
+          "links": [
+            {
+              "kind": "next",
+              "to": "swamp-boss",
+              "passage": "seamless"
+            },
+            {
+              "kind": "secret",
+              "to": "spider-cave"
+            }
+          ]
+        },
+        {
+          "id": "swamp-boss",
+          "stage": "worlds/world-1/levels/swamp-boss/stage.json",
+          "links": [
+            {
+              "kind": "boss-victory",
+              "to": "ancient-town"
+            }
+          ]
+        },
+        {
+          "id": "spider-cave",
+          "stage": "worlds/world-2/levels/spider-cave/stage.json",
+          "links": [
+            {
+              "kind": "return",
+              "to": "swamp"
+            }
+          ]
+        },
+        {
+          "id": "ancient-town",
+          "stage": "worlds/world-3/levels/ancient-town/stage.json",
+          "links": [
+            {
+              "kind": "next",
+              "to": "lava"
+            }
+          ]
+        },
+        {
+          "id": "lava",
+          "stage": "worlds/world-4/levels/lava/stage.json",
+          "links": [
+            {
+              "kind": "secret",
+              "to": "secret"
+            },
+            {
+              "kind": "boss-victory",
+              "to": "airship"
+            }
+          ]
+        },
+        {
+          "id": "secret",
+          "stage": "worlds/world-8/levels/secret/stage.json",
+          "links": [
+            {
+              "kind": "return",
+              "to": "lava"
+            }
+          ]
+        },
+        {
+          "id": "airship",
+          "stage": "worlds/world-5/levels/airship/stage.json",
+          "links": [
+            {
+              "kind": "next",
+              "to": "airship-boss",
+              "passage": "seamless"
+            }
+          ]
+        },
+        {
+          "id": "airship-boss",
+          "stage": "worlds/world-5/levels/airship-boss/stage.json",
+          "links": [
+            {
+              "kind": "boss-victory",
+              "to": "dragonfly"
+            }
+          ]
+        },
+        {
+          "id": "dragonfly",
+          "stage": "worlds/world-6/levels/dragonfly/stage.json",
+          "links": [
+            {
+              "kind": "next",
+              "to": "dragonfly-boss",
+              "passage": "seamless"
+            }
+          ]
+        },
+        {
+          "id": "dragonfly-boss",
+          "stage": "worlds/world-6/levels/6-e/stage.json",
+          "links": [
+            {
+              "kind": "boss-victory",
+              "to": "tower"
+            }
+          ]
+        },
+        {
+          "id": "tower",
+          "stage": "worlds/world-7/levels/tower/stage.json",
+          "links": [
+            {
+              "kind": "next",
+              "to": "norka"
+            }
+          ]
+        },
+        {
+          "id": "norka",
+          "stage": "worlds/world-7/levels/7-2/stage.json",
+          "links": [
+            {
+              "kind": "boss-victory"
+            }
+          ]
+        }
+      ],
+      "cheats": [
+        "swamp",
+        "spider-cave",
+        "ancient-town",
+        "lava",
+        "secret",
+        "airship",
+        "dragonfly",
+        "tower",
+        "norka"
+      ]
+    }
   ]
 }

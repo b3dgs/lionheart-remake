@@ -50,8 +50,8 @@ public record Contents(String converter, List<ResourceKey> files)
     /** Folder of the lists in the resources. */
     public static final String FOLDER = "gallery/";
     /**
-     * Names of the converters, in the order of the gallery: levels, pictures, themes and sounds, texts, then the third
-     * cave. The command line of {@code convert} registers one converter of each name.
+     * Names of the converters, in the order of the gallery: levels, pictures, themes and sounds, texts, the third
+     * cave, the other stages of the remake. The command line of {@code convert} registers one converter of each name.
      */
     public static final List<String> CONVERTERS = List.of("level",
                                                             "picture",
@@ -62,7 +62,8 @@ public record Contents(String converter, List<ResourceKey> files)
                                                             "cinematic",
                                                             "cave",
                                                             "underworld",
-                                                            "desert");
+                                                            "desert",
+                                                            "beginner");
 
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();

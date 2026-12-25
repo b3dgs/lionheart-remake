@@ -16,7 +16,7 @@ the decision of the owner, after playing the whole game ([game.md](game.md), "Wa
   difficulty in the speedrun, and three story sets: Underworld (a world of the previous remake), the third spider cave, and a sample
   set whose last two stages follow each other without interruption ([what the remake adds](remake/README.md)).
 - Four difficulties: Normal, Hard and Lionhard as the original, with their own levels, and Beginner (one more heart and one more
-  try than Normal, strokes twice as strong).
+  try than Normal, strokes twice as strong) with a shorter story, one stage by world, on the levels of the previous remake.
 - A continue goes on in the stage as it was. The progress is saved at each stage and each checkpoint, but no screen resumes it
   yet once the game was left: Start game starts a new game (a decision for the owner).
 - The picture of the original line by line (colours, layers, water, moon), in three views: 320 x 240, as wide as the screen up to

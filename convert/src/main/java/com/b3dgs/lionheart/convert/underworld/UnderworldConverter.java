@@ -41,12 +41,12 @@ public final class UnderworldConverter implements Converter
     public static final String NAME = "underworld";
     /** Number of the world in the keys of the texts. */
     static final int WORLD_NUMBER = 9;
-    /** Folder of the maps and of the stage files: the large set of the old remake. */
-    private static final String LARGE = "veteran/";
     /** Extension of a picture. */
     private static final String PNG = ".png";
     /** Extension of a JSON file. */
     private static final String JSON = ".json";
+    /** Folder of the stage files of the old remake, and name of ours. */
+    private static final String STAGE = "stage";
     /** Folder of the sheets. */
     private static final String SPRITES = UnderworldStage.WORLD + "sprites/";
     /** Folder of the themes. */
@@ -89,8 +89,12 @@ public final class UnderworldConverter implements Converter
         final IndexedPicture water = IndexedPicture.read(source.resolve("raster/water.png"));
         for (final UnderworldStage stage : UnderworldStage.ALL)
         {
-            final OldMap map = OldMap.read(source.resolve("level/" + LARGE + stage.file() + ".lvl"));
-            final OldStage places = OldStage.read(source.resolve("stage/" + LARGE + stage.places() + ".xml"));
+            final OldMap map = OldMap.read(source.resolve("level")
+                                                 .resolve(stage.set())
+                                                 .resolve(stage.file() + ".lvl"));
+            final OldStage places = OldStage.read(source.resolve(STAGE)
+                                                        .resolve(stage.set())
+                                                        .resolve(stage.places() + ".xml"));
             final OldObjects objects = new OldObjects(map, groups, places.entities());
             final String folder = UnderworldStage.getFolder(stage.name());
             files.put(folder + "level.json", LevelFiles.writeLevel(stage, map, places, objects));
@@ -160,7 +164,7 @@ public final class UnderworldConverter implements Converter
         writer.name("stages").beginArray();
         for (final UnderworldStage stage : UnderworldStage.ALL)
         {
-            writer.value(UnderworldStage.getFolder(stage.name()) + "stage" + JSON);
+            writer.value(UnderworldStage.getFolder(stage.name()) + STAGE + JSON);
         }
         writer.endArray();
         writer.endObject();

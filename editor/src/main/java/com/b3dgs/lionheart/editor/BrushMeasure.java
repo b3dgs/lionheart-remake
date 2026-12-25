@@ -32,6 +32,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.logging.Logger;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import com.b3dgs.lionengine.edit.level.LevelEdits;
@@ -96,10 +97,8 @@ public final class BrushMeasure
     private static final int GAP = 8;
     /** Folder of the worlds. */
     private static final String WORLDS = "worlds";
-    /** Prefix of the folders of the original worlds. */
-    private static final String WORLD_PREFIX = "world-";
-    /** Name of a level file. */
-    private static final String LEVEL = "level.json";
+    /** Level files of the original: those of a stage named by its numbers ({@code 1-1}), not a beginner level. */
+    private static final Pattern ORIGINAL = Pattern.compile("worlds/world-\\d+/levels/\\d[^/]*/(hard/)?level\\.json");
     /** Folder of the hard level of a stage. */
     private static final String HARD = "hard";
     /** Separator of the keys. */
@@ -212,6 +211,18 @@ public final class BrushMeasure
     }
 
     /**
+     * Tell if a file is a level of the original, or the third cave: the maps the tools of the editor learn from. The
+     * beginner levels, named by their place, come from the old remake.
+     * 
+     * @param path The path from the data folder, with slashes.
+     * @return {@code true} for such a level.
+     */
+    static boolean isOriginal(String path)
+    {
+        return ORIGINAL.matcher(path).matches();
+    }
+
+    /**
      * Read the levels of the original worlds, grouped by the tileset of their tile layer.
      * 
      * @param data The data folder.
@@ -226,9 +237,8 @@ public final class BrushMeasure
         final List<String> keys;
         try (Stream<Path> files = Files.walk(root.resolve(WORLDS)))
         {
-            keys = files.filter(file -> LEVEL.equals(file.getFileName().toString()))
-                        .map(file -> root.relativize(file).toString().replace(File.separatorChar, SLASH))
-                        .filter(key -> key.startsWith(WORLDS + SLASH + WORLD_PREFIX))
+            keys = files.map(file -> root.relativize(file).toString().replace(File.separatorChar, SLASH))
+                        .filter(BrushMeasure::isOriginal)
                         .sorted()
                         .toList();
         }

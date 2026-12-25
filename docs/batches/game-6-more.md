@@ -1,31 +1,14 @@
-# G26 to G35: after the story
+# G29 to G35: after the story
 
 What is still to do, one session per batch; the owner chooses the order ([README.md](README.md)). The names of the engine below are those of
 the lionengine skill: read it before any call.
 
 | Batch | Subject | Model, effort | Waits for | Can run with |
 |---|---|---|---|---|
-| G26 | Beginner levels | Sonnet, medium. Opus, high for the match of the cells | | |
 | G29 | Battle, versus, co-op, network | Opus, high | The owner plays each mode before the next | |
 | G33 | Routes of the hard levels | Opus, high | | |
 | G34 | Gamepad on the desktop, safe area of the touch controls | Opus, high | | |
 | G35 | Sound of the remake, sword level in the panel | Opus, high | | |
-
-## G26: beginner levels
-
-The difficulty beginner plays the normal levels (`"levels": "normal"` of `difficulties/beginner.json`). To do: the beginner levels of the
-old remake, imported as levels of this difficulty for the stages of the original. The branch `old` has seven (swamp, spidercave1,
-ancienttown, lava, secret, airship, tower, each a `.lvl` and its picture `stage.png` in `level/*/beginner/`, on the tile sheets of `old`) and the
-twelve stage files of `stage/story/beginner/`. No table gives their cells as tiles of the original, as `cave3-map.tsv` does for the third
-cave: the batch starts by matching each cell of `stage.png` with the tiles of the stage it comes from (requirement E6, import of a
-level rip in PNG), or by asking the reference repository for such a table ([game.md](../game.md), "For the reference repository").
-
-A stage names its difficulties and their levels ([levels.md](../levels.md), "Hard levels"). The format of a `.lvl` is in
-[remake/underworld.md](../remake/underworld.md), "Format of a `.lvl`", with its reader in `convert.underworld`. The small maps of Underworld
-(`original/underworld/`) are its beginner levels: same batch.
-
-Test: no new picture in the resources; each imported stage loads, its objects are created, a route or a walk ends it; the four
-difficulties of `scene.WholeStoryTest` still pass.
 
 ## G29: other modes
 

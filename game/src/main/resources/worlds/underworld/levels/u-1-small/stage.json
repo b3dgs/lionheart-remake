@@ -1,0 +1,37 @@
+{
+  "format": "lionheart.stage",
+  "version": 1,
+  "theme": "worlds/underworld/theme/u-1-small.json",
+  "level": "worlds/underworld/levels/u-1-small/level.json",
+  "difficulties": [
+    {
+      "levels": "beginner"
+    }
+  ],
+  "actors": {
+    "0": "worlds/underworld/sprites/dropping-climber-type.json",
+    "1": "worlds/underworld/sprites/tide-swimmer-type.json",
+    "2": "worlds/underworld/sprites/tide-swimmer-2-type.json",
+    "3": "worlds/underworld/sprites/sinking-platform-type.json",
+    "4": "worlds/underworld/sprites/sinking-platform-2-type.json",
+    "5": "worlds/underworld/sprites/path-platform-type.json",
+    "6": "worlds/underworld/sprites/pickup-type.json",
+    "7": "worlds/underworld/sprites/pickup-2-type.json",
+    "8": "worlds/underworld/sprites/pickup-3-type.json",
+    "9": "worlds/underworld/sprites/pickup-4-type.json",
+    "10": "worlds/underworld/sprites/explosion-type.json",
+    "11": "worlds/underworld/sprites/explosion-2-type.json",
+    "12": "worlds/underworld/sprites/explosion-3-type.json"
+  },
+  "objects": {
+    "explosion-big": "worlds/underworld/sprites/explosion-type.json",
+    "explosion-small": "worlds/underworld/sprites/explosion-2-type.json",
+    "crystal-stars": "worlds/underworld/sprites/explosion-3-type.json"
+  },
+  "rules": {
+    "loading": "worlds/underworld/theme/loading.png",
+    "world": 9,
+    "music": "underworld",
+    "song": 0
+  }
+}

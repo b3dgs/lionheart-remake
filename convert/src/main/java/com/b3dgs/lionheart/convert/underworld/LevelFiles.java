@@ -233,7 +233,7 @@ final class LevelFiles
     }
 
     /**
-     * Write the stage file: the same level for every difficulty.
+     * Write the stage file: the same level for every difficulty that plays the stage.
      * 
      * @param stage The stage.
      * @return The bytes.
@@ -247,8 +247,10 @@ final class LevelFiles
         writer.name("theme").value(UnderworldStage.WORLD + "theme/" + stage.name() + JSON);
         writer.name(LEVEL).value(getLevelKey(stage.name()));
         writer.name("difficulties").beginArray();
-        writer.beginObject().name(LEVELS).value("normal").endObject();
-        writer.beginObject().name(LEVELS).value("hard").endObject();
+        for (final String levels : stage.getLevels())
+        {
+            writer.beginObject().name(LEVELS).value(levels).endObject();
+        }
         writer.endArray();
         writer.name("actors").beginObject();
         final List<OldActor> actors = stage.hasBoss() ? OldActor.getWithBoss() : OldActor.ALL;
