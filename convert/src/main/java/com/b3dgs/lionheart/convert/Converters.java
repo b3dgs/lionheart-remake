@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.convert;
 
 import java.util.List;
 
+import com.b3dgs.lionheart.convert.beginner.BeginnerConverter;
 import com.b3dgs.lionheart.convert.cave.CaveConverter;
 import com.b3dgs.lionheart.convert.cinematic.CinematicConverter;
 import com.b3dgs.lionheart.convert.desert.DesertConverter;
@@ -54,7 +55,8 @@ public final class Converters
                        new CinematicConverter(),
                        new CaveConverter(),
                        new UnderworldConverter(),
-                       new DesertConverter());
+                       new DesertConverter(),
+                       new BeginnerConverter());
     }
 
     /**

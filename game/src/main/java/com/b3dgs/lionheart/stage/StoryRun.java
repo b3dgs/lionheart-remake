@@ -104,20 +104,23 @@ public final class StoryRun
     private long points;
     /** {@code true} with the amulet. */
     private boolean amuletKept;
+    /** {@code true} if the stage was entered by the way back of a secret stage without prize. */
+    private boolean returned;
     /** {@code true} once the last stage is ended. */
     private boolean ended;
 
     /**
      * Start a new game.
      * 
-     * @param story The story.
+     * @param story The story, played with the chain of the levels of the difficulty
+     *            ({@link StoryFile#getChain(String)}).
      * @param difficulty The difficulty.
      */
     public StoryRun(StoryFile story, DifficultyFile difficulty)
     {
         super();
 
-        this.story = story;
+        this.story = story.getChain(difficulty.levels());
         this.difficulty = difficulty;
         newGame();
     }
@@ -146,7 +149,7 @@ public final class StoryRun
                                   long points)
     {
         final StoryRun run = new StoryRun(story, difficulty);
-        if (story.getStage(stage) != null)
+        if (run.story.getStage(stage) != null)
         {
             run.stage = stage;
             run.checkpoint = checkpoint;
@@ -175,6 +178,7 @@ public final class StoryRun
         sword = story.sword();
         points = 0L;
         amuletKept = false;
+        returned = false;
         ended = false;
     }
 
@@ -297,6 +301,7 @@ public final class StoryRun
     public void follow(StoryLink link)
     {
         checkpoint = LevelProgress.NO_ORDER;
+        returned = !amuletKept && link != null && link.kind() == LinkKind.RETURN;
         if (link == null || link.isEnd())
         {
             ended = true;
@@ -321,6 +326,7 @@ public final class StoryRun
             throw new IllegalArgumentException("No stage " + id);
         }
         checkpoint = LevelProgress.NO_ORDER;
+        returned = false;
         stage = id;
         ended = false;
     }
@@ -470,6 +476,38 @@ public final class StoryRun
     public boolean hasAmulet()
     {
         return amuletKept;
+    }
+
+    /**
+     * Tell if the stage was entered by the way back of a secret stage ({@link LinkKind#RETURN}).
+     * 
+     * @return {@code true} after the secret stage.
+     */
+    public boolean isReturned()
+    {
+        return returned;
+    }
+
+    /**
+     * Set if the stage was entered by the way back of a secret stage, from a saved game.
+     * 
+     * @param returned {@code true} after the secret stage.
+     */
+    public void setReturned(boolean returned)
+    {
+        this.returned = returned;
+    }
+
+    /**
+     * Tell if the stage starts at its place of the way back of its secret stage, where its exits are plain checkpoints:
+     * with the amulet as in the original (game-loop.md, "Start position and checkpoints"), or after a secret stage
+     * without prize, the cave of the beginner (docs/remake/beginner.md, "The chain").
+     * 
+     * @return {@code true} to start there.
+     */
+    public boolean isAtReturn()
+    {
+        return amuletKept || returned;
     }
 
     /**

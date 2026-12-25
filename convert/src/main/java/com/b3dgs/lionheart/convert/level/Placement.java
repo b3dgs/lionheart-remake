@@ -95,34 +95,47 @@ public record Placement(int number, int enemy, int x, int y, int x2, int y2, int
             {
                 throw new IOException("entities.tsv: " + cells.length + " columns in " + line);
             }
-            final String paras = cells[COLUMN_PARAMS].trim();
-            final int[] params;
-            if (paras.isEmpty())
-            {
-                params = new int[0];
-            }
-            else
-            {
-                final String[] values = paras.split(" ");
-                params = new int[values.length];
-                for (int i = 0; i < values.length; i++)
-                {
-                    params[i] = Integer.parseInt(values[i]);
-                }
-            }
-            result.computeIfAbsent(cells[0] + SLASH + cells[1], key -> new ArrayList<>())
-                  .add(new Placement(Integer.parseInt(cells[COLUMN_RECORD]),
-                                     Integer.parseInt(cells[COLUMN_ENEMY]),
-                                     Integer.parseInt(cells[COLUMN_X]),
-                                     Integer.parseInt(cells[COLUMN_Y]),
-                                     Integer.parseInt(cells[COLUMN_X2]),
-                                     Integer.parseInt(cells[COLUMN_Y2]),
-                                     Integer.parseInt(cells[COLUMN_ATTACHED]),
-                                     Integer.parseInt(cells[COLUMN_DELAY]),
-                                     Integer.parseInt(cells[COLUMN_FLAGS], 16),
-                                     params));
+            result.computeIfAbsent(cells[0] + SLASH + cells[1], key -> new ArrayList<>()).add(of(cells, COLUMN_RECORD));
         }
         return result;
+    }
+
+    /**
+     * Read a record from the cells of a table: its number, enemy, area, attached record, delay, flags in hexadecimal
+     * and parameters separated by spaces.
+     * 
+     * @param cells The cells of a row.
+     * @param first The index of the cell of its number.
+     * @return The object.
+     */
+    public static Placement of(String[] cells, int first)
+    {
+        final int shift = first - COLUMN_RECORD;
+        final String paras = cells[COLUMN_PARAMS + shift].trim();
+        final int[] params;
+        if (paras.isEmpty())
+        {
+            params = new int[0];
+        }
+        else
+        {
+            final String[] values = paras.split(" ");
+            params = new int[values.length];
+            for (int i = 0; i < values.length; i++)
+            {
+                params[i] = Integer.parseInt(values[i]);
+            }
+        }
+        return new Placement(Integer.parseInt(cells[COLUMN_RECORD + shift]),
+                             Integer.parseInt(cells[COLUMN_ENEMY + shift]),
+                             Integer.parseInt(cells[COLUMN_X + shift]),
+                             Integer.parseInt(cells[COLUMN_Y + shift]),
+                             Integer.parseInt(cells[COLUMN_X2 + shift]),
+                             Integer.parseInt(cells[COLUMN_Y2 + shift]),
+                             Integer.parseInt(cells[COLUMN_ATTACHED + shift]),
+                             Integer.parseInt(cells[COLUMN_DELAY + shift]),
+                             Integer.parseInt(cells[COLUMN_FLAGS + shift], 16),
+                             params);
     }
     // CHECKSTYLE ON: MagicNumber
 

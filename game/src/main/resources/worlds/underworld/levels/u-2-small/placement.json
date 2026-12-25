@@ -1,0 +1,326 @@
+{
+  "format": "lionheart.placement",
+  "version": 1,
+  "camera": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 64.0,
+    "height": 16.0
+  },
+  "objects": [
+    {
+      "record": 1,
+      "enemy": 3,
+      "type": 22,
+      "area": [
+        7.0,
+        6.0,
+        3.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 2,
+      "enemy": 4,
+      "type": 22,
+      "area": [
+        12.0,
+        6.0,
+        3.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 3,
+      "enemy": 4,
+      "type": 22,
+      "area": [
+        20.0,
+        6.0,
+        3.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 4,
+      "enemy": 3,
+      "type": 22,
+      "area": [
+        25.0,
+        6.0,
+        3.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 5,
+      "enemy": 3,
+      "type": 22,
+      "area": [
+        33.0,
+        6.0,
+        3.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 6,
+      "enemy": 3,
+      "type": 22,
+      "area": [
+        36.0,
+        6.0,
+        3.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 7,
+      "enemy": 4,
+      "type": 22,
+      "area": [
+        40.0,
+        6.0,
+        3.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 8,
+      "enemy": 4,
+      "type": 22,
+      "area": [
+        48.0,
+        6.0,
+        3.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 9,
+      "enemy": 4,
+      "type": 22,
+      "area": [
+        52.0,
+        6.0,
+        3.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 10,
+      "enemy": 9,
+      "type": 40,
+      "area": [
+        33.0,
+        11.0,
+        1.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 11,
+      "enemy": 6,
+      "type": 5,
+      "area": [
+        34.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 12,
+      "enemy": 6,
+      "type": 5,
+      "area": [
+        35.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 13,
+      "enemy": 6,
+      "type": 5,
+      "area": [
+        12.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 14,
+      "enemy": 6,
+      "type": 5,
+      "area": [
+        13.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 15,
+      "enemy": 7,
+      "type": 38,
+      "area": [
+        18.0,
+        11.0,
+        1.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 0,
+      "params": [
+        0
+      ]
+    },
+    {
+      "record": 16,
+      "enemy": 1,
+      "type": 102,
+      "area": [
+        43.0,
+        6.0,
+        2.0,
+        2.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 8192,
+      "params": [
+        32,
+        80,
+        20
+      ]
+    },
+    {
+      "record": 17,
+      "enemy": 0,
+      "type": 27,
+      "area": [
+        16.0,
+        7.0,
+        1.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 16384,
+      "params": [
+        16,
+        80,
+        0,
+        10
+      ]
+    },
+    {
+      "record": 18,
+      "enemy": 0,
+      "type": 27,
+      "area": [
+        56.0,
+        7.0,
+        1.0,
+        1.0
+      ],
+      "attached": 0,
+      "delay": 0.0,
+      "flags": 16384,
+      "params": [
+        16,
+        80,
+        0,
+        10
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "format": "lionheart.checkpoint-order",
+  "version": 1,
+  "playtest": "playtests/stage-swamp.json",
+  "records": [2, 3, 4, 5, 7, 10, 11]
+}

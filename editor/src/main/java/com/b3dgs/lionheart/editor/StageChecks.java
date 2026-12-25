@@ -67,8 +67,6 @@ public final class StageChecks
     public static final String NO_START = "No entry to start in the level ";
     /** Folder of the worlds. */
     private static final String WORLDS = "worlds";
-    /** Name of a level file. */
-    private static final String LEVEL = "level.json";
     /** Name of the catalogue of a tileset drawn for the remake: a level with every tile beside its neighbours. */
     private static final String CATALOGUE = "catalogue.json";
 
@@ -319,8 +317,7 @@ public final class StageChecks
      */
     private static boolean isReference(String path)
     {
-        final boolean original = path.startsWith(WORLDS + "/world-") && path.endsWith("/" + LEVEL);
-        return original || path.endsWith("/brush/" + CATALOGUE);
+        return BrushMeasure.isOriginal(path) || path.endsWith("/brush/" + CATALOGUE);
     }
 
     /**

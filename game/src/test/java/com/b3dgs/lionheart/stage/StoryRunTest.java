@@ -25,6 +25,8 @@ import java.util.Map;
 import java.util.function.Function;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.level.Level;
@@ -84,7 +86,7 @@ final class StoryRunTest
                      difficulty("hard"));
         assertEquals(new DifficultyFile("difficulty.4", HEARTS_HARD, TRIES, CONTINUES_HARD, 0.5, "hard"),
                      difficulty("lionhard"));
-        assertEquals(new DifficultyFile("difficulty.1", HEARTS_NORMAL + 1, TRIES + 1, CONTINUES_NORMAL, 2.0, "normal"),
+        assertEquals(new DifficultyFile("difficulty.1", HEARTS_NORMAL + 1, TRIES + 1, CONTINUES_NORMAL, 2.0, "beginner"),
                      difficulty("beginner"));
         for (final ResourceKey key : STORY.difficulties())
         {
@@ -185,18 +187,26 @@ final class StoryRunTest
     /**
      * Test that each exit of the converted levels, normal and hard, makes {@link StoryRun#chooseLink} take the link of
      * the story it was written from: the link whose stage plays the level of the exit, entered at its start or, for a
-     * link {@code return}, at its way back (1-1 to 2-1 by {@code next}, 4-1 to 8-1 by {@code secret}).
+     * link {@code return}, at its way back (1-1 to 2-1 by {@code next}, 4-1 to 8-1 by {@code secret}), in the chain of each version
+     * of the levels.
+     * 
+     * @param name The difficulty.
      */
-    @Test
-    void testExitsOfTheLevels()
+    @ParameterizedTest
+    @ValueSource(strings =
     {
-        final Function<String, ResourceKey> levelOf = id -> StageFile.load(RESOURCES, STORY.getStage(id).stage())
+        "normal", "beginner"
+    })
+    void testExitsOfTheLevels(String name)
+    {
+        final StoryFile story = STORY.getChain(difficulty(name).levels());
+        final Function<String, ResourceKey> levelOf = id -> StageFile.load(RESOURCES, story.getStage(id).stage())
                                                                      .level();
         int count = 0;
-        for (final StoryStage stage : STORY.stages())
+        for (final StoryStage stage : story.stages())
         {
             final StageFile file = StageFile.load(RESOURCES, stage.stage());
-            final StoryRun run = StoryRun.resume(STORY, difficulty("normal"), stage.id(), LevelProgress.NO_ORDER, stock(),
+            final StoryRun run = StoryRun.resume(STORY, difficulty(name), stage.id(), LevelProgress.NO_ORDER, stock(),
                                                  TRIES, 1, 0L);
             for (final StageDifficulty version : file.difficulties())
             {
@@ -217,6 +227,16 @@ final class StoryRunTest
             }
         }
         assertTrue(count > 0);
+    }
+
+    /**
+     * Test the links of two exits of the original: the way out of 1-1 and the secret way of 4-1.
+     */
+    @Test
+    void testExitsOfTheOriginal()
+    {
+        final Function<String, ResourceKey> levelOf = id -> StageFile.load(RESOURCES, STORY.getStage(id).stage())
+                                                                     .level();
         final StoryRun first = StoryRun.resume(STORY, difficulty("normal"), "1-1", LevelProgress.NO_ORDER, stock(),
                                                    TRIES, 1, 0L);
         final StoryLink next = first.chooseLink(new ResourceKey("worlds/world-2/levels/2-1/level.json"), levelOf);
@@ -227,6 +247,34 @@ final class StoryRunTest
         final StoryLink secret = cave.chooseLink(new ResourceKey("worlds/world-8/levels/8-1/level.json"), levelOf);
         assertEquals(LinkKind.SECRET, secret.kind());
         assertEquals("8-1", secret.to());
+    }
+
+    /**
+     * Test the way back of the two secret stages of the beginner: the spider cave without prize, whose return is kept
+     * until the next stage, then the one of the amulet, where the amulet alone tells it.
+     */
+    @Test
+    void testReturn()
+    {
+        final StoryRun run = new StoryRun(STORY, difficulty("beginner"));
+        assertEquals("swamp", run.getStage().id());
+        assertFalse(run.isAtReturn());
+        run.jump("spider-cave");
+        run.follow(run.chooseLink(null, id -> null));
+        assertEquals("swamp", run.getStage().id());
+        assertTrue(run.isReturned());
+        assertTrue(run.isAtReturn());
+        run.follow(run.followBossVictory());
+        assertFalse(run.isReturned());
+
+        run.jump("secret");
+        final Stock stock = stock();
+        stock.setAmulet(true);
+        run.take(stock);
+        run.follow(run.chooseLink(null, id -> null));
+        assertEquals("lava", run.getStage().id());
+        assertFalse(run.isReturned(), "told by the amulet");
+        assertTrue(run.isAtReturn());
     }
 
     /**

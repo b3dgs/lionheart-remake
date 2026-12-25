@@ -90,6 +90,8 @@ public final class LevelConverter implements Converter
     private static final String HARD_FOLDER = "/hard";
     /** Name of the file of the differences. */
     private static final String HARD_FILE = "/hard.json";
+    /** Folder of the themes of a world. */
+    private static final String THEME_FOLDER = "/theme/";
     /** Name of the file of a stage. */
     private static final String STAGE_FILE = "/stage.json";
     /** Extension of the pictures. */
@@ -278,12 +280,7 @@ public final class LevelConverter implements Converter
     public static byte[] stageFile(Stage stage, String[] hard, Map<String, String> typeFiles)
     {
         final JsonWriter writer = new JsonWriter();
-        writer.beginObject();
-        writer.name(MEMBER_FORMAT).value("lionheart.stage");
-        writer.name(MEMBER_VERSION).value(1);
-        writer.name("theme").value(stage.getWorldFolder() + "/theme/" + stage.getName() + JSON);
-        writer.name(MEMBER_LEVEL).value(stage.getFolder() + LEVEL_FILE);
-        writer.name("difficulties").beginArray();
+        writeStart(writer, stage, stage);
         writer.beginObject().name(MEMBER_LEVELS).value("normal").endObject();
         writer.beginObject().name(MEMBER_LEVELS).value("hard");
         if (hard != null)
@@ -291,12 +288,64 @@ public final class LevelConverter implements Converter
             writer.name(hard[0]).value(hard[1]);
         }
         writer.endObject();
+        writeEnd(writer, stage, Loading.picture(stage), typeFiles);
+        return writer.toBytes();
+    }
+
+    /**
+     * Write the stage file of a level of one version, made with the material of a stage of the original: its theme, its
+     * actors, its roles, its songs and its rules.
+     * 
+     * @param stage The stage, its own level file in its folder.
+     * @param model The stage of the original.
+     * @param levels The version of the levels that plays it.
+     * @param loading The picture shown while it loads, {@code null} for none.
+     * @param typeFiles The type file of each actor that has a sheet, by {@code set/enemy}.
+     * @return The bytes.
+     * @throws IllegalStateException If the object of a role has no type file.
+     */
+    public static byte[] stageFile(Stage stage, Stage model, String levels, String loading,
+                                   Map<String, String> typeFiles)
+    {
+        final JsonWriter writer = new JsonWriter();
+        writeStart(writer, stage, model);
+        writer.beginObject().name(MEMBER_LEVELS).value(levels).endObject();
+        writeEnd(writer, model, loading, typeFiles);
+        return writer.toBytes();
+    }
+
+    /**
+     * Write the start of a stage file: its theme, its level, the start of its difficulties.
+     * 
+     * @param writer The writer.
+     * @param stage The stage.
+     * @param model The stage of its theme.
+     */
+    private static void writeStart(JsonWriter writer, Stage stage, Stage model)
+    {
+        writer.beginObject();
+        writer.name(MEMBER_FORMAT).value("lionheart.stage");
+        writer.name(MEMBER_VERSION).value(1);
+        writer.name("theme").value(model.getWorldFolder() + THEME_FOLDER + model.getName() + JSON);
+        writer.name(MEMBER_LEVEL).value(stage.getFolder() + LEVEL_FILE);
+        writer.name("difficulties").beginArray();
+    }
+
+    /**
+     * Write the end of a stage file: the end of its difficulties, its actors, its roles and its rules.
+     * 
+     * @param writer The writer, in the difficulties.
+     * @param stage The stage of the actors and of the rules.
+     * @param loading The picture shown while it loads, {@code null} for none.
+     * @param typeFiles The type file of each actor that has a sheet, by {@code set/enemy}.
+     */
+    private static void writeEnd(JsonWriter writer, Stage stage, String loading, Map<String, String> typeFiles)
+    {
         writer.endArray();
         writeActors(writer, stage, typeFiles);
         writeRoles(writer, stage, typeFiles);
-        writeRules(writer, stage);
+        writeRules(writer, stage, loading);
         writer.endObject();
-        return writer.toBytes();
     }
 
     /**
@@ -355,15 +404,15 @@ public final class LevelConverter implements Converter
      * 
      * @param writer The writer, in the root object.
      * @param stage The stage.
+     * @param loading The picture shown while it loads, {@code null} for none.
      */
-    private static void writeRules(JsonWriter writer, Stage stage)
+    private static void writeRules(JsonWriter writer, Stage stage, String loading)
     {
         writer.name("rules").beginObject();
         if (stage.ride())
         {
             writer.name("ride").value(true);
         }
-        final String loading = Loading.picture(stage);
         if (loading != null)
         {
             writer.name("loading").value(loading);

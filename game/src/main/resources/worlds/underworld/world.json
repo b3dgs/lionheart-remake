@@ -5,6 +5,9 @@
   "stages": [
     "worlds/underworld/levels/u-1/stage.json",
     "worlds/underworld/levels/u-2/stage.json",
-    "worlds/underworld/levels/u-e/stage.json"
+    "worlds/underworld/levels/u-e/stage.json",
+    "worlds/underworld/levels/u-1-small/stage.json",
+    "worlds/underworld/levels/u-2-small/stage.json",
+    "worlds/underworld/levels/u-e-small/stage.json"
   ]
 }

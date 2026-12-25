@@ -438,6 +438,34 @@ until the grenade thrower, which follows the window, hits him on the deck. The s
 swings away from its middle), and its helmsman beaten by a rule played step by step (stand under the guard, strike while it is
 low, spin at a diving flyer nearer than 4 m).
 
+### The beginner routes
+
+The playtests of the beginner levels ([remake/beginner.md](remake/beginner.md)), played by `scene.BeginnerPlaytestTest` at 320 x 240 with the
+strokes and the hearts of the normal difficulty, harder than what beginner gives. 6-e and 7-2 have the routes of the original.
+
+| Playtest | Steps | Ends by | Hits taken |
+|---|---|---|---|
+| `stage-swamp.json` | 8,740 | the switch to the boss | 0 |
+| `stage-swamp-boss.json` | 2,277 | the victory | 0, the keys of `stage-1-e.json`: the arena is the same, 229 tiles to the left |
+| `stage-spider-cave.json` | 2,843 | the exit to the swamp | 3 |
+| `stage-ancient-town.json` | 8,063 | the exit to the lava | 4 |
+| `stage-lava.json` | 12,799 | the victory | 6 |
+| `stage-secret.json` | 4,678 | the amulet | 1 |
+| `stage-airship.json` | 821 | the switch to the ship | 2 |
+| `stage-airship-boss.json` | 9,219 | the victory | 1 |
+| `stage-dragonfly.json` | 8,625 | the switch to the metal dragon | 1 |
+| `stage-tower.json` | 4,028 | the exit to 7-2 | 2 |
+| `stage-u-1-small.json` | 3,043 | the exit | 0 |
+| `stage-u-2-small.json` | 1,509 | the exit | 1 |
+| `stage-u-e-small.json` | 1,075 | the victory | 0, the keys of `stage-u-e.json` |
+
+They were found with tools not committed, on `RouteSearch.Run.fork`. The way: an archive of the cells reached (place, in the air or not,
+hit points, damage dealt), from which copies of the run play random holds; the
+search goes from checkpoint to checkpoint, a few seconds to a minute each. The fights: a beam over holds of 12 steps that goes forward in
+time, scored by the hearts, the damage and the distance to the enemy. The swing at the stern of the ship is pumped by kneeling while it
+goes toward its middle. The ways back to the swamp and to the lava, from their entry `amulet`, were searched the same way to
+the rest of the stage; they have no playtest.
+
 ## Can this place be reached
 
 The package `reach` of the main code of `game` answers it with the real hero (requirements E4 and E7), headless, for the checks of
@@ -532,11 +560,12 @@ Two tests go through the story by the real scenes (launcher menu, introduction, 
 sounds and the saves of a start, no window (`scene.StoryWalk` drives them). They run with the others; alone:
 `mvn -pl game test -Dtest='WholeStory*Test'` (less than a minute).
 
-- `scene.WholeStoryTest` walks it in the four difficulties without playing the stages: the hero is put in the exit of the level played, or
+- `scene.WholeStoryTest` walks it in the four difficulties, beginner by its own chain, without playing the stages: the hero is put in the exit of the level played, or
   before the boss, which is struck until it is beaten. It checks at each stage the order of the original, the loading picture or none, the
   tiles and the objects of the level of the difficulty, the stock given by the stage before, the save written at the end, the pose and the
   protection of a victory, then the ending without the amulet. The normal difficulty is walked a second time by the secret exit of 4-1, 8-1
-  and its amulet, the return to 4-1, to the ending with the amulet, a game started from the save alone at three places. Other tests
+  and its amulet, the return to 4-1, to the ending with the amulet, a game started from the save alone at three places; beginner by its
+  two secret ways, the spider cave and the amulet. Other tests
   there: the way from the launcher menu, a game over answered YES then NO, "Start game" that forgets the save.
 - `scene.WholeStoryRoutesTest` plays it in the normal difficulty with the recorded routes of the 13 stages and the 3 boss parts, one after the
   other, the stock carried, the boss way in 4-1; the route of 8-1 is played apart, from the secret exit to the return with the amulet.

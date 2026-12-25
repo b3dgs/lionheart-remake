@@ -33,6 +33,8 @@ package com.b3dgs.lionheart.save;
  * @param sword The sword level ({@code sword}), from 1.
  * @param points The points.
  * @param amulet {@code true} if the hero has the amulet ({@code amulett}).
+ * @param returned {@code true} if the stage was entered by the way back of a secret stage
+ *            ({@link com.b3dgs.lionheart.stage.LinkKind#RETURN}): it starts at that place.
  */
 public record Progress(String stage,
                        int checkpoint,
@@ -43,8 +45,31 @@ public record Progress(String stage,
                        int crystals,
                        int sword,
                        long points,
-                       boolean amulet)
+                       boolean amulet,
+                       boolean returned)
 {
     /** The checkpoint of a stage started from its beginning. */
     public static final int NO_CHECKPOINT = -1;
+
+    // CHECKSTYLE OFF: ParameterNumber
+    /**
+     * Create the progress of a stage entered by its start.
+     * 
+     * @param stage The id of the stage reached, in its story.
+     * @param checkpoint The farthest checkpoint reached in the stage, {@link #NO_CHECKPOINT} for its start.
+     * @param hearts The hearts of the hero.
+     * @param maxHearts The most hearts of the hero.
+     * @param tries The tries left.
+     * @param continues The continues left.
+     * @param crystals The crystals.
+     * @param sword The sword level, from 1.
+     * @param points The points.
+     * @param amulet {@code true} if the hero has the amulet.
+     */
+    public Progress(String stage, int checkpoint, int hearts, int maxHearts, int tries, int continues, int crystals,
+                    int sword, long points, boolean amulet)
+    // CHECKSTYLE ON: ParameterNumber
+    {
+        this(stage, checkpoint, hearts, maxHearts, tries, continues, crystals, sword, points, amulet, false);
+    }
 }

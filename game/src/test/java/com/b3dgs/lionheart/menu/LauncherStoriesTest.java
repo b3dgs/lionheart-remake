@@ -34,6 +34,9 @@ import com.b3dgs.lionheart.strings.Strings;
  */
 final class LauncherStoriesTest
 {
+    /** The normal difficulty. */
+    private static final String NORMAL = "normal";
+
     /** The story sets. */
     private final LauncherStories stories = new LauncherStories(LauncherFixture.RESOURCES);
 
@@ -66,14 +69,14 @@ final class LauncherStoriesTest
             {
                 assertTrue(strings.has(stories.getDifficultyTitle(difficulty)), difficulty);
             }
-            assertTrue(!stories.getStages(story).isEmpty(), story);
-            for (final String stage : stories.getStages(story))
+            assertTrue(!stories.getStages(story, NORMAL).isEmpty(), story);
+            for (final String stage : stories.getStages(story, NORMAL))
             {
-                assertEquals(stage, stories.getStage(story, stage));
-                assertNotNull(StageFile.load(LauncherFixture.RESOURCES, stories.getStageFile(story, stage)), stage);
+                assertEquals(stage, stories.getStage(story, NORMAL, stage));
+                assertNotNull(StageFile.load(LauncherFixture.RESOURCES, stories.getStageFile(story, NORMAL, stage)), stage);
             }
-            assertEquals(stories.getStages(story).get(0), stories.getStage(story, ""), "the first stage");
-            assertEquals(stories.getStages(story).get(0), stories.getStage(story, "unknown"));
+            assertEquals(stories.getStages(story, NORMAL).get(0), stories.getStage(story, NORMAL, ""), "the first stage");
+            assertEquals(stories.getStages(story, NORMAL).get(0), stories.getStage(story, NORMAL, "unknown"));
         }
         assertEquals(new ResourceKey("difficulties/hard.json"), LauncherStories.getDifficultyFile("hard"));
     }

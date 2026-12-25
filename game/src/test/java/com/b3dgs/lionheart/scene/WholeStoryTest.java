@@ -69,21 +69,92 @@ final class WholeStoryTest
     static final String SECRET = "8-1";
     /** The boss part of the stages that switch to another set, 4-1 and 7-2 having their boss in their own. */
     static final Map<String, String> PARTS = Map.of("1-3", "1-e", "5-1", "5-e", "6-1", "6-e");
-    /** The stages ended by a victory. */
-    private static final Set<String> FIGHTS = Set.of("1-3", CAVE, "5-1", "6-1", "7-2");
-    /** The stages with a loading picture (game-loop.md, "Load of a stage"). */
-    private static final Set<String> PICTURES = Set.of("1-1", "3-1", CAVE, "5-1", "6-1", "7-1");
     /** The stages whose hard level or objects are not the normal ones (docs/levels.md, "Hard levels"). */
     private static final Set<String> HARDER = Set.of("1-1", "2-1", "1-2", "2-2", "1-3", "3-1", "3-2", "3-3", CAVE, "7-1",
                                                      SECRET);
+    /** The beginner difficulty, which has a story of its own (docs/remake/beginner.md, "The chain"). */
+    private static final String BEGINNER = "beginner";
+    /** The last stage of the beginner: 7-2 as it is in the original. */
+    private static final String NORKA = "norka";
     /** The normal difficulty. */
     private static final String NORMAL = "normal";
     /** The version of the hard levels. */
     private static final String HARD = "hard";
+    /** The way of the original. */
+    private static final Way ORIGINAL = new Way(ORDER,
+                                                PARTS,
+                                                Set.of("1-3", CAVE, "5-1", "6-1", "7-2"),
+                                                Set.of("1-1", "3-1", CAVE, "5-1", "6-1", "7-1"),
+                                                Set.of("5-1", "6-1"),
+                                                Map.of("1-2",
+                                                       Prize.HEART,
+                                                       "2-2",
+                                                       Prize.DEATH,
+                                                       "3-1",
+                                                       Prize.SWORD,
+                                                       CAVE,
+                                                       Prize.SWORD));
+    /** The way of the beginner: a stage by world. */
+    private static final Way SHORT = new Way(List.of("swamp", "ancient-town", "lava", "airship", "dragonfly", "tower", NORKA),
+                                             Map.of("swamp",
+                                                    "swamp-boss",
+                                                    "airship",
+                                                    "airship-boss",
+                                                    "dragonfly",
+                                                    "dragonfly-boss"),
+                                             Set.of("swamp", "lava", "airship", "dragonfly", NORKA),
+                                             Set.of("swamp", "ancient-town", "lava", "airship", "dragonfly", "tower"),
+                                             Set.of("airship", "dragonfly"),
+                                             Map.of("swamp",
+                                                    Prize.HEART,
+                                                    "ancient-town",
+                                                    Prize.DEATH,
+                                                    "lava",
+                                                    Prize.SWORD,
+                                                    "tower",
+                                                    Prize.SWORD));
+    /** The secret stages, whose exit is taken before a boss. */
+    private static final Set<String> SECRETS = Set.of(SECRET, "secret", "spider-cave");
     /** Crystals added in each stage. */
     private static final int CRYSTALS = 3;
     /** Tolerance of a place, m. */
     private static final double EXACT = 1.0E-9;
+
+    /** What a stage of the walk gives besides its crystals. */
+    private enum Prize
+    {
+        /** A heart more. */
+        HEART,
+        /** A try less. */
+        DEATH,
+        /** A better sword. */
+        SWORD
+    }
+
+    /**
+     * What is expected of the story of a difficulty.
+     * 
+     * @param order Its stages without the secret ones, in their order.
+     * @param parts The boss part of the stages that switch to another set.
+     * @param fights The stages ended by a victory.
+     * @param pictures The stages with a loading picture (game-loop.md, "Load of a stage").
+     * @param maps The stages whose boss part has a map of its own.
+     * @param prizes What the stages give besides their crystals.
+     */
+    private record Way(List<String> order, Map<String, String> parts, Set<String> fights, Set<String> pictures,
+                       Set<String> maps, Map<String, Prize> prizes)
+    {
+        /**
+         * Get the way of a game.
+         * 
+         * @param walk The game.
+         * @return The way of its difficulty.
+         */
+        static Way get(StoryWalk walk)
+        {
+            return BEGINNER.equals(getDifficulty(walk)) ? SHORT : ORIGINAL;
+        }
+    }
 
     /**
      * Tell if two levels have the same tiles.
@@ -119,7 +190,7 @@ final class WholeStoryTest
         final StageLevel played = walk.getPlay().getStage();
         final String id = walk.getRun().getStage().id();
         final StageFile file = StageFile.load(StoryWalk.RESOURCES, walk.getRun().getStage().stage());
-        assertEquals(levels, played.getDifficulty().levels(), id);
+        assertEquals(NORKA.equals(id) ? NORMAL : levels, played.getDifficulty().levels(), id);
         assertTrue(isSame(file.loadLevel(StoryWalk.RESOURCES, file.getDifficulty(levels)), played.getLevel()), id);
         assertEquals(file.loadPlacement(StoryWalk.RESOURCES, file.getDifficulty(levels)).records().toString(),
                      played.getObjects().records().toString(),
@@ -160,15 +231,18 @@ final class WholeStoryTest
     {
         final Stock stock = walk.getPlay().getStock(0);
         stock.setCrystals(stock.getCrystals() + CRYSTALS);
-        switch (id)
+        final Prize prize = Way.get(walk).prizes().get(id);
+        if (prize == Prize.HEART)
         {
-            case "1-2" -> stock.setHearts(stock.getHearts() + 1);
-            case "2-2" -> stock.setLives(stock.getLives() - 1);
-            case "3-1", CAVE -> stock.setSword(stock.getSword() + 1);
-            default ->
-            {
-                // Crystals only.
-            }
+            stock.setHearts(stock.getHearts() + 1);
+        }
+        else if (prize == Prize.DEATH)
+        {
+            stock.setLives(stock.getLives() - 1);
+        }
+        else if (prize == Prize.SWORD)
+        {
+            stock.setSword(stock.getSword() + 1);
         }
     }
 
@@ -210,8 +284,10 @@ final class WholeStoryTest
     {
         walk.reachBoss();
         final BossSwitch boss = walk.getPlay().getBossSwitch();
-        assertEquals(PARTS.containsKey(id) ? StoryWalk.getStageKey(PARTS.get(id)) : null, boss.getBossPart(), id);
-        assertEquals("5-1".equals(id) || "6-1".equals(id), boss.hasOwnMap(), id);
+        final Way way = Way.get(walk);
+        final String part = way.parts().get(id);
+        assertEquals(part == null ? null : walk.getStageKey(part), boss.getBossPart(), id);
+        assertEquals(way.maps().contains(id), boss.hasOwnMap(), id);
         assertEquals(id, walk.getRun().getStage().id(), "a boss part is played in its stage");
         assertFalse(walk.getScene().isLoading(), "no loading picture before a boss");
         walk.beatBoss();
@@ -235,7 +311,7 @@ final class WholeStoryTest
         {
             final String id = stages.get(i);
             final String following = i + 1 < stages.size() ? stages.get(i + 1) : next;
-            checkStart(walk, id, kept, PICTURES.contains(id));
+            checkStart(walk, id, kept, Way.get(walk).pictures().contains(id));
             kept = endStage(walk, id, following);
         }
         return kept;
@@ -255,7 +331,7 @@ final class WholeStoryTest
         final StagePlay play = walk.getPlay();
         final PlayScene scene = walk.getScene();
         final int loads = scene.getLoads();
-        if (SECRET.equals(following) || !FIGHTS.contains(id))
+        if (following != null && SECRETS.contains(following) || !Way.get(walk).fights().contains(id))
         {
             walk.takeExit(following);
             assertEquals(0, play.getProgress().getExitPlayer());
@@ -315,11 +391,11 @@ final class WholeStoryTest
                           .getEntries()
                           .stream()
                           .anyMatch(entry -> "amulet".equals(entry.scene().name())));
-        assertEquals(ORDER.get(0), walk.readSave(getDifficulty(walk)).stage());
+        assertEquals(Way.get(walk).order().get(0), walk.readSave(getDifficulty(walk)).stage());
 
         walk.skipCinematic();
         walk.chooseStartGame();
-        checkStart(walk, ORDER.get(0), newGame(walk), true);
+        checkStart(walk, Way.get(walk).order().get(0), newGame(walk), true);
     }
 
     /**
@@ -362,7 +438,7 @@ final class WholeStoryTest
 
     /**
      * Test the walk of the whole story in a difficulty, without the amulet: the values of the difficulty at the start, the
-     * strength of a stroke, each stage in the order of the original, the ending without the amulet.
+     * strength of a stroke, each stage in the order of its story, the ending without the amulet.
      * 
      * @param difficulty The difficulty.
      * @param hearts Its hearts.
@@ -374,7 +450,7 @@ final class WholeStoryTest
     @ParameterizedTest
     @CsvSource(
     {
-        "beginner, 5, 4, 6, normal, 20", "normal, 4, 3, 6, normal, 10", "hard, 3, 3, 3, hard, 10",
+        "beginner, 5, 4, 6, beginner, 20", "normal, 4, 3, 6, normal, 10", "hard, 3, 3, 3, hard, 10",
         "lionhard, 3, 3, 3, hard, 5"
     })
     void testWalk(String difficulty, int hearts, int tries, int continues, String levels, int strength)
@@ -382,16 +458,17 @@ final class WholeStoryTest
         try (StoryWalk walk = new StoryWalk(new MemoryProvider(), difficulty))
         {
             walk.start();
+            final List<String> order = Way.get(walk).order();
             final StoryWalk.Kept start = new StoryWalk.Kept(hearts, tries - 1, 0, 1, continues, false);
             assertEquals(1, walk.getScene().getLoads());
             assertEquals(levels, walk.getRun().getDifficulty().levels());
-            checkStart(walk, ORDER.get(0), start, true);
+            checkStart(walk, order.get(0), start, true);
 
             assertEquals(strength, walk.strike(), "the strength of the stroke forward");
 
-            final StoryWalk.Kept first = endStage(walk, ORDER.get(0), ORDER.get(1));
-            final StoryWalk.Kept last = walkStages(walk, ORDER.subList(1, ORDER.size()), first, null);
-            final int crystals = CRYSTALS * ORDER.size();
+            final StoryWalk.Kept first = endStage(walk, order.get(0), order.get(1));
+            final StoryWalk.Kept last = walkStages(walk, order.subList(1, order.size()), first, null);
+            final int crystals = CRYSTALS * order.size();
             assertEquals(new StoryWalk.Kept(hearts + 1, tries - 2, crystals, 3, continues, false), last);
             checkEnd(walk, false);
         }
@@ -416,17 +493,11 @@ final class WholeStoryTest
             kept = walkStages(walk, ORDER.subList(3, cave + 1), kept, SECRET);
 
             checkStart(walk, SECRET, kept, false);
-            kept = takeAmulet(walk);
+            kept = takeAmulet(walk, CAVE);
             assertTrue(kept.amulet());
             checkResumed(storage, walk, kept);
 
-            checkStart(walk, CAVE, kept, false);
-            final StagePlay play = walk.getPlay();
-            assertTrue(play.getProgress().isAtAmulet());
-            assertTrue(play.getProgress().getRestartX() > play.getStage().getStartX() + 100.0, "far from the start of 4-1");
-            assertEquals(play.getProgress().getRestartX() + Scale.toMeters(StageLevel.HERO_MIDDLE),
-                         play.getPlace(0).getX(),
-                         EXACT);
+            checkReturn(walk, CAVE, kept);
             kept = endStage(walk, CAVE, ORDER.get(cave + 1));
 
             checkStart(walk, "5-1", kept, true);
@@ -441,13 +512,74 @@ final class WholeStoryTest
     }
 
     /**
-     * Take the amulet of 8-1: the hero put on it, its jingle asked, the hero protected during its pose, the save of the
-     * return to 4-1.
+     * Test the two secret ways of the beginner: the secret exit of the swamp, the spider cave without amulet, whose exit
+     * leads back to the swamp at its entry, kept by the save; the secret exit of the lava, the amulet, the return to the
+     * lava, the amulet kept to the ending.
+     */
+    @Test
+    void testBeginnerSecretWays()
+    {
+        final MemoryProvider storage = new MemoryProvider();
+        try (StoryWalk walk = new StoryWalk(storage, BEGINNER))
+        {
+            walk.start();
+            final List<String> order = SHORT.order();
+            final String swamp = order.get(0);
+            StoryWalk.Kept kept = walkStages(walk, List.of(swamp), newGame(walk), "spider-cave");
+            checkStart(walk, "spider-cave", kept, false);
+            walk.takeExit(swamp);
+            kept = StoryWalk.getKept(walk.getPlay(), walk.getRun());
+            assertFalse(kept.amulet());
+            assertTrue(walk.readSave(BEGINNER).returned(), "the way back in the save");
+            try (StoryWalk other = new StoryWalk(storage, BEGINNER))
+            {
+                other.resume();
+                checkReturn(other, swamp, kept);
+            }
+            checkReturn(walk, swamp, kept);
+            kept = endStage(walk, swamp, order.get(1));
+            assertFalse(walk.readSave(BEGINNER).returned());
+
+            kept = walkStages(walk, order.subList(1, 3), kept, "secret");
+            checkStart(walk, "secret", kept, false);
+            kept = takeAmulet(walk, order.get(2));
+            checkReturn(walk, order.get(2), kept);
+            kept = endStage(walk, order.get(2), order.get(3));
+            kept = walkStages(walk, order.subList(3, order.size()), kept, null);
+            assertTrue(kept.amulet());
+            checkEnd(walk, true);
+        }
+    }
+
+    /**
+     * Check the return to a stage from its secret stage: no loading picture, the hero at the entry of the return, far from
+     * the start of the stage.
      * 
-     * @param walk The game, in 8-1.
+     * @param walk The game, at the load of the stage.
+     * @param id The id of the stage.
+     * @param kept The stock expected.
+     */
+    private static void checkReturn(StoryWalk walk, String id, StoryWalk.Kept kept)
+    {
+        checkStart(walk, id, kept, false);
+        final StagePlay play = walk.getPlay();
+        assertTrue(play.getProgress().isAtAmulet(), id);
+        assertTrue(play.getProgress().getRestartX() > play.getStage().getStartX() + 100.0, id);
+        assertEquals(play.getProgress().getRestartX() + Scale.toMeters(StageLevel.HERO_MIDDLE),
+                     play.getPlace(0).getX(),
+                     EXACT,
+                     id);
+    }
+
+    /**
+     * Take the amulet of the secret stage: the hero put on it, its jingle asked, the hero protected during its pose, the save of the
+     * return to the cave.
+     * 
+     * @param walk The game, in the secret stage.
+     * @param cave The id of the stage it returns to.
      * @return The stock at the end of the stage.
      */
-    private static StoryWalk.Kept takeAmulet(StoryWalk walk)
+    private static StoryWalk.Kept takeAmulet(StoryWalk walk, String cave)
     {
         final StagePlay play = walk.getPlay();
         final PlayScene scene = walk.getScene();
@@ -457,9 +589,9 @@ final class WholeStoryTest
         walk.until(() -> play.getStock(0).hasAmulet(), "the amulet picked up");
         walk.frame();
         assertEquals(new Track("8-x", 1), scene.getSounds().getPlaying(), "the jingle of the amulet");
-        awaitVictory(walk, SECRET);
+        awaitVictory(walk, walk.getRun().getStage().id());
         final StoryWalk.Kept kept = StoryWalk.getKept(play, scene.getRun());
-        assertEquals(kept.toProgress(CAVE, Progress.NO_CHECKPOINT), walk.readSave(NORMAL));
+        assertEquals(kept.toProgress(cave, Progress.NO_CHECKPOINT), walk.readSave(getDifficulty(walk)));
         return kept;
     }
 
@@ -477,7 +609,7 @@ final class WholeStoryTest
         {
             other.resume();
             final String id = walk.getRun().getStage().id();
-            checkStart(other, id, kept, PICTURES.contains(id) && !kept.amulet());
+            checkStart(other, id, kept, ORIGINAL.pictures().contains(id) && !kept.amulet());
             assertEquals(Progress.NO_CHECKPOINT, other.getRun().getCheckpoint());
         }
     }

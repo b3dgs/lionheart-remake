@@ -21,9 +21,11 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
@@ -219,14 +221,14 @@ final class StoryWalk implements AutoCloseable
     }
 
     /**
-     * Get the stage file of a stage of the original story.
+     * Get the stage file of a stage of the story of the game played.
      * 
      * @param id The id of the stage.
      * @return Its key.
      */
-    static ResourceKey getStageKey(String id)
+    ResourceKey getStageKey(String id)
     {
-        return StageStart.ofStory(RESOURCES, id).stage();
+        return getRun().getStory().getStage(id).stage();
     }
 
     /**
@@ -619,13 +621,18 @@ final class StoryWalk implements AutoCloseable
      */
     Placed findRecord(int type)
     {
-        return getPlay().getStage()
-                        .getObjects()
-                        .records()
-                        .stream()
-                        .filter(placed -> placed.getType() == type)
-                        .findFirst()
-                        .orElse(null);
+        return findRecords(type).findFirst().orElse(null);
+    }
+
+    /**
+     * Find the records of a type in the objects of the stage played.
+     * 
+     * @param type The type.
+     * @return The records.
+     */
+    private Stream<Placed> findRecords(int type)
+    {
+        return getPlay().getStage().getObjects().records().stream().filter(placed -> placed.getType() == type);
     }
 
     /**
@@ -643,7 +650,9 @@ final class StoryWalk implements AutoCloseable
         }
         else if (getPlay().getBossSwitch().hasOwnMap())
         {
-            stand = findRecord(GunnerRegistry.AREA_GUARD);
+            // The helmsman is the guard with the most hit points, his first parameter.
+            stand = findRecords(GunnerRegistry.AREA_GUARD).max(Comparator.comparingInt(placed -> placed.getParam(1)))
+                                                          .orElse(null);
         }
         else
         {

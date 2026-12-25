@@ -564,7 +564,7 @@ final class PlayFlow
                             run.getCheckpoint(),
                             true,
                             setup.story(),
-                            run.hasAmulet()),
+                            run.isAtReturn()),
              run,
              passage);
     }

@@ -45,6 +45,8 @@ import com.b3dgs.lionheart.theme.ThemeParts;
  */
 final class WideLayersTest
 {
+    /** Least number of the layers of the playfields drawn by a wrap, in every theme. */
+    private static final int LAYERS = 36;
     /** The resources of the sources. */
     private static final Path RESOURCES = Path.of("src/main/resources");
     /** The stage of the lava. */
@@ -168,7 +170,7 @@ final class WideLayersTest
             }
         }
         final int count = checked;
-        assertTrue(count > themes.size(), () -> "Layers checked " + count);
+        assertTrue(count >= LAYERS, () -> "Layers checked " + count);
     }
 
     /**

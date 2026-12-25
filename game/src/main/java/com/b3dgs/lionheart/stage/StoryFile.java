@@ -18,8 +18,11 @@ package com.b3dgs.lionheart.stage;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonValue;
@@ -43,8 +46,15 @@ import com.b3dgs.lionheart.input.Actions;
  *  "difficulties": ["difficulties/normal.json"], "start": "one",
  *  "stages": [{"id": "one", "stage": "worlds/swamp/levels/one/stage.json",
  *              "links": [{"kind": "next", "to": "two", "passage": "fade"}]}, ...],
- *  "cheats": ["one", "two"]}
+ *  "cheats": ["one", "two"],
+ *  "chains": [{"levels": "beginner", "start": "small", "stages": [...], "cheats": ["small"]}]}
  * </pre>
+ * 
+ * <p>
+ * A story may have another chain of stages for the difficulties of a version of the levels, its {@code chains}: its own
+ * start, stages, links and cheat keys, checked as those of the story ({@link #getChain(String)}). The beginner has one
+ * stage by world this way (docs/remake/beginner.md).
+ * </p>
  * 
  * @param title The key of the name of the story in the strings files.
  * @param difficulties The keys of the difficulty files of the story, in the order of the menu, at least one.
@@ -56,9 +66,10 @@ import com.b3dgs.lionheart.input.Actions;
  *            back to the launcher menu at once.
  * @param sword The level of the sword of the hero at a new game of the story, {@link Stock#SWORD_NEW_GAME} by default
  *            (member {@code sword}: 3 for the Desert, docs/remake/desert.md, "Story set").
+ * @param chains The other chains of the story, by version of the levels; empty for none.
  */
 public record StoryFile(String title, List<ResourceKey> difficulties, String start, List<StoryStage> stages,
-                        List<String> cheats, boolean ending, int sword)
+                        List<String> cheats, boolean ending, int sword, Map<String, StoryChain> chains)
 {
     /** Name of the format. */
     public static final String FORMAT = DataFiles.PREFIX + "story";
@@ -155,6 +166,38 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
                                                                  .min(Integer.valueOf(Stock.SWORD_NEW_GAME))
                                                                  .max(Integer.valueOf(SWORD_MAX))
                                                                  .defaultValue(Integer.valueOf(Stock.SWORD_NEW_GAME));
+    /** Members of a chain. */
+    private static final Schema CHAIN = new Schema();
+    /** Version of the levels of a chain. */
+    private static final Parameter<String> CHAIN_LEVELS = CHAIN.text("levels")
+                                                               .description("Version of the levels that plays it.")
+                                                               .minLength(1)
+                                                               .required();
+    /** First stage of a chain. */
+    private static final Parameter<String> CHAIN_START = CHAIN.text(START_MEMBER.getName())
+                                                              .description("Id of its first stage.")
+                                                              .minLength(1)
+                                                              .required();
+    /** Stages of a chain. */
+    private static final Parameter<List<Configuration>> CHAIN_STAGES = CHAIN.object(STAGES_MEMBER.getName(), STAGE)
+                                                                            .description("Stages of the chain.")
+                                                                            .list()
+                                                                            .minCount(1)
+                                                                            .required();
+    /** Stages of the keys of the cheat mode of a chain. */
+    private static final Parameter<List<String>> CHAIN_CHEATS = CHAIN.text(CHEATS_MEMBER.getName())
+                                                                     .description(
+                                                                         "Ids of the stages of its cheat keys.")
+                                                                     .minLength(1)
+                                                                     .list()
+                                                                     .maxCount(Actions.STAGE_COUNT)
+                                                                     .defaultValue(List.of());
+    /** The other chains. */
+    private static final Parameter<List<Configuration>> CHAINS_MEMBER = SCHEMA.object("chains", CHAIN)
+                                                                       .description("Other chains of stages, each for "
+                                                                                    + "a version of the levels.")
+                                                                       .list()
+                                                                       .defaultValue(List.of());
 
     static
     {
@@ -171,9 +214,11 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
      * @param cheats The ids of the stages of the keys of the cheat mode, in the order of the keys.
      * @param ending {@code true} if the ending of the game plays at the end of the story.
      * @param sword The level of the sword of the hero at a new game of the story.
+     * @param chains The other chains of the story, by version of the levels.
      */
     public StoryFile
     {
+        chains = Map.copyOf(chains);
         difficulties = List.copyOf(difficulties);
         stages = List.copyOf(stages);
         cheats = List.copyOf(cheats);
@@ -207,7 +252,7 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
     public StoryFile(String title, List<ResourceKey> difficulties, String start, List<StoryStage> stages,
                      List<String> cheats, boolean ending)
     {
-        this(title, difficulties, start, stages, cheats, ending, Stock.SWORD_NEW_GAME);
+        this(title, difficulties, start, stages, cheats, ending, Stock.SWORD_NEW_GAME, Map.of());
     }
 
     /**
@@ -249,12 +294,49 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
         {
             difficulties.add(new ResourceKey(difficulty));
         }
-        final List<Configuration> stageConfigurations = STAGES_MEMBER.read(configuration);
+        final Map<String, StoryChain> chains = new LinkedHashMap<>();
+        for (final Configuration chain : CHAINS_MEMBER.read(configuration))
+        {
+            final String levels = CHAIN_LEVELS.read(chain);
+            if (chains.put(levels, readChain(chain, CHAIN_START, CHAIN_STAGES, CHAIN_CHEATS)) != null)
+            {
+                throw chain.createError(CHAIN_LEVELS.getName(), "Two chains for the levels " + levels);
+            }
+        }
+        final StoryChain main = readChain(configuration, START_MEMBER, STAGES_MEMBER, CHEATS_MEMBER);
+        final StoryFile story = new StoryFile(TITLE_MEMBER.read(configuration),
+                                              difficulties,
+                                              main.start(),
+                                              main.stages(),
+                                              main.cheats(),
+                                              ENDING_MEMBER.read(configuration).booleanValue(),
+                                              SWORD_MEMBER.read(configuration).intValue(),
+                                              chains);
+        configuration.checkAllRead();
+        return story;
+    }
+
+    /**
+     * Read a chain of stages and check it: its start, its links and its cheat keys name its own stages.
+     * 
+     * @param from The object that holds it: the root, or a chain.
+     * @param startMember The member of its first stage.
+     * @param stagesMember The member of its stages.
+     * @param cheatsMember The member of its cheat keys.
+     * @return The chain.
+     * @throws com.b3dgs.lionengine.DefinitionException If it names a stage it does not have.
+     */
+    private static StoryChain readChain(Configuration from,
+                                        Parameter<String> startMember,
+                                        Parameter<List<Configuration>> stagesMember,
+                                        Parameter<List<String>> cheatsMember)
+    {
+        final List<Configuration> stageConfigurations = stagesMember.read(from);
         final Set<String> ids = readIds(stageConfigurations);
-        final String start = START_MEMBER.read(configuration);
+        final String start = startMember.read(from);
         if (!ids.contains(start))
         {
-            throw configuration.createError(START_MEMBER.getName(), NO_STAGE + start);
+            throw from.createError(startMember.getName(), NO_STAGE + start);
         }
         final List<StoryStage> stages = new ArrayList<>();
         for (final Configuration stage : stageConfigurations)
@@ -266,23 +348,61 @@ public record StoryFile(String title, List<ResourceKey> difficulties, String sta
             }
             stages.add(new StoryStage(ID.read(stage), new ResourceKey(FILE.read(stage)), links));
         }
-        final List<String> cheats = CHEATS_MEMBER.read(configuration);
+        final List<String> cheats = cheatsMember.read(from);
         for (final String cheat : cheats)
         {
             if (!ids.contains(cheat))
             {
-                throw configuration.createError(CHEATS_MEMBER.getName(), NO_STAGE + cheat);
+                throw from.createError(cheatsMember.getName(), NO_STAGE + cheat);
             }
         }
-        final StoryFile story = new StoryFile(TITLE_MEMBER.read(configuration),
-                                              difficulties,
-                                              start,
-                                              stages,
-                                              cheats,
-                                              ENDING_MEMBER.read(configuration).booleanValue(),
-                                              SWORD_MEMBER.read(configuration).intValue());
-        configuration.checkAllRead();
-        return story;
+        return new StoryChain(start, stages, cheats);
+    }
+
+    /**
+     * Get the story as a version of the levels plays it: with the start, the stages and the cheat keys of its chain.
+     * 
+     * @param levels The version of the levels of the difficulty ({@link DifficultyFile#levels()}).
+     * @return The story with its chain, this story when it has no chain for the version.
+     */
+    public StoryFile getChain(String levels)
+    {
+        final StoryChain chain = chains.get(levels);
+        return chain == null ? this
+                             : new StoryFile(title, difficulties, chain.start(), chain.stages(), chain.cheats(), ending,
+                                             sword, Map.of());
+    }
+
+    /**
+     * Get the story as a stage started apart plays it: with the chain of the version of the levels, or with the chain
+     * that holds the stage when the one of the version does not.
+     * 
+     * @param levels The version of the levels of the difficulty.
+     * @param stage The stage file started.
+     * @return The story with the chain, the one of the version when no chain holds the stage.
+     */
+    public StoryFile getChain(String levels, ResourceKey stage)
+    {
+        final StoryFile played = getChain(levels);
+        if (played.hasStage(stage))
+        {
+            return played;
+        }
+        return Stream.concat(Stream.of(this), chains.keySet().stream().sorted().map(this::getChain))
+                     .filter(chain -> chain.hasStage(stage))
+                     .findFirst()
+                     .orElse(played);
+    }
+
+    /**
+     * Tell if a stage file is one of the stages.
+     * 
+     * @param stage The stage file.
+     * @return {@code true} if a stage plays it.
+     */
+    private boolean hasStage(ResourceKey stage)
+    {
+        return stages.stream().anyMatch(played -> played.stage().equals(stage));
     }
 
     /**

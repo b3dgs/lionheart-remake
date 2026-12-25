@@ -42,7 +42,7 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `random` | The random levels: `RandomStage` makes the files of the level of a seed from blocks (`BlockChooser`, `JoinedLevel`), served in memory before those of the game (docs/remake/random-levels.md) | core, actor, stage |
 | `debug`, `gallery` | Debug view (a class by family, switched by `DebugSwitches`: docs/remake/debug-view.md) and the statistics of the frames, plus the F12 screenshots in every build; gallery of the converted material. Development builds only, but the screenshots | all, read only |
 
-`convert` has `convert` (command line; `Converters` lists every converter), `convert.level`, `convert.picture`, `convert.theme`, `convert.sound`, `convert.text`, `convert.menu`, `convert.cinematic`, `convert.cave`, `convert.underworld`, `convert.desert`. It may call `game`.
+`convert` has `convert` (command line; `Converters` lists every converter), `convert.level`, `convert.picture`, `convert.theme`, `convert.sound`, `convert.text`, `convert.menu`, `convert.cinematic`, `convert.cave`, `convert.beginner`, `convert.underworld`, `convert.desert`. It may call `game`.
 A development build ([0009](decisions/0009-development-build.md)): desktop `--development`, Android a debuggable APK with the extra `development`; it starts on the gallery. The debug view alone, in the game of the player: desktop `--debug`, Android the extra `debug`.
 
 ## One step
@@ -128,7 +128,7 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `worlds/test/` | Test stages of the hero | By hand |
 | `hero/`, `panel/` | Hero (sheet, trail, `moves.json`, `strokes.json`, `frames.json`), panel and its fonts | `convert.picture`; `moves.json` by hand |
 | `sounds/<module>/`, `music/` | Effects of each module as samples, listed in `sounds.json`; the Sonic Arranger modules `<name>.sa`, played by the original replay program `replay.bin` (`SonicArrangerDecoder`), listed in `music.json` | `convert.sound`; the sound of the menu by `convert.menu` |
-| `stories/<story>/story.json`, `difficulties/<difficulty>.json` | Story and difficulty files (`stage`) | By hand |
+| `stories/<story>/story.json`, `difficulties/<difficulty>.json` | Story and difficulty files (`stage`); a story may have another chain of stages for a version of the levels ([beginner.md](remake/beginner.md)) | By hand |
 | `stories/stories.json` | The story sets the launcher menu offers, in its order: a new story set is a folder of `stories/` and a line here | By hand |
 | `playtests/` | Editor playtest scripts | The searches of [levels.md](levels.md), "Finding a playtest" |
 | `menu/` | Pictures of the menu screens, from `original/programs/x_x_opt`, with `launcher-title.png`, the logo of the main menu alone for the launcher menu; `launcher-frame.png` of the launcher menu, from `original/unused` | `convert.menu` |

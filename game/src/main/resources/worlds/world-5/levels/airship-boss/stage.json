@@ -1,0 +1,62 @@
+{
+  "format": "lionheart.stage",
+  "version": 1,
+  "theme": "worlds/world-5/theme/5-e.json",
+  "level": "worlds/world-5/levels/airship-boss/level.json",
+  "difficulties": [
+    {
+      "levels": "beginner"
+    }
+  ],
+  "actors": {
+    "0": "worlds/world-5/sprites/turret-head-type.json",
+    "1": "worlds/world-5/sprites/shot-type.json",
+    "2": "worlds/world-5/sprites/explosion-type.json",
+    "3": "worlds/world-5/sprites/explosion-2-type.json",
+    "4": "worlds/world-5/sprites/catapult-type.json",
+    "5": "worlds/world-5/sprites/catapult-stone-type.json",
+    "6": "worlds/world-5/sprites/pickup-type.json",
+    "7": "worlds/world-5/sprites/pickup-2-type.json",
+    "8": "worlds/world-5/sprites/pickup-3-type.json",
+    "9": "worlds/world-5/sprites/explosion-3-type.json",
+    "10": "worlds/world-5/sprites/pickup-4-type.json",
+    "11": "worlds/world-5/sprites/pickup-5-type.json",
+    "12": "worlds/world-5/sprites/swinging-platform-type.json",
+    "13": "worlds/world-5/sprites/chain-link-type.json",
+    "14": "worlds/world-5/sprites/chain-link-2-type.json",
+    "15": "worlds/world-5/sprites/chain-link-3-type.json",
+    "16": "worlds/world-5/sprites/chain-link-4-type.json",
+    "17": "worlds/world-5/sprites/barrel-thrower-type.json",
+    "18": "worlds/world-5/sprites/barrel-type.json",
+    "19": "worlds/world-5/sprites/blast-type.json",
+    "20": "worlds/world-5/sprites/laser-type.json",
+    "21": "worlds/world-5/sprites/laser-flash-type.json",
+    "22": "worlds/world-5/sprites/laser-flash-2-type.json",
+    "23": "worlds/world-5/sprites/laser-dust-type.json",
+    "24": "worlds/world-5/sprites/diving-flyer-type.json",
+    "25": "worlds/world-5/sprites/area-guard-type.json",
+    "26": "worlds/world-5/sprites/timed-shooter-type.json",
+    "27": "worlds/world-5/sprites/checkpoint-type.json",
+    "28": "worlds/world-5/sprites/generator-type.json",
+    "29": "worlds/world-5/sprites/shot-2-type.json",
+    "30": "worlds/world-5/sprites/stream-marker-type.json",
+    "31": "worlds/world-5/sprites/aiming-flyer-type.json",
+    "32": "worlds/world-5/sprites/circling-shooter-type.json",
+    "33": "worlds/world-5/sprites/dropped-ball-type.json",
+    "34": "worlds/world-5/sprites/spike-type.json"
+  },
+  "objects": {
+    "explosion-big": "worlds/world-5/sprites/explosion-2-type.json",
+    "explosion-small": "worlds/world-5/sprites/explosion-type.json",
+    "crystal-stars": "worlds/world-5/sprites/explosion-3-type.json",
+    "swing-chain": "worlds/world-5/sprites/chain-link-type.json",
+    "swing-ball": "worlds/world-5/sprites/chain-link-3-type.json",
+    "swing-end": "worlds/world-5/sprites/chain-link-2-type.json",
+    "swing-platform": "worlds/world-5/sprites/chain-link-4-type.json"
+  },
+  "rules": {
+    "world": 5,
+    "music": "5-x",
+    "song": 0
+  }
+}

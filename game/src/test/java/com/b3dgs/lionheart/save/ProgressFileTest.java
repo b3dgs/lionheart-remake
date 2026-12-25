@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.save;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.nio.charset.StandardCharsets;
@@ -48,6 +49,21 @@ final class ProgressFileTest
         assertEquals(PROGRESS, ProgressFile.decode(KEY, bytes));
         assertArrayEquals(bytes, ProgressFile.write(ProgressFile.decode(KEY, bytes)));
         assertEquals(0, ProgressFile.MIGRATIONS.size(), "One step per older version");
+    }
+
+    /**
+     * Test the way back of a secret stage without prize, and a save written before this member, read without it.
+     */
+    @Test
+    void testReturned()
+    {
+        final Progress returned = new Progress("swamp", -1, 5, 5, 4, 6, 0, 1, 0L, false, true);
+        assertEquals(returned, ProgressFile.decode(KEY, ProgressFile.write(returned)));
+
+        final String text = new String(ProgressFile.write(PROGRESS), StandardCharsets.UTF_8);
+        final String before = text.replaceFirst(",\\s*\"returned\": false", "");
+        assertNotEquals(text, before);
+        assertEquals(PROGRESS, ProgressFile.decode(KEY, before.getBytes(StandardCharsets.UTF_8)));
     }
 
     /**

@@ -31,11 +31,13 @@ import com.b3dgs.lionheart.core.DataFiles;
 
 /**
  * The file of the progress of a story in a difficulty, {@code saves/<story>-<difficulty>.json} in the user data
- * folder: strict JSON of the format {@value #FORMAT}, every member required.
+ * folder: strict JSON of the format {@value #FORMAT}, every member required but {@code returned}, {@code false} by
+ * default.
  * 
  * <pre>
  * {"format": "lionheart.save", "version": 1, "stage": "two", "checkpoint": -1, "hearts": 4, "maxHearts": 4,
- *  "tries": 3, "continues": 6, "crystals": 12, "sword": 1, "points": 2500, "amulet": false}
+ *  "tries": 3, "continues": 6, "crystals": 12, "sword": 1, "points": 2500, "amulet": false,
+ *  "returned": false}
  * </pre>
  */
 public final class ProgressFile
@@ -98,6 +100,11 @@ public final class ProgressFile
     private static final Parameter<Boolean> AMULET = SCHEMA.bool("amulet")
                                                            .description("The hero has the amulet.")
                                                            .required();
+    /** Way back of a secret stage. */
+    private static final Parameter<Boolean> RETURNED = SCHEMA.bool("returned")
+                                                             .description("The stage was entered by the way back of "
+                                                                          + "a secret stage.")
+                                                             .defaultValue(Boolean.FALSE);
 
     static
     {
@@ -150,7 +157,8 @@ public final class ProgressFile
                                                CRYSTALS.readInt(configuration),
                                                SWORD.readInt(configuration),
                                                POINTS.readLong(configuration),
-                                               AMULET.readBoolean(configuration));
+                                               AMULET.readBoolean(configuration),
+                                               RETURNED.readBoolean(configuration));
         configuration.checkAllRead();
         return progress;
     }
@@ -177,6 +185,7 @@ public final class ProgressFile
         writer.name(SWORD.getName()).value(progress.sword());
         writer.name(POINTS.getName()).value(progress.points());
         writer.name(AMULET.getName()).value(progress.amulet());
+        writer.name(RETURNED.getName()).value(progress.returned());
         writer.endObject();
         return writer.toBytes();
     }

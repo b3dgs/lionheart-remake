@@ -830,7 +830,7 @@ final class LevelConverterTest
                                                                                null)),
                                                       storyStage("c", secret)),
                                               List.of());
-        final Exits exits = new Exits(story);
+        final Exits exits = new Exits(story, Stage.ALL);
         assertEquals(new Exits.Target(new ResourceKey(second.getFolder() + "/level.json"), Levels.START),
                      exits.of(first, false));
         assertEquals(new Exits.Target(new ResourceKey(secret.getFolder() + "/level.json"), Levels.START),

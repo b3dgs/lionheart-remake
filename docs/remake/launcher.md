@@ -305,11 +305,15 @@ is searched, in the package or outside it.
 | `third-cave` | `launcher.story.third-cave` "Third cave" | The same four | 2-3 ([third-cave.md](third-cave.md)) |
 | `custom` | `launcher.story.custom` "Custom" | The same four | dusk, meet-1, meet-2 |
 
+The beginner difficulty has other stages in two sets (member `chains` of the story file, [beginner.md](beginner.md), "The chain"):
+`lionheart` has swamp, swamp-boss, spider-cave, ancient-town, lava, secret, airship, airship-boss, dragonfly, dragonfly-boss, tower, norka;
+`underworld` has u-1-small, u-2-small, u-e-small. The other sets play the same stages in every difficulty.
+
 What a stage mode takes of the difficulty:
 
 | Difficulty | Text | Levels | Strength of the strokes |
 |---|---|---|---|
-| `beginner` | Beginner | `normal` | 2.0 |
+| `beginner` | Beginner | `beginner` | 2.0 |
 | `normal` | Normal | `normal` | 1.0 |
 | `hard` | Hard | `hard` | 1.0 |
 | `lionhard` | Lionhard | `hard` | 0.5 |

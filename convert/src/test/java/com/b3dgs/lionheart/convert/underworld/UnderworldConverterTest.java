@@ -43,6 +43,7 @@ import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelCheckpoint;
+import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.level.LevelReader;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
@@ -50,6 +51,7 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.convert.Output;
 import com.b3dgs.lionheart.convert.picture.IndexedPicture;
 import com.b3dgs.lionheart.core.Marks;
+import com.b3dgs.lionheart.stage.StageDifficulty;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.WorldFile;
 import com.b3dgs.lionheart.theme.ThemeColor;
@@ -454,7 +456,8 @@ final class UnderworldConverterTest
     @ParameterizedTest
     @CsvSource(
     {
-        "u-1, -224, 160, 0.004, 0", "u-2, -80, 48, 0.013, 0", "u-e, 72, 24, 0.006, 128"
+        "u-1, -224, 160, 0.004, 0", "u-2, -80, 48, 0.013, 0", "u-e, 72, 24, 0.006, 128",
+        "u-1-small, -174, 110, 0.004, 0", "u-2-small, -80, 48, 0.013, 0", "u-e-small, 72, 24, 0.006, 128"
     })
     void testThemes(String stage, int line, int depth, double speed, int raise)
     {
@@ -489,7 +492,34 @@ final class UnderworldConverterTest
         assertEquals(2, boss.rules().victoryMusic().song());
         final WorldFile world = WorldFile.read(read("world.json"));
         assertEquals("world.9", world.title());
-        assertEquals(3, world.stages().size());
+        assertEquals(6, world.stages().size());
+    }
+
+    /**
+     * Test the stages of the small maps: the beginner levels, their size, their objects and the next one.
+     * 
+     * @param stage The stage.
+     * @param width The width of its map in tiles.
+     * @param height The height of its map in tiles.
+     * @param records The number of its objects.
+     * @param next The stage of its exit, empty for none.
+     */
+    @ParameterizedTest
+    @CsvSource(
+    {
+        "u-1-small, 166, 32, 19, u-2-small", "u-2-small, 64, 16, 18, u-e-small", "u-e-small, 36, 13, 1, ''"
+    })
+    void testSmallStages(String stage, int width, int height, int records, String next)
+    {
+        final Level level = readLevel(stage);
+        assertEquals(width, level.width());
+        assertEquals(height, level.height());
+        assertEquals(records, read("levels/" + stage + "/placement.json").get("objects").asArray().size());
+        final StageFile file = StageFile.read(read("levels/" + stage + "/stage.json"));
+        assertEquals(List.of("beginner"), file.difficulties().stream().map(StageDifficulty::levels).toList());
+        final List<LevelExit> exits = ((ObjectLayer) level.layers().get(1)).exits();
+        assertEquals(next.isEmpty() ? List.of() : List.of(new ResourceKey(WORLD + "levels/" + next + "/level.json")),
+                     exits.stream().map(LevelExit::level).toList());
     }
 
     /**

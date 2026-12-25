@@ -97,14 +97,16 @@ final class StorySaves
         final Stock stock = new Stock(saved.maxHearts(), saved.hearts(), saved.tries() - 1, saved.sword());
         stock.setCrystals(saved.crystals());
         stock.setAmulet(saved.amulet());
-        return StoryRun.resume(story,
-                               difficulty,
-                               saved.stage(),
-                               saved.checkpoint(),
-                               stock,
-                               saved.tries(),
-                               saved.continues(),
-                               saved.points());
+        final StoryRun run = StoryRun.resume(story,
+                                             difficulty,
+                                             saved.stage(),
+                                             saved.checkpoint(),
+                                             stock,
+                                             saved.tries(),
+                                             saved.continues(),
+                                             saved.points());
+        run.setReturned(saved.returned() && run.getStage().id().equals(saved.stage()));
+        return run;
     }
 
     /**
@@ -124,7 +126,8 @@ final class StorySaves
                             run.getCrystals(),
                             run.getSword(),
                             run.getPoints(),
-                            run.hasAmulet());
+                            run.hasAmulet(),
+                            run.isReturned());
     }
 
     /**

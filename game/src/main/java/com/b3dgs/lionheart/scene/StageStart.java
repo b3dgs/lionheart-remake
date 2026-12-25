@@ -36,7 +36,9 @@ import com.b3dgs.lionheart.stage.StoryFile;
  * @param story The key of the story whose links give the boss parts ({@code stage.BossLinks}) and whose stages
  *            the keys of the cheat mode load, {@code null} for the
  *            story of the original ({@link PlaySetup#ORIGINAL_STORY}).
- * @param amulet {@code true} if the heroes own the amulet: a level with the entry {@code amulet} (4_1) starts there.
+ * @param amulet {@code true} if the heroes own the amulet, or come back from a secret stage
+ *            ({@link com.b3dgs.lionheart.stage.StoryRun#isAtReturn()}): a level with the entry {@code amulet} (4_1)
+ *            starts there.
  */
 public record StageStart(ResourceKey stage, String levels, double strength, int checkpoint, boolean waits,
                          ResourceKey story, boolean amulet)
@@ -92,7 +94,9 @@ public record StageStart(ResourceKey stage, String levels, double strength, int 
      */
     StoryFile loadStory(Resources resources)
     {
-        return resources.exists(resolveStory()) ? StoryFile.load(resources, resolveStory()) : null;
+        return resources.exists(resolveStory())
+            ? StoryFile.load(resources, resolveStory()).getChain(levels, stage)
+            : null;
     }
 
     /**

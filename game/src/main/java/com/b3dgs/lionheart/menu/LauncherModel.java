@@ -355,7 +355,7 @@ public final class LauncherModel
      */
     public List<String> getStages()
     {
-        return stories.getStages(getStory());
+        return stories.getStages(getStory(), getOptions().difficulty());
     }
 
     /**
@@ -366,7 +366,7 @@ public final class LauncherModel
      */
     public String getStage()
     {
-        return stories.getStage(getStory(), getOptions().stage());
+        return stories.getStage(getStory(), getOptions().difficulty(), getOptions().stage());
     }
 
     /**
@@ -382,7 +382,7 @@ public final class LauncherModel
             final StoryFile story = StoryFile.load(resources, getStoryFile());
             return story.getStage(story.start()).stage();
         }
-        return stories.getStageFile(getStory(), getOptions().stage());
+        return stories.getStageFile(getStory(), getOptions().difficulty(), getOptions().stage());
     }
 
     /**
