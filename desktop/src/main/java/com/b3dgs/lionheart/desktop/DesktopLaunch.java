@@ -63,14 +63,12 @@ final class DesktopLaunch
     private static final String CONFIGURATION = ".cfg";
     /** Folder above {@value #APP} in a packaged application on Linux. */
     private static final String LIBRARIES = "lib";
-    /** Folder of the launcher of a packaged application on Linux. */
-    private static final String BINARIES = "bin";
 
     /**
      * Get the data folder of the player (requirement G7): {@value DataFolder#NAME} beside the application, found from
      * where the code of the launcher is, never from the working directory. That is the folder of the started JAR; in a
-     * packaged application, whose JAR is in its own folder {@value #APP}, the folder of its launcher: the root of the
-     * application on Windows, {@value #BINARIES} on Linux.
+     * packaged application, whose JAR is in its own folder {@value #APP} (under {@value #LIBRARIES} on Linux), the root
+     * of the application.
      * 
      * @param code The location of the code of the launcher, {@code null} when it is not known.
      * @return The folder, which may not exist; {@code null} if the code is not a JAR file (a class folder of the
@@ -86,7 +84,7 @@ final class DesktopLaunch
                 final File jar = Path.of(code.toURI()).toFile().getAbsoluteFile();
                 if (jar.isFile() && jar.getName().endsWith(JAR))
                 {
-                    data = new File(getLauncherFolder(jar.getParentFile()), DataFolder.NAME);
+                    data = new File(getApplicationFolder(jar.getParentFile()), DataFolder.NAME);
                 }
             }
             catch (@SuppressWarnings("unused") final URISyntaxException | IllegalArgumentException
@@ -100,26 +98,22 @@ final class DesktopLaunch
     }
 
     /**
-     * Get the folder of what the user starts, for a JAR in a folder.
+     * Get the folder of the application, for a JAR in a folder.
      * 
      * @param folder The folder of the JAR.
-     * @return The folder of the launcher of a packaged application, else the folder given.
+     * @return The root of a packaged application, else the folder given.
      */
-    private static File getLauncherFolder(File folder)
+    private static File getApplicationFolder(File folder)
     {
         final String[] configurations = folder.list((parent, name) -> name.endsWith(CONFIGURATION));
         final File above = folder.getParentFile();
-        File launcher = folder;
+        File application = folder;
         if (APP.equals(folder.getName()) && above != null && configurations != null && configurations.length > 0)
         {
-            launcher = above;
-            if (LIBRARIES.equals(above.getName()))
-            {
-                final File binaries = new File(above.getParentFile(), BINARIES);
-                launcher = binaries.isDirectory() ? binaries : above;
-            }
+            final File root = above.getParentFile();
+            application = LIBRARIES.equals(above.getName()) && root != null ? root : above;
         }
-        return launcher;
+        return application;
     }
 
     /**

@@ -91,7 +91,7 @@ final class DesktopDataFolderTest
     }
 
     /**
-     * Test the packaged application of Linux: beside the launcher, in bin.
+     * Test the packaged application of Linux: at its root, beside bin and lib.
      * 
      * @param temporary The temporary folder.
      * @throws IOException If a file cannot be created.
@@ -103,7 +103,7 @@ final class DesktopDataFolderTest
         create(temporary.resolve("Game/lib/app/Game.cfg"));
         final URL jar = create(temporary.resolve("Game/lib/app/game.jar"));
 
-        assertEquals(temporary.resolve("Game/bin/data").toFile(), DesktopLaunch.getData(jar));
+        assertEquals(temporary.resolve("Game/data").toFile(), DesktopLaunch.getData(jar));
     }
 
     /**

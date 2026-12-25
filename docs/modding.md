@@ -15,14 +15,14 @@ The game looks for a folder named `data` when it starts, and reads it before the
 | System | Where the folder is |
 |---|---|
 | Windows package | `data` beside `LionheartRemake.exe` |
-| Linux package | `bin/data`, beside the launcher `bin/LionheartRemake` |
+| Linux package | `data`, at the root of the application, beside `bin` and `lib` |
 | Jar (`java -jar`) | `data` beside the jar, whatever the folder you start it from |
 | Android | `Android/data/com.b3dgs.lionheart/files/data` of the shared storage; recent systems hide it from file managers, copy to it from a computer (USB or `adb push`) |
 
 The paths in the folder are those of `game/src/main/resources/`, which are also those inside the jar (a jar is a zip
 archive). Names are compared with their case. A link that leaves the folder is not followed.
 
-For example, to change a text on Linux, copy `strings/en.json` of the package to `bin/data/strings/en.json`, change a
+For example, to change a text on Linux, copy `strings/en.json` of the package to `data/strings/en.json`, change a
 value and start the game. The whole file replaces the packaged one, so keep all its keys.
 
 A file `<name>-override.<ext>` is read instead of `<name>.<ext>`. Your files come first: your `stage.json` wins over a
