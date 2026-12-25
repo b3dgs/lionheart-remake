@@ -190,6 +190,26 @@ public final class ThemeColor
     }
 
     /**
+     * Mix the colours of a table with those of another one, each component rounded.
+     * 
+     * @param colors The first colours, {@code 0xRRGGBB}, changed.
+     * @param others The second colours, {@code 0xRRGGBB}.
+     * @param from The first one changed.
+     * @param to The one after the last changed.
+     * @param weight The part of the second ones, from 0 to 1.
+     */
+    public static void mix(int[] colors, int[] others, int from, int to, double weight)
+    {
+        for (int i = from; i < to; i++)
+        {
+            if (colors[i] != others[i])
+            {
+                colors[i] = mix(colors[i], others[i], weight);
+            }
+        }
+    }
+
+    /**
      * Get the nearest colour of a depth.
      * 
      * @param rgb The colour, {@code 0xRRGGBB}.

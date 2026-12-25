@@ -61,6 +61,8 @@ final class AmbienceDrawing implements AutoCloseable
     private final List<Precipitation> fields;
     /** Tell if the particles stop on the water. */
     private final boolean stopped;
+    /** The particles of each depth by square meter. */
+    private final double density;
 
     /**
      * Create the particles of a view, none in it before the first step.
@@ -80,7 +82,22 @@ final class AmbienceDrawing implements AutoCloseable
         emitters = List.of(createEmitter(theme, look.far(), random, textures),
                            createEmitter(theme, look.near(), random, textures));
         fields = emitters.stream().map(Precipitation::new).toList();
-        fields.forEach(field -> field.setDensity(theme.density() / DEPTHS));
+        density = theme.density() / DEPTHS;
+        setPart(1.0);
+    }
+
+    /**
+     * Set the part of the particles shown while the colours slide to or from another theme: new ones come with the
+     * fall, those there end it.
+     * 
+     * @param part The part of the density of the theme, from 0 to 1.
+     */
+    void setPart(double part)
+    {
+        for (int i = 0; i < DEPTHS; i++)
+        {
+            fields.get(i).setDensity(density * part);
+        }
     }
 
     /**

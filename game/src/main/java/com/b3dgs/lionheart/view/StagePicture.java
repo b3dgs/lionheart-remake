@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.view;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.b3dgs.lionengine.composition.view.ViewFrame;
@@ -28,6 +29,7 @@ import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionheart.actor.WaterLine;
+import com.b3dgs.lionheart.theme.ThemeGroups;
 import com.b3dgs.lionheart.theme.ThemeWater;
 
 // CHECKSTYLE OFF: ClassFanOutComplexity|ClassDataAbstractionCoupling
@@ -56,6 +58,12 @@ import com.b3dgs.lionheart.theme.ThemeWater;
  * <p>
  * A water of the remake may name its own pictures of waves ({@link ThemeWater#waves()}) and have bubbles
  * ({@link SurfaceBubbles}), drawn opaque at every step in the layer of the waves, after them.
+ * </p>
+ * 
+ * <p>
+ * The colours can slide to or from another theme (docs/remake/themes.md, "Slide between two themes"): from the picture
+ * of a stage left ({@link #slideFrom(StagePicture, int, int)}), or to the theme of a part of the stage and back
+ * ({@link PictureSetup#change()}, {@link #followHero(double)}).
  * </p>
  * 
  * <p>
@@ -111,48 +119,32 @@ public final class StagePicture implements AutoCloseable
     private final PictureOptions options;
     /** The store of the textures. */
     private final TextureStore textures;
+    /** What the theme draws. */
+    private final ThemeScenery scenery;
     /** The lines of the picture. */
     private final Copper copper;
-    /** The counters of the layers. */
-    private final LayerCounters counters;
-    /** The alternation of the sky. */
-    private final SkyAlternation alternation;
     /** The water, {@code null} if none. */
     private final WaterLevel water;
     /** Height of the map, in pixels. */
     private final int mapHeight;
     /** What the renderer was given, released at the end. */
     private final StageTextures given;
-    /** Colour of the sky by line of the frame. */
-    private final int[] skyTable;
-    /** Colours of the tiles by line of the frame. */
-    private final int[] foregroundTable;
-    /** Colours of the second playfield by line of the frame. */
-    private final int[] backgroundTable;
     /** Texture of the sky and its index map: the size of the view, every pixel of slot 1. */
     private final IndexedPicture sky;
     /** Line palette of the sky. */
     private final int skyPalette;
     /** Line palette of the tiles. */
     private final int foregroundPalette;
-    /** Line palette of the second playfield. */
-    private final int backgroundPalette;
     /** Texture of the tileset, the colour 0 transparent, and its index map. */
     private final IndexedPicture tiles;
-    /** The drawing of the layers. */
-    private final LayerDrawing layers;
-    /** The drawing of the ground, {@code null} if none. */
-    private final GroundDrawing ground;
-    /** The drawing of the light, {@code null} if none. */
-    private final LightDrawing light;
     /** The surface of the water, {@code null} without water. */
     private final WaterSurface surface;
-    /** The particles, {@code null} if none. */
-    private final AmbienceDrawing ambience;
-    /** The tints by group of the lines. */
-    private final LineTints tints;
     /** The camera of the view. */
     private final StageCamera camera;
+    /** The slide to or from another theme, {@code null} for none. */
+    private ThemeSlide slide;
+    /** The releases of what the renderer was given for the other theme, until it is no more drawn. */
+    private final List<Runnable> held = new ArrayList<>();
 
     /**
      * Create the picture of a stage for a view.
@@ -208,6 +200,17 @@ public final class StagePicture implements AutoCloseable
              options,
              line,
              read(setup, view, frameHeight, cache).makeAll(textures));
+
+        if (setup.change() != null)
+        {
+            final ThemeScenery other = new ThemeScenery(setup.toChange(),
+                                                        view,
+                                                        options,
+                                                        textures,
+                                                        readChange(setup, view, frameHeight, cache).makeAll(textures));
+            slide = new ThemeSlide(scenery, other, 0, 0, false);
+            held.addAll(other.takeReleases());
+        }
     }
 
     /**
@@ -242,41 +245,14 @@ public final class StagePicture implements AutoCloseable
         this.given = given;
         final TileMap map = setup.map();
         mapHeight = map.getHeight() * map.getTileHeight();
-        copper = new Copper(setup.parts(),
-                            map.getWidth() * map.getTileWidth(),
-                            mapHeight,
-                            view.getWidth(),
-                            view.getHeight(),
-                            setup.heroLine());
-        tints = new LineTints(setup.parts().groups(), given);
-        ambience = setup.parts().ambience() == null ? null
-                                                    : new AmbienceDrawing(setup.parts().ambience(), view, textures);
-        counters = new LayerCounters(setup.parts().layers());
-        alternation = new SkyAlternation(setup.parts().sky().interlace());
+        scenery = new ThemeScenery(setup, view, options, textures, given);
+        copper = scenery.getCopper();
         water = createWater(line, view.getHeight(), frameHeight);
 
-        skyTable = given.getSkyTable();
-        foregroundTable = given.getForegroundTable();
-        backgroundTable = given.getBackgroundTable();
         sky = given.getSky();
         skyPalette = given.getSkyPalette();
         foregroundPalette = given.getForegroundPalette();
-        backgroundPalette = given.getBackgroundPalette();
         tiles = given.getTiles();
-        layers = new LayerDrawing(setup.parts().layers(),
-                                  view,
-                                  copper,
-                                  counters,
-                                  given.getLayers(),
-                                  backgroundPalette);
-        ground = given.getGround() == null ? null
-                                           : new GroundDrawing(setup.parts(),
-                                                               given.getGround(),
-                                                               view,
-                                                               copper,
-                                                               backgroundPalette,
-                                                               options.groundContinued());
-        light = setup.parts().light() == null ? null : new LightDrawing(setup.parts(), given, view, copper, textures);
         surface = water == null ? null
                                 : new WaterSurface(setup.parts().water(),
                                                    water,
@@ -300,6 +276,27 @@ public final class StagePicture implements AutoCloseable
         return new StageTextures(setup.parts(),
                                  setup.folder(),
                                  setup.map().getTileset().getSheet().getImage().copyToBuffer(),
+                                 setup.tileRegisters(),
+                                 view.getDrawnSize(),
+                                 frameHeight,
+                                 key -> read(cache, key),
+                                 setup.change() == null ? ThemeGroups.NONE : setup.change().parts().groups());
+    }
+
+    /**
+     * Read what the renderer is given for the other theme of a stage, the tiles left to the picture.
+     * 
+     * @param setup What the picture is drawn from, with another theme.
+     * @param view The view of the player.
+     * @param frameHeight The height of the logical frame.
+     * @param cache The images of the scene.
+     * @return What the renderer is given, none of it given yet.
+     */
+    private static StageTextures readChange(PictureSetup setup, PlayerView view, int frameHeight, ImageCache cache)
+    {
+        return new StageTextures(setup.change().parts(),
+                                 setup.change().folder(),
+                                 null,
                                  setup.tileRegisters(),
                                  view.getDrawnSize(),
                                  frameHeight,
@@ -360,8 +357,6 @@ public final class StagePicture implements AutoCloseable
      */
     public void step()
     {
-        counters.step();
-        alternation.step();
         if (water != null)
         {
             water.step();
@@ -370,10 +365,89 @@ public final class StagePicture implements AutoCloseable
         {
             surface.step();
         }
-        if (ambience != null)
+        final double top = water == null ? Double.NEGATIVE_INFINITY : (double) mapHeight - water.getLine() - WAVE_TOP;
+        scenery.step(top);
+        if (slide != null)
         {
-            ambience.step(water == null ? Double.NEGATIVE_INFINITY : (double) mapHeight - water.getLine() - WAVE_TOP);
+            slide.step(top);
+            if (setup.change() == null && slide.getPart() <= 0.0)
+            {
+                slide = null;
+            }
         }
+    }
+
+    /**
+     * Slide the colours from those of the picture of the stage left, in {@value SlideSteps#STEPS} steps. That picture
+     * is closed, its own slide ended.
+     * 
+     * @param left The picture of the stage left, drawn in the same view.
+     * @param columns The columns of the map of that stage right of this map.
+     * @param lines The lines of the map of that stage below the top of this map.
+     * @return The releases of what the picture left held and that is no more drawn, one handle each; the others are
+     *         given by {@link #takeLeft()} once the slide is ended.
+     */
+    public List<Runnable> slideFrom(StagePicture left, int columns, int lines)
+    {
+        slide = new ThemeSlide(scenery, left.scenery, columns, lines, true);
+        final List<Runnable> releases = left.takeReleases();
+        if (slide.isDrawn())
+        {
+            held.addAll(releases);
+            releases.clear();
+        }
+        return releases;
+    }
+
+    /**
+     * Take the releases of what the picture of the stage left held, once the slide from it is ended.
+     * 
+     * @return The releases, one handle each, empty before or if there is none left.
+     */
+    public List<Runnable> takeLeft()
+    {
+        if (slide != null || held.isEmpty())
+        {
+            return List.of();
+        }
+        final List<Runnable> releases = List.copyOf(held);
+        held.clear();
+        return releases;
+    }
+
+    /**
+     * Slide the colours, from the next step on, to the theme of the place of the hero, in a stage with another theme in
+     * a part of it ({@link PictureSetup#change()}); nothing in the others.
+     * 
+     * @param x The middle of the hero, cells from the left of the level.
+     */
+    public void followHero(double x)
+    {
+        if (slide != null && setup.change() != null)
+        {
+            slide.setWanted(setup.change().change().isAt(x));
+        }
+    }
+
+    /**
+     * End the slide of the colours at once, as at a start or a restart.
+     */
+    public void settle()
+    {
+        if (slide != null)
+        {
+            slide.settle();
+        }
+    }
+
+    /**
+     * Get the part of the other theme in the colours.
+     * 
+     * @return The part, from 0, the theme of the stage alone, to 1, the other one alone.
+     */
+    public double getChange()
+    {
+        return slide == null ? 0.0 : slide.getPart();
     }
 
     /**
@@ -394,32 +468,24 @@ public final class StagePicture implements AutoCloseable
         final int height = view.getHeight();
         final int left = view.getPixelLeft(frame.getAlpha());
         final int top = mapHeight - view.getPixelTop(frame.getAlpha());
-        copper.compute(left,
-                       top,
-                       camera.getOriginX(view),
-                       camera.getOriginY(view),
-                       alternation.getShown(options.flicker()),
-                       counters,
-                       water);
+        scenery.compute(left, top, camera, water);
         final int frameLine = frame.getViewport().y();
-        updatePalettes(frameLine);
+        scenery.fill(frameLine);
+        if (slide != null)
+        {
+            slide.fill(frameLine);
+        }
+        scenery.update();
 
         commands.add(sky.texture(), 0, 0, width, height)
                 .position(0, 0)
                 .layer(LAYER_SKY)
                 .raster(sky.indexMap(), skyPalette);
-        if (light != null)
-        {
-            light.render(commands, frameLine, alternation.getShown(options.flicker()));
-        }
+        renderLight(commands, frameLine);
         final boolean waveStep = water != null && (!options.flicker() || water.isWaveStep());
         final int wavesLine = getWavesLine(frame.getAlpha());
         final int backgroundEnd = waveStep && options.flicker() ? Math.clamp(wavesLine, 0, height) : height;
-        layers.render(commands, backgroundEnd);
-        if (ground != null)
-        {
-            ground.render(commands, backgroundEnd);
-        }
+        renderPlayfield(commands, backgroundEnd);
         if (waveStep && !options.flicker())
         {
             surface.renderHalfBackground(commands, sky, skyPalette, Math.clamp(wavesLine, 0, height));
@@ -429,28 +495,47 @@ public final class StagePicture implements AutoCloseable
         hook.draw(commands, frame, LAYER_HERO);
         renderWobble(commands, frameLine);
         renderSurface(commands, left - view.getGuardLeft(), wavesLine, waveStep);
-        if (ambience != null)
+        scenery.renderAmbience(commands, frame.getAlpha());
+        if (slide != null)
         {
-            ambience.render(commands, frame.getAlpha());
+            slide.renderAmbience(commands, frame.getAlpha());
         }
     }
 
     /**
-     * Give the renderer the colours of the lines computed, in the tints of the theme.
+     * Draw the light behind the playfields, if any.
      * 
+     * @param commands The buffer.
      * @param frameLine The line of the frame of the first line of the view.
      */
-    private void updatePalettes(int frameLine)
+    private void renderLight(CommandBuffer commands, int frameLine)
     {
-        copper.copyTo(frameLine, skyTable, foregroundTable, backgroundTable);
-        tints.apply(frameLine, copper.getWaterLine(), view.getHeight());
-        textures.update(skyPalette);
-        textures.update(foregroundPalette);
-        if (given.getObjectsPalette() != foregroundPalette)
+        if (slide == null)
         {
-            textures.update(given.getObjectsPalette());
+            scenery.renderLight(commands, frameLine, 1.0F);
         }
-        textures.update(backgroundPalette);
+        else
+        {
+            slide.renderLight(commands, frameLine);
+        }
+    }
+
+    /**
+     * Draw the layers and the ground of the second playfield.
+     * 
+     * @param commands The buffer.
+     * @param end The line of the view where they stop.
+     */
+    private void renderPlayfield(CommandBuffer commands, int end)
+    {
+        if (slide == null)
+        {
+            scenery.renderPlayfield(commands, end, 1.0F);
+        }
+        else
+        {
+            slide.renderPlayfield(commands, end);
+        }
     }
 
     /**
@@ -564,7 +649,7 @@ public final class StagePicture implements AutoCloseable
      */
     public void renderMount(CommandBuffer commands, int heroColumn, int mount, int offset)
     {
-        layers.renderMount(commands, heroColumn, mount, offset);
+        scenery.getLayers().renderMount(commands, heroColumn, mount, offset);
     }
 
     /**
@@ -574,7 +659,7 @@ public final class StagePicture implements AutoCloseable
      */
     public boolean hasMount()
     {
-        return layers.hasMount();
+        return scenery.getLayers().hasMount();
     }
 
     /**
@@ -637,7 +722,19 @@ public final class StagePicture implements AutoCloseable
      */
     public SkyAlternation getAlternation()
     {
-        return alternation;
+        return scenery.getAlternation();
+    }
+
+    /**
+     * Switch the alternation of the sky, as the key I does.
+     */
+    public void toggleAlternation()
+    {
+        scenery.getAlternation().toggle();
+        if (slide != null)
+        {
+            slide.toggleAlternation();
+        }
     }
 
     /**
@@ -647,7 +744,7 @@ public final class StagePicture implements AutoCloseable
      */
     public LayerCounters getCounters()
     {
-        return counters;
+        return scenery.getCounters();
     }
 
     /**
@@ -683,11 +780,9 @@ public final class StagePicture implements AutoCloseable
      */
     public List<Runnable> takeReleases()
     {
-        final List<Runnable> releases = given.takeReleases(textures);
-        if (ambience != null)
-        {
-            releases.add(ambience::close);
-        }
+        final List<Runnable> releases = scenery.takeReleases();
+        releases.addAll(held);
+        held.clear();
         return releases;
     }
 

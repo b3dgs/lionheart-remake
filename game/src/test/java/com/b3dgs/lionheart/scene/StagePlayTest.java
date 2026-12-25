@@ -342,7 +342,8 @@ final class StagePlayTest
                                                     file.actors(),
                                                     file.objects(),
                                                     StageRules.DEFAULT,
-                                                    List.of())));
+                                                    List.of(),
+                                                    null)));
     }
 
     /**

@@ -107,6 +107,45 @@ final class StageFileTest
     }
 
     /**
+     * Test the other theme of a part of a stage: none by default; up to the end of the level without its right; a part
+     * that ends before it starts, a missing theme or left and an unknown member refused.
+     */
+    @Test
+    void testThemeChange()
+    {
+        assertNull(StageFile.load(DataExamples.resources(), DataExamples.key(EXAMPLE)).change());
+        final ThemeChange part = readChange("\"theme\": \"data/theme.json\", \"from\": 4, \"to\": 9.5");
+        assertEquals(new ThemeChange(DataExamples.key("theme"), 4.0, 9.5), part);
+        assertFalse(part.isAt(3.99));
+        assertTrue(part.isAt(4.0));
+        assertTrue(part.isAt(9.49));
+        assertFalse(part.isAt(9.5));
+        assertTrue(readChange("\"theme\": \"data/theme.json\", \"from\": 4").isAt(1.0E6));
+        for (final String refused : List.of("\"theme\": \"data/theme.json\", \"from\": 4, \"to\": 4",
+                                            "\"theme\": \"data/theme.json\", \"from\": -1",
+                                            "\"theme\": \"data/theme.json\"",
+                                            "\"from\": 4",
+                                            "\"theme\": \"data/theme.json\", \"from\": 4, \"steps\": 9"))
+        {
+            assertThrows(DefinitionException.class, () -> readChange(refused), refused);
+        }
+    }
+
+    /**
+     * Read the other theme of a stage.
+     * 
+     * @param members The members of the object of the change.
+     * @return The change.
+     */
+    private static ThemeChange readChange(String members)
+    {
+        return StageFile.read(DataExamples.change(EXAMPLE,
+                                                  "\"theme\": \"data/theme.json\"",
+                                                  "\"theme\": \"data/theme.json\", \"themeChange\": {" + members + "}"))
+                        .change();
+    }
+
+    /**
      * Test the defaults: no object, no rules.
      */
     @Test

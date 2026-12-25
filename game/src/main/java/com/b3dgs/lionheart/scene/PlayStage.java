@@ -182,8 +182,13 @@ final class PlayStage implements AutoCloseable
         {
             left.add(map.getTileset().getSheet().getId());
         }
+        final PlayerView view = play.getView(0);
+        final int column = view.getPixelLeft(1.0);
+        final int line = play.getStage().getHeightPixels() - view.getPixelTop(1.0);
         final List<LevelMaps> maps = play.getRules().change(next.getStage(), next.getMaps());
-        releases.addAll(drawing.change(next.getPicture()));
+        releases.addAll(drawing.change(next.getPicture(),
+                                       column - view.getPixelLeft(1.0),
+                                       line - play.getStage().getHeightPixels() + view.getPixelTop(1.0)));
         for (final LevelMaps closed : maps)
         {
             releases.add(closed.getLayers()::close);
@@ -245,11 +250,13 @@ final class PlayStage implements AutoCloseable
     }
 
     /**
-     * Follow a step of the play: the effects of the pictures, then the hint of each player.
+     * Follow a step of the play: the effects of the pictures, then the hint of each player. What the picture of a stage
+     * left still held is released from the end of the slide of the colours on.
      */
     void step()
     {
         drawing.step();
+        releases.addAll(drawing.takeLeft());
         hints.step();
     }
 

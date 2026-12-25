@@ -24,6 +24,7 @@ import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.stage.DifficultyFile;
+import com.b3dgs.lionheart.stage.Passage;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.StoryLink;
 import com.b3dgs.lionheart.stage.StoryRun;
@@ -349,8 +350,8 @@ final class PlayFlow
 
     /**
      * End the stage by an exit or by the victory over its boss: the stock is kept, the link of the story followed (the
-     * link of the victory of the boss part after a boss), the progress written, the next stage loaded. A stage alone
-     * starts again; the scene of a stage mode is left, its steps kept.
+     * link of the victory of the boss part after a boss), the progress written, the next stage loaded by the passage
+     * that the link names. A stage alone starts again; the scene of a stage mode is left, its steps kept.
      * 
      * @param exit The exit taken, {@code null} after a boss.
      */
@@ -361,15 +362,16 @@ final class PlayFlow
             endAlone();
             return;
         }
+        final StoryLink link;
         if (current.getPlay().isBossVictory())
         {
             run.take(current.getPlay().getStock(0));
-            run.followBossVictory();
+            link = run.followBossVictory();
         }
         else
         {
             run.take(current.getPlay().getStock(current.getPlay().getProgress().getExitPlayer()));
-            final StoryLink link = run.chooseLink(exit.level(), this::getLevelOf);
+            link = run.chooseLink(exit.level(), this::getLevelOf);
             run.follow(link);
         }
         final boolean ended = run.isEnded();
@@ -386,7 +388,7 @@ final class PlayFlow
         }
         else
         {
-            loadStory();
+            loadStory(ended ? null : link.passage());
         }
     }
 
@@ -545,6 +547,16 @@ final class PlayFlow
      */
     private void loadStory()
     {
+        loadStory(null);
+    }
+
+    /**
+     * Load the stage reached by the game of the story, at its farthest checkpoint, by the passage of a link.
+     * 
+     * @param passage The passage, {@code null} for the one of the original.
+     */
+    private void loadStory(Passage passage)
+    {
         final DifficultyFile difficulty = run.getDifficulty();
         current.load(new StageStart(run.getStage().stage(),
                             difficulty.levels(),
@@ -553,6 +565,7 @@ final class PlayFlow
                             true,
                             setup.story(),
                             run.hasAmulet()),
-             run);
+             run,
+             passage);
     }
 }
