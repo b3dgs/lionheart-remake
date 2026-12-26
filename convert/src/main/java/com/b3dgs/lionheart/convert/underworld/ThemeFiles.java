@@ -18,11 +18,12 @@ package com.b3dgs.lionheart.convert.underworld;
 
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.picture.IndexedPicture;
+import com.b3dgs.lionheart.convert.theme.Ambience;
 import com.b3dgs.lionheart.theme.ThemeColor;
 
 /**
  * The theme of a stage: a black sky, the registers of the tiles and of the actors, and its water with its tide
- * (docs/remake/underworld.md, "Tide" and "Colours").
+ * (docs/remake/underworld.md, "Tide" and "Colours") and the drops of its ceilings (docs/remake/themes.md, "Drops").
  */
 final class ThemeFiles
 {
@@ -67,6 +68,7 @@ final class ThemeFiles
         writer.endObject();
         writer.name("flash").value(find(palette, FLASH));
         writeWater(writer, tide, water);
+        Ambience.writeUnderworld(writer);
         writer.endObject();
         return writer.toBytes();
     }

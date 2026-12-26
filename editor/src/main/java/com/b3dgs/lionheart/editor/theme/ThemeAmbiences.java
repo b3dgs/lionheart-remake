@@ -55,6 +55,8 @@ final class ThemeAmbiences
         new Choice(ThemeAmbience.Kind.FOG, 0.35, 0.0, 0.3, 0xCCDDDD),
         // Rain by showers, with storms, blown to the left
         new Choice(ThemeAmbience.Kind.RAIN, 0.6, -4.0, 0.6, 0x88AA99, 0xCCDDFF),
+        // Drops from the ceilings: water, the lights in it, a gleam
+        new Choice(ThemeAmbience.Kind.DROPS, 0.015, 0.0, 0.0, 0x000077, 0x555566, 0x888899, 0xCCCCCC),
         // Breaths of wind to the left
         new Choice(ThemeAmbience.Kind.WIND, 0.03, -7.0, 0.7, 0xDDFFFF));
 

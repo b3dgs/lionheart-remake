@@ -133,7 +133,7 @@ final class AmbienceDrawingTest
      */
     private AmbienceSetup setup()
     {
-        return new AmbienceSetup(textures, WIDTH, HEIGHT, map(), BEHIND, AMONG, FRONT);
+        return new AmbienceSetup(textures, WIDTH, HEIGHT, map(), Ceilings.of(map()), BEHIND, AMONG, FRONT);
     }
 
     /**
@@ -311,7 +311,7 @@ final class AmbienceDrawingTest
      * @param kind The kind.
      */
     @ParameterizedTest
-    @EnumSource(value = Kind.class, names = {"LEAVES", "FOG", "RAIN", "WIND", "DUST", "SAND"})
+    @EnumSource(value = Kind.class, names = {"LEAVES", "FOG", "RAIN", "WIND", "DUST", "SAND", "DROPS"})
     void testLayers(Kind kind)
     {
         try (AmbienceDrawing drawing = create(kind, -2.0, 0.5))
@@ -383,10 +383,11 @@ final class AmbienceDrawingTest
      * Test a camera that jumps to another place, as at a boss part or a restart: the air goes on, nothing jumps.
      * 
      * @param kind The kind, without those that are over the ground of the level: the drops of a rain end on it, a fog
-     *            comes on it ({@link FogFieldTest}), a dust follows it ({@link DustFieldTest}).
+     *            comes on it ({@link FogFieldTest}), a dust follows it ({@link DustFieldTest}), nor the drops of its
+     *            ceilings ({@link DropFieldTest}).
      */
     @ParameterizedTest
-    @EnumSource(value = Kind.class, names = {"RAIN", "FOG", "DUST", "SAND"}, mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(value = Kind.class, names = {"RAIN", "FOG", "DUST", "SAND", "DROPS"}, mode = EnumSource.Mode.EXCLUDE)
     void testCut(Kind kind)
     {
         final PlacedView still = new PlacedView(LEFT, TOP, WIDTH, HEIGHT);
@@ -594,7 +595,7 @@ final class AmbienceDrawingTest
      * @param kind The kind.
      */
     @ParameterizedTest
-    @EnumSource(value = Kind.class, names = {"LEAVES", "FOG", "RAIN", "WIND"})
+    @EnumSource(value = Kind.class, names = {"LEAVES", "FOG", "RAIN", "WIND", "DROPS"})
     void testPart(Kind kind)
     {
         try (AmbienceDrawing drawing = create(kind, -2.0, 0.0))

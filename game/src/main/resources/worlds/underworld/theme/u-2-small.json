@@ -67,5 +67,17 @@
     ],
     "wobble": true,
     "cover": false
+  },
+  "ambience": {
+    "kind": "drops",
+    "density": 0.015,
+    "registers": [
+      5,
+      28,
+      30,
+      22
+    ],
+    "wind": 0.0,
+    "gusts": 0.0
   }
 }

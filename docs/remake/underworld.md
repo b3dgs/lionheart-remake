@@ -220,6 +220,8 @@ over its top, then went down beside the floor. With a floor on the top of the pi
    squares: red - 6, green + 1, blue - 2, the word `5612`. Black stays black (`color` `000`).
 3. The waves take the colours that `old` gives under the water to `A07090`, `705070` and `504050`: `486`, `063`, `053`.
 4. `flash` is the register of `ccc`, the colour of the pictures of the hit flash of `old`. The sky is black, without layer.
+5. Drops of water fall now and then from the ceilings, an ambience of the remake: [themes.md](themes.md), "Drops". They have the
+   registers 5 (`007`), 28 (`556`), 30 (`889`) and 22 (`ccc`) of this palette.
 
 ## Actors
 

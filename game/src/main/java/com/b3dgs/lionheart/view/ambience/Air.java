@@ -38,6 +38,8 @@ final class Air
 
     /** The tiles of the stage. */
     private TileMap map;
+    /** The ceilings of the stage. */
+    private Ceilings ceilings;
     /** The middle of the view in the air at the end of the step. */
     private double x;
     /** The middle of the view in the air at the end of the step, y downwards. */
@@ -93,6 +95,7 @@ final class Air
     void enter(AmbienceSetup setup)
     {
         map = setup.map();
+        ceilings = setup.ceilings();
     }
 
     /**
@@ -199,6 +202,16 @@ final class Air
     TileMap getMap()
     {
         return map;
+    }
+
+    /**
+     * Get the ceilings of the stage.
+     * 
+     * @return The ceilings, none in a theme without drops.
+     */
+    Ceilings getCeilings()
+    {
+        return ceilings;
     }
 
     /**

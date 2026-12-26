@@ -109,7 +109,8 @@ final class RainTest
      */
     private AmbienceSetup setup()
     {
-        return new AmbienceSetup(textures, WIDTH, HEIGHT, maps.getLayers().getMaps().get(0), BEHIND, AMONG, FRONT);
+        final TileMap map = maps.getLayers().getMaps().get(0);
+        return new AmbienceSetup(textures, WIDTH, HEIGHT, map, Ceilings.NONE, BEHIND, AMONG, FRONT);
     }
 
     /**

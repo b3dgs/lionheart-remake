@@ -10,3 +10,4 @@ The effects of [themes.md](../../remake/themes.md) ("Ambience of the worlds") in
 | [rain.png](rain.png) | The rain of the ancient town: the same place of 3-1 in a drizzle and in a downpour; then a lightning in 3-1 and one in 3-2 |
 | [dust.png](dust.png) | The dust of the lava, 4-1: the same place just over the lava at three times, the puffs elsewhere each time; then the top of the stage, where there is almost none |
 | [sand.png](sand.png) | The sand and the wind of the desert: `d-1` at dawn, `d-2` by day at two times, `d-e` at dusk |
+| [drops.png](drops.png) | The drops of Underworld: `u-1` and `u-2`; then a heavy drop of `u-1` from the plants of its ceiling to its splash, three times larger; then one that falls in the water of `u-2`, four times larger |

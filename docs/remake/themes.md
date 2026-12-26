@@ -1,8 +1,8 @@
 # What a theme file holds
 
 The members of a theme file that the original has no use for: tints by group, a filled sky, a layer that moves on y, a ground
-given by three numbers, the period of the wave of the water, a sun, an ambience (leaves, fog, rain, dust, sand, wind, snow,
-embers); and the slide from a theme to another one. Each one is optional, and a file without it draws the same pixels as before.
+given by three numbers, the period of the wave of the water, a sun, an ambience (leaves, fog, rain, dust, sand, drops, wind,
+snow, embers); and the slide from a theme to another one. Each one is optional, and a file without it draws the same pixels as before.
 
 ## Scope
 
@@ -11,8 +11,8 @@ worlds). The members that hold the
 display of the original (sky, lists, layers, ground, water, light) are in [copper.md](../reference/formats/copper.md) and in the
 Javadoc of the classes of `theme`. The generator that writes a theme is in [editor.md](../editor.md), "The themes".
 
-The themes of five worlds of the original and of the desert have an `ambience` ("Ambience of the worlds") and none of the other
-members; those of the other worlds and of Underworld use none. The themes of `worlds/custom/theme/` use
+The themes of five worlds of the original, of the desert and of Underworld have an `ambience` ("Ambience of the worlds") and none of
+the other members; those of the other worlds use none. The themes of `worlds/custom/theme/` use
 `ground.keys` and `colorDepth`; `day` and `cold` have the sun, `cold` the snow.
 
 Units: pixels, y downwards, steps of 1/50 second, but for the ambience: meters (16 pixels) and seconds. A colour is `rgb` or
@@ -41,7 +41,7 @@ play never reads it nor its random source. A slide between two themes is there t
 | `ground.speeds` | `far` and `near` 0.01 to 8, `stretch` 0.1 to 10; in place of `periods`, never both | `stretch` 1 | `ThemeSpeeds` |
 | `water.period` | Steps of a whole wave, 16 to 4096; refused beside a `tide`, which has no wave | 256 | `ThemeWater` |
 | `light.image` | Any picture of the resources: `panel/moon.png`, `worlds/custom/theme/sun.png` | None | `ThemeLight` |
-| `ambience` | `kind` `snow`, `embers`, `dust`, `sand`, `leaves`, `fog`, `rain` or `wind`; `density` 0.002 to 4, things per square meter, for `dust` and `sand` the grains just over their floor in each of two depths, where the puff is the thickest, for `leaves` the mean number in the air, for `rain` the number in the strongest one, for `fog` the opacity of its thickest part; `registers`, 1 to 8 registers of the palette of the tiles, 1 to 63 each, from the darkest tone to the lightest; `wind` -10 to 10 m/s, positive to the right; `gusts` 0 to 1, the part of the wind and of the strength that comes and goes | None; `wind` 0; `gusts` 0 | `ThemeAmbience` |
+| `ambience` | `kind` `snow`, `embers`, `dust`, `sand`, `leaves`, `fog`, `rain`, `drops` or `wind`; `density` 0.002 to 4, things per square meter, for `dust` and `sand` the grains just over their floor in each of two depths, where the puff is the thickest, for `leaves` the mean number in the air, for `rain` the number in the strongest one, for `drops` the places that drip at once, for `fog` the opacity of its thickest part; `registers`, 1 to 8 registers of the palette of the tiles, 1 to 63 each, from the darkest tone to the lightest; `wind` -10 to 10 m/s, positive to the right; `gusts` 0 to 1, the part of the wind and of the strength that comes and goes | None; `wind` 0; `gusts` 0 | `ThemeAmbience` |
 
 ```json
 {
@@ -58,7 +58,8 @@ its colour changes once per line. The check of the generator (`editor.theme.Amig
 `"colorDepth": 4` as out of the limits.
 
 **Ambience of the worlds.** Written by the converter (`convert.theme.Ambience`), the same for each theme of a world, so for the
-three hours of the desert too (`convert.desert.ThemeFiles`). Worlds 5, 7 and 8 and Underworld have none.
+three hours of the desert too (`convert.desert.ThemeFiles`) and for
+the six themes of Underworld (`convert.underworld.ThemeFiles`). Worlds 5, 7 and 8 have none.
 
 | World | `kind` | `density` | `registers` | `wind` | `gusts` |
 |---|---|---|---|---|---|
@@ -68,12 +69,13 @@ three hours of the desert too (`convert.desert.ThemeFiles`). Worlds 5, 7 and 8 a
 | 4, the lava | `dust` | 1.5 | 6, 2, 1 | 1.6 | 0.5 |
 | 6, the dragonfly | `wind` | 0.03 | 1 | -7 | 0.7 |
 | Desert | `sand` | 4 | 4, 2, 1 | -4 | 0.5 |
+| Underworld | `drops` | 0.015 | 5, 28, 30, 22 | 0 | 0 |
 
 **Gusts.** `view.ambience.Swell` goes from a random strength to another one, each in 4 to 11 seconds, slow at both ends. With the
 strength `s` and the gusts `g`, the wind is `wind x (1 - g + 2 g s)` and the strength of the ambience `1 - g + g s`: a
 grain or a line of wind that comes is shown by it, the fog is as thick as it,
 and so are the puffs of the dust and of the sand. The rain takes the wind only; its strength is the
-one of its showers ("Rain").
+one of its showers ("Rain"). The drops take neither.
 
 **Kinds of particles.** Squares in two depths, half of the density each, the far ones in the darkest register, the near ones in the
 lightest (`GrainField`). They go straight, at their speed and with the wind. The speed is on y, positive upwards.
@@ -91,6 +93,7 @@ lightest (`GrainField`). They go straight, at their speed and with the wind. The
 | `rain` | None | All the drops, the splashes and the lightnings | See "Rain" |
 | `fog` | None | Banks of three clouds of 224 x 80 px on the ground | See "Fog" |
 | `dust`, `sand` | Half of the grains; the lines of wind of `sand` | The other grains, low clouds | See "Dust and sand" |
+| `drops` | None | All the drops and their splashes | See "Drops" |
 | `wind` | None | Lines of 60 to 150 px, 1 px high, opacity 0.5 at most | A line lives 1.4 to 2.8 s, follows a wave of 7 px at most, its ends fade; up to 1.5 s before it comes back elsewhere |
 
 **Colours of the ambience.** The Amiga draws the tiles and the objects with the same palette, and its copper changes the registers of
@@ -101,7 +104,8 @@ group `foreground`, in a slide to another theme (the mixed colours, for the ambi
 
 `registers` lists them from the darkest tone to the lightest. The tones of a drawing are spread over the list
 (`ThemeAmbience.getRegister(tone, tones)`); a drawing of one tone has the last one. The registers of a world are in its theme,
-`tints.palette`, counted from 0; 0 is the sky and is refused; those of the tiles are 1 to 7 with two playfields, 1 to 15 with one.
+`tints.palette`, counted from 0; 0 is the sky and is refused; those of the tiles are 1 to 7 with two playfields, 1 to 15 with one,
+1 to 31 in Underworld, where the tiles and the actors have one palette.
 
 To draw an effect, give `view.ambience.TilePictures` what makes its pictures (one is made in the step that gives it), then add them
 to the frame; it sets the index map and the line palette, the effect sets the place, the opacity and the layer, never a tint:
@@ -113,14 +117,15 @@ pictures.add(commands, air, 0, 0, 0, 1, 1).position(x, y).scale(4.0F, 1.0F).alph
 
 | Picture | For | Example |
 |---|---|---|
-| `TilePicture.opaque(width, height, registers)` | Small pictures drawn as a tile: a register by pixel, 0 for a hole; pictures of a movement side by side in one sheet | `LeafPictures` |
+| `TilePicture.opaque(width, height, registers)` | Small pictures drawn as a tile: a register by pixel, 0 for a hole; pictures of a movement side by side in one sheet | `LeafPictures`, `DropPictures` |
 | `TilePicture.shaded(width, height, register, opacities)` | One register, an opacity by pixel: a fog, a cloud, a drop that fades | `FogDrawing`, `RainPictures` |
 | `new TilePicture(width, height, registers, opacities)` | Both by pixel | `BoltPictures` |
 | `TilePicture.dots(registers)` | One pixel by register, stretched by `scale`: lines, grains | `WindDrawing`, `ParticleDrawing`, `DustDrawing` |
 
 With an opacity under 1 the colour of the tile is blended over what is behind. On the desktop without OpenGL, a view full of fog
 costs about 1.2 ms more by layer of pixels than without fog at 426 x 240: count the pixels. The banks of the
-fog cost 0.4 ms on average, a downpour 0.15 ms, the dust and the sand 0.4 ms.
+fog cost 0.4 ms on average, a downpour 0.15 ms, the dust and the sand 0.4 ms, the drops of a ceiling nothing that can be measured; their
+places take 5 ms at the load of `u-1`.
 
 **Leaves.** `LeafPictures` holds three drawings of leaves in the style of the trees of the tiles (a broad leaf of the bushes, a
 leaflet of a palm, a small leaf), 5 to 11 pixels long, by tilt: light on the side of the sky, a dark rib, a black stem, a dark edge
@@ -210,6 +215,37 @@ the ambience on its line, by 0.4 of the way for the sky, the layers and the grou
 once and goes away in 16 steps. For the eyes of the player there is one flash by lightning, so one in any second, never more
 than 0.4 of the way, so never white. The hero, the moon and the waves keep their colours.
 
+**Drops.** Water that falls now and then from the ceilings (`DropField`). `density` is the number of places that drip at once by
+square meter of the view: 0.015 gives 6 in the wide view, half of them with a drop at a time on average, none at some times.
+
+*Where.* `Ceilings` finds the places once, when the stage is loaded, in the tiles and in their picture. In each column:
+
+- Under a solid tile, or a ground of one tile, with a free way of 48 px at least to a ground or to the bottom of the level. What is
+  between two solid tiles is stone, not air.
+- The stones are often drawn lower than their solid edge, 14 px in `u-2`. So the place is under the lowest light pixel (light 102 of
+  255 or more, over the one of the walls behind) in the 24 px under the edge, with 12 dark px under it and beside it: the tip of a stone.
+  Without a light pixel there, and without a tip in 16 px on each side, it is the edge itself.
+- Where nothing solid is over the ground, as at the start of `u-1`: under the tips (light 60, 24 dark px) of what hangs from the top of
+  the level, the plants and the stalactites, down to 0.6 of the way to the ground.
+
+*When.* Each leak takes a random place in the view, 24 px beside it or 72 px over it, 32 px at least over the water and over the
+bottom of the view. Six of ten give one drop, the others 3 to 9 in the same place, 0.4 to 2.6 s from a splash to the next drop. Then the leak
+rests 0.8 to 4.4 s and goes elsewhere. The first ones come 0 to 4.4 s after the start of the stage.
+
+| Size, random by drop | Part of the drops | Widest, falling | Swells | Largest speed | Splash |
+|---|---|---|---|---|---|
+| 0, a point | 0.3 | 1 x 3 px | 0.6 to 1 s | 4.5 px by step | 5 x 2 px, 2 dots |
+| 1 | 0.3 | 2 x 4 px | 1.1 to 1.8 s | 5.1 | 11 x 4 px, 2 dots |
+| 2 | 0.25 | 3 x 7 px | 1.6 to 2.6 s | 5.7 | 16 x 6 px, 4 dots |
+| 3, heavy | 0.15 | 5 x 10 px | 2.1 to 3.4 s | 6.3 | 17 x 10 px, a crown of 7 dots |
+
+- A drop swells from a point, a heavy one hangs by a neck at the end; it falls from there 0.09 px by step faster at each step, and is
+  drawn longer from 2.25 px by step. It does not follow the wind.
+- It ends on the first ground, slope or water, in a splash of 16 steps in 8 pictures; one on the water goes up and down with it. None is
+  under the surface: where the tide comes to a place, its drop goes away.
+- Tones, all opaque (`DropPictures`): the blue of the water of the tiles, two lights that come through it, a gleam on the left. In
+  Underworld the two lights are registers of the actors, in the same palette: the tiles have no pale blue.
+
 **The sun.** `worlds/custom/theme/sun.png`, 40 x 40 pixels, three colours from its edge to its middle (`fc7`, `fe9`, `fff`) mixed by
 a pattern of 4 x 4 pixels, drawn by `editor.theme.SunPicture`. As the moon, it takes its colours from the sky of the theme: a
 colour of the picture is replaced by the sky some entries lower. The generator places it at x 200, line 10, its three colours
@@ -219,14 +255,14 @@ colour of the picture is replaced by the sky some entries lower. The generator p
 
 From back to front: sky, light, layers, ground, the far ambience, tiles, the near ambience, actors, hero, waves, snow and embers
 (`StagePicture.LAYER_AMBIENCE`), the hole of the mask of a change of scene, panel. The leaves, the fog, the rain, the dust, the
-sand and the wind are never over an actor, a shot nor the hero, so nothing to read is hidden. The three views have the same members; the
+sand, the drops and the wind are never over an actor, a shot nor the hero, so nothing to read is hidden. The three views have the same members; the
 density is by square meter, so a larger view holds more particles.
 
 **In the world.** `view.ambience.Air` follows the camera: what is at the depth of the tiles moves with them, what is behind by 0.6 of
 the way. Drops and grains live in a box of the largest view and 32 px around it, the zoom of the wheel included: one that leaves the
 box comes back by its other side, elsewhere on it; a drop that ended starts again under its ground, by its opacity; a bank of fog comes by its opacity;
 a grain or a cloud of dust that leaves the largest view and 80 px beside it comes back by the other side, over a floor there; a leaf is born 8 px out of the view and
-is lost 80 px out of it. So none comes
+is lost 80 px out of it; a drop of a ceiling comes in the view as a point. So none comes
 nor goes in the view. A move of more than 48 px in a step is a cut
 (restart, map of a boss part, seam of two stages): the air goes on as if the camera had not moved. Two stages, or the
 two maps of a stage, with the same `ambience` have one ambience, which goes on.
@@ -272,6 +308,7 @@ seams until a picture is drawn for them.
 4. What moves goes on by 1/50 second. What leaves its box comes back by the other side; leaves are born. The first of these
    steps fills the view, but with leaves.
 5. Snow under the surface is hidden; a drop that meets the ground or the water ends in a splash; a lightning falls.
+   A drop whose ceiling is not there any more, after a cut or in another map, goes away.
 
 In a picture, the light of a lightning is mixed in the colours of the lines after the slide of the themes, before they are given to
 the renderer.
@@ -347,6 +384,7 @@ What the ambience moves is drawn between its two last places, as the actors, and
 | `FogFieldTest` | The fog in 2-1: the place and the opacity of each cloud go on from step to step and between two steps by far less than a pixel, the camera still or not; no jump at a cut; never half of the view covered, no fog at times, fog and clear air at the same place; on a ground; met now and then in a walk; the same from the same seed; soft pictures |
 | `RainTest` | The rain in 3-1: at six places of the level no drop goes through a ground, each one that meets it or the water ends in a splash there, as many drops over the grounds as under them; everything before the tiles; dry times and showers in their bounds, without a jump, the same from the same seed; a bolt is one line to a ground; its light at once, short, under its limit, never two in a second, few in an hour |
 | `DustFieldTest` | The dust in 4-1: grains by square meter at three heights over the lava, the same at two heights of the camera, inside bounds; their number in five minutes, between bounds, a side of the view at times without what the other has; the puffs from none to whole without a jump. The sand in d-1, the camera still or running: near a ground, with the wind, no jump of the place nor of the opacity |
+| `DropFieldTest` | In the six stages of Underworld: each place under a solid tile or a pixel drawn, no stone in the 48 px under it, some in every part of the stage. In five views of `u-1`, `u-2` and `u-e`, the tide moving and the camera jumping: each drop under a place, its swelling inside its time, faster at each step, its splash of its size on a ground or on the water, none under it. Few at once, none at times, many places, some that drip again; none left over another map; the pictures larger by size |
 | `StageAmbienceTest` | The picture of a stage of each world with an ambience: something light, each pixel in the colour of a tile on its line, or in a blend of two of them, at several heights of the camera and under the water; the line palette in a slide; the light of a lightning in the colours of the tiles, nothing of it left after the storm; the grains, the clouds and the lines of wind of the desert in its three hours; the same picture as without it in the other worlds and in the original game |
 | Tool `view.AmbiencePictures` | None: it writes the pictures of a stage with its ambience at a place of the hero and at given steps, in the theme of another hour if one is named, for the eye |
 | `scene.OptionsPictureTest.testAmbience` | The option on, off, and in the original game |
@@ -366,6 +404,9 @@ What the ambience moves is drawn between its two last places, as the actors, and
 | Fog after a cut | It stays at its place in the view until it goes, so for some seconds a bank may be over no ground |
 | Rain in a hall | It rains before the halls of 3-3 and the towers too, as everywhere: no tile says that a place is closed, and a dry part would look like a rain behind the tiles |
 | Thunder | None: a sound of the remake, to be chosen with its other sounds |
+| Tips of the stones | Found in the picture of the tiles, not written in a file: a few are on a trunk or on a large stone just under its solid edge |
+| Drops at the start of `u-1` | From the plants and the stalactites drawn there: this part has no solid ceiling |
+| Sound of a drop | None, to be chosen with the other sounds of the remake |
 | Hero in a lightning | He keeps his colours, as for every change of the palette of the tiles |
 | Line from which the dust of 4-1 is counted | The surface of the lava, not the ground of the platforms: over the hill of its start there is almost none |
 | Wind of the desert | To the left, against the way of the stages, as in world 6; its lines are behind the tiles, so none is over the dark ground |

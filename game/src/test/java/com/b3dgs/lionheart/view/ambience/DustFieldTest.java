@@ -79,7 +79,7 @@ final class DustFieldTest
     private AmbienceSetup load(String level)
     {
         maps = LevelMaps.create(new LevelLoader(resources).load(new ResourceKey(level)), group, resources);
-        return new AmbienceSetup(textures, WIDTH, HEIGHT, maps.getLayers().getMaps().get(0), 2, 3, 8);
+        return new AmbienceSetup(textures, WIDTH, HEIGHT, maps.getLayers().getMaps().get(0), Ceilings.NONE, 2, 3, 8);
     }
 
     /**
