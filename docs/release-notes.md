@@ -24,7 +24,8 @@ the decision of the owner, after playing the whole game ([game.md](game.md), "Wa
   426 x 240, and the original 280 x 208 on its screen of 320 x 240 (`--original`, 50 pictures per second in a window).
 - The music of the original modules played by their own replay program, the effects with the priorities of the original.
 - Six languages: English, French, German, Spanish, Portuguese, Italian.
-- The cheat mode of the original, with its keys.
+- In the story for two, a boss fight and the exit of a stage start once both heroes are there; a pennant shows the one who waits.
+- The cheat mode of the original, with its keys, in the story for one player, the training and the random levels.
 - Mods without a build: the files of a folder `data` beside the game replace its own or add to them ([modding.md](modding.md)).
 - F12 saves a screenshot of the unscaled picture.
 - A [website](https://b3dgs.github.io/lionheart-remake/) on the game, the downloads, the remake, modding and the original.
