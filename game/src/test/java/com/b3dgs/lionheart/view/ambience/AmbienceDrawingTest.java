@@ -506,7 +506,9 @@ final class AmbienceDrawingTest
     }
 
     /**
-     * Test the end of the leaves: some stay on a ground, still and flat, then go away; none is left under the water.
+     * Test the end of the leaves: some stay on a ground, still and flat, then fade away (a leaf on the ground was drawn
+     * whole, then not at all for its last 0.6 s: the division of its steps was an integer one); none is left under the
+     * water.
      */
     @Test
     void testLeavesEnd()
@@ -516,6 +518,7 @@ final class AmbienceDrawingTest
         final LeafField field = new LeafField(0.05, LeafField.NEAR, new RandomSource(9L));
         final double[] lines = new double[LeafField.COUNT];
         int still = 0;
+        int fading = 0;
         for (int step = 0; step < 20 * STEPS; step++)
         {
             final boolean wet = step > 10 * STEPS;
@@ -529,12 +532,19 @@ final class AmbienceDrawingTest
                 {
                     assertEquals(LeafPictures.FLAT, field.getPicture(i));
                     still++;
+                    final double opacity = field.getOpacity(air, i);
+                    assertTrue(wet || opacity > 0.0, "a leaf on the ground is drawn until it is gone");
+                    if (!wet && opacity < air.getPart())
+                    {
+                        fading++;
+                    }
                 }
                 assertTrue(!wet || !field.isHere(i) || step < 11 * STEPS || line < HEIGHT / 2.0 + 24.0, "sunk");
                 lines[i] = field.isHere(i) ? line : Double.NaN;
             }
         }
         assertTrue(still > 0, "leaves on the ground");
+        assertTrue(fading > 0, "leaves that fade on the ground");
     }
 
     /**
