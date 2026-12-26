@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.awt.EventQueue;
 import java.awt.Frame;
@@ -109,7 +110,7 @@ final class DesktopTest
     }
 
     /**
-     * Test that the launcher covers the screen with its first scene until its window is closed.
+     * Test that the AWT launcher covers the screen with its first scene until its window is closed.
      * 
      * @throws Exception If the display cannot be observed.
      */
@@ -122,7 +123,10 @@ final class DesktopTest
                                                     .getDefaultConfiguration()
                                                     .getBounds();
         final AtomicReference<Throwable> error = new AtomicReference<>();
-        final Thread game = new Thread(() -> Desktop.main(new String[0]));
+        final Thread game = new Thread(() -> Desktop.main(new String[]
+        {
+            Desktop.AWT
+        }));
         game.setUncaughtExceptionHandler((thread, failure) -> error.set(failure));
         final long start = System.nanoTime();
         game.start();
@@ -147,6 +151,55 @@ final class DesktopTest
         }
         assertFalse(game.isAlive());
         assertNull(error.get());
+    }
+
+    /**
+     * Test that the launcher draws its first scene with OpenGL, without any AWT window, until its thread is
+     * interrupted.
+     * 
+     * @throws Exception If the display cannot be observed.
+     */
+    @Test
+    @EnabledIfSystemProperty(named = "screenTest", matches = "true")
+    void testFirstSceneWithOpenGl() throws Exception
+    {
+        assumeTrue(Desktop.isOpenGl(LOG), "No OpenGL here");
+        final Rectangle screen = GraphicsEnvironment.getLocalGraphicsEnvironment()
+                                                    .getDefaultScreenDevice()
+                                                    .getDefaultConfiguration()
+                                                    .getBounds();
+        final AtomicReference<Throwable> error = new AtomicReference<>();
+        final Thread game = new Thread(() -> Desktop.main(new String[0]));
+        game.setUncaughtExceptionHandler((thread, failure) -> error.set(failure));
+        game.start();
+        try
+        {
+            final Robot robot = new Robot();
+            robot.delay(1000);
+
+            assertFirstScene(robot, screen);
+            assertTrue(game.isAlive(), () -> "Launcher error " + error.get());
+            for (final Frame frame : Frame.getFrames())
+            {
+                assertFalse(frame.isShowing());
+            }
+        }
+        finally
+        {
+            game.interrupt();
+            game.join(TimeUnit.SECONDS.toMillis(10));
+        }
+        assertFalse(game.isAlive());
+        assertNull(error.get());
+    }
+
+    /**
+     * Test that the argument of the AWT window leaves OpenGL out.
+     */
+    @Test
+    void testAwtArgument()
+    {
+        assertFalse(Desktop.isOpenGl(LOG, Desktop.DEBUG, Desktop.AWT));
     }
 
     /**

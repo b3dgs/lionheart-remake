@@ -65,7 +65,7 @@ Central's snapshot repository and the install step becomes optional.
 | [pom.xml](pom.xml) | Maven aggregator, child of [b3dgs-parent](https://github.com/b3dgs/b3dgs-parent) |
 | [.mvn/maven.config](.mvn/maven.config) | Maven options of every run: 8 tries of a download instead of 3, Maven Central answering 429 to the CI at times (`aether.connector.http.retryHandler.count` is the name Maven 3.9 reads, `aether.transport.http.retryHandler.count` the one of Maven 4) |
 | [game](game) | `lionheart-remake-game`: shared game logic and its headless tests |
-| [desktop](desktop) | `lionheart-remake-desktop`: AWT launcher, its display test and the executable JAR |
+| [desktop](desktop) | `lionheart-remake-desktop`: desktop launcher (an OpenGL window, or an AWT one where OpenGL is not available or with `--awt`), its display tests and the executable JAR |
 | [android](android) | Gradle application: Android launcher, compiled with the sources of `game` |
 | [editor](editor) | `lionheart-remake-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |
 | [convert](convert) | `lionheart-remake-convert`: converters of `original/` to the resources of `game` (`<converter...\|all> [--check]`), never shipped |

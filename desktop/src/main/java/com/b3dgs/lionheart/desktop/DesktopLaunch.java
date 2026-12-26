@@ -32,10 +32,8 @@ import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.audio.javasound.JavaSoundBackend;
 import com.b3dgs.lionengine.input.InputDevice;
-import com.b3dgs.lionengine.input.awt.AwtInput;
 import com.b3dgs.lionengine.input.sdl.SdlGamepads;
 import com.b3dgs.lionengine.platform.Platform;
-import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.resources.FileStorageProvider;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionheart.core.DataFolder;
@@ -125,7 +123,7 @@ final class DesktopLaunch
     /**
      * Create the start of the desktop launcher.
      * 
-     * @param platform The platform of the window.
+     * @param window The window.
      * @param storage The storage of the options and the saves of the player.
      * @param developer What is added for a developer.
      * @param original {@code true} for the original display.
@@ -134,14 +132,14 @@ final class DesktopLaunch
      *            when the gamepads cannot start, the game then goes on with the keyboard.
      * @return The start.
      */
-    static Launch create(AwtPlatform platform,
+    static Launch create(DesktopWindow window,
                          ResourceProvider storage,
                          DeveloperMode developer,
                          boolean original,
                          int refreshRate,
                          Log log)
     {
-        return new Launch(inbox -> createDevices(platform, inbox, log),
+        return new Launch(inbox -> createDevices(window, inbox, log),
                           inbox -> JavaSoundBackend.openOrSilent(inbox, log),
                           storage,
                           developer,
@@ -160,14 +158,14 @@ final class DesktopLaunch
      * Create the input devices: the keyboard and the mouse of the window, then the slots of the gamepads, which SDL
      * reads; they are plugged in and out while the game runs.
      * 
-     * @param platform The platform of the window.
+     * @param window The window.
      * @param inbox The inbox of the loop.
      * @param log The log, told when SDL cannot start: there is then no slot, and the game goes on with the keyboard.
      * @return The devices, SDL closed with them.
      */
-    static DeviceSet createDevices(AwtPlatform platform, Inbox inbox, Log log)
+    static DeviceSet createDevices(DesktopWindow window, Inbox inbox, Log log)
     {
-        return withGamepads(platform, inbox, new AwtInput(platform, inbox), log);
+        return withGamepads(window.platform(), inbox, window.input().apply(inbox), log);
     }
 
     /**

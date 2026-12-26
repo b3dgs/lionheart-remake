@@ -42,7 +42,7 @@ game needs and the workaround considered. Do not work around it before reporting
 
 ## Layout and style
 
-The Maven modules are game (shared logic), desktop (AWT launcher), editor
+The Maven modules are game (shared logic), desktop (OpenGL launcher, AWT as its fallback), editor
 (editor launcher of the game data, never shipped) and convert (converters of original/ to the resources of game, never shipped). The android Gradle build compiles the sources of game with its own launcher. Keep sources in
 src/main/java and tests in src/test/java of the module they belong to, each module in its
 own package tree, a package-info.java in each package ([docs/architecture.md](docs/architecture.md)). Several packages over one: never one package for a whole module. A new class goes to the package of its subject; a package that mixes subjects is split in the change that adds to it. Checkstyle fails every build: write a
