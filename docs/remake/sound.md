@@ -1,28 +1,28 @@
 # Sound of the remake
 
-The effects of the original play on one voice, in the middle: each one cuts the one before. The remake lets them overlap, places them in
-the picture, and plays three effects that the original has and never asks.
+The effects of the original play on one voice, in the middle: each one cuts the one before. The remake keeps the one voice, places each effect
+in the picture, and plays three effects that the original has and never asks.
 
 ## Scope
 
-Covered: the voices of the effects, their side, the three effects 9, 23 and 57, requirement S6 ([requirements.md](../requirements.md)).
+Covered: the voice of the effects, their side, the three effects 9, 23 and 57, requirement S6 ([requirements.md](../requirements.md)).
 Elsewhere: the effects, their samples and priorities, the music ([audio.md](../reference/specs/audio.md)); the volumes and the sound test
 ([launcher.md](launcher.md)); what a network game sends ([network.md](network.md)).
 
 Units: pixels of the view, steps of the play of 1/50 second; a side from -50 % (left) to 50 % (right), 0 in the middle.
 
-Decided (owner, 2026-12-25), for the views Base and Wide: the priority and the lock of the original still decide which effect is accepted; up to
-4 voices play together; when they are busy, the lowest priority is cut, then the oldest; at most 50 % to one side; the effects of the hero in the
-middle; the three effects in every view. With the option "Original game" (and the original display), one voice in the middle, as the original: only
-the three effects are new there.
+Decided (owner): the sound is the same in every view, with the option "Original game" (and the original display) or not. One voice: an accepted
+effect cuts the one before (2026-12-26). At most 50 % to one side, the effects of the hero in the middle, the three effects (2026-12-25).
+
+Not kept: up to 4 effects together (asked on 2026-12-25, taken out on 2026-12-26 once heard). Several talismans taken in a row played the same
+effect at full gain on several voices, and the sound seemed saturated.
 
 ## State
 
 | What | Where | Default |
 |---|---|---|
 | Last effect accepted, its lock | `sound.SoundArbiter` | None |
-| Voices: what each one plays, its priority, its rank | `sound.AudioEffects` | Silent |
-| One voice or 4 | Read when a stage is loaded (`scene.PlayServices.createSounds`), from the option "Original game" | 4 |
+| Voice: the effect that plays, its note, its side | `sound.AudioEffects` | Silent |
 | Rule of the side | `sound.SoundPan`, given by the play (`scene.PlayPan`) | The middle |
 
 Nothing of it is saved, and nothing of it is read by the rules of the play: a sound never moves the play nor its random numbers.
@@ -31,7 +31,6 @@ Nothing of it is saved, and nothing of it is read by the rules of the play: a so
 
 | Constant | Value | Meaning |
 |---|---|---|
-| `AudioEffects.VOICES` | 4 | Voices of the effects of the remake |
 | `SoundPan.MOST` | 0.5 | Most of a side, at the edge of the view and beyond |
 | `HeroSystem.SOUND_SINK`, `SINK_STEP` | 9, 25 | The hero sinks: the effect, the step of the drowning (of 50) |
 | `NeckHead.SOUND_BEAM` | 23 | The beam of the metal dragon |
@@ -44,8 +43,7 @@ After the simulation, `sound.Sounds`:
 
 1. Each effect asked in the step goes to the arbiter, with its side. It is accepted when its priority is at least that of the last one, or when the
    lock of that one is over. The last one accepted in the step is kept: one effect starts per step at most, in every mode.
-2. The effect kept takes a free voice; else the voice of the lowest priority; between equals, the one that started first. The effect
-   of that voice is cut.
+2. The effect kept cuts the one that plays.
 3. It plays at full gain on the side found when it was asked, and keeps this side to its end, even if its source or the view moves.
 
 The music is apart: no effect cuts it.
@@ -72,8 +70,7 @@ The rule: an effect is heard at its place in the view of the player who hears it
 A player whose hero is out of the play watches the view of the other one: the effects of this one are then in the middle for him.
 "Nearest" counts the larger of the two distances to the middle, in half widths and half heights of the view.
 
-The host finds the side for the view of the guest and sends it with the effect ([network.md](network.md), "What is sent"). Each machine follows its
-own option "Original game": one player can hear 4 voices and the other one voice.
+The host finds the side for the view of the guest and sends it with the effect ([network.md](network.md), "What is sent").
 
 ## The three effects
 
@@ -87,26 +84,25 @@ The effect 9 does not start with the splash (13): the splash has a higher priori
 would never be heard. At step 25 the lock is over, and its sample ends before the hero starts again.
 
 The effects 23 and 57 have the lowest priority of the original: they never keep another effect from being heard, and one of them asked in the 20
-steps after an effect of a higher priority is refused, in every view.
+steps after an effect of a higher priority is refused. After these steps, it cuts the end of the effect that still plays, as any other does.
 
 The other effects with a sample that the original never asks (10, 20, 24, 32, 33, 42, 44, 47, 54) stay silent. Underworld plays the effect 24 for
 a bubble ([underworld.md](underworld.md)).
 
 ## Edge cases
 
-- Outside the play (menus, sound test, cinematics), the effects have one voice in the middle.
-- An effect without a sample in the module of the stage is silent and takes no voice.
-- A stage left, by its end or a load, stops the voices.
-- The option "Original game" is read when a stage is loaded; it cannot change during a play.
+- Outside the play (menus, sound test, cinematics), the effects are in the middle.
+- An effect without a sample in the module of the stage is silent and cuts nothing.
+- A stage left, by its end or a load, stops the effect.
 
 ## Tests
 
 | Test | Rules |
 |---|---|
-| `sound.AudioEffectsTest#testFullGainAnywhere` | "Original game": one voice, full gain, in the middle |
-| `sound.AudioEffectsTest#testOverlap`, `#testVoicesBusy`, `#testVoiceFree` | 4 voices, each with its side; which one is cut; a voice that ended is taken first |
+| `sound.AudioEffectsTest#testOneVoice` | One voice, full gain, the side, 50 % at most |
 | `sound.EffectServiceTest`, `sound.SoundServiceTest` | Arbiter; the side of the effect kept |
-| `scene.PlayPanTest` | Side in one view, split screen, network, "Original game" |
+| `scene.PlayPanTest` | Side in one view, split screen, network |
+| `scene.PlayPanTest#testOneAtATime` | Talismans taken in a row: one effect at a time |
 | `scene.PlayMirrorTest#testSounds` | The guest hears the effects of the host on the sides of his own view |
 | `hero.HeroStateTest#testWater`, `#testSinkHeard` | Effect 9: its step, accepted after the splash |
 | `actor.boss.weakpoint.MetalDragonTest#testBeam` | Effect 23 |
