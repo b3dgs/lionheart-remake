@@ -46,10 +46,11 @@ section "To be defined".
 | Without a sound device, the end of a boss stage waits as long as the jingle it does not play | Kept: the same pace everywhere (row "Victory jingle before the load") |
 | The sound in the background: the music and the effects also pause on the desktop while the window is in the background (minimized), as on Android | Kept: the game itself is paused there |
 | Walls of the original kept in every stage, not in 3_3 only | 3_3 only (row "Walls of the original") |
-| The speedrun, played before the next mode is built (batch G29) | [speedrun.md](remake/speedrun.md), "To be defined" |
+| The speedrun: the end of the time of a boss, what a best time is kept by | [speedrun.md](remake/speedrun.md), "To be defined" |
 | The battle: the best time, the 8 enemies of one type, Hard as Normal | [battle.md](remake/battle.md), "To be defined" |
 | The versus: the keys of the second player, the potion, the distance between the heroes, the colours | [versus.md](remake/versus.md), "To be defined" |
 | The co-op: the return of a dead hero, the hero left behind, the player without a try, the distances, the rules of the split screen | [coop.md](remake/coop.md), "To be defined" |
+| The network: the lag of the hero of the guest (no prediction), no way to join again, the pause of the host only, the view of 426 x 240 for both, the fixed port | [network.md](remake/network.md), "To be defined" |
 | Strength of the fog and the dust of the intro, look of the launcher menu, the 27 blocks of the random levels | As they are |
 | Texts in fr, es, de, pt and it, of the game and of the website: machine translations, to be read by a speaker | Shipped as they are |
 | Texts in English only: credits, story pages of the intro, INFO page of the options (not shown) | English; the Info row is hidden |

@@ -1,6 +1,6 @@
 # Other modes: what exists, what to decide
 
-Status: page of questions for batch G29 of [game-6-more.md](../batches/game-6-more.md). Owner, 2026-12-22: the default of each of
+Status: every mode is built. Owner, 2026-12-22: the default of each of
 the 28 questions is taken. Built: the speedrun ([speedrun.md](speedrun.md)), the battle ([battle.md](battle.md)), the versus
 ([versus.md](versus.md)), the co-op, on one screen and split ([coop.md](coop.md)), and both over the network ([network.md](network.md)).
 

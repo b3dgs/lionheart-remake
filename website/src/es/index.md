@@ -82,7 +82,7 @@ Puede jugar en seis idiomas: inglés, francés, alemán, español, portugués e 
 | Imagen del héroe | Se muestra de inmediato, sin el retraso de dos steps |
 | Parpadeo | Ninguno por defecto: se muestra la media de todo lo que alterna, los colores del cielo y las olas del agua y de la lava. La opción «Juego original» recupera el original en una pantalla de 50 Hz |
 | Explosiones y escombros | Los efectos de un Amiga rápido en todas partes, y un arco de fuego con el doble de elementos |
-| Extras | Un menú de launcher, la opción «Juego original», una dificultad Fácil, un salto asistido, un modo Speedrun y efectos dinámicos en la introducción |
+| Extras | Un menú de launcher, la opción «Juego original», una dificultad Fácil, un salto asistido, los modos Speedrun, Batalla, Versus, Cooperativo y Red y efectos dinámicos en la introducción |
 
 ::: tip Lo que aún no está hecho
 No hay mando en la versión de escritorio, una historia guardada no se puede reanudar después de salir del juego, y

@@ -82,7 +82,7 @@ Pode jogar em seis línguas: inglês, francês, alemão, espanhol, português e 
 | Imagem do herói | Mostrada de imediato, sem o atraso de dois steps |
 | Cintilação | Nenhuma por predefinição: mostra-se a média de tudo o que alterna, as cores do céu e as ondas da água e da lava. A opção "Jogo original" repõe o original num ecrã de 50 Hz |
 | Explosões e destroços | Os efeitos de um Amiga rápido em todo o lado, e um arco de fogo com o dobro dos elementos |
-| Extras | Um menu de launcher, a opção "Jogo original", um nível Beginner, um salto assistido, um modo Speedrun e efeitos dinâmicos na intro |
+| Extras | Um menu de launcher, a opção "Jogo original", um nível Beginner, um salto assistido, os modos Speedrun, Batalha, Versus, Cooperativo e Rede e efeitos dinâmicos na intro |
 
 ::: tip O que ainda não está feito
 Não há comando no computador, uma história guardada não pode ser retomada depois de sair do jogo, e alguns textos da

@@ -10,10 +10,11 @@ the decision of the owner, after playing the whole game ([game.md](game.md), "Wa
 - The whole story of the original: 14 stages in 8 worlds with their five boss fights, the secret stage and its amulet, both
   endings, the intro and the extro on their music points, the menu, the options, the continue and the game over of the original.
 - A launcher menu before them: the mode (story, training, random levels, a stage alone against the
-  clock, a battle against waves of enemies, two players against each other on one keyboard, or the story for two on one screen or a split one), the story set, the difficulty and every option of the remake: language, "Original game" (the view, the rules, the flicker and the flight of the
+  clock, a battle against waves of enemies, two players against each other on one keyboard, the story for two on one screen or a split one, or either of these two on two machines), the story set, the difficulty and every option of the remake: language, "Original game" (the view, the rules, the flicker and the flight of the
   original), view, filter, dynamic effects of the intro, volumes, joystick, assisted jump, keys, touch controls.
 - More to play than the original story: a training level that teaches each move, levels made from a number, a best time by stage and
-  difficulty in the speedrun, an arena where to stay alive until the last of 84 waves, a versus for two in the same arena, the whole story for two heroes on one screen or a split one, and three story sets: Underworld (a world of the previous remake), the third spider cave, and a sample
+  difficulty in the speedrun, an arena where to stay alive until the last of 84 waves, a versus for two in the same arena, the whole story for two heroes on one screen or a split one,
+  the versus and the story for two over the network (one player hosts, no server, nothing is opened before he asks), and three story sets: Underworld (a world of the previous remake), the third spider cave, and a sample
   set whose last two stages follow each other without interruption ([what the remake adds](remake/README.md)).
 - Four difficulties: Normal, Hard and Lionhard as the original, with their own levels, and Beginner (one more heart and one more
   try than Normal, strokes twice as strong) with a shorter story, one stage by world, on the levels of the previous remake.

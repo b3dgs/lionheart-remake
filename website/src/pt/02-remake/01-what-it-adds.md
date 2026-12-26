@@ -3,7 +3,7 @@ title: O que o remake acrescenta
 description: O menu do launcher e os efeitos dinâmicos da intro, onde o original não faz nada.
 ---
 
-<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/third-cave.md -->
+<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/third-cave.md, docs/remake/battle.md, docs/remake/versus.md, docs/remake/coop.md, docs/remake/network.md -->
 
 # O que o remake acrescenta
 
@@ -12,7 +12,8 @@ jogo vem uma regra.
 
 ## O menu do launcher
 
-É o primeiro ecrã. Escolhe o modo (história, treino, uma fase aleatória, ou uma fase isolada contra o relógio), o
+É o primeiro ecrã. Escolhe o modo (história, treino, uma fase aleatória, uma fase isolada contra o relógio, ou um dos modos
+abaixo), o
 cenário, o nível e todas as opções do remake. O menu principal do original aparece depois da introdução, como antes.
 
 A sua primeira opção é "Jogo original": ligada, o remake joga-se como o original em tudo, com a sua vista de 280 x 208,
@@ -20,6 +21,18 @@ as suas regras e os seus tempos, a sua cintilação num ecrã de 50 Hz e o seu v
 escolhe a vista 4:3 ou larga, e mostra-se a média do que alterna.
 
 <img src="/shots/remake-launcher.png" alt="O menu do launcher: modo de jogo, cenário, nível">
+
+## Mais modos
+
+| Modo | O que se joga |
+|---|---|
+| Batalha | Uma arena, 84 vagas de inimigos, 8 corações: sobreviva até à última |
+| Versus | Dois jogadores na mesma arena, vence o último vivo |
+| Cooperativo | Toda a história para dois jogadores, num ecrã comum ou dividido, com a sua própria gravação |
+| Rede | O versus ou o cooperativo em dois aparelhos com a mesma versão: um jogador cria o jogo, o outro entra pela lista ou por um endereço |
+
+No mesmo aparelho os dois jogadores partilham o teclado; as teclas de cada um estão nas opções. O jogo em rede não usa
+nenhum servidor nosso e não abre nada antes de criar um jogo ou de entrar nele.
 
 ## Efeitos dinâmicos na intro
 
