@@ -66,7 +66,7 @@ trouve dans le [dépôt](https://github.com/b3dgs/lionheart-remake).
 | Large | 240 de haut, jusqu'à 426 de large | Aussi large que votre écran, avec des bordures noires au-delà |
 
 L'option « Jeu original » fait du remake le jeu original en tout : sa vue, ses règles et ses temps, le scintillement du
-ciel et des vagues sur un écran à 50 Hz, le vol en 25 images par seconde, et aucun effet dynamique dans l'intro. Sans
+ciel et des vagues sur un écran à 50 Hz, le vol en 25 images par seconde, aucun effet dynamique dans les cinématiques et aucune ambiance dans les mondes. Sans
 elle, vous choisissez 4:3 ou Large.
 
 Vous pouvez jouer en six langues : anglais, français, allemand, espagnol, portugais et italien.
@@ -82,7 +82,7 @@ Vous pouvez jouer en six langues : anglais, français, allemand, espagnol, portu
 | Image du héros | Affichée aussitôt, sans le retard de deux steps |
 | Scintillement | Aucun par défaut : tout ce qui alterne, les couleurs du ciel et les vagues de l'eau et de la lave, est affiché en moyenne. L'option « Jeu original » rétablit l'original sur un écran à 50 Hz |
 | Explosions et débris | Les effets d'un Amiga rapide partout, et un arc de feu avec deux fois plus d'éléments |
-| Extras | Un menu de launcher, l'option « Jeu original », une difficulté Débutant, un saut assisté, un mode Speedrun et des effets dynamiques dans l'intro |
+| Extras | Un menu de launcher, l'option « Jeu original », une difficulté Débutant, un saut assisté, un mode Speedrun des effets dynamiques dans les cinématiques et une ambiance des mondes |
 
 ::: tip Ce qui n'est pas encore fait
 Pas de manette sur ordinateur, une histoire sauvegardée ne peut pas être reprise une fois le jeu quitté, et certains

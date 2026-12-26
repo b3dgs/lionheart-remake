@@ -1,9 +1,9 @@
 ---
 title: O que o remake acrescenta
-description: O menu do launcher e os efeitos dinâmicos da intro, onde o original não faz nada.
+description: O menu do launcher os efeitos dinâmicos das cinemáticas e o ambiente dos mundos, onde o original não faz nada.
 ---
 
-<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/third-cave.md -->
+<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/themes.md, docs/remake/third-cave.md -->
 
 # O que o remake acrescenta
 
@@ -21,9 +21,9 @@ escolhe a vista 4:3 ou larga, e mostra-se a média do que alterna.
 
 <img src="/shots/remake-launcher.png" alt="O menu do launcher: modo de jogo, cenário, nível">
 
-## Efeitos dinâmicos na intro
+## Efeitos dinâmicos nas cinemáticas
 
-Uma opção, desligada por predefinição, acrescenta à intro luz em movimento, pó, nevoeiro e vento. As imagens, os textos,
+Uma opção, desligada por predefinição, acrescenta à intro e ao voo da extro luz em movimento, pó, nevoeiro e vento. As imagens, os textos,
 as cores e os tempos continuam a ser os do original. A opção "Jogo original" e a apresentação original nunca os mostram.
 
 | Efeito | O que vê |
@@ -34,6 +34,23 @@ as cores e os tempos continuam a ser os do original. A opção "Jogo original" e
 | Neblina | Um nevoeiro baixo no chão |
 | Pó | Partículas mesmo acima do chão |
 | Vento | Riscos de ar atrás do dragão em voo |
+| Descolagem | Pó e terra levantados atrás do dragão e levados para a esquerda |
+| Planície | Rajadas de vento sobre o voo da extro |
+
+## Ambiente dos mundos
+
+Uma opção, ligada por predefinição, acrescenta aos mundos efeitos lentos e aleatórios, nas cores dos seus tiles. Nenhum
+tapa uma personagem nem muda o jogo. A opção "Jogo original" e a apresentação original nunca os mostram.
+
+| Mundo | O que vê |
+|---|---|
+| Pântano | Caem algumas folhas das árvores |
+| Caverna das aranhas | Bancos de nevoeiro aqui e ali no chão |
+| Cidade antiga | Aguaceiros, por vezes com relâmpagos e breves clarões |
+| Lava | Baforadas de pó sobre a lava |
+| Deserto | Areia rente ao chão, com rajadas de vento |
+| Libélula | Rajadas de vento |
+| Underworld | Gotas de água caem dos tetos |
 
 ## Uma terceira caverna das aranhas
 

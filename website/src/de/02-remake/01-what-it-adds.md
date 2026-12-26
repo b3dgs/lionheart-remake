@@ -1,9 +1,9 @@
 ---
 title: Was das Remake hinzufügt
-description: Das Launcher-Menü und die dynamischen Effekte des Intros, wo das Original nichts tut.
+description: Das Launcher-Menü die dynamischen Effekte der Zwischensequenzen und die Atmosphäre der Welten, wo das Original nichts tut.
 ---
 
-<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/third-cave.md -->
+<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/themes.md, docs/remake/third-cave.md -->
 
 # Was das Remake hinzufügt
 
@@ -22,9 +22,9 @@ Bildern pro Sekunde. Ausgeschaltet wählen Sie die 4:3- oder die breite Ansicht,
 
 <img src="/shots/remake-launcher.png" alt="Das Launcher-Menü: Spielmodus, Szenario, Stufe">
 
-## Dynamische Effekte im Intro
+## Dynamische Effekte in den Zwischensequenzen
 
-Eine Option, standardmäßig aus, fügt dem Intro bewegtes Licht, Staub, Nebel und Wind hinzu. Die Bilder, Texte, Farben
+Eine Option, standardmäßig aus, fügt dem Intro und dem Flug des Outros bewegtes Licht, Staub, Nebel und Wind hinzu. Die Bilder, Texte, Farben
 und das Timing bleiben die des Originals. Die Option „Originalspiel“ und die Originalanzeige zeigen sie nie.
 
 | Effekt | Was Sie sehen |
@@ -35,6 +35,23 @@ und das Timing bleiben die des Originals. Die Option „Originalspiel“ und die
 | Dunst | Ein flacher Nebel über dem Boden |
 | Staub | Staubkörnchen knapp über dem Boden |
 | Wind | Luftschlieren hinter dem fliegenden Drachen |
+| Abflug | Staub und Erde wirbeln hinter dem Drachen auf und treiben nach links |
+| Ebene | Windstöße über dem Flug des Outros |
+
+## Atmosphäre der Welten
+
+Eine Option, standardmäßig an, fügt den Welten langsame, zufällige Effekte in den Farben ihrer Tiles hinzu. Keiner
+verdeckt eine Figur oder ändert das Spiel. Die Option „Originalspiel“ und die Originalanzeige zeigen sie nie.
+
+| Welt | Was Sie sehen |
+|---|---|
+| Sumpf | Ein paar Blätter fallen von den Bäumen |
+| Spinnenhöhle | Hier und da Nebelbänke am Boden |
+| Alte Stadt | Regenschauer, manchmal mit Blitzen und kurzem Aufleuchten |
+| Lava | Staubwolken über der Lava |
+| Wüste | Sand dicht über dem Boden, mit Windstößen |
+| Libelle | Windstöße |
+| Underworld | Wassertropfen fallen von den Decken |
 
 ## Eine dritte Spinnenhöhle
 

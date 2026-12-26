@@ -1,9 +1,9 @@
 ---
 title: Ce que le remake ajoute
-description: Le menu du launcher et les effets dynamiques de l'intro, là où l'original ne fait rien.
+description: Le menu du launcher les effets dynamiques des cinématiques et l'ambiance des mondes, là où l'original ne fait rien.
 ---
 
-<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/third-cave.md -->
+<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/themes.md, docs/remake/third-cave.md -->
 
 # Ce que le remake ajoute
 
@@ -22,10 +22,10 @@ choisissez la vue 4:3 ou large, et ce qui alterne est affiché en moyenne.
 
 <img src="/shots/remake-launcher.png" alt="Le menu du launcher : mode de jeu, scénario, difficulté">
 
-## Effets dynamiques dans l'intro
+## Effets dynamiques dans les cinématiques
 
-Une option, désactivée par défaut, ajoute à l'intro de la lumière animée, de la poussière, du brouillard et du vent. Les
-images, les textes, les couleurs et le rythme restent ceux de l'original. L'option « Jeu original » et l'affichage
+Une option, désactivée par défaut, ajoute à l'intro et au vol de l'extro de la lumière animée, de la poussière, du brouillard et du vent.
+Les images, les textes, les couleurs et le rythme restent ceux de l'original. L'option « Jeu original » et l'affichage
 original ne les montrent jamais.
 
 | Effet | Ce que vous voyez |
@@ -36,6 +36,23 @@ original ne les montrent jamais.
 | Brume | Un brouillard bas sur le sol |
 | Poussière | Des grains juste au-dessus du sol |
 | Vent | Des filets d'air derrière le dragon en vol |
+| Décollage | De la poussière et de la terre soulevées derrière le dragon et emportées vers la gauche |
+| Plaine | Des souffles de vent sur le vol de l'extro |
+
+## Ambiance des mondes
+
+Une option, activée par défaut, ajoute aux mondes des effets lents et aléatoires, dans les couleurs de leurs tiles. Aucun
+ne masque un personnage ni ne change le jeu. L'option « Jeu original » et l'affichage original ne les montrent jamais.
+
+| Monde | Ce que vous voyez |
+|---|---|
+| Marais | Quelques feuilles tombent des arbres |
+| Grotte des araignées | Des bancs de brume çà et là sur le sol |
+| Ville antique | Des averses, parfois avec des éclairs et de brèves lueurs |
+| Lave | Des bouffées de poussière au-dessus de la lave |
+| Désert | Du sable au ras du sol, avec des souffles de vent |
+| Libellule | Des souffles de vent |
+| Underworld | Des gouttes d'eau tombent des plafonds |
 
 ## Une troisième grotte des araignées
 

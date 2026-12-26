@@ -66,8 +66,8 @@ Original. Der Code liegt im [Repository](https://github.com/b3dgs/lionheart-rema
 | Breit | 240 hoch, bis 426 breit | So breit wie Ihr Bildschirm, darüber hinaus schwarze Ränder |
 
 Die Option „Originalspiel“ macht das Remake in allem zum Originalspiel: seine Ansicht, seine Regeln und Zeiten, das
-Flimmern von Himmel und Wellen auf einem Bildschirm mit 50 Hz, der Flug mit 25 Bildern pro Sekunde und keine dynamischen
-Effekte im Intro. Ohne sie wählen Sie 4:3 oder Breit.
+Flimmern von Himmel und Wellen auf einem Bildschirm mit 50 Hz, der Flug mit 25 Bildern pro Sekunde keine dynamischen
+Effekte in den Zwischensequenzen und keine Atmosphäre in den Welten. Ohne sie wählen Sie 4:3 oder Breit.
 
 Sie können in sechs Sprachen spielen: Englisch, Französisch, Deutsch, Spanisch, Portugiesisch und Italienisch.
 
@@ -82,7 +82,7 @@ Sie können in sechs Sprachen spielen: Englisch, Französisch, Deutsch, Spanisch
 | Bild des Helden | Sofort angezeigt, ohne die Verzögerung von zwei Steps |
 | Flimmern | Standardmäßig keines: alles, was sich abwechselt, die Himmelsfarben und die Wellen von Wasser und Lava, wird gemittelt. Die Option „Originalspiel“ bringt das Original auf einem Bildschirm mit 50 Hz zurück |
 | Explosionen und Trümmer | Überall die Effekte eines schnellen Amiga und ein Feuerbogen mit doppelt so vielen Teilen |
-| Extras | Ein Launcher-Menü, die Option „Originalspiel“, eine Stufe für Anfänger, eine Sprunghilfe, ein Speedrun-Modus und dynamische Effekte im Intro |
+| Extras | Ein Launcher-Menü, die Option „Originalspiel“, eine Stufe für Anfänger, eine Sprunghilfe, ein Speedrun-Modus dynamische Effekte in den Zwischensequenzen und eine Atmosphäre der Welten |
 
 ::: tip Was noch nicht fertig ist
 Kein Gamepad auf dem Desktop, eine gespeicherte Geschichte lässt sich nach dem Verlassen des Spiels nicht fortsetzen,

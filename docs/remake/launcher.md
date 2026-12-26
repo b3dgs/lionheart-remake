@@ -13,8 +13,8 @@ Elsewhere:
 
 - The main menu, the options, the continue and the game over: [menu.md](../reference/specs/menu.md), "Screens".
 - What an option does once it is set: requirement V1 (view and "Original game", which also gives V4, the flicker, and V5, the 25
-  pictures of the flight; [views.md](views.md), "Decisions"), V7 (filters), S8 and S10 (dynamic effects,
-  specified in [cinematic-effects.md](cinematic-effects.md)), P4 (assisted jump), S1 (sword level,
+  pictures of the flight; [views.md](views.md), "Decisions"), V7 (filters), S8 (dynamic effects,
+  specified in [cinematic-effects.md](cinematic-effects.md)), S10 (ambience, [themes.md](themes.md)), P4 (assisted jump), S1 (sword level,
   [game.md](../game.md), "Sword level in the panel"), P5 (keys), P1 and P2 (difficulty, progress).
 
 Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left", "top" and the like are inclusive.
@@ -213,7 +213,7 @@ The line under the rows, the keys starting with `launcher.hint.`:
 | Filter | None | None | None |
 | Whole scaling | `scaling` "Whole pixels only, with borders" | The same | The same |
 | Dynamic effects | `cinematic-effects` "Light, dust and wind in the introduction" | `set-by-original` | `view-fixed` |
-| Ambience | `ambience` "Leaves, fog, rain, dust and wind" | `set-by-original` | `view-fixed` |
+| Ambience | `ambience` "Leaves, fog, rain, lightning, wind" | `set-by-original` | `view-fixed` |
 
 **Original game** (owner, 2026-12-24; [views.md](views.md), "Decisions"). On, the remake is the original game in every aspect: the
 view of the original (play of 280 x 208, the menus, the cinematics and the loading pictures at 320 x 240) and every rule keyed on it

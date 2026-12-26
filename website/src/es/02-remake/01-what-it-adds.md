@@ -1,9 +1,9 @@
 ---
 title: Lo que añade el remake
-description: El menú del launcher y los efectos dinámicos de la introducción, donde el original no hace nada.
+description: El menú del launcher los efectos dinámicos de las cinemáticas y el ambiente de los mundos, donde el original no hace nada.
 ---
 
-<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/third-cave.md -->
+<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/themes.md, docs/remake/third-cave.md -->
 
 # Lo que añade el remake
 
@@ -22,9 +22,9 @@ elige la vista 4:3 o la ancha, y se muestra la media de lo que alterna.
 
 <img src="/shots/remake-launcher.png" alt="El menú del launcher: modo de juego, escenario, dificultad">
 
-## Efectos dinámicos en la introducción
+## Efectos dinámicos en las cinemáticas
 
-Una opción, desactivada por defecto, añade luz en movimiento, polvo, niebla y viento a la introducción. Las imágenes,
+Una opción, desactivada por defecto, añade luz en movimiento, polvo, niebla y viento a la introducción y al vuelo de la secuencia final. Las imágenes,
 los textos, los colores y los tiempos siguen siendo los del original. La opción «Juego original» y la pantalla original
 nunca los muestran.
 
@@ -36,6 +36,23 @@ nunca los muestran.
 | Bruma | Una niebla baja en el suelo |
 | Polvo | Motas justo sobre el suelo |
 | Viento | Estelas de aire detrás del dragón volador |
+| Despegue | Polvo y tierra levantados detrás del dragón y llevados hacia la izquierda |
+| Llanura | Ráfagas de viento sobre el vuelo de la secuencia final |
+
+## Ambiente de los mundos
+
+Una opción, activada por defecto, añade a los mundos efectos lentos y aleatorios, en los colores de sus tiles. Ninguno
+tapa a un personaje ni cambia el juego. La opción «Juego original» y la pantalla original nunca los muestran.
+
+| Mundo | Lo que se ve |
+|---|---|
+| Pantano | Caen algunas hojas de los árboles |
+| Cueva de las arañas | Bancos de niebla aquí y allá en el suelo |
+| Ciudad antigua | Chaparrones, a veces con rayos y breves destellos |
+| Lava | Bocanadas de polvo sobre la lava |
+| Desierto | Arena a ras de suelo, con ráfagas de viento |
+| Libélula | Ráfagas de viento |
+| Underworld | Gotas de agua caen de los techos |
 
 ## Una tercera cueva de las arañas
 
