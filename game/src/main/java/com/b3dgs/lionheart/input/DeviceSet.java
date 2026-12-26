@@ -77,18 +77,21 @@ public record DeviceSet(List<InputDevice> devices, Runnable closer)
     }
 
     /**
-     * Give the devices to the players: each gamepad to the player of its slot, the first device and the gamepads that
-     * have no such player to the first one (docs/remake/versus.md, "Keys").
+     * Give the devices to the players: the first device, the keyboard, to those who have keys on it, each gamepad to
+     * the player of its slot, the gamepads that have no such player to the first one (docs/remake/versus.md, "Keys").
      * 
      * @param players The players on this machine, by index, at least one.
      */
     public void assign(List<Player> players)
     {
-        for (int index = 0; index < devices.size(); index++)
+        if (!devices.isEmpty())
+        {
+            players.stream().limit(PlayerBindings.PLAYERS).forEach(player -> player.share(devices.get(0)));
+        }
+        for (int index = 1; index < devices.size(); index++)
         {
             final int slot = index - 1;
-            final int player = slot > 0 && slot < players.size() ? slot : 0;
-            players.get(player).assign(devices.get(index));
+            players.get(slot < players.size() ? slot : 0).assign(devices.get(index));
         }
     }
 }

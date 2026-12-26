@@ -36,7 +36,7 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionheart.core.DataFolder;
 import com.b3dgs.lionheart.core.Scale;
-import com.b3dgs.lionheart.input.SharedKeyboard;
+import com.b3dgs.lionheart.input.PlayerBindings;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.strings.Strings;
@@ -65,7 +65,7 @@ public final class Game
     /** Number of players of the story. */
     public static final int PLAYERS = 1;
     /** Number of players on one device, created at the start; a mode plays with the first of them. */
-    public static final int LOCAL_PLAYERS = SharedKeyboard.PLAYERS;
+    public static final int LOCAL_PLAYERS = PlayerBindings.PLAYERS;
     /** Maximum number of drawing commands in a frame. */
     public static final int COMMAND_CAPACITY = 4096;
 

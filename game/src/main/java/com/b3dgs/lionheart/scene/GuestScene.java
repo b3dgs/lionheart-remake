@@ -25,7 +25,6 @@ import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.input.PlayerBindings;
-import com.b3dgs.lionheart.input.SharedKeyboard;
 import com.b3dgs.lionheart.network.GameKind;
 import com.b3dgs.lionheart.network.GuestSession;
 import com.b3dgs.lionheart.network.SessionEnd;
@@ -241,7 +240,7 @@ final class GuestScene implements LoadScene
     {
         final InputState state = player.getState();
         state.advance();
-        SharedKeyboard.read(List.of(player), 0, read);
+        state.capture(read);
         if (touch != null)
         {
             touch.apply(state, read);

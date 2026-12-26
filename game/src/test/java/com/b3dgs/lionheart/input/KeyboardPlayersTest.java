@@ -28,34 +28,72 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.Inbox;
+import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Bindings;
 import com.b3dgs.lionengine.input.BindingsBuilder;
+import com.b3dgs.lionengine.input.DeviceEvents;
 import com.b3dgs.lionengine.input.GamepadButton;
-import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.Player;
+import com.b3dgs.lionengine.runtime.GameLoop;
+import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.save.Options;
+import com.b3dgs.lionheart.scene.Game;
 
 /**
- * Tests of the keyboard that several players share: {@link SharedKeyboard} and {@link PlayerBindings}.
+ * Tests of the keyboard that several players share: {@link DeviceSet#assign(List)} and
+ * {@link PlayerBindings}.
  */
-final class SharedKeyboardTest
+final class KeyboardPlayersTest
 {
     /** The players. */
-    private final List<Player> players = Actions.createPlayers(SharedKeyboard.PLAYERS);
+    private final List<Player> players = Actions.createPlayers(PlayerBindings.PLAYERS);
     /** The actions of a player. */
     private final ActionFrame frame = new ActionFrame(Actions.LIST);
+    /** What the devices post, given by {@link #step()}. */
+    private final Inbox inbox = new GameLoop(Game.loop(Scale.RATE, LoopDriver.UNCAPPED), new Log(), step ->
+    {
+        // Nothing to update
+    }, (alpha, delta) ->
+    {
+        // Nothing to draw
+    }).getInbox();
+    /** The keyboard. */
+    private final DeviceEvents keyboard = new DeviceEvents(inbox);
+    /** The gamepad of the second player. */
+    private final DeviceEvents gamepad = new DeviceEvents(inbox, 2, true);
 
     /**
      * Create the test.
      */
-    SharedKeyboardTest()
+    KeyboardPlayersTest()
     {
         super();
+    }
+
+    /**
+     * Give the devices to the players.
+     */
+    @BeforeEach
+    void assign()
+    {
+        DeviceSet.of(keyboard, new DeviceEvents(inbox, 1, false), gamepad).assign(players);
+    }
+
+    /**
+     * Run a step of the players.
+     */
+    private void step()
+    {
+        inbox.deliverAll();
+        players.forEach(player -> player.getState().advance());
     }
 
     /**
@@ -66,7 +104,7 @@ final class SharedKeyboardTest
     private static List<Bindings> defaults()
     {
         final List<Bindings> bindings = new ArrayList<>();
-        for (int player = 0; player < SharedKeyboard.PLAYERS; player++)
+        for (int player = 0; player < PlayerBindings.PLAYERS; player++)
         {
             bindings.add(Actions.createDefaultBindings(player));
         }
@@ -81,7 +119,7 @@ final class SharedKeyboardTest
      */
     private ActionFrame read(int player)
     {
-        SharedKeyboard.read(players, player, frame);
+        players.get(player).getState().capture(frame);
         return frame;
     }
 
@@ -110,16 +148,15 @@ final class SharedKeyboardTest
     }
 
     /**
-     * Test the keyboard of the first player: each key plays its player only, with its edges.
+     * Test the keyboard: each key plays its player only, with its edges.
      */
     @Test
     void testPlayers()
     {
-        SharedKeyboard.bind(players, defaults());
-        final InputState keyboard = players.get(0).getState();
+        PlayerBindings.bind(players, defaults());
         keyboard.press(Key.LEFT);
         keyboard.press(Key.G);
-        players.forEach(player -> player.getState().advance());
+        step();
 
         assertTrue(read(0).wasPressed(Actions.LEFT));
         assertFalse(read(0).isDown(Actions.ATTACK));
@@ -127,12 +164,12 @@ final class SharedKeyboardTest
         assertTrue(read(1).isDown(Actions.ATTACK));
         assertFalse(read(1).isDown(Actions.LEFT));
 
-        players.forEach(player -> player.getState().advance());
+        step();
         assertTrue(read(1).isDown(Actions.ATTACK));
         assertFalse(read(1).wasPressed(Actions.ATTACK));
 
         keyboard.release(Key.G);
-        players.forEach(player -> player.getState().advance());
+        step();
         assertFalse(read(1).isDown(Actions.ATTACK));
         assertTrue(read(1).wasReleased(Actions.ATTACK));
         assertTrue(read(0).isDown(Actions.LEFT));
@@ -144,41 +181,25 @@ final class SharedKeyboardTest
     @Test
     void testOwnDevice()
     {
-        SharedKeyboard.bind(players, defaults());
-        players.get(1).getState().press(GamepadButton.A);
-        players.forEach(player -> player.getState().advance());
+        PlayerBindings.bind(players, defaults());
+        gamepad.press(GamepadButton.A);
+        step();
         assertTrue(read(1).wasPressed(Actions.JUMP));
         assertFalse(read(0).isDown(Actions.JUMP), "the pad is his");
 
-        players.get(0).getState().press(Key.V);
-        players.forEach(player -> player.getState().advance());
+        keyboard.press(Key.V);
+        step();
         assertTrue(read(1).isDown(Actions.JUMP));
         assertFalse(read(1).wasPressed(Actions.JUMP), "held already");
 
-        players.get(1).getState().release(GamepadButton.A);
-        players.forEach(player -> player.getState().advance());
+        gamepad.release(GamepadButton.A);
+        step();
         assertTrue(read(1).isDown(Actions.JUMP));
         assertFalse(read(1).wasReleased(Actions.JUMP), "held still");
 
-        players.get(0).getState().release(Key.V);
-        players.forEach(player -> player.getState().advance());
+        keyboard.release(Key.V);
+        step();
         assertTrue(read(1).wasReleased(Actions.JUMP));
-    }
-
-    /**
-     * Test the first player alone, his state without the keys of the others: his actions are those of his devices.
-     */
-    @Test
-    void testAlone()
-    {
-        final List<Player> two = Actions.createPlayers(2);
-        two.get(0).getState().press(Key.SPACE);
-        two.get(0).getState().press(Key.V);
-        two.forEach(player -> player.getState().advance());
-        SharedKeyboard.read(two, 0, frame);
-        assertTrue(frame.wasPressed(Actions.JUMP));
-        SharedKeyboard.read(two, 1, frame);
-        assertFalse(frame.isDown(Actions.JUMP));
     }
 
     /**
@@ -266,10 +287,10 @@ final class SharedKeyboardTest
         }
         final Options options = Options.DEFAULT.change().bindings(List.of(all.build())).build();
 
-        final Bindings second = options.getBindingsOf(SharedKeyboard.PLAYERS).get(1);
+        final Bindings second = options.getBindingsOf(PlayerBindings.PLAYERS).get(1);
         assertEquals(0, PlayerBindings.getKeys(second, Actions.LEFT).length);
         assertTrue(PlayerBindings.getKeys(options.getBindingsOf(1).get(0), Actions.JUMP).length > letters.length);
-        SharedKeyboard.bind(players, options.getBindingsOf(SharedKeyboard.PLAYERS));
+        PlayerBindings.bind(players, options.getBindingsOf(PlayerBindings.PLAYERS));
         assertFalse(read(1).isDown(Actions.LEFT));
     }
 }

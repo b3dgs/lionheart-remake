@@ -25,7 +25,6 @@ import com.b3dgs.lionengine.input.Bindings;
 import com.b3dgs.lionengine.input.InputCodes;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.input.PlayerBindings;
-import com.b3dgs.lionheart.input.SharedKeyboard;
 
 /**
  * The keys of the keyboard and the buttons of the gamepad the player gives to the actions of the play (requirement
@@ -190,12 +189,12 @@ public final class LauncherKeys
     {
         if (isKey(code))
         {
-            final List<Bindings> players = model.getOptions().getBindingsOf(SharedKeyboard.PLAYERS);
+            final List<Bindings> players = model.getOptions().getBindingsOf(PlayerBindings.PLAYERS);
             model.getControls().setKeys(PlayerBindings.give(players, player, action, code));
         }
         else if (PlayerBindings.isButton(code))
         {
-            final List<Bindings> players = model.getOptions().getBindingsOf(SharedKeyboard.PLAYERS);
+            final List<Bindings> players = model.getOptions().getBindingsOf(PlayerBindings.PLAYERS);
             players.set(player, PlayerBindings.giveButton(players.get(player), action, code));
             model.getControls().setKeys(players);
         }
@@ -210,7 +209,7 @@ public final class LauncherKeys
      */
     public static void reset(LauncherModel model, int player)
     {
-        final List<Bindings> players = model.getOptions().getBindingsOf(SharedKeyboard.PLAYERS);
+        final List<Bindings> players = model.getOptions().getBindingsOf(PlayerBindings.PLAYERS);
         players.set(player, Actions.createDefaultBindings(player));
         model.getControls().setKeys(players);
     }

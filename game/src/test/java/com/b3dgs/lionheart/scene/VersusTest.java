@@ -27,15 +27,21 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.Inbox;
+import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.input.Action;
+import com.b3dgs.lionengine.input.DeviceEvents;
 import com.b3dgs.lionengine.input.GamepadButton;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.pickup.PickupRegistry;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.Actions;
-import com.b3dgs.lionheart.input.SharedKeyboard;
+import com.b3dgs.lionheart.input.DeviceSet;
+import com.b3dgs.lionheart.input.PlayerBindings;
 import com.b3dgs.lionheart.menu.GameMode;
 import com.b3dgs.lionheart.menu.LauncherScene;
 import com.b3dgs.lionheart.panel.PanelLayout;
@@ -179,7 +185,7 @@ final class VersusTest
     @Test
     void testGamepadOfTheSecondPlayer()
     {
-        SharedKeyboard.bind(walk.getPlayers(), Options.DEFAULT.getBindingsOf(SharedKeyboard.PLAYERS));
+        PlayerBindings.bind(walk.getPlayers(), Options.DEFAULT.getBindingsOf(PlayerBindings.PLAYERS));
         final InputState gamepad = walk.getPlayers().get(1).getState();
         final PlayScene scene = walk.start(GameMode.VERSUS, "lionheart", "1-1", "normal");
         final StagePlay play = scene.getPlay();
@@ -203,24 +209,36 @@ final class VersusTest
     @Test
     void testKeyboard()
     {
-        SharedKeyboard.bind(walk.getPlayers(), Options.DEFAULT.getBindingsOf(SharedKeyboard.PLAYERS));
-        final InputState keyboard = walk.getPlayers().get(0).getState();
+        PlayerBindings.bind(walk.getPlayers(), Options.DEFAULT.getBindingsOf(PlayerBindings.PLAYERS));
+        final Inbox inbox = new GameLoop(Game.loop(Scale.RATE, LoopDriver.UNCAPPED), new Log(), step ->
+        {
+            // Nothing to update
+        }, (alpha, delta) ->
+        {
+            // Nothing to draw
+        }).getInbox();
+        final DeviceEvents keyboard = new DeviceEvents(inbox);
+        DeviceSet.of(keyboard).assign(walk.getPlayers());
         final PlayScene scene = walk.start(GameMode.VERSUS, "lionheart", "1-1", "normal");
         final StagePlay play = scene.getPlay();
         update(scene);
         final double first = play.getPlace(0).getX();
         final double second = play.getPlace(1).getX();
         keyboard.press(Key.Z);
+        inbox.deliverAll();
         update(scene);
         keyboard.release(Key.Z);
+        inbox.deliverAll();
         update(scene);
         assertEquals(first, play.getPlace(0).getX());
         assertTrue(play.getPlace(1).getX() < second);
 
         final double moved = play.getPlace(1).getX();
         keyboard.press(Key.RIGHT);
+        inbox.deliverAll();
         update(scene);
         keyboard.release(Key.RIGHT);
+        inbox.deliverAll();
         update(scene);
         assertTrue(play.getPlace(0).getX() > first);
         assertEquals(moved, play.getPlace(1).getX());
@@ -230,13 +248,36 @@ final class VersusTest
         update(alone);
         final double start = alone.getPlay().getPlace(0).getX();
         keyboard.press(Key.Z);
+        inbox.deliverAll();
         update(alone);
         keyboard.release(Key.Z);
+        inbox.deliverAll();
         assertEquals(start, alone.getPlay().getPlace(0).getX());
         keyboard.press(Key.RIGHT);
+        inbox.deliverAll();
         update(alone);
         keyboard.release(Key.RIGHT);
+        inbox.deliverAll();
         assertTrue(alone.getPlay().getPlace(0).getX() > start);
+        walk.close();
+    }
+
+    /**
+     * Test what the second player pressed in the menus, which read the first one only: his hero does not play it.
+     */
+    @Test
+    void testPressedBefore()
+    {
+        final InputState state = walk.getPlayers().get(1).getState();
+        state.press(GamepadButton.A);
+        state.release(GamepadButton.A);
+        final PlayScene scene = walk.start(GameMode.VERSUS, "lionheart", "1-1", "normal");
+        final double ground = scene.getPlay().getPlace(1).getY();
+        for (int i = 0; i < STROKE; i++)
+        {
+            scene.update(Scale.STEP_SECONDS);
+            assertFalse(scene.getPlay().getPlace(1).getY() > ground, "jumps");
+        }
         walk.close();
     }
 
