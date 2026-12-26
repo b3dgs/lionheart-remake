@@ -61,8 +61,8 @@ final class PlayStage implements AutoCloseable
     private PassageRun passage;
     /** The hints of the stage shown to the players. */
     private final TrainingHints hints;
-    /** The drawing of the hints, {@code null} for a stage without hint. */
-    private final TrainingDrawing hintDrawing;
+    /** The texts over the stage. */
+    private final PlayTexts texts;
 
     /**
      * Load a stage.
@@ -121,8 +121,7 @@ final class PlayStage implements AutoCloseable
                                   services.textures(),
                                   getFrameHeight(views, size));
         hints = TrainingHints.of(play);
-        hintDrawing = play.getStage().getFile().hints().isEmpty() ? null
-                                                                  : new TrainingDrawing(play, hints, services, cache);
+        texts = new PlayTexts(play, hints, services, cache);
     }
 
     /**
@@ -298,7 +297,7 @@ final class PlayStage implements AutoCloseable
     }
 
     /**
-     * Draw the stage in the views of the players, then its hints.
+     * Draw the stage in the views of the players, then its hints and who is awaited.
      * 
      * @param frame The frame.
      * @param alpha The part of a step elapsed since the last step.
@@ -306,10 +305,7 @@ final class PlayStage implements AutoCloseable
     void render(CommandBuffer frame, double alpha)
     {
         drawing.render(frame, alpha);
-        if (hintDrawing != null)
-        {
-            hintDrawing.render(frame);
-        }
+        texts.render(frame);
     }
 
     @Override
@@ -320,10 +316,7 @@ final class PlayStage implements AutoCloseable
             passage.close();
             passage = null;
         }
-        if (hintDrawing != null)
-        {
-            hintDrawing.close();
-        }
+        texts.close();
         drawing.close();
         play.close();
         releases.forEach(Runnable::run);

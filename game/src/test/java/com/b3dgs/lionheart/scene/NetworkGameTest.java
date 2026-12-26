@@ -385,14 +385,17 @@ final class NetworkGameTest
     }
 
     /**
-     * End the present stage by its exit.
+     * End the present stage by its exit, which both heroes must reach.
      * 
      * @param play The play of the host.
      */
     private static void leaveStage(StagePlay play)
     {
         final var exit = play.getStage().getLevel().getExits().get(0);
-        play.place(0, exit.area().x() + exit.area().width() / 2.0, exit.area().y() + 0.1);
+        for (int player = 0; player < NetworkGame.PLAYERS; player++)
+        {
+            play.place(player, exit.area().x() + exit.area().width() / 2.0, exit.area().y() + 0.1);
+        }
     }
 
     /**

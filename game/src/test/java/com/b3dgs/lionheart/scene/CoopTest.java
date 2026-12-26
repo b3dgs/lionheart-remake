@@ -527,8 +527,8 @@ final class CoopTest
     }
 
     /**
-     * Test the playtest of a stage of each world with a second hero who does the same at the same place: the first exit
-     * ends the stage for both, or they reach the boss together.
+     * Test the playtest of a stage of each world with a second hero who does the same at the same place: the exit ends
+     * the stage for both, or they reach the boss together.
      * 
      * @param file The playtest.
      * @param x The least place of the first hero at the end, meters, 0 for the end of the stage or its boss.
@@ -597,8 +597,7 @@ final class CoopTest
     }
 
     /**
-     * Test the switch to the boss of a stage: the heroes are together at its place, whatever the distance between them,
-     * and one who dies there comes back beside the other while the fight goes on.
+     * Test the boss of a stage started at its point: the heroes are together there, and one who dies there comes back beside the other while the fight goes on.
      * 
      * @param id The boss part.
      */
@@ -632,21 +631,25 @@ final class CoopTest
     }
 
     /**
-     * Test the cage of the first boss: the hero who is far behind when it closes is put beside the other one.
+     * Test the cage of the first boss: it closes once both are at its point, around both where they are.
      */
     @Test
     void testCage()
     {
         start("1-3", 1);
-        final StagePlay boss = play;
-        final double x = Scale.toMeters(boss.getStage().getWidthPixels()) - 30.0;
-        boss.place(0, x, boss.getStarts().getStartFeet(x, 20.0));
-        boss.getBossSwitch().startPart();
-        hold(3, NONE, NONE);
-        assertTrue(boss.getBossSwitch().isSwitched());
-        await(() -> Math.abs(distance()) <= 1.0);
-        assertTrue(Scale.toPixels(boss.getPlace(1).getX()) > boss.getBossSwitch().getCageLeft());
-        assertEquals(2, boss.getStock(1).getLives());
+        final double x = Scale.toMeters(play.getStage().getWidthPixels()) - 27.0;
+        play.place(0, x, play.getStarts().getStartFeet(x, 20.0));
+        play.place(1, x - 8.0, play.getStarts().getStartFeet(x - 8.0, 20.0));
+        hold(20, NONE, NONE);
+        assertFalse(play.getBossSwitch().isSwitched());
+        play.place(1, x + 2.0, play.getStarts().getStartFeet(x + 2.0, 20.0));
+        await(() -> play.getBossSwitch().isSwitched());
+        assertEquals(-2.0, distance(), 0.5);
+        for (int player = 0; player < 2; player++)
+        {
+            assertTrue(Scale.toPixels(play.getPlace(player).getX()) > play.getBossSwitch().getCageLeft());
+            assertEquals(2, play.getStock(player).getLives());
+        }
     }
 
     /**

@@ -290,7 +290,7 @@ final class HeroSystem implements GameSystem
     boolean cage(Hero hero, Transformable transformable)
     {
         double left = cageLeft;
-        double right = cageRight;
+        double right = Math.min(cageRight, hero.stop);
         if (!Double.isInfinite(span))
         {
             final double start = transformable.getPreviousX();

@@ -44,7 +44,7 @@ mode: a stroke hurts another player and pushes him away.
 | | | The host decides, the guest shows; 10 s of silence, then the host plays on alone |
 
 Places written for one player:
-- One exit ends the stage for all. The farthest checkpoint is shared. Any player pauses or quits.
+- An exit ends the stage once all have reached it (`stage.Arrivals`). The farthest checkpoint is shared. Any player pauses or quits.
 - The passage without interruption is for one player.
 - Every gamepad and the touch controls go to the first player; no gamepad on the desktop.
 
@@ -81,7 +81,7 @@ Built with the three defaults, and those of 1, 2 and 6 to 8: [versus.md](versus.
 Both built with the defaults of 1 to 8 and 19 to 23: [coop.md](coop.md).
 
 19. The whole story, or stages alone? Default: the whole story, on its own save.
-20. Must both reach the exit? Today the first ends the stage. Default: the first ends it, the other follows with his own stock.
+20. Must both reach the exit? Decided (owner, 2026-12-26): yes, and all must reach the point of a boss before it starts ([coop.md](coop.md), "Arrivals").
 21. Ride (world 5) and flight (world 6): two mounts, one for two, or no co-op there? Default: two mounts, one forced scrolling.
 22. Bosses: more hit points for two? Default: no, as the original.
 23. Split: always, or only when far apart? Side by side or stacked? Default: a choice in the menu, side by side.

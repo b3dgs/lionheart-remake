@@ -119,7 +119,7 @@ To the guest, 50 snapshots per second, the changes only, all numbers whole and b
 |---|---|
 | Play | What it does (runs, paused, waits, asks the continue, told), black flash, boss switched, winner, music and its changes, steps, clock, water, waves, the 12 last sounds |
 | View | The state of the camera of the guest, the count of its cuts |
-| Hero, one by player | Look and animation, place, stock and panel |
+| Hero, one by player | Look and animation, place, stock and panel, the player he waits for at an exit or a boss |
 | Actor, near the view of the guest | Type, picture, state of its look, place; the weak point of a boss and its colours |
 | Cell | A cell of the map whose tile changed |
 
@@ -213,7 +213,7 @@ Nothing received is trusted, on both sides:
 - Each number has its bounds, checked before it is kept; a value out of them ends the session, never the host.
 - The guest checks what is in these bounds against the stage he loaded (`scene.MirrorCheck`): the start of the boss part, the winner, the
   music, the players, the view, the limits of the camera, the picture and the colours of a boss, the cells of the map and their tiles. A value
-  that his stage does not have ends the session. A picture that a sheet does not have is not drawn, a sound that does not exist is not played.
+  that his stage does not have, or a hero who waits for himself, for nobody of the play or in a duel, ends the session. A picture that a sheet does not have is not drawn, a sound that does not exist is not played.
 - He takes 2,048 objects at once. Whatever else fails while a state is put in the stage ends the session too, never the game.
 - The guest sends buttons, a stage number and two switches, no more. The host counts him lost when his beat is silent for 10 s, or when he does
   not load a stage in 60 s, even if his connection lives.
@@ -249,6 +249,7 @@ the settings"), and the next try asks again. No permission for the storage, the 
 | `scene.FalseHostTest` | Well formed values at the limits of every field, and mixed, in four stages and the arena: refused or drawn; those that the stage does not have refused, the cells of the map too |
 | `network.NetworkVersionTest` | Same files, same number; a changed file, another one |
 | `scene.PlayMirrorTest` | 22 stages of every story set, a duel and the bosses, played at random: same pictures; delay and loss; less than 40 kB/s |
+| `scene.PlayMirrorTest#testReady` | A hero who waits for the other one at an exit or a boss: the same pennant |
 | `scene.NetworkGameTest` | Two machines: stages, continue, game over, ending, duel, pause, quits, silence, save of the host only |
 | `scene.NetworkMenuTest`, `menu.LauncherNetworkTest` | From the menu to the play and back; what each panel opens and closes |
 

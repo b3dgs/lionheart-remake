@@ -41,6 +41,7 @@ import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.core.Slots;
 import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.sound.Track;
+import com.b3dgs.lionheart.stage.Arrivals;
 import com.b3dgs.lionheart.stage.BossLinks;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.StoryFile;
@@ -166,7 +167,7 @@ final class BossSwitch
     private boolean ownMap;
     /** {@code true} when the views must jump to their cameras in this step, after the switch of the map. */
     private boolean snap;
-    /** {@code true} from the start of a boss part in the map of the stage until the play brings its heroes together. */
+    /** {@code true} from the start of a boss part in the map of the stage until the play looks out of the cage. */
     private boolean caged;
     /** {@code true} if the stage switches to its boss part in place, at a point {@value Checkpoint#IN_PLACE}. */
     private final boolean inPlace;
@@ -190,6 +191,8 @@ final class BossSwitch
     private final BossVictory victory;
     /** The map of a boss part that has one of its own. */
     private final BossMap map;
+    /** The wait for every hero at the point, {@code null} for a player alone. */
+    private BossWait wait;
     /** The music of the boss part. */
     private Track music;
 
@@ -270,6 +273,34 @@ final class BossSwitch
         {
             simulation.getEvents().addListener(this::listen);
         }
+    }
+
+    /**
+     * Wait for every hero at the point of the boss (docs/remake/coop.md, "Bosses"), for several players.
+     * 
+     * @param arrivals Who reached the point.
+     */
+    void await(Arrivals arrivals)
+    {
+        if (simulation.getPlayerCount() > 1 && (bossPart != null || inPlace))
+        {
+            wait = new BossWait(simulation,
+                                heroes,
+                                actors,
+                                arrivals,
+                                stage,
+                                inPlace ? Checkpoint.IN_PLACE : Checkpoint.BOSS);
+        }
+    }
+
+    /**
+     * Get the height of the point where the heroes wait for each other.
+     * 
+     * @return The bottom of the lowest one, meters, y upwards, 0 when nobody waits.
+     */
+    double getPointLine()
+    {
+        return wait == null ? 0.0 : wait.getLine();
     }
 
     /**
@@ -436,7 +467,8 @@ final class BossSwitch
     }
 
     /**
-     * Take the start of a boss part in the map of the stage, which closes a cage around the heroes.
+     * Take the start of a boss part in the map of the stage, which closes a cage around the heroes: one who went away
+     * from its point meanwhile is out of it.
      * 
      * @return {@code true} once after the switch.
      */
@@ -555,25 +587,60 @@ final class BossSwitch
         }
         if (switched)
         {
+            endWait();
             stepPart();
         }
         victory.step(getFile());
     }
 
     /**
+     * Tell if the boss part may start, its point reached: a hero is on the ground, or every one of several was there.
+     * 
+     * @return {@code true} if it may.
+     */
+    private boolean isEverybodyThere()
+    {
+        return wait == null ? isHeroOnGround() : wait.step();
+    }
+
+    /**
+     * Tell if the boss of a stage that switches in place may start: one of its points reached, or itself created; with
+     * several heroes, once every one was there.
+     * 
+     * @return {@code true} if it may.
+     */
+    private boolean isPlaceReached()
+    {
+        final boolean reached = isPointReached(Checkpoint.IN_PLACE);
+        return wait == null ? reached || actors.exists(BossPart.get(actors).getBoss()) : reached && wait.step();
+    }
+
+    /**
+     * End the wait for every hero, once the boss part started.
+     */
+    private void endWait()
+    {
+        if (wait != null)
+        {
+            wait.end();
+            wait = null;
+        }
+    }
+
+    /**
      * Switch when its point is reached: the boss point with a hero on the ground, or in place a point
-     * {@value Checkpoint#IN_PLACE} or the boss created.
+     * {@value Checkpoint#IN_PLACE} or the boss created; with several players, once they all reached it.
      */
     private void trySwitch()
     {
         if (bossPart != null)
         {
-            if (isPointReached(Checkpoint.BOSS) && isHeroOnGround())
+            if (isPointReached(Checkpoint.BOSS) && isEverybodyThere())
             {
                 startPart();
             }
         }
-        else if (inPlace && (isPointReached(Checkpoint.IN_PLACE) || actors.exists(BossPart.get(actors).getBoss())))
+        else if (inPlace && isPlaceReached())
         {
             startInPlace();
         }

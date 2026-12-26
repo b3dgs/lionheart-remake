@@ -259,6 +259,7 @@ final class PlayWriter
         shown.set(ShownHero.SINK, (int) Math.round(Scale.toPixels(look.sink) * ShownHero.PART));
         shown.set(ShownHero.MOUNT, look.mount);
         shown.set(ShownHero.MOUNT_OFFSET, look.mountOffset);
+        shown.set(ShownHero.AWAITED, play.getArrivals().getMissing(player));
 
         final Transformable place = play.getPlace(player);
         final Shown shownPlace = places.get(player);

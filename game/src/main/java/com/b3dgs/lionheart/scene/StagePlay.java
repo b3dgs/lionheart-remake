@@ -38,6 +38,7 @@ import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.panel.Panel;
 import com.b3dgs.lionheart.panel.Prompt;
+import com.b3dgs.lionheart.stage.Arrivals;
 import com.b3dgs.lionheart.stage.StageProgress;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.StageCamera;
@@ -105,6 +106,8 @@ public final class StagePlay implements AutoCloseable
     private final PassageRules rules;
     /** The hero of each player. */
     private final long[] ids;
+    /** Who reached an exit or the point of the boss. */
+    private final Arrivals arrivals;
     /** The views and what each one shows. */
     private final PlayViews views;
     /** The camera of the original of each view. */
@@ -164,6 +167,7 @@ public final class StagePlay implements AutoCloseable
             throw new IllegalArgumentException("One view per player, or one: " + views.size() + FOR + players.size());
         }
         shown = PlayShown.create(players.size());
+        arrivals = Arrivals.create(players.size());
         stage = new StageLevel(resources, group, BossSwitch.getPlayed(resources, start), start.levels());
         simulation = new Simulation(Simulation.DEFAULT_SEED, Actions.createPlayers(players.size()));
         simulation.getEvents().addListener(log);
@@ -180,6 +184,7 @@ public final class StagePlay implements AutoCloseable
         rules = new PassageRules(this, cameras, start.amulet());
         boss = BossSwitch.create(resources, start, simulation, heroes, actors, cameras.getList(), stage);
         rules.getProgress().setOrder(boss.getStartOrder());
+        boss.await(arrivals);
         arena = PlayArena.create(resources, simulation, heroes, actors, fights, boss, stage);
         ids = new long[players.size()];
         team = PlayTeam.create(this, cameras, players.size());
@@ -533,6 +538,16 @@ public final class StagePlay implements AutoCloseable
     public StageProgress getProgress()
     {
         return rules.getProgress();
+    }
+
+    /**
+     * Get who reached an exit or the point of the boss.
+     * 
+     * @return The arrivals.
+     */
+    Arrivals getArrivals()
+    {
+        return arrivals;
     }
 
     /**

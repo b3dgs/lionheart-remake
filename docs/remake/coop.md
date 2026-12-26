@@ -17,8 +17,11 @@ Units: pixels of the picture of the original, y downwards, and steps of 1/50 sec
 
 Decided (owner, 2026-12-22, the defaults of modes.md): the whole story on its own save; a stock for each player; a death does nothing to the
 other; a player without a try waits for the next stage, and the game is over when both have none; the camera follows the middle and stops both at its
-edges; the first exit ends the stage for both; two mounts and one forced scrolling; the hit points of the bosses are unchanged; the strokes
+edges; two mounts and one forced scrolling; the hit points of the bosses are unchanged; the strokes
 between heroes hurt nobody; the split is a choice in the menu, side by side.
+
+Decided (owner, 2026-12-26): a boss starts and a stage ends only once all the players in play have reached its point or its exit, whatever the
+screens, over the network too; the one who is ready has a pennant, and stays free.
 
 ## State
 
@@ -33,7 +36,8 @@ between heroes hurt nobody; the split is a choice in the menu, side by side.
 | Orders and saddle of each rider | `actor.scroller.Flight`, one `FlightRider` by player | None |
 | Screen of the co-op, one or split | `save.Options.splitScreen`, read by `scene.PlayServices.createPlay` | One |
 | Camera of each player in a split screen | `scene.PlayCameras`, `view.StageCamera.setApart` | At his hero |
-| Heroes called to a boss, out of the play until they are put there | `scene.PlayTeam` | None |
+| Last place that each player reached, an exit or the point of the boss | `stage.Arrivals`, one by play | None |
+| End of the ground that stops the one who waits | `hero.Hero`, given by `scene.PlayTeam` | None |
 
 Every rule is by index of the player, from 0, and takes 4 players; the menu starts 2 (`menu.GameMode.getPlayers`). The save of a story
 of one player has no member `others` and is not touched by the co-op.
@@ -54,6 +58,10 @@ of one player has no member `others` and is not touched by the co-op.
 | `SharedFocus.GLIDE_X`, `GLIDE_Y` | 4, 6 pixels | Most move of a glide of the camera by step |
 | `SharedFocus.LOST` | 100 | Steps out of the picture, or held at the edge, before a hero is brought back |
 | `SharedFocus.PATIENCE` | 50 | Steps in the air or without an order before the camera may leave a hero for another one |
+| `BossWait.SIDE` | 16 pixels by player | Distance before the point of a boss where a hero is at it: they start again there side by side |
+| `PlayTeam.UNDER` | 128 pixels | Most height of an exit or of the point of a boss over its ground |
+| `PennantView.STEPS` | 8 | Steps of each of the 4 pictures of the pennant |
+| `PennantView.OVER` | 58 pixels | Between the feet of a hero and his pennant |
 | `PanelLayout.STORY_WIDTH` | 132 pixels | Width of the panel of a player |
 | `PlayDrawing.SEPARATION` | 2 pixels | Width of the black line between the views of a split screen |
 | `StageCamera.SIGHT_SIDE` | 40 pixels | Least distance from a hero to a side of his view in a split screen |
@@ -102,10 +110,39 @@ is measured in the picture of the original, so the same buttons give the same pl
 - **Height.** An order that would take a dragon more than 80 pixels over or under the other one is not obeyed.
 - **Metal dragon.** Its neck reads the hero it looks at, the nearest one.
 
+## Arrivals
+
+The same rules for the exits of a stage and for the point of its boss, on one view, on a half each and over the network (`stage.Arrivals`):
+
+1. A hero **reaches** an exit when he touches it, alive. He reaches the point of a boss when he is at it or farther, at its height or lower; on
+   the ground, but for the volcano of world 4, which switches in place.
+2. It is **remembered by player**: nobody has to stay there, nor both at once. The last place reached counts. A hero who dies loses it, and has it
+   again if he comes back at the place.
+3. It happens once every player **awaited** has reached the same place: those who play, and a dead hero who will come back. A player without a try
+   and a player who left a network game are not awaited: when the last one missing goes out that way, it happens for the one there.
+4. Until then nothing of it starts: no cage, no limit of the camera, no music, no boss, no end. The one there is free, and may go and meet the
+   other one.
+5. **Two exits** to different stages are two places: with a hero at each, the play goes on, and either goes to the other exit. Two exits to the same
+   stage are one.
+6. **End of the ground.** The exits and the bosses are at the right of the stages, where a hero could fall out of the map past them. The one who
+   waits stops, as at a wall, at the last column with a ground at the height of the place or higher. The way back stays free, with its dangers.
+7. What the end of a stage gives (stocks, amulet, next stage, save) comes once, when it ends.
+
+**Pennant.** The hero who waits has a small pennant in the colours of the face of his panel, over his head and under this face. It goes when he dies, and
+when the boss starts or the stage ends. **Text.** "Waiting for player 2" at the bottom of the view, or of the half of the one who waits.
+
+![The exit of 1-1 on one view and on two halves, the point of the boss of 1-3, the exit seen by the guest of a network game](../pictures/coop/ready.png)
+
+Stages where a hero could go past the ground, and the stop holds him: past the exits of 2-1, 2-2, 2-3, 3-1, 3-2 and the hard 1-1, of the levels
+`spider-cave`, `ancient-town`, `tower`, `secret`, `u-1` and `u-2`, and past the point of the boss of the level `swamp`. In the others the ground
+or a wall goes to the end of the map.
+
 ## Bosses
 
-- The point of a boss starts it as soon as one hero reaches it. In the map of the stage, the hero left behind by the cage, farther than 200
-  pixels or 40 pixels over or under the other one, is brought beside the one who is farther in the stage.
+- The boss starts by the rules above; both are where they went, nobody is moved.
+- One case is left: a hero who reached the point, then went out of the cage. When it closes he is put beside the other one, without a loss: the cage
+  would hold him in a wall or over a hole.
+- On the ride and the flight the scrolling takes both to the point and waits for nobody; one who dies there comes back beside the other one, at it.
 - In a map of its own (airship, metal dragon) both are moved by the same columns, and each has a new dragon where the boss part has one.
 - The hit points of the boss are those of one hero. The one of world 8 counts the best sword of the two.
 - After the victory both are protected and pose; a player who died before stays out until the next stage.
@@ -138,12 +175,8 @@ half goes with its hero inside that picture, and keeps him at its middle or left
 hero and the return beside the other one are those of one view. The metal dragon and the monsters that turn read the screen of the hero they
 look at.
 
-**Bosses.** The point of a boss starts it for both.
-
-- In the map of the stage, each hero farther than 200 pixels from the one nearest to the boss leaves the play and is put
-  beside him as soon as he stands, his hearts and tries as they were. The cage then holds both, and both cameras.
-- If the hero in the arena dies before that, the stage starts again at its checkpoint for both; the called hero loses no try.
-- In a map of its own both start in it, as on one view.
+**Bosses.** As on one view ("Arrivals"): the first one there waits for the other one, then the cage holds both, and both cameras. In a map of its
+own both start in it.
 
 **Cost of a frame.** `scene.SplitMeasure` steps the play and draws it on the software renderer of the desktop without a window, as
 `scene.PassageMeasure` does ([passage.md](passage.md), "Budget"; the same commands with its name). The heroes walk to and fro, far from each
@@ -164,7 +197,7 @@ measured: the window of a desktop, Android.
 
 ## End of a stage
 
-The first hero in an exit ends the stage for both. Each keeps his hearts, tries, crystals and sword; the amulet that one takes is of both. The
+The stage ends once both have reached its exit ("Arrivals"); the victory over a boss and the amulet of a secret stage end it for both at once. Each keeps his hearts, tries, crystals and sword; the amulet that one takes is of both. The
 passage without interruption ([passage.md](passage.md)) is for one player: with two, the next stage is loaded behind the black.
 
 ## Input
@@ -177,7 +210,8 @@ The keys are those of [versus.md](versus.md), "Keys". The pause, the quit and th
 |---|---|
 | Start in the launcher menu | The introduction, the main menu, then a new story for two; its save is `<story>-coop` |
 | Stroke of a hero on the other | Nothing |
-| Victory, exit, secret stage | As in the story, for both |
+| Victory, amulet of a secret stage | As in the story, for both |
+| Exit, point of a boss | As in the story, once both reached it |
 | Game over | The continue of the story; after a yes both play again |
 
 ## Edge cases
@@ -186,6 +220,9 @@ The keys are those of [versus.md](versus.md), "Keys". The pause, the quit and th
 - **Trembling platform.** One hero on it is enough for it to tremble and to hold the camera; each of them is carried.
 - **Hanging companion.** A hero on a rope, a creeper or a ledge is not a place for two: the return waits for him to stand.
 - **Companion who dies in the wait.** Both are out: the stage starts again.
+- **Boss of world 4.** It is a monster of the stage, created when a camera comes near: it stays out of the stage until both are there.
+- **Hero lost by the shared view while he waits.** He is brought beside the other one, and stays ready.
+- **Volcano.** The one who waits is on the ground under the points, from which he cannot climb back. Nothing hurts him there.
 - **Same place.** Two heroes may stand on the same place: they never stop each other.
 
 ## Display between steps
@@ -199,13 +236,17 @@ Each hero is drawn between two steps from his own places. A hero put at another 
 | `scene.SplitScreenTest#testViews`, `#testDrawing`, `#testChoice` | Two halves, their panels and the line between them; the choice of the menu |
 | `scene.SplitScreenTest#testFar`, `#testSizes` | Two heroes far apart, the actors near each; the same places in the three views |
 | `scene.SplitScreenTest#testDeath`, `#testDeathOverLava` | The return at the checkpoint, or beside the other one over lava; the view meanwhile |
-| `scene.SplitScreenTest#testBoss`, `#testCallThenDeath`, `#testOwnMap` | The hero called to a boss, the death before he is there, the maps of the bosses |
+| `scene.ArrivalsTest#testBoss`, `#testBossLeft`, `#testRide` | One hero at the point: no boss, he is free; both: the boss, nobody moved; the one who left the arena; a death just before the point of the ride and of the flight |
+| `scene.ArrivalsTest#testExit`, `#testExitShared`, `#testTwoExits` | One hero at the exit of 14 stages: no end, no fall; both: one end; two different exits, two to one stage |
+| `scene.ArrivalsTest#testDeathOfReady`, `#testDeathOfAwaited`, `#testDeparture`, `#testText` | Who is ready and who is awaited after a death, the last one, a departure; the view of the text |
+| `scene.PlayMirrorTest#testReady` | The pennant on both machines of a network game, the same pictures |
+| `scene.SplitScreenTest#testBoss`, `#testOwnMap` | A stage played to its boss by one, who waits for the other one; the maps of the bosses |
 | `scene.SplitScreenTest#testScrolling`, `#testThrough` | One column for both cameras on the ride and the flight; a stage of each world but the flight, to its end |
 | `scene.CoopTest#testStart`, `#testPanels` | Two heroes side by side at the start of the stages of the 8 worlds; the panels in the narrowest view |
 | `scene.CoopTest#testDeathOfOne`, `#testDeathOfBoth`, `#testWait` | Nothing changes for the other nor for the actors; the start again; the wait, the game over, the continue |
 | `scene.CoopTest#testEdge`, `#testBelow` | The edges, the hero brought back |
 | `scene.CoopTest#testThrough`, `#testThroughAlone` | A stage of each world by two heroes; the end by one while the other one waits |
-| `scene.CoopTest#testBoss`, `#testCage` | The switches to a boss part, a death in it, the hero left behind |
+| `scene.CoopTest#testBoss`, `#testCage` | The switches to a boss part, a death in it, the cage around both |
 | `scene.CoopTest#testFlight`, `#testRide` | A dragon and a mount for each, one scrolling |
 | `scene.CoopTest#testStory`, `stage.StoryRunTest#testTwoPlayers`, `save.ProgressFileTest#testOthers` | The stocks through the stages, the save apart |
 | `scene.PlaytestViewsTest`, `scene.StagePlaytestTest` | One hero plays as before |
@@ -221,7 +262,8 @@ Each hero is drawn between two steps from his own places. A hero put at another 
 | Height between two dragons | 80 pixels |
 | Best sword for the boss of world 8 | The better one of the two |
 | Split: place of a return | The checkpoint, at once; beside the other one if the water rises, on the ride and on the flight |
-| Split: hero far from a boss when it starts | Put beside the other one, without a loss |
+| Hero ready for a boss, out of its cage when it starts | Put beside the other one, without a loss |
+| Places waited for: distance before the point of a boss, place of the text, look and place of the pennant | 32 pixels for two; the bottom of the view; 9 x 10 pixels over the head and under the face of the panel |
 | Split: ride and flight | One scrolling, held by the edges of the picture of the original, 200 pixels between the riders, any height between two dragons |
 | Split: half of a player who is out | Shows the other hero |
 | Split: line between the halves, screen by default | 2 black pixels; one screen |

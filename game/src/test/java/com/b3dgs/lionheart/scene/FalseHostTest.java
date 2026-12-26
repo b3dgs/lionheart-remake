@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -303,11 +304,11 @@ final class FalseHostTest
             assertTrue(isCellRefused(cell), () -> cell[0] + " " + cell[1] + " " + cell[2]);
             start("lionheart", FIRST);
         }
-        assertEquals(false,
-                     isCellRefused(new int[]
-                     {
-                         width - 1, height - 1, tiles - 1
-                     }));
+        final int[] last =
+        {
+            width - 1, height - 1, tiles - 1
+        };
+        assertFalse(isCellRefused(last));
         assertEquals(tiles - 1, stage.getShown().getStage().getCells().getTile(width - 1, height - 1));
     }
 

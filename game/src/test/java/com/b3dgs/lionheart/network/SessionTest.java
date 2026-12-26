@@ -451,7 +451,7 @@ final class SessionTest
             waited += host.getWait() > 0 ? 1 : 0;
         }
         assertTrue(host.isGuestLeft());
-        assertEquals(TIMEOUT - Silence.SHORT, waited, 10);
+        assertEquals((double) TIMEOUT - Silence.SHORT, waited, 10.0);
         silent.close();
     }
 

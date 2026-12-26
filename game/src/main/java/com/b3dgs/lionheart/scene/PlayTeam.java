@@ -28,6 +28,7 @@ import com.b3dgs.lionheart.actor.scroller.Mount;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.hero.Hero;
+import com.b3dgs.lionheart.stage.Arrivals;
 
 /**
  * The heroes of a play through their deaths (docs/remake/coop.md, "Deaths"). A hero alone starts again with the stage,
@@ -50,12 +51,17 @@ final class PlayTeam
     /** Most height between a hero and the ground beside him, meters. */
     private static final double STEP = 0.75;
     /** Distance between two heroes put side by side, meters. */
-    private static final double BESIDE = 1.0;
+    static final double BESIDE = 1.0;
     /** Height between two dragons put one above the other, meters. */
     private static final double ABOVE = Scale.toMeters(64.0);
 
     /** Line of the feet over which no other dragon is put above, pixels from the top of the map. */
     private static final double HIGH = 240.0;
+
+    /** Middle of a column of the ground, meters. */
+    private static final double HALF = 0.5;
+    /** Most height of a place over its ground, meters. */
+    private static final double UNDER = 8.0;
 
     /** The play. */
     private final StagePlay play;
@@ -69,10 +75,8 @@ final class PlayTeam
     private final int[] starts;
     /** {@code true} when no player has a try left at the end of his death. */
     private boolean gameOver;
-    /** {@code true} from the start of a boss part until every hero is at its place. */
-    private boolean gathering;
-    /** Heroes each free in the stage, out of the play until they are put at the place of the boss part. */
-    private final boolean[] joining;
+    /** The place each hero waits at, the end of the ground stops him there. */
+    private final int[] stopped;
     /** The players who left the network game. */
     private final boolean[] departed;
 
@@ -92,8 +96,9 @@ final class PlayTeam
         restarts = new int[players];
         waiting = new int[players];
         starts = new int[players];
-        joining = new boolean[players];
         departed = new boolean[players];
+        stopped = new int[players];
+        Arrays.fill(stopped, Arrivals.NONE);
     }
 
     /**
@@ -106,7 +111,9 @@ final class PlayTeam
      */
     static PlayTeam create(StagePlay play, PlayCameras cameras, int players)
     {
-        return new PlayTeam(play, cameras, players);
+        final PlayTeam team = new PlayTeam(play, cameras, players);
+        play.getArrivals().setAwaited(player -> !team.isOut(player));
+        return team;
     }
 
     /**
@@ -194,7 +201,6 @@ final class PlayTeam
     void depart(int player)
     {
         departed[player] = true;
-        joining[player] = false;
         if (play.getArena() != null)
         {
             play.getFights().kill(player);
@@ -269,7 +275,11 @@ final class PlayTeam
         {
             stepReturns();
             stepLost();
-            stepGathering();
+            stepStops();
+            if (play.getBossSwitch().takeCaged())
+            {
+                stepCage();
+            }
         }
         else if (tries)
         {
@@ -319,7 +329,7 @@ final class PlayTeam
     {
         for (int player = 0; player < restarts.length; player++)
         {
-            if (!play.isIn(player) && !isOut(player) && !joining[player])
+            if (!play.isIn(player) && !isOut(player))
             {
                 waiting[player]++;
                 final int companion = isBeside() ? findSteady(player) : findIn();
@@ -377,109 +387,27 @@ final class PlayTeam
     }
 
     /**
-     * Bring the heroes left behind to the place of a boss part when it starts in the map of the stage. Those each free
-     * in the stage may be anywhere in it, where the cage would put them in a wall or over a hole: they leave the play
-     * until one of them stands in the cage.
+     * Put beside a companion the heroes out of the cage of a boss when it closes: they had reached its point, and went
+     * back since. The cage would hold them in a wall or over a hole.
      */
-    private void stepGathering()
+    private void stepCage()
     {
-        final boolean caged = play.getBossSwitch().takeCaged();
-        if (!play.getViews().isTogether())
+        final double edge = Scale.toMeters((double) play.getBossSwitch().getCageLeft() + StageLevel.HERO_MIDDLE);
+        int first = SharedFocus.NOBODY;
+        for (int player = 0; player < restarts.length; player++)
         {
-            if (caged)
+            if (isFollowed(player) && (first < 0 || play.getPlace(player).getX() > play.getPlace(first).getX()))
             {
-                callFar();
+                first = player;
             }
-            stepJoining();
-            return;
         }
-        gathering |= caged;
-        final int first = gathering ? findFirst() : SharedFocus.NOBODY;
-        gathering &= first < 0;
-        for (int player = 0; player < restarts.length && first >= 0; player++)
+        for (int player = 0; player < restarts.length; player++)
         {
-            if (player != first && isFollowed(player) && isApart(player, first))
+            if (player != first && isFollowed(player) && play.getPlace(player).getX() <= edge)
             {
                 bring(player, first);
             }
         }
-    }
-
-    /**
-     * Take out of the play the heroes too far from the one nearest to a boss, their hit points kept.
-     */
-    private void callFar()
-    {
-        int first = SharedFocus.NOBODY;
-        for (int player = 0; player < restarts.length; player++)
-        {
-            if (isFollowed(player)
-                && (first < 0 || play.getPlace(player).getX() > play.getPlace(first).getX()))
-            {
-                first = player;
-            }
-        }
-        for (int player = 0; player < restarts.length && first >= 0; player++)
-        {
-            if (player != first && isFollowed(player) && isApart(player, first))
-            {
-                joining[player] = true;
-                leave(player);
-            }
-        }
-    }
-
-    /**
-     * Put the heroes taken out by {@link #callFar()} beside the first companion who stands, as they were.
-     */
-    private void stepJoining()
-    {
-        for (int player = 0; player < restarts.length; player++)
-        {
-            final int companion = joining[player] ? findSteady(player) : SharedFocus.NOBODY;
-            if (companion >= 0)
-            {
-                joining[player] = false;
-                play.getSimulation().setHero(player, play.getHero(player));
-                bring(player, companion);
-            }
-        }
-    }
-
-    /**
-     * Find the hero nearest to a boss: the one farthest from the start among those who stand.
-     * 
-     * @return The index of his player, {@link SharedFocus#NOBODY} for none.
-     */
-    private int findFirst()
-    {
-        int first = SharedFocus.NOBODY;
-        for (int player = 0; player < restarts.length; player++)
-        {
-            if (isSteady(player) && (first < 0 || play.getPlace(player).getX() > play.getPlace(first).getX()))
-            {
-                first = player;
-            }
-        }
-        return first;
-    }
-
-    /**
-     * Tell if a hero is too far from another one to be with him in the cage of a boss: at its left edge, where the cage
-     * put him, out of a picture or at another height.
-     * 
-     * @param player The index of the player.
-     * @param first The index of the other one.
-     * @return {@code true} if he is.
-     */
-    private boolean isApart(int player, int first)
-    {
-        final Transformable place = play.getPlace(player);
-        final Transformable other = play.getPlace(first);
-        final double edge = Scale.toMeters((double) play.getBossSwitch().getCageLeft() + StageLevel.HERO_MIDDLE);
-        return place.getX() <= edge
-               || Math.abs(place.getX() - other.getX()) > PlayCameras.SPAN
-               || Math.abs(place.getY() - other.getY()) > HEAD;
     }
 
     /**
@@ -668,6 +596,46 @@ final class PlayTeam
     }
 
     /**
+     * Stop each hero who waits at an exit or at the point of a boss at the end of the ground: both are at the right of
+     * the stages, and he would fall out of the map past them. The way back stays free.
+     */
+    private void stepStops()
+    {
+        for (int player = 0; player < restarts.length; player++)
+        {
+            final int place = play.getArrivals().getPlace(player);
+            if (place != stopped[player])
+            {
+                stopped[player] = place;
+                final double stop = place == Arrivals.NONE ? Double.POSITIVE_INFINITY : findEnd(place);
+                play.getHeroes().setStop(play.getHero(player), stop);
+            }
+        }
+    }
+
+    /**
+     * Find the end of the ground at the right of a place: the last column of the map with a ground at its height or
+     * higher.
+     * 
+     * @param place An exit or {@link Arrivals#BOSS}.
+     * @return The middle of the column, meters, {@link Double#POSITIVE_INFINITY} without ground.
+     */
+    private double findEnd(int place)
+    {
+        final ActorGround ground = play.getActors().getGround();
+        final double line = place == Arrivals.BOSS ? play.getBossSwitch().getPointLine()
+                                                   : play.getProgress().getLine(place);
+        final double top = Scale.toMeters(play.getStage().getHeightPixels());
+        final int rows = (int) Math.min(top, top - line + UNDER);
+        int column = (int) Scale.toMeters(play.getStage().getWidthPixels());
+        while (column > 0 && !ground.find(column - HALF, top, rows))
+        {
+            column--;
+        }
+        return column > 0 ? column - HALF : Double.POSITIVE_INFINITY;
+    }
+
+    /**
      * Put the heroes who play together side by side at the start of the stage, or at the checkpoint they are all at.
      */
     void spread()
@@ -699,7 +667,6 @@ final class PlayTeam
     {
         final Actors actors = play.getActors();
         final BossSwitch boss = play.getBossSwitch();
-        Arrays.fill(joining, false);
         for (int player = 0; player < restarts.length; player++)
         {
             if (play.getStock(player).getLives() >= 0 && !departed[player])

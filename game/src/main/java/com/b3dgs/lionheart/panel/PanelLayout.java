@@ -72,6 +72,10 @@ public final class PanelLayout
     public static final int SHARED_HEIGHT = 18;
     /** Width of the panel of a player who shares a view through a story: up to the right of the amulet. */
     public static final int STORY_WIDTH = 132;
+    /** Height of the face, the line under it included. */
+    private static final int FACE_HEIGHT = 17;
+    /** Columns between the left of the face and the one of the pennant under it. */
+    private static final int PENNANT_X = 4;
     /** Panels side by side in a shared view. */
     private static final int SHARED_COLUMNS = 2;
 
@@ -203,6 +207,26 @@ public final class PanelLayout
     public int getFaceX()
     {
         return places.face();
+    }
+
+    /**
+     * Get the left of the pennant of a player who waits for others (docs/remake/coop.md, "Arrivals"): under his face.
+     * 
+     * @return The left in the view, in pixels.
+     */
+    public int getPennantX()
+    {
+        return left + places.face() + PENNANT_X;
+    }
+
+    /**
+     * Get the top of the pennant of a player who waits for others.
+     * 
+     * @return The top in the view, in pixels.
+     */
+    public int getPennantY()
+    {
+        return firstLine + TOP + FACE_HEIGHT;
     }
 
     /**

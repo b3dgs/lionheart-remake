@@ -351,21 +351,6 @@ final class CameraLimits
     }
 
     /**
-     * Check if the limits of another camera are limits of this map.
-     * 
-     * @param left The left limit, in pixels.
-     * @param view The left limit of a wider view, in pixels.
-     * @param shift The most a wider view is shifted, in pixels.
-     * @return {@code true} if a view can be placed between them.
-     */
-    boolean accepts(int left, int view, int shift)
-    {
-        return isIn(left, 0, Math.max(0, getRightLimit()))
-               && isIn(view, -WIDEST_SHIFT, left)
-               && isIn(shift, 0, WIDEST_SHIFT);
-    }
-
-    /**
      * Check if a value is in a range.
      * 
      * @param value The value.
@@ -384,9 +369,15 @@ final class CameraLimits
      * @param left The left limit, in pixels.
      * @param view The left limit of a wider view, in pixels.
      * @param shift The most a wider view is shifted, in pixels.
+     * @throws IllegalStateException If no view can be placed between them in this map.
      */
     void show(int left, int view, int shift)
     {
+        final boolean inside = isIn(left, 0, Math.max(0, getRightLimit())) && isIn(view, -WIDEST_SHIFT, left);
+        if (!inside || !isIn(shift, 0, WIDEST_SHIFT))
+        {
+            throw new IllegalStateException("Not of this stage: camera " + left + " (" + view + ") + " + shift);
+        }
         leftLimit = left;
         viewLimit = view;
         mostShift = shift;

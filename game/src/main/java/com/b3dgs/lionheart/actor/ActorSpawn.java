@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.actor;
 
 import java.util.Arrays;
+import java.util.function.Predicate;
 
 import com.b3dgs.lionengine.camera.CameraView;
 import com.b3dgs.lionengine.ecs.GameSystem;
@@ -89,6 +90,10 @@ public final class ActorSpawn implements GameSystem
     private boolean[] initialized = new boolean[0];
     /** {@code true} when the records may be created inside the views: at the start and at a restart. */
     private boolean inside = true;
+    /** The kinds kept out of the play. */
+    private Predicate<ActorKind> held = kind -> false;
+    /** The kinds kept out of it before, created in the views if they are near. */
+    private Predicate<ActorKind> freed = kind -> false;
     /** {@code true} for the windows of the creation and of the removal of world 6. */
     private boolean flight;
     /** Top of the map in world 6, meters, y upwards: the origin of {@code screenY}. */
@@ -163,6 +168,25 @@ public final class ActorSpawn implements GameSystem
     {
         this.flight = flight;
         this.mapTop = mapTop;
+    }
+
+    /**
+     * Keep kinds out of the play: their records are not created from the level until {@link #free()}.
+     * 
+     * @param kinds The kinds.
+     */
+    public void hold(Predicate<ActorKind> kinds)
+    {
+        held = kinds;
+    }
+
+    /**
+     * Give back the kinds kept out of the play: a record near a view is created at once, inside it too.
+     */
+    public void free()
+    {
+        freed = held;
+        held = kind -> false;
     }
 
     /**
@@ -462,12 +486,26 @@ public final class ActorSpawn implements GameSystem
         {
             final Placed placed = placement.records().get(i);
             final ActorKind kind = getKind(placed);
-            if (!initialized[i] && kind != null && isCreated(placed))
+            if (!initialized[i] && kind != null && isCreated(placed, kind))
             {
                 createRecord(i, placed, kind);
                 attach(placed);
             }
         }
+    }
+
+    /**
+     * Tell if a record is created from the level in this step, its kind not kept out of the play; one that was is
+     * created as soon as it is near a view.
+     * 
+     * @param placed The record.
+     * @param kind Its kind.
+     * @return {@code true} if it is created.
+     */
+    private boolean isCreated(Placed placed, ActorKind kind)
+    {
+        final boolean back = freed.test(kind) && touchesView(placed, CREATION);
+        return !held.test(kind) && (back || isCreated(placed));
     }
 
     /**

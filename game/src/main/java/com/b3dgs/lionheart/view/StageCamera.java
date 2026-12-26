@@ -995,31 +995,21 @@ public final class StageCamera
     }
 
     /**
-     * Check if this camera can show the one of another machine: its limits are inside the map. The other numbers place
-     * a view that is kept in these limits.
+     * Show the camera of another machine, which places the view of this one whatever its size. Its limits must be
+     * inside the map; the other numbers place a view that is kept in these limits.
      * 
      * @param state The numbers of {@link #copyTo(int[])}.
-     * @return {@code true} if so.
-     */
-    public boolean accepts(int[] state)
-    {
-        return limits.accepts(state[LEFT_LIMIT], state[VIEW_LIMIT], state[MOST_SHIFT]);
-    }
-
-    /**
-     * Show the camera of another machine, which places the view of this one whatever its size.
-     * 
-     * @param state The numbers of {@link #copyTo(int[])}, accepted by {@link #accepts(int[])}.
+     * @throws IllegalStateException If the limits are not those of a camera of this map.
      */
     public void show(int[] state)
     {
+        limits.show(state[LEFT_LIMIT], state[VIEW_LIMIT], state[MOST_SHIFT]);
         screenX = state[SCREEN_X];
         screenY = state[SCREEN_Y];
         heroColumn = state[HERO_COLUMN];
         heroLine = state[HERO_LINE];
         heroCenter = state[CENTER];
         earthquake.show(state[QUAKE_X], state[QUAKE_Y]);
-        limits.show(state[LEFT_LIMIT], state[VIEW_LIMIT], state[MOST_SHIFT]);
     }
 
     /**

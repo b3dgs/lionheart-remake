@@ -253,6 +253,7 @@ final class PlayMirror
         look.sink = Scale.toMeters(shown.get(ShownHero.SINK) / (double) ShownHero.PART);
         look.mount = shown.get(ShownHero.MOUNT);
         look.mountOffset = shown.get(ShownHero.MOUNT_OFFSET);
+        play.getArrivals().show(player, shown.get(ShownHero.AWAITED));
     }
 
     /**
@@ -313,7 +314,7 @@ final class PlayMirror
         {
             state[i] = shown.get(ShownView.STATE.get(i));
         }
-        MirrorCheck.checkCamera(shown, view, play.getViews().getViewCamera(view), state);
+        MirrorCheck.checkCamera(shown, view);
         final int count = shown.get(ShownView.STARTS);
         final boolean far = Math.abs(state[0] - oldX) > ActorMirror.LEAP
                             || Math.abs(state[1] - oldY) > ActorMirror.LEAP;

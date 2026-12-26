@@ -64,7 +64,7 @@ The drawing runs at the screen rate with the alpha of the loop and changes nothi
 and at the end of the last step (`Scale.interpolate`, the engine camera and transform capture).
 
 In `scene`, `StagePlay` runs the play of a stage. `PlayCameras` (a system at `StagePlay.CAMERA_SLOT`, after the stage rules) moves
-the camera of each player, or the one that all share ([co-op](remake/coop.md), "View": `SharedFocus`), and places its view; `PlayMounts` gives the ride and the flight their forced scrolling and each rider his orders. `PlayTeam` follows the deaths: the start again of the stage, and with several heroes their returns and the game over. `PlayMusic` holds the sounds
+the camera of each player, or the one that all share ([co-op](remake/coop.md), "View": `SharedFocus`), and places its view; `PlayMounts` gives the ride and the flight their forced scrolling and each rider his orders. `PlayTeam` follows the deaths: the start again of the stage, and with several heroes their returns and the game over. `stage.Arrivals` remembers who reached an exit or the point of a boss (`BossWait`), so that both wait for all. `PlayMusic` holds the sounds
 and the music of the stage, steps them after the simulation and plays the songs of the boss part. `PlayCheats` holds the cheat
 mode, which the play scene reads through `StagePlay.getCheats()`, and `CheatFlight` its flight by the mouse. In `PlayScene`,
 `CurrentStage` holds the stage and its loads, `PlayFlow` what follows a step (story, stage mode, continue). `BossSwitch` starts the
@@ -132,6 +132,7 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `worlds/random/` | The blocks of the random levels, their places, the stage that names the level made from them | `editor.RandomBlocks`; `stage.json` by hand |
 | `worlds/arena/` | The arena of the battle, its waves (`waves.json`), the egg and the hatchling with its ground; the pictures are those of world 1. The versus in the same arena, with its `supply.json` | `convert.arena`; `levels/versus/` by hand |
 | `worlds/test/` | Test stages of the hero | By hand |
+| `coop/` | Pennant of a hero who waits for the other one | By hand |
 | `hero/`, `panel/` | Hero (sheet, trail, `moves.json`, `strokes.json`, `frames.json`, `colors.json`), panel and its fonts | `convert.picture`; `moves.json` and `colors.json` by hand |
 | `sounds/<module>/`, `music/` | Effects of each module as samples, listed in `sounds.json`; the Sonic Arranger modules `<name>.sa`, played by the original replay program `replay.bin` (`SonicArrangerDecoder`), listed in `music.json` | `convert.sound`; the sound of the menu by `convert.menu` |
 | `stories/<story>/story.json`, `difficulties/<difficulty>.json` | Story and difficulty files (`stage`); a story may have another chain of stages for a version of the levels ([beginner.md](remake/beginner.md)) | By hand |

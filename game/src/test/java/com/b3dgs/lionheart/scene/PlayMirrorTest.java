@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -36,7 +37,9 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.network.GameKind;
 import com.b3dgs.lionheart.network.TestNetwork;
+import com.b3dgs.lionheart.stage.Arrivals;
 import com.b3dgs.lionheart.stage.StoryFile;
+import com.b3dgs.lionheart.view.PennantView;
 
 /**
  * Test the play of the host shown by the guest of a network game ({@link PlayWriter} and {@link PlayMirror}): the guest
@@ -61,6 +64,8 @@ final class PlayMirrorTest
     private static final double PIXEL = 1.0 / 16.0;
     /** Bytes a second that the host may send. */
     private static final double MOST_BYTES = 40_000.0;
+    /** The most pixels of a pennant. */
+    private static final int PENNANT = PennantView.WIDTH * PennantView.HEIGHT;
     /** The pictures compared in a stage. */
     private static final int PICTURES = 14;
 
@@ -120,6 +125,45 @@ final class PlayMirrorTest
             play.place(0, VOLCANO_X, VOLCANO_FEET);
             play.place(1, VOLCANO_X, VOLCANO_FEET);
         }));
+    }
+
+    /**
+     * Test a hero ready at an exit or at the point of a boss: the guest shows his pennant, and who is awaited, as the
+     * host does, then nothing more once both are there.
+     * 
+     * @param id The stage.
+     * @param x The place, meters.
+     * @param feet Its height, meters.
+     * @throws IOException If a picture cannot be written.
+     */
+    @ParameterizedTest
+    @CsvSource(
+    {
+        "1-1, 326.5, 24", "1-3, 583.5, 8", "4-1, 866.5, 19", "3-2, 441, 11"
+    })
+    void testReady(String id, double x, double feet) throws IOException
+    {
+        try (MirroredStage stage = new MirroredStage(new TestNetwork(), getStart("lionheart", id), GameKind.COOP))
+        {
+            for (int player = 0; player < 2; player++)
+            {
+                final int ready = player;
+                stage.step(1, play -> play.place(ready, x, feet));
+                stage.step(60, PlayMirrorTest::protect);
+                stage.settle(6);
+                final boolean waits = player == 0;
+                assertEquals(waits ? 1 : Arrivals.NONE, stage.getPlayed().getArrivals().getMissing(0));
+                assertEquals(waits ? 1 : Arrivals.NONE, stage.getShown().getArrivals().getMissing(0));
+                assertEquals(Arrivals.NONE, stage.getShown().getArrivals().getMissing(1));
+                assertEquals(0, stage.compare(id + "-ready-" + player));
+                final int[] before = stage.draw(true);
+                stage.getShown().getArrivals().show(0, Arrivals.NONE);
+                final int[] after = stage.draw(true);
+                final long pennant = IntStream.range(0, before.length).filter(i -> before[i] != after[i]).count();
+                assertTrue(waits ? pennant > 30 && pennant <= PENNANT : pennant == 0, "Pennant of " + pennant);
+            }
+            assertTrue(stage.getPlayed().isEnded() || stage.getPlayed().getBossSwitch().isSwitched());
+        }
     }
 
     /**

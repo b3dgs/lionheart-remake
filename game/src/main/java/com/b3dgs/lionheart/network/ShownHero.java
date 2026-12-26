@@ -67,6 +67,8 @@ public final class ShownHero
     public static final ShownField MOUNT = LOOK.field(-1, NUMBER);
     /** Offset of the hero on the mount, in pixels. */
     public static final ShownField MOUNT_OFFSET = LOOK.field(-OFFSET, OFFSET);
+    /** The player he waits for at an exit or at the point of a boss, -1 for nobody. */
+    public static final ShownField AWAITED = LOOK.field(-1, PLAYERS - 1);
 
     /** The place. */
     public static final ShownKind PLACE = new ShownKind("lionheart:hero-place");

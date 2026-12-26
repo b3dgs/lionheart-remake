@@ -402,8 +402,8 @@ final class SplitScreenTest
     }
 
     /**
-     * Test the first player through a stage to its boss while the other one stays at the start: both end in the arena,
-     * the second one beside the first, without a hit nor a try less, on the ground, free to walk, his view on it.
+     * Test the first player through a stage to its boss while the other one stays at the start: the boss waits for him,
+     * then both fight it on their view, free to walk.
      * 
      * @param file The playtest of the stage.
      */
@@ -416,26 +416,20 @@ final class SplitScreenTest
     {
         final PlaytestTrace trace = new PlaytestTrace(RESOURCES, file);
         start(StageStart.ofLevel(RESOURCES, trace.getStage()), WIDE);
-        play.getStock(1).setHearts(6);
-        final int lives = play.getStock(1).getLives();
-        final double origin = play.getPlace(1).getX();
         final ActionFrame none = new ActionFrame(Actions.LIST);
-        int hits = 0;
-        for (int step = 0; step < trace.getSteps() && !play.getBossSwitch().isSwitched(); step++)
+        for (int step = 0; step < trace.getSteps() && play.getArrivals().getMissing(0) != 1; step++)
         {
-            hits = play.getStock(1).getHitPoints();
             play.step(List.of(trace.input(step).get(0), none));
         }
-        assertTrue(play.getBossSwitch().isSwitched(), "The boss");
+        hold(100, NONE, NONE);
+        assertEquals(1, play.getArrivals().getMissing(0), "Ready");
+        assertFalse(play.getBossSwitch().isSwitched());
         assertEquals(0, play.getRestarts(0), "The first one alive");
-        assertTrue(play.getStock(1).getLives() == lives && play.getRestarts(1) == 0);
-        assertFalse(play.getTeam().isOut(1));
-        await(() -> play.isIn(1));
-        final double x = play.getPlace(1).getX();
-        assertTrue(x > origin + 100.0);
-        assertTrue(distance() <= 1.5, () -> "Distance " + distance());
-        assertEquals(hits, play.getStock(1).getHitPoints());
-        assertTrue(Scale.toPixels(x) >= play.getBossSwitch().getCageLeft());
+
+        play.place(1, play.getPlace(0).getX(), feet(0));
+        await(() -> play.getBossSwitch().isSwitched());
+        assertTrue(play.isIn(0) && play.isIn(1));
+        assertTrue(Scale.toPixels(play.getPlace(1).getX()) >= play.getBossSwitch().getCageLeft());
         assertTrue(isSeen(1, 1));
         await(() -> hero(1).isStanding());
         hold(30, NONE, List.of(Actions.LEFT));
@@ -446,26 +440,6 @@ final class SplitScreenTest
         {
             assertTrue(play.getCamera(view).getScreenX() >= play.getCamera(view).getLeftLimit());
         }
-    }
-
-    /**
-     * Test that a hero called to a boss is not lost when the one in the arena dies before he stands: the stage starts
-     * again at the boss for both.
-     */
-    @Test
-    void testCallThenDeath()
-    {
-        start("1-3");
-        final double x = Scale.toMeters(play.getStage().getWidthPixels()) - 30.0;
-        play.place(0, x, play.getStarts().getStartFeet(x, 20.0) + 6.0);
-        play.getBossSwitch().startPart();
-        hold(1, NONE, NONE);
-        assertFalse(play.isIn(1));
-        final int lives = play.getStock(1).getLives();
-        play.getFights().kill(0);
-        await(() -> play.isIn(1));
-        assertEquals(lives, play.getStock(1).getLives());
-        assertTrue(play.isIn(0));
     }
 
     /**
@@ -519,8 +493,8 @@ final class SplitScreenTest
     }
 
     /**
-     * Test the playtest of a stage with a second hero who does the same at the same place: the first exit ends the
-     * stage for both, or they reach the boss together, the map of the airship included.
+     * Test the playtest of a stage with a second hero who does the same at the same place: the exit ends the stage
+     * for both, or they reach the boss together, the map of the airship included.
      * 
      * @param file The playtest.
      * @param x The least place of the first hero at the end, meters, 0 for the end of the stage or its boss.

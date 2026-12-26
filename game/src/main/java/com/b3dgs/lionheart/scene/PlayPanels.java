@@ -32,7 +32,8 @@ import com.b3dgs.lionheart.view.PlayerView;
 /**
  * The drawing of the panel of each player at the top of his view, its right group at the right border of the view, or
  * at his side of the view that the players share, or at the left of one of several views side by side: it follows the
- * border while the zoom of the picture changes the size of the view.
+ * border while the zoom of the picture changes the size of the view. With them, the pennant of each player who waits
+ * for others, in his panel and over his head.
  */
 final class PlayPanels implements AutoCloseable
 {
@@ -40,6 +41,8 @@ final class PlayPanels implements AutoCloseable
     private final StagePlay play;
     /** The panels. */
     private final PanelView panel;
+    /** The pennants of the heroes who wait for others. */
+    private final ReadyDrawing ready;
     /** The layout of the panel of each view. */
     private final List<PanelLayout> layouts = new ArrayList<>();
     /** The width of the view of each layout. */
@@ -57,6 +60,7 @@ final class PlayPanels implements AutoCloseable
         super();
 
         this.play = play;
+        ready = new ReadyDrawing(play, cache, resources);
         if (play.getPlayerCount() > 1)
         {
             final HeroColors colors = HeroColors.load(resources);
@@ -116,12 +120,27 @@ final class PlayPanels implements AutoCloseable
             }
             final Viewport viewport = view.getView().getViewport();
             panel.render(frame, play.getPanel(player), layouts.get(player), viewport.x(), viewport.y());
+            ready.renderPanel(frame, player, layouts.get(player), viewport);
         }
+    }
+
+    /**
+     * Draw the pennant of a hero who waits for others over his head ({@link ReadyDrawing}).
+     * 
+     * @param commands The buffer of the view.
+     * @param player The index of his player.
+     * @param x His middle in the view, pixels.
+     * @param feet His feet in the view, pixels.
+     */
+    void renderHead(CommandBuffer commands, int player, double x, double feet)
+    {
+        ready.renderHead(commands, player, x, feet);
     }
 
     @Override
     public void close()
     {
+        ready.close();
         panel.close();
     }
 }

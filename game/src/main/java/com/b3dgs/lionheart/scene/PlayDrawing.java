@@ -431,6 +431,10 @@ final class PlayDrawing implements AutoCloseable
                     }
                     renderMount(commands, frame, view, picture, player);
                     renderHero(commands, frame, view, water, player);
+                    panels.renderHead(commands,
+                                      player,
+                                      getHeroX(view, player, frame.getAlpha()) + view.getGuardLeft(),
+                                      getHeroFeet(view, player, frame.getAlpha()));
                 }
             }
         };

@@ -100,7 +100,7 @@ final class MirrorCheck
     /**
      * Check the heroes.
      * 
-     * @throws IllegalStateException If there are more of them than players.
+     * @throws IllegalStateException If there are more of them than players, or if one waits for nobody of the play.
      */
     void checkHeroes()
     {
@@ -108,22 +108,24 @@ final class MirrorCheck
         for (int i = 0; i < count; i++)
         {
             final Shown shown = world.get(world.getObject(ShownHero.LOOK, i), ShownHero.LOOK);
-            check(count <= play.getPlayerCount() && shown.get(ShownHero.PLAYER) < play.getPlayerCount(), "hero");
+            final int player = shown.get(ShownHero.PLAYER);
+            check(count <= play.getPlayerCount() && player < play.getPlayerCount(), "hero");
+            final int awaited = shown.get(ShownHero.AWAITED);
+            final int players = play.getArena() == null ? play.getPlayerCount() : 0;
+            check(awaited < players && awaited != player || awaited < 0, "awaited");
         }
     }
 
     /**
-     * Check a camera.
+     * Check a camera; the camera that shows it checks its limits ({@link StageCamera#show(int[])}).
      * 
      * @param shown The camera.
      * @param view The view of the guest.
-     * @param camera The camera that shows it.
-     * @param state Its numbers.
-     * @throws IllegalStateException If the view cannot be placed.
+     * @throws IllegalStateException If it is not the camera of this view.
      */
-    static void checkCamera(Shown shown, int view, StageCamera camera, int[] state)
+    static void checkCamera(Shown shown, int view)
     {
-        check(shown.get(ShownView.VIEW) == view && camera.accepts(state), "camera");
+        check(shown.get(ShownView.VIEW) == view, "camera");
     }
 
     /**
