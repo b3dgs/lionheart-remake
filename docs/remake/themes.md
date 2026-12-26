@@ -210,7 +210,7 @@ minute in the whole. The bolt is a jagged line of pieces of 16 lines (`BoltPictu
 sky, to the first ground, slope or water. The ground is 72 px or more under the top of the view; plants and stones may cover the
 last 40 px. The core is 1 px of the lightest register, the gleam on both sides of the one before. One or two thin branches of 2 to 5
 pieces end in the sky. Eight columns are tried; where no sky is open down to a ground, as in a hall, no lightning falls. It is seen
-20 steps, weaker once in between, and three splashes are at its foot.
+20 steps, weaker once in between, and three splashes are at its foot. Its thunder starts with it ([sound.md](sound.md), "Sounds of the ambience").
 
 Its light (`ThemeScenery.flash`) is in the colours by line, as a change of the palette: each colour goes to the lightest register of
 the ambience on its line, by 0.4 of the way for the sky, the layers and the ground, by 0.2 under the water, for the tiles and for the actors. It is there at
@@ -243,6 +243,7 @@ rests 0.8 to 4.4 s and goes elsewhere. The first ones come 0 to 4.4 s after the 
 
 - A drop swells from a point, a heavy one hangs by a neck at the end; it falls from there 0.09 px by step faster at each step, and is
   drawn longer from 2.25 px by step. It does not follow the wind.
+- Its splash is heard now and then ([sound.md](sound.md), "Sounds of the ambience").
 - It ends on the first ground, slope or water, in a splash of 16 steps in 8 pictures; one on the water goes up and down with it. None is
   under the surface: where the tide comes to a place, its drop goes away.
 - Tones, all opaque (`DropPictures`): the blue of the water of the tiles, two lights that come through it, a gleam on the left. In
@@ -434,10 +435,10 @@ What the ambience moves is drawn between its two last places, as the actors, and
 | Leaf on the ground | It lies 1 to 3 s, then goes away by its opacity, which the Amiga has not |
 | Fog after a cut | It stays at its place in the view until it goes, so for some seconds a bank may be over no ground |
 | Rain in a hall | It rains before the halls of 3-3 and the towers too, as everywhere: no tile says that a place is closed, and a dry part would look like a rain behind the tiles |
-| Thunder | None: a sound of the remake, to be chosen with its other sounds |
+| Thunder | With each lightning, the kettledrum of the music of the town at a low note ([sound.md](sound.md), "Sounds of the ambience") |
 | Tips of the stones | Found in the picture of the tiles, not written in a file: a few are on a trunk or on a large stone just under its solid edge |
 | Drops at the start of `u-1` | From the plants and the stalactites drawn there: this part has no solid ceiling |
-| Sound of a drop | None, to be chosen with the other sounds of the remake |
+| Sound of a drop | With the splashes in the view, short, soft and sparse, by the size of the drop; the smallest are silent ([sound.md](sound.md), "Sounds of the ambience") |
 | Wisps in the halls of the castle | None: no tile says that a hall is not a wall, so only the sky is open air |
 | Hero in a lightning | He keeps his colours, as for every change of the palette of the tiles |
 | Line from which the dust of 4-1 is counted | The surface of the lava, not the ground of the platforms: over the hill of its start there is almost none |

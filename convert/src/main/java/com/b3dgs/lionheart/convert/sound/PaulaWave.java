@@ -35,8 +35,16 @@ public final class PaulaWave
     public static final int HEADER = 44;
     /** Bits of a sample of the original. */
     public static final int BITS_8 = 8;
-    /** Bits of a rendered synthetic instrument. */
+    /** Bits of a rendered synthetic instrument, and of a sample at another volume than the loudest. */
     public static final int BITS_16 = 16;
+    /** Volume of the chip at its loudest. */
+    public static final int FULL_VOLUME = 64;
+    /** Factor from a byte times a volume to a word. */
+    static final int WORD = 4;
+    /** Middle of the unsigned bytes of a sample. */
+    private static final int MIDDLE = 128;
+    /** Mask of a byte. */
+    private static final int MASK = 0xFF;
     /** Size of the format chunk. */
     private static final int FORMAT_SIZE = 16;
     /** Format PCM. */
@@ -91,6 +99,35 @@ public final class PaulaWave
             }
         }
         return wav(data, rate(period), BITS_8);
+    }
+
+    /**
+     * Write a sample of the original as the chip plays it at a period and a volume: as {@link #hold(byte[], int)} at
+     * the loudest one; else in 16 bits, the byte times the volume, so that nothing of the sample is lost.
+     *
+     * @param wav The WAV file of the original.
+     * @param period The period of the effect.
+     * @param volume The volume of its instrument, from 0 to {@value #FULL_VOLUME}.
+     * @return The WAV file to play.
+     */
+    public static byte[] hold(byte[] wav, int period, int volume)
+    {
+        if (volume == FULL_VOLUME)
+        {
+            return hold(wav, period);
+        }
+        final int factor = factor(period);
+        final ByteBuffer data = ByteBuffer.allocate((wav.length - HEADER) * factor * Short.BYTES)
+                                          .order(ByteOrder.LITTLE_ENDIAN);
+        for (int i = HEADER; i < wav.length; i++)
+        {
+            final short value = (short) (((wav[i] & MASK) - MIDDLE) * volume * WORD);
+            for (int j = 0; j < factor; j++)
+            {
+                data.putShort(value);
+            }
+        }
+        return wav(data.array(), rate(period), BITS_16);
     }
 
     /**

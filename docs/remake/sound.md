@@ -1,18 +1,21 @@
 # Sound of the remake
 
 The effects of the original play on one voice, in the middle: each one cuts the one before. The remake keeps the one voice, places each effect
-in the picture, and plays three effects that the original has and never asks.
+in the picture, plays three effects that the original has and never asks, and gives a sound to two effects of its ambience: the thunder and
+the drops.
 
 ## Scope
 
-Covered: the voice of the effects, their side, the three effects 9, 23 and 57, requirement S6 ([requirements.md](../requirements.md)).
+Covered: the voice of the effects, their side, the three effects 9, 23 and 57, the sounds of the ambience, requirement S6 ([requirements.md](../requirements.md)).
 Elsewhere: the effects, their samples and priorities, the music ([audio.md](../reference/specs/audio.md)); the volumes and the sound test
 ([launcher.md](launcher.md)); what a network game sends ([network.md](network.md)).
 
 Units: pixels of the view, steps of the play of 1/50 second; a side from -50 % (left) to 50 % (right), 0 in the middle.
 
-Decided (owner): the sound is the same in every view, with the option "Original game" (and the original display) or not. One voice: an accepted
-effect cuts the one before (2026-12-26). At most 50 % to one side, the effects of the hero in the middle, the three effects (2026-12-25).
+Decided (owner): the effects of the play are the same in every view, with the option "Original game" (and the original display) or not; the
+sounds of the ambience go with the ambience. One voice: an accepted
+effect cuts the one before (2026-12-26). At most 50 % to one side, the effects of the hero in the middle, the three effects (2026-12-25). A thunder and a sound of the drops, from the same synthesizer as
+the other sounds (2026-12-26).
 
 Not kept: up to 4 effects together (asked on 2026-12-25, taken out on 2026-12-26 once heard). Several talismans taken in a row played the same
 effect at full gain on several voices, and the sound seemed saturated.
@@ -23,6 +26,7 @@ effect at full gain on several voices, and the sound seemed saturated.
 |---|---|---|
 | Last effect accepted, its lock | `sound.SoundArbiter` | None |
 | Voice: the effect that plays, its note, its side | `sound.AudioEffects` | Silent |
+| Sound of the ambience: the one asked in the step, the one that plays, the rest after a drop | `sound.AmbientSounds`, `sound.EffectService` | None, none, 0 |
 | Rule of the side | `sound.SoundPan`, given by the play (`scene.PlayPan`) | The middle |
 
 Nothing of it is saved, and nothing of it is read by the rules of the play: a sound never moves the play nor its random numbers.
@@ -35,6 +39,8 @@ Nothing of it is saved, and nothing of it is read by the rules of the play: a so
 | `HeroSystem.SOUND_SINK`, `SINK_STEP` | 9, 25 | The hero sinks: the effect, the step of the drowning (of 50) |
 | `NeckHead.SOUND_BEAM` | 23 | The beam of the metal dragon |
 | `Mount.SOUND_SPIT` | 57 | A fire ball of the dragon of the hero |
+| `AmbientSounds.DROP_REST` | 60 | Fewest steps from a drop heard to the next one |
+| `AmbienceEar.THUNDERS` | 3 | Variants of the thunder |
 | `ShownPlay.SIDE` | 50 | Most of a side sent to the guest of a network game |
 
 ## Each step
@@ -45,6 +51,7 @@ After the simulation, `sound.Sounds`:
    lock of that one is over. The last one accepted in the step is kept: one effect starts per step at most, in every mode.
 2. The effect kept cuts the one that plays.
 3. It plays at full gain on the side found when it was asked, and keeps this side to its end, even if its source or the view moves.
+4. Once the pictures of the views have done their step, the sound of the ambience asked by them plays if the voice is free for it (below).
 
 The music is apart: no effect cuts it.
 
@@ -89,6 +96,62 @@ steps after an effect of a higher priority is refused. After these steps, it cut
 The other effects with a sample that the original never asks (10, 20, 24, 32, 33, 42, 44, 47, 54) stay silent. Underworld plays the effect 24 for
 a bubble ([underworld.md](underworld.md)).
 
+## Sounds of the ambience
+
+Two effects of [themes.md](themes.md), "Ambience", are heard: a lightning of the ancient town and a drop of Underworld. Both are made as the
+other effects: an instrument of a module of the game at a note of its period table, rendered by the converter as the player of the original
+plays it (`convert.sound.AmbienceEffects`). They are two more rows of `sounds/sounds.json`, after those of the original.
+
+| | Thunder, effect 73 of `3-x` | Drop, effect 74 of `underworld` |
+|---|---|---|
+| Instrument | 5, `Pau52`: the kettledrum of the music of the town, sample 4 | 10, `drop`, new: waveform 3 and volume table 5 of the module of Underworld |
+| Volume of the instrument, of 64 | 38 | 11 |
+| Note, period | 43, 1208 | 75, 190; the pitch goes up by up to three half tones |
+| Notes heard | 43, 45 or 47, by variant | 75 for the largest size, 78, 82; the smallest size is silent |
+| Length | 1.99, 1.77 or 1.58 s | 0.28, 0.24 or 0.19 s |
+| File | `3-x/sample-04.wav` | `underworld/synthetic-note-75.wav` |
+
+The instruments. `Pau52` is taken as it is: a rough stroke whose high tones go first, then a low roll down to silence. The other samples of the
+module are short noises or chords. No instrument of the module of Underworld is a drop as it is: its `far`, "drop far away", plays another volume
+table than the one its score made for it, and swells for a second. So the drop is a new instrument of the same player, made of a waveform and a
+volume table of this module.
+
+How loud, measured on the files, and on two effects of the play in each module:
+
+| Sound | Length | Peak | RMS | Loudest 50 ms | Falls to a tenth in | Centre of the spectrum |
+|---|---|---|---|---|---|---|
+| Thunder, note 43 | 1.99 s | -4.5 dB | -13.8 dB | -6.7 dB | 1.84 s | 274 Hz |
+| Explosion, effect 12 of `3-x` | 0.25 s | 0.0 dB | -9.5 dB | -6.5 dB | 0.25 s | 580 Hz |
+| Small potion, effect 4 of `3-x` | 0.19 s | 0.0 dB | -6.1 dB | -4.2 dB | 0.19 s | 438 Hz |
+| Drop, note 75 | 0.28 s | -16.7 dB | -24.0 dB | -20.2 dB | 0.27 s | 1457 Hz |
+| Small potion, effect 4 of `1-e` | 3.15 s | -0.9 dB | -14.5 dB | -4.0 dB | 1.69 s | 842 Hz |
+
+The quietest effect of the play has its loudest 50 ms at -11 dB: a drop is 9 dB under it. Picture: [sounds.png](../pictures/ambience/sounds.png).
+
+When:
+
+- A thunder starts in the step of its lightning, with the flash. Its variant comes from the shape of the bolt, never the one of the lightning
+  before: no random number is drawn for it, so the weather of a stage is the same with or without sound.
+- A drop is asked in the step of its splash, on a ground or on the water, when the splash is in the view. The smallest ones are silent, and a
+  drop is heard 60 steps (1.2 s) or more after the one before: at most one in any second. In `u-1` and `u-2` about 25 are heard in a minute, of
+  70 that end in the view.
+
+The voice. These are sounds of the picture, not of the play:
+
+1. One is played only when no effect of the play sounds and no lock holds; else it is forgotten, not delayed.
+2. Any effect of the play cuts it at once. It has no lock and never goes to the arbiter, whose last priority stays as it was.
+3. A thunder cuts a drop, and is chosen when both are asked in a step. A drop cuts nothing, a thunder does not cut another thunder.
+
+The side is the place of the bolt or of the splash in its view, 50 % at most. With two views on one machine, one sound is played for both: of
+those asked in a step, the one nearest to the middle of its view ("Two players").
+
+They come and go with the ambience: none with the option "Ambience" off, in the original game or on the original display. The volume of the
+effects applies. They are not events of the play: no rule reads them, and they are never sent in a network game, where each machine plays those
+of its own view. Their two files are read at the load of the stage. A stage left stops them.
+
+Two themes in a slide: only a part shown is heard, and the drop is read from the module `underworld` whatever the music, so it is heard in `u-e`,
+whose effects are those of `1-e`. In `u-1` and `u-2` the drops are the only effects: their music has no effects of the play.
+
 ## Edge cases
 
 - Outside the play (menus, sound test, cinematics), the effects are in the middle.
@@ -107,6 +170,12 @@ a bubble ([underworld.md](underworld.md)).
 | `hero.HeroStateTest#testWater`, `#testSinkHeard` | Effect 9: its step, accepted after the splash |
 | `actor.boss.weakpoint.MetalDragonTest#testBeam` | Effect 23 |
 | `scene.World6FlightTest#testFireBalls` | Effect 57 |
+| `convert.sound.AmbienceEffectsTest`, `convert.sound.PaulaWaveTest#testVolume` | The files of the thunder and of the drop, their lengths, how loud they are beside the explosion, the same bytes at each run |
+| `view.ambience.RainTest#testThunder`, `#testThunderPlace` | One thunder by lightning, in the step of its flash, at its place, another variant each time |
+| `view.ambience.DropFieldTest#testTold` | Each drop that ends in the view, in the step of its splash, with its size and its place |
+| `sound.AmbientSoundsTest` | The voice: never over an effect of the play, cut by each one, no lock, the same effects of the play with and without; thunder over drop; most drops in a second; the nearest of two views |
+| `scene.PlayAmbienceTest` | 3-1, `u-1`, `u-2`: what is heard is what is seen, on its side; split screen; the events of the play; the end of a stage; a network game sends none |
+| `scene.OptionsPictureTest#testAmbienceSounds` | None without the ambience nor in the original game |
 | `scene.PlaytestViewsTest` | The routes of the original game: the same play, step by step |
 
 ## To be defined
@@ -116,3 +185,7 @@ a bubble ([underworld.md](underworld.md)).
 | When the effect 9 is heard | In the middle of the drowning (step 25), for the reason above |
 | Pickups, bite of a plant | Effects of the hero: in the middle |
 | The other hero in a network game with one view by player | At his place in the view, not in the middle |
+| Thunder: instrument, notes, how loud | `Pau52` at 43, 45 and 47, at the volume 38: its loudest part as loud as the one of the explosion |
+| Drop: instrument, notes, how loud | A new one, at 75, 78 and 82, at the volume 11 that the module gives to its `far` |
+| How sparse the drops are | The smallest silent, 1.2 s at least between two |
+| Drops in `u-e`, with the music and the effects of the boss | Heard as in the other stages, when no effect of the play sounds |

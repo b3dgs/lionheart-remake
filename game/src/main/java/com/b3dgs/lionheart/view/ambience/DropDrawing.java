@@ -65,6 +65,23 @@ final class DropDrawing implements AmbienceEffect
     }
 
     @Override
+    public void tell(Air air, AmbienceEar ear)
+    {
+        for (int i = 0; i < field.getCount(); i++)
+        {
+            if (field.isSplashed(i))
+            {
+                final double x = air.getSideX(field.getSplashColumn(i));
+                final double y = air.getSideY(field.getSplashLine(air, i));
+                if (Math.abs(x) <= 1.0 && Math.abs(y) <= 1.0)
+                {
+                    ear.hearDrop(field.getSplashSize(i), x, y);
+                }
+            }
+        }
+    }
+
+    @Override
     public void render(CommandBuffer commands, Air air)
     {
         for (int i = 0; i < field.getCount(); i++)

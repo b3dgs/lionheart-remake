@@ -17,7 +17,9 @@
 package com.b3dgs.lionheart.sound;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import org.junit.jupiter.api.Test;
@@ -90,6 +92,36 @@ final class AudioEffectsTest
         }
         assertEquals(Audio.MAX_PITCH, AudioEffects.pitch(24));
         assertEquals(Audio.MIN_PITCH, AudioEffects.pitch(-24));
+    }
+
+    /**
+     * Test what the sounds of the ambience ask: an effect prepared plays nothing, one plays until its end or until it is
+     * stopped, and one that ended is not taken for the one after it.
+     */
+    @Test
+    void testPlaying()
+    {
+        final QueuedInbox inbox = new QueuedInbox();
+        final FakeAudioBackend backend = new FakeAudioBackend(inbox);
+        try (AudioEffects effects = create(backend))
+        {
+            assertFalse(effects.isPlaying());
+            effects.stop();
+            effects.prepare(EFFECT);
+            assertEquals(0, backend.getPlayed().size());
+
+            effects.play(EFFECT, 0, SoundPan.CENTER);
+            assertTrue(effects.isPlaying());
+            backend.advance(backend.getPlayed().getFirst().getFrames());
+            inbox.deliverAll();
+            assertFalse(effects.isPlaying(), "ended");
+
+            effects.play(EFFECT, 0, SoundPan.CENTER);
+            assertTrue(effects.isPlaying());
+            effects.stop();
+            assertFalse(effects.isPlaying(), "stopped");
+            assertEquals(0, backend.getPlayingCount());
+        }
     }
 
     /**

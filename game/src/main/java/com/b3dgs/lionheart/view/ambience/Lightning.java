@@ -85,6 +85,8 @@ final class Lightning
     private int trunk;
     /** The number of pieces, those of the branches after those of the bolt. */
     private int count;
+    /** The variant of the thunder of the last lightning. */
+    private int variant;
     /** The steps since the last lightning. */
     private int age = LIFE;
     /** The steps before the next one. */
@@ -144,6 +146,8 @@ final class Lightning
         if (found)
         {
             addBranches(air);
+            // One of the other variants, by the shape of the bolt: no draw, the weather of a stage stays the same
+            variant = (variant + 1 + shape[0] % (AmbienceEar.THUNDERS - 1)) % AmbienceEar.THUNDERS;
             age = 0;
             wait = nextWait();
         }
@@ -348,6 +352,26 @@ final class Lightning
     {
         final int last = Math.max(0, trunk - 1);
         return y[last] + height[last];
+    }
+
+    /**
+     * Tell if a lightning fell in the last step.
+     * 
+     * @return {@code true} if its flash starts.
+     */
+    boolean isFallen()
+    {
+        return age == 0;
+    }
+
+    /**
+     * Get the variant of the thunder of the last lightning.
+     * 
+     * @return The variant, less than {@link AmbienceEar#THUNDERS}, never the one of the lightning before.
+     */
+    int getVariant()
+    {
+        return variant;
     }
 
     /**

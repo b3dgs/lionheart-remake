@@ -224,7 +224,7 @@ view of the original (play of 280 x 208, the menus, the cinematics and the loadi
 (`scene.MenuScenes#isOriginalMode`: the logic, the waits, the fades, the camera), the flicker of the original on a display of 50 Hz
 or a multiple of it (requirement V4: every element that alternates, averaged at another rate), the flight of 6_1 and 6_e at 25
 pictures a second (V5), no dynamic effect in the cinematics, no ambience in the worlds and no sword in the panel. The
-sound does not change ([sound.md](sound.md)). Off, the view chosen (Base or Wide), the mean of the alternating
+effects of the play do not change; the thunder and the drops go with the ambience ([sound.md](sound.md), "Sounds of the ambience"). Off, the view chosen (Base or Wide), the mean of the alternating
 elements, the flight at the rate of the screen. The view chosen, the dynamic effects, the ambience and the sword level are kept while it is on, and come back when
 it is switched off. The filter and the whole scaling stay free (owner: as in an emulator): they are how the screen shows the picture, not the game. The
 original display (`--original`) forces it on without writing it.

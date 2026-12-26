@@ -59,6 +59,17 @@ interface AmbienceEffect
     }
 
     /**
+     * Tell what the last step did that is heard, nothing by default.
+     * 
+     * @param air The air, at the end of the step.
+     * @param ear Hears it.
+     */
+    default void tell(Air air, AmbienceEar ear)
+    {
+        // Silent.
+    }
+
+    /**
      * Get the releases of what the renderer was given and of what it will be, one handle each.
      * 
      * @return The releases.

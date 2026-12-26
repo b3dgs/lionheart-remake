@@ -69,6 +69,16 @@ public final class SoundArbiter
     }
 
     /**
+     * Tell if nothing was asked that is still to be heard before another one: no effect waits and no lock holds.
+     * 
+     * @return {@code true} if so.
+     */
+    public boolean isFree()
+    {
+        return pending == null && still <= 0;
+    }
+
+    /**
      * End the step: take the effect to play, then count one step of the lock.
      * 
      * @return The effect to play, {@code null} if none was accepted.

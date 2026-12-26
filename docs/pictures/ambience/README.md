@@ -11,4 +11,5 @@ The effects of [themes.md](../../remake/themes.md) ("Ambience of the worlds") in
 | [dust.png](dust.png) | The dust of the lava, 4-1: the same place just over the lava at three times, the puffs elsewhere each time; then the top of the stage, where there is almost none |
 | [sand.png](sand.png) | The sand and the wind of the desert: `d-1` at dawn, `d-2` by day at two times, `d-e` at dusk |
 | [drops.png](drops.png) | The drops of Underworld: `u-1` and `u-2`; then a heavy drop of `u-1` from the plants of its ceiling to its splash, three times larger; then one that falls in the water of `u-2`, four times larger |
+| [sounds.png](sounds.png) | The thunder and the drop beside the explosion and the small potion: the wave and the spectrogram of each, up to 3 kHz in 2.1 s above, to 6 kHz in 0.4 s below ([sound.md](../../remake/sound.md), "Sounds of the ambience") |
 | [wisps.png](wisps.png) | The wisps of the secret stage, 8-1: its start, its water at two times, the top of the castle; then one wisp at eight times of its life, 1.6 seconds apart, two times larger |

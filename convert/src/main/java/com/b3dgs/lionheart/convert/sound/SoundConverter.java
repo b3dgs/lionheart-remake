@@ -38,12 +38,13 @@ import com.b3dgs.lionheart.convert.Tables;
  * <ul>
  * <li>{@code sounds/<module>/sample-<nn>.wav}: the samples played by an effect ({@code original/sounds/<module>/}),
  * 8 bits mono, at the period of the effect, each byte held as the sound chip does ({@link PaulaWave}); a sample played
- * at a second period has a second file, {@code sample-<nn>-note-<mm>.wav};</li>
+ * at a second period has a second file, {@code sample-<nn>-note-<mm>.wav}; one that is not at the loudest volume is in
+ * 16 bits;</li>
  * <li>{@code sounds/<module>/synthetic-note-<mm>.wav}: the synthetic instrument of an effect rendered at its note,
  * 16 bits mono ({@link SyntheticEffect}), once for the same sound;</li>
  * <li>{@code sounds/sounds.json} ({@code lionheart.sounds}): by module the effects with their priority, the lock time
  * in rows, the note, the period, the rate of the chip ({@value #PAULA_CLOCK} / period, Hz), the length of the sound in
- * milliseconds and its file;</li>
+ * milliseconds and its file; those of the ambience of the remake among them ({@link AmbienceEffects});</li>
  * <li>{@code music/<module>.sa}: each Sonic Arranger module of {@code original/music}, copied as it is, and
  * {@code music/replay.bin}, the replay program given to {@code SonicArrangerDecoder};</li>
  * <li>{@code music/music.json} ({@code lionheart.music}): the modules, their file and their songs of
@@ -164,7 +165,7 @@ public final class SoundConverter implements Converter
         convertMusic(original.resolve(MUSIC), original.resolve("sounds/songs.tsv"), output, files);
         for (final Map.Entry<String, List<String>> folder : files.entrySet())
         {
-            output.write(folder.getKey() + "/provenance.json", provenance(folder.getValue()));
+            output.write(folder.getKey() + "/provenance.json", provenance(folder.getKey(), folder.getValue()));
         }
     }
 
@@ -188,6 +189,7 @@ public final class SoundConverter implements Converter
             modules.computeIfAbsent(row[0], m -> new ArrayList<>()).add(row);
         }
         addBossEffects(modules, Tables.rows(folder.resolve("instruments.tsv")));
+        AmbienceEffects.add(modules);
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
         writer.name(FORMAT).value("lionheart.sounds");
@@ -303,7 +305,11 @@ public final class SoundConverter implements Converter
         }
         else
         {
-            written = effects.sample(module, Integer.parseInt(row[SAMPLE]), period, note);
+            written = effects.sample(module,
+                                     Integer.parseInt(row[SAMPLE]),
+                                     period,
+                                     note,
+                                     AmbienceEffects.getVolume(row));
         }
         writer.name(FILE).value(written.file());
         writer.name("length").value(written.length());
@@ -470,15 +476,16 @@ public final class SoundConverter implements Converter
     /**
      * Write the provenance of a folder.
      * 
+     * @param folder The folder.
      * @param names The files of the folder.
      * @return The bytes.
      */
-    private static byte[] provenance(List<String> names)
+    private static byte[] provenance(String folder, List<String> names)
     {
         final Map<String, Provenance.Origin> files = new TreeMap<>();
         for (final String name : names)
         {
-            files.put(name, origin(name));
+            files.put(name, origin(folder, name));
         }
         return Provenance.bytes(files);
     }
@@ -486,10 +493,11 @@ public final class SoundConverter implements Converter
     /**
      * Get the origin of a file of the sounds: its data is new, its sounds are of the original or new.
      * 
+     * @param folder The folder of the file.
      * @param name The name of the file.
      * @return The origin.
      */
-    private static Provenance.Origin origin(String name)
+    private static Provenance.Origin origin(String folder, String name)
     {
         if (name.endsWith(".json"))
         {
@@ -498,7 +506,7 @@ public final class SoundConverter implements Converter
         final String author;
         String license = Provenance.THALION_LICENSE;
         String comment = Provenance.FROM_ORIGINAL;
-        if (name.startsWith(NEW_MODULE))
+        if (name.startsWith(NEW_MODULE) || (SOUNDS + SLASH + NEW_MODULE).equals(folder))
         {
             author = "Composed with Claude for the owner of this repository, 2026";
         }

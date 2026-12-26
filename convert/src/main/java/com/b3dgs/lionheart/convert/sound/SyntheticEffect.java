@@ -25,8 +25,9 @@ import java.util.Arrays;
  * (docs/reference/specs/audio.md "Voice update", "Start: SANewSynth", "Which instrument"): its waveform loops at the
  * period of the note, the vibrato moves the period at each tick, the volume table sets the volume at each tick, and the
  * voice ends with the table. The first update runs in the tick of the start. Only the instruments of the effects are
- * rendered ({@code fx7}): no synthetic effect on the waveform, no pitch table, no portamento, no arpeggio; another
- * one is refused. Written in 16 bits (the byte of the waveform times the volume, as the chip), at
+ * rendered ({@code fx7}, and the drop of {@link AmbienceEffects}): no synthetic effect on the waveform, no pitch table,
+ * no portamento, no arpeggio; another one is refused. Written in 16 bits (the byte of the waveform times the volume, as
+ * the chip), at
  * {@link PaulaWave#rate(int)}.
  */
 public final class SyntheticEffect
@@ -75,16 +76,12 @@ public final class SyntheticEffect
     private static final int TABLE = 128;
     /** Lowest period written (audio.md "Voice update", U8). */
     private static final int MIN_PERIOD = 113;
-    /** Volume of the chip at its loudest. */
-    private static final int FULL_VOLUME = 64;
     /** Value of the low byte of the delay of the vibrato for none. */
     private static final int NO_VIBRATO = 255;
     /** Mask of a byte. */
     private static final int BYTE = 0xFF;
     /** Factor of the table of the vibrato (U6). */
     private static final int VIBRATO_FACTOR = 4;
-    /** Factor from a byte times a volume to a word. */
-    private static final int WORD = 4;
     /** Value of a field that is not used. */
     private static final String NONE = "0";
     /** Separator of the fields in a message. */
@@ -145,7 +142,7 @@ public final class SyntheticEffect
                 next += ticks.periods()[(int) Math.min((long) heard - 1, next / TICK_CLOCKS)];
             }
             final int volume = ticks.volumes()[(int) (clock / TICK_CLOCKS)];
-            final int value = module[waveform + position] * volume * WORD;
+            final int value = module[waveform + position] * volume * PaulaWave.WORD;
             data.write(value & BYTE);
             data.write(value >> Byte.SIZE & BYTE);
         }
@@ -195,8 +192,8 @@ public final class SyntheticEffect
                 vibratoPosition = (vibratoPosition + speed) & BYTE;
             }
             periods[tick] = Math.max(MIN_PERIOD, written - fineTune);
-            final int level = (module[table + tick / delay] & BYTE) * MASTER_VOLUME / FULL_VOLUME;
-            volumes[tick] = volume * level / FULL_VOLUME;
+            final int level = (module[table + tick / delay] & BYTE) * MASTER_VOLUME / PaulaWave.FULL_VOLUME;
+            volumes[tick] = volume * level / PaulaWave.FULL_VOLUME;
         }
         return new Ticks(periods, volumes);
     }

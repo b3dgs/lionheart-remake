@@ -411,6 +411,17 @@ final class DropField
     }
 
     /**
+     * Tell if a drop of a leak ended in the last step, in a splash.
+     * 
+     * @param index The index of the leak.
+     * @return {@code true} if its splash starts.
+     */
+    boolean isSplashed(int index)
+    {
+        return splashSteps[index] == 0;
+    }
+
+    /**
      * Get the picture of the splash of a leak.
      * 
      * @param index The index of the leak.

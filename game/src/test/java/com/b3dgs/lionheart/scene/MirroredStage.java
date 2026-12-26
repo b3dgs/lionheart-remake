@@ -51,6 +51,7 @@ import com.b3dgs.lionheart.sound.MusicTable;
 import com.b3dgs.lionheart.sound.SoundService;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.StagePicture;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -192,6 +193,16 @@ final class MirroredStage implements AutoCloseable
     void setEars(SoundService sounds)
     {
         ears = sounds;
+    }
+
+    /**
+     * Get the pictures of the views of the guest.
+     * 
+     * @return The pictures.
+     */
+    List<StagePicture> getPictures()
+    {
+        return shown.getDrawing().getPictures();
     }
 
     /**

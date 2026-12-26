@@ -29,6 +29,7 @@ import com.b3dgs.lionheart.theme.ThemeLayers;
 import com.b3dgs.lionheart.theme.ThemeLight;
 import com.b3dgs.lionheart.theme.ThemeParts;
 import com.b3dgs.lionheart.view.ambience.AmbienceDrawing;
+import com.b3dgs.lionheart.view.ambience.AmbienceEar;
 import com.b3dgs.lionheart.view.ambience.AmbienceSetup;
 import com.b3dgs.lionheart.view.ambience.Ceilings;
 
@@ -163,6 +164,19 @@ final class ThemeScenery
         if (ambience != null)
         {
             ambience.step(view, surface);
+        }
+    }
+
+    /**
+     * Tell what the ambience did in the last step that is heard.
+     * 
+     * @param ear Hears it.
+     */
+    void tellAmbience(AmbienceEar ear)
+    {
+        if (ambience != null)
+        {
+            ambience.tell(ear);
         }
     }
 

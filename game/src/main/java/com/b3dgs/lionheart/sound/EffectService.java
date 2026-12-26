@@ -22,7 +22,8 @@ import com.b3dgs.lionheart.core.Event;
  * The sound events of the steps, played through an {@link EffectOutput}: the effects asked in a step go through the
  * {@link SoundArbiter}, and {@link #step()}, called after the dispatch of the events, plays the one that is kept. The
  * number of an effect is read in the module of sounds in use ({@link #setModule(String)}); an effect unknown to it, or
- * synthetic (no sample), plays nothing.
+ * synthetic (no sample), plays nothing. The sounds of the ambience take the same voice while no effect of the play has
+ * it ({@link AmbientSounds}).
  */
 public final class EffectService implements SoundService
 {
@@ -38,6 +39,8 @@ public final class EffectService implements SoundService
     private int notes;
     /** Where the kept effect is heard. */
     private double side;
+    /** The sound of the ambience played last, {@code null} once an effect of the play cut it. */
+    private AmbientSound ambient;
     /** Tells where the effects of the events are heard. */
     private SoundPan pan = SoundPan.CENTERED;
 
@@ -113,8 +116,54 @@ public final class EffectService implements SoundService
         final SoundEffect kept = arbiter.step();
         if (kept != null && kept.isAudible())
         {
+            ambient = null;
             output.play(kept, notes, side);
         }
         notes = 0;
+    }
+
+    /**
+     * Read the sample of an effect that plays later.
+     * 
+     * @param effect The effect.
+     */
+    void prepare(SoundEffect effect)
+    {
+        output.prepare(effect);
+    }
+
+    /**
+     * Play a sound of the ambience, after {@link #step()}: only if no effect of the play sounds nor keeps its lock. It
+     * cuts a weaker sound of the ambience, never the same one nor a stronger one. The arbiter knows nothing of it, so
+     * that it neither refuses nor delays the next effect of the play, which cuts it.
+     * 
+     * @param sound The sound.
+     * @param effect Its effect, with a sample.
+     * @param change The change of its note, in half tones.
+     * @param place Where it is heard.
+     * @return {@code true} if it plays.
+     */
+    boolean playAmbient(AmbientSound sound, SoundEffect effect, int change, double place)
+    {
+        final boolean over = ambient != null && sound.compareTo(ambient) < 0;
+        if (!arbiter.isFree() || output.isPlaying() && !over)
+        {
+            return false;
+        }
+        ambient = sound;
+        output.play(effect, change, place);
+        return true;
+    }
+
+    /**
+     * Cut the sound of the ambience, if it is the one that plays.
+     */
+    void stopAmbient()
+    {
+        if (ambient != null)
+        {
+            ambient = null;
+            output.stop();
+        }
     }
 }

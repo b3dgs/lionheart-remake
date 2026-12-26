@@ -90,19 +90,22 @@ final class EffectFiles
                 instruments.put(row[0] + SLASH + row[1], row);
             }
         }
+        final String[] drop = AmbienceEffects.getInstrument();
+        instruments.put(drop[0] + SLASH + drop[1], drop);
     }
 
     /**
-     * Get the file of a sample at a period, written once.
+     * Get the file of a sample at a period, written once. A sample has one volume.
      *
      * @param module The module in the original.
      * @param sample The number of the sample.
      * @param period The period of the effect.
      * @param note The note of the effect.
+     * @param volume The volume of its instrument.
      * @return The file.
      * @throws IOException If a file cannot be read or written.
      */
-    Written sample(String module, int sample, int period, int note) throws IOException
+    Written sample(String module, int sample, int period, int note, int volume) throws IOException
     {
         final String key = module + SLASH + sample + SLASH + period;
         Written written = samples.get(key);
@@ -122,7 +125,7 @@ final class EffectFiles
             final Path source = folder.resolve(Files.isDirectory(folder.resolve(module)) ? module : SAME_SAMPLES);
             final byte[] wav = Files.readAllBytes(source.resolve(String.format("%02d.wav", Integer.valueOf(sample))));
             final int rate = (int) Math.round((double) SoundConverter.PAULA_CLOCK / period);
-            written = new Written(write(module, fileName, PaulaWave.hold(wav, period)),
+            written = new Written(write(module, fileName, PaulaWave.hold(wav, period, volume)),
                                   (wav.length - PaulaWave.HEADER) * MILLIS / rate);
             samples.put(key, written);
         }

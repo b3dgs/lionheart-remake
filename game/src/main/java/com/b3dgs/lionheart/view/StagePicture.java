@@ -32,6 +32,7 @@ import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.theme.ThemeGroups;
 import com.b3dgs.lionheart.theme.ThemeWater;
 import com.b3dgs.lionheart.view.ambience.AmbienceDrawing;
+import com.b3dgs.lionheart.view.ambience.AmbienceEar;
 
 // CHECKSTYLE OFF: ClassFanOutComplexity|ClassDataAbstractionCoupling
 /**
@@ -374,6 +375,21 @@ public final class StagePicture implements AutoCloseable
             {
                 slide = null;
             }
+        }
+    }
+
+    /**
+     * Tell what the ambience did in the last step that is heard: the lightnings and the drops, nothing without the
+     * ambience (docs/remake/sound.md, "Sounds of the ambience").
+     * 
+     * @param ear Hears it.
+     */
+    public void tellAmbience(AmbienceEar ear)
+    {
+        scenery.tellAmbience(ear);
+        if (slide != null)
+        {
+            slide.tellAmbience(ear);
         }
     }
 

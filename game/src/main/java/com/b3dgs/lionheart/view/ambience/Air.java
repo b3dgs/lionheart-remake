@@ -275,6 +275,28 @@ final class Air
     }
 
     /**
+     * Get the place in the view, at the end of the step, of a column of the air at the depth of the level.
+     * 
+     * @param column The column of the air.
+     * @return 0 in the middle of the view, -1 at its left, 1 at its right, more outside.
+     */
+    double getSideX(double column)
+    {
+        return (column - x) * 2.0 / width;
+    }
+
+    /**
+     * Get the place in the view, at the end of the step, of a line of the air at the depth of the level.
+     * 
+     * @param line The line of the air, y downwards.
+     * @return 0 in the middle of the view, -1 at its bottom, 1 at its top, more outside.
+     */
+    double getSideY(double line)
+    {
+        return (y - line) * 2.0 / height;
+    }
+
+    /**
      * Get the column of the drawing of a column of the air.
      * 
      * @param column The column of the air.

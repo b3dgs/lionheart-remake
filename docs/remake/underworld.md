@@ -538,7 +538,9 @@ The members are `rules` of the stage files. The song of the stages goes on from 
 Sounds of `old`: `MONSTER_SPIDER` an urchin starts to hunt; `MONSTER_HURT` a hit on an actor or a bubble; `BOSS3_HURT` a hit on
 the boss; `projectile_flower` a bubble is made; `MONSTER_LAND` a bubble leaves to the hero; `monster_frog` a turtle of the boss is
 made; explosions 1 to 3 at random; `ITEM_TAKEN`, `ITEM_POTIONLITTLE`, `ITEM_POTIONBIG` the pickups. The game plays the
-effects of the types, all in `sounds/`: none is new.
+effects of the types, all in `sounds/`: none is new. The remake adds one, the drops that fall from the ceilings, a sound of the ambience
+([sound.md](sound.md), "Sounds of the ambience"). In `u-1` and `u-2` it is the only one heard: the module of their music has no effects of
+the play.
 
 The sounds of the boss are effects of the module `1-e`, values of its type files:
 

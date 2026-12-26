@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.view;
 
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionheart.view.ambience.AmbienceEar;
 
 /**
  * The colours of a {@link StagePicture} between its theme and another one (requirement T4, docs/remake/themes.md,
@@ -93,6 +94,16 @@ final class ThemeSlide
             change();
         }
         other.step(surface);
+    }
+
+    /**
+     * Tell what the ambience of the other theme did in the last step that is heard.
+     * 
+     * @param ear Hears it.
+     */
+    void tellAmbience(AmbienceEar ear)
+    {
+        other.tellAmbience(ear);
     }
 
     /**

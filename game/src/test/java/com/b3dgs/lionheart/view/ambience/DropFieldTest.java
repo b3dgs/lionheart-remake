@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -63,6 +64,8 @@ final class DropFieldTest
     private static final int SHORTEST = 48;
     /** The colour of a black pixel. */
     private static final int BLACK = 0xFF000000;
+    /** Steps in which the drawing gives its two pictures and their colours to the renderer, before the first drop. */
+    private static final int PIECES = 4;
     /** Rounding of the places. */
     private static final double SMALL = 1.0E-6;
 
@@ -302,6 +305,72 @@ final class DropFieldTest
         assertTrue(without > 0, "at times none");
         assertTrue(places.size() > 40, "places: " + places.size());
         assertTrue(again > 20 && most <= 2 * DropField.MOST_DROPS, again + " places again, most " + most);
+    }
+
+    /**
+     * Test what is told of the drops as they are drawn: each one that ends in the view, in the step of its splash, with
+     * its size and its place; none that ends out of it.
+     */
+    @Test
+    void testTold()
+    {
+        final TileMap map = load("u-2");
+        final AmbienceSetup setup = new AmbienceSetup(textures, WIDTH, HEIGHT, map, Ceilings.of(map), 2, 3, 8);
+        final ThemeAmbience theme = new ThemeAmbience(ThemeAmbience.Kind.DROPS, DENSITY, List.of(5, 28, 30, 22), 0.0);
+        final DropField field = new DropField(setup, DENSITY, new RandomSource(AmbienceDrawing.SEED));
+        final Air air = new Air(setup);
+        final PlacedView view = new PlacedView(400, 240, WIDTH, HEIGHT);
+        final HeardEar ear = new HeardEar();
+        int told = 0;
+        int out = 0;
+        try (AmbienceDrawing drawing = new AmbienceDrawing(theme, setup))
+        {
+            for (int step = 0; step < 10 * MINUTE; step++)
+            {
+                drawing.step(view, 88.0);
+                drawing.tell(ear);
+                air.follow(view, 88.0);
+                final List<HeardEar.Heard> expected = new ArrayList<>();
+                if (step >= PIECES)
+                {
+                    field.step(air);
+                    out += addEnds(field, air, expected);
+                }
+                assertEquals(expected, ear.take(), "step " + step);
+                told += expected.size();
+            }
+        }
+        assertTrue(told > 100 && out > 0, told + " and " + out);
+    }
+
+    /**
+     * Add the drops that ended in the last step in the view.
+     * 
+     * @param field The drops.
+     * @param air The air.
+     * @param ends The drops, completed.
+     * @return The number of those that ended out of it.
+     */
+    private static int addEnds(DropField field, Air air, List<HeardEar.Heard> ends)
+    {
+        int out = 0;
+        for (int i = 0; i < field.getCount(); i++)
+        {
+            if (field.isSplashed(i))
+            {
+                final double x = (air.getDrawnX(field.getSplashColumn(i), 1.0) - WIDTH / 2.0) / (WIDTH / 2.0);
+                final double y = (HEIGHT / 2.0 - air.getDrawnY(field.getSplashLine(air, i), 1.0)) / (HEIGHT / 2.0);
+                if (Math.abs(x) <= 1.0 && Math.abs(y) <= 1.0)
+                {
+                    ends.add(new HeardEar.Heard(false, field.getSplashSize(i), x, y));
+                }
+                else
+                {
+                    out++;
+                }
+            }
+        }
+        return out;
     }
 
     /**

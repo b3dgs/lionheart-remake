@@ -31,4 +31,32 @@ public interface EffectOutput
      * @param pan Where it is heard ({@link SoundPan}).
      */
     void play(SoundEffect effect, int notes, double pan);
+
+    /**
+     * Tell if the last effect played is not over. {@code false} by default.
+     * 
+     * @return {@code true} if it sounds.
+     */
+    default boolean isPlaying()
+    {
+        return false;
+    }
+
+    /**
+     * Read the sample of an effect that plays later, so that it is played without reading a file. Nothing by default.
+     * 
+     * @param effect The effect, with a sample.
+     */
+    default void prepare(SoundEffect effect)
+    {
+        // Read when played.
+    }
+
+    /**
+     * Cut the effect that plays, if any. Nothing by default.
+     */
+    default void stop()
+    {
+        // Nothing to cut.
+    }
 }

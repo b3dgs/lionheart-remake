@@ -135,6 +135,19 @@ public final class AmbienceDrawing implements AutoCloseable
     }
 
     /**
+     * Tell what the last step did that is heard: the lightnings and the drops. Nothing while none of it is shown.
+     * 
+     * @param ear Hears it.
+     */
+    public void tell(AmbienceEar ear)
+    {
+        if (started && air.getPart() > 0.0)
+        {
+            effect.tell(air, ear);
+        }
+    }
+
+    /**
      * Draw the ambience, after the scene: each part goes to its layer.
      * 
      * @param commands The buffer of the frame, with the viewport of the view.

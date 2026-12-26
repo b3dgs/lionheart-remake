@@ -89,6 +89,17 @@ final class RainDrawing implements AmbienceEffect
     }
 
     @Override
+    public void tell(Air air, AmbienceEar ear)
+    {
+        if (lightning.isFallen())
+        {
+            ear.hearThunder(lightning.getVariant(),
+                            air.getSideX(lightning.getEndX()),
+                            air.getSideY(lightning.getEndY()));
+        }
+    }
+
+    @Override
     public void render(CommandBuffer commands, Air air)
     {
         final double part = air.getPart();

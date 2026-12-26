@@ -362,6 +362,78 @@ final class RainTest
     }
 
     /**
+     * Test the thunders of an hour: one for each lightning, told in the step where its flash starts and in no other, at
+     * the place of the bolt in the view, never twice the same variant in a row; none while the ambience is not shown.
+     */
+    @Test
+    void testThunder()
+    {
+        final ThemeAmbience theme = new ThemeAmbience(ThemeAmbience.Kind.RAIN, DENSITY, List.of(2, 1), -4.0, 0.6);
+        final HeardEar ear = new HeardEar();
+        final boolean[] variants = new boolean[AmbienceEar.THUNDERS];
+        double before = 0.0;
+        int last = -1;
+        int thunders = 0;
+        try (AmbienceDrawing drawing = new AmbienceDrawing(theme, setup()))
+        {
+            drawing.tell(ear);
+            for (int step = 0; step < HOUR; step++)
+            {
+                drawing.step(view, Double.NEGATIVE_INFINITY);
+                drawing.tell(ear);
+                final double now = drawing.getFlash(1.0);
+                final List<HeardEar.Heard> heard = ear.take();
+                assertEquals(now > before ? 1 : 0, heard.size(), "with the flash at " + step);
+                for (final HeardEar.Heard thunder : heard)
+                {
+                    assertTrue(thunder.thunder() && Math.abs(thunder.x()) <= 1.0 && Math.abs(thunder.y()) <= 1.0);
+                    assertTrue(thunder.variant() != last, "another variant");
+                    last = thunder.variant();
+                    variants[last] = true;
+                    thunders++;
+                    drawing.setPart(0.0);
+                    drawing.tell(ear);
+                    assertTrue(ear.take().isEmpty(), "not shown");
+                    drawing.setPart(1.0);
+                }
+                before = now;
+            }
+        }
+        assertTrue(thunders > 10, "thunders: " + thunders);
+        for (final boolean variant : variants)
+        {
+            assertTrue(variant, "each variant");
+        }
+    }
+
+    /**
+     * Test the place of a thunder in the view: the end of the bolt as it is drawn.
+     */
+    @Test
+    void testThunderPlace()
+    {
+        final Air air = new Air(setup());
+        air.follow(view, Double.NEGATIVE_INFINITY);
+        air.show(view, 1.0, 0);
+        final Lightning lightning = new Lightning(HEIGHT, new RandomSource(3L));
+        int thunders = 0;
+        for (int step = 0; step < HOUR / 10; step++)
+        {
+            assertEquals(lightning.step(air, 1.0), lightning.isFallen());
+            if (lightning.isFallen())
+            {
+                final double x = air.getSideX(lightning.getEndX());
+                assertEquals(air.getDrawnX(lightning.getEndX(), 1.0), (x + 1.0) * WIDTH / 2.0, 1.0E-6);
+                final double y = air.getSideY(lightning.getEndY());
+                assertEquals(air.getDrawnY(lightning.getEndY(), 1.0), (1.0 - y) * HEIGHT / 2.0, 1.0E-6);
+                assertTrue(Math.abs(x) < 1.0 && Math.abs(y) < 1.0, x + ", " + y);
+                thunders++;
+            }
+        }
+        assertTrue(thunders > 10, "thunders: " + thunders);
+    }
+
+    /**
      * Test the pieces of a lightning: each line has light pixels side by side, that go on in the next line.
      */
     @Test
