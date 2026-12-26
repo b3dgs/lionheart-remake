@@ -35,9 +35,9 @@ import com.b3dgs.lionengine.JsonValue;
  * 
  * @param kind The kind.
  * @param density The particles by square meter, a square meter being a tile, above 0 to {@value #MAX_DENSITY}.
- *            For leaves, how many would be in a view of the open sky on average, as many coming from its trees; for a
- *            rain, those of the strongest one; for a dust or a sand, the grains just over their floor in each of two
- *            depths, where they are the thickest; for drops, the places that drip at once; for wisps, those that live
+ *            For leaves, those in the air of a view with trees, on average; for a rain, those of the strongest
+ *            one; for a dust or a sand, the grains just over their floor in each of two depths, where they are the
+ *            thickest; for drops, the places that drip at once; for wisps, those that live
  *            at once where all is open air; for a fog, the opacity of a cloud where it is the thickest.
  * @param registers The registers of the palette of the tiles that it is drawn with, from the darkest tone to the
  *            lightest: what it draws has the colours of the tiles on its lines, whatever changes them.

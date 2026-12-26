@@ -21,9 +21,10 @@ import com.b3dgs.lionheart.core.Scale;
 
 /**
  * The leaves of a depth. A leaf comes at a random time from a tree ({@link Foliage}) of the view or just beside it,
- * over which it appears little by little: none comes from the sky, and a view without any tree has no new one. As many
- * come as would cross a view of the open sky with the density of the theme, at rest and in a run, few at once,
- * sometimes none; a strong gust takes two or three from a tree at once. Each one swings at its own pace while it
+ * over which it appears little by little: none comes from the sky, and a view without any tree has no new one. As
+ * many come as keep the density of the theme in the air of a view with trees, on average, at rest and in a run: few at
+ * once, sometimes none; a strong gust takes two or three from a tree at once, and no crown gives many in a short time.
+ * Each one swings at its own pace while it
  * falls, slower at both ends of its swing, until it is out of the view, on the ground, where it stays a moment, or in
  * the water, where it sinks.
  */
@@ -59,8 +60,21 @@ final class LeafField
     private static final int AROUND = 32;
     /** Places of foliage from which leaves come as often as they can, about half a palm: fewer give fewer leaves. */
     private static final int ENOUGH = 48;
-    /** Part of the leaves of an open sky that are seen: the others fall past a corner of the view. */
-    private static final double SEEN = 0.955;
+    /**
+     * Leaves of the trees for one that crosses the open sky: a crown is nearer to the ground than the top of the view,
+     * so its leaves are seen for a shorter time, and more must come for the same number in the air.
+     */
+    private static final double MORE = 1.315;
+    /** Time in which a crown gives a few leaves only, steps. */
+    private static final int CROWN_TIME = (int) Scale.toSteps(10.0);
+    /** Most leaves of a depth from a crown in this time. */
+    private static final int CROWN_LEAVES = 4;
+    /** Width of a crown, pixels: two places nearer than this one are of the same crown. */
+    private static final int CROWN_WIDTH = 96;
+    /** Height of a crown, pixels. */
+    private static final int CROWN_HEIGHT = 48;
+    /** Tries to find a crown that can give a leaf. */
+    private static final int TRIES = 4;
     /** Time in which a leaf appears over its tree, seconds. */
     private static final double APPEAR = 0.4;
     /** Pixels out of the view where a leaf is lost: more than where a tree gives leaves. */
@@ -104,6 +118,16 @@ final class LeafField
     private final int[] age = new int[COUNT];
     /** The steps that a leaf still stays on the ground, 0 for one that falls. */
     private final int[] rest = new int[COUNT];
+    /** The columns of the last places from which leaves came, in the level. */
+    private final int[] lastColumns = new int[COUNT];
+    /** The heights of the last places, pixels from the bottom of the level. */
+    private final int[] lastHeights = new int[COUNT];
+    /** The steps when leaves came from the last places. */
+    private final int[] lastTimes = new int[COUNT];
+    /** The number of leaves that came. */
+    private int given;
+    /** The steps done. */
+    private int time;
     /** The column of the middle of the view at the end of the last step, in the air at the depth of the level. */
     private double lastX;
     /** The line of the middle of the view at the end of the last step. */
@@ -152,6 +176,7 @@ final class LeafField
         lastX = air.getX();
         lastY = air.getY();
         started = true;
+        time++;
         for (int i = 0; i < COUNT; i++)
         {
             previousX[i] = x[i];
@@ -254,12 +279,12 @@ final class LeafField
         final int high = (int) Math.floor(top) + AROUND;
         final int trees = air.getPlaces().count(from, to, low, high);
         final double through = Math.abs(speedX) * air.getHeight() + Math.abs(speedY) * air.getDrawnWidth();
-        wait -= SEEN * density * through * air.getStrength() * Math.min(1.0, (double) trees / ENOUGH);
+        wait -= MORE * density * through * air.getStrength() * Math.min(1.0, (double) trees / ENOUGH);
         if (trees > 0 && wait <= 0.0)
         {
             wait += nextWait();
             final int place = add(air, from, to, low, high);
-            if (air.getStrength() > GUST)
+            if (place >= 0 && air.getStrength() > GUST)
             {
                 addCompanions(air, place, low);
             }
@@ -285,35 +310,80 @@ final class LeafField
     }
 
     /**
-     * Add a leaf over a tree, if there is room for it.
+     * Add a leaf over a tree, if there is room for it and if a crown did not give enough leaves just before.
      * 
      * @param air The air.
      * @param from The first column of the level where it may come, a place of foliage being in this part.
      * @param to The column after the last one.
      * @param low The least height, pixels from the bottom of the level.
      * @param high The largest height.
-     * @return The index of its place of foliage.
+     * @return The index of its place of foliage, -1 if none came.
      */
     private int add(Air air, int from, int to, int low, int high)
     {
         final Places trees = air.getPlaces();
-        final int place = trees.find(random.nextInt(trees.count(from, to, low, high)), from, low, high);
+        final int count = trees.count(from, to, low, high);
         final int index = getFree();
-        if (index < COUNT)
+        for (int i = 0; i < TRIES && index < COUNT; i++)
         {
-            x[index] = getLeft(air) + trees.getColumn(place) - air.getLevelX(air.getLeft());
-            y[index] = getTop(air) + air.getLevelY(air.getY()) + air.getHeight() / 2.0 - trees.getHeight(place);
-            previousX[index] = x[index];
-            previousY[index] = y[index];
-            phase[index] = random.nextDouble(0.0, TURN);
-            pace[index] = TURN * Scale.STEP_SECONDS / random.nextDouble(SHORTEST, LONGEST);
-            vigour[index] = 1.0 + random.nextDouble(0.0, SPREAD);
-            shape[index] = look.lands() ? random.nextInt(LeafPictures.SHAPE_COUNT) : LeafPictures.SMALL;
-            age[index] = 0;
-            rest[index] = 0;
-            here[index] = true;
+            final int place = trees.find(random.nextInt(count), from, low, high);
+            if (canGive(trees.getColumn(place), trees.getHeight(place)))
+            {
+                start(air, index, trees.getColumn(place), trees.getHeight(place));
+                return place;
+            }
         }
-        return place;
+        return -1;
+    }
+
+    /**
+     * Tell if a crown can give a leaf: not too many just before, so no row of leaves falls from it.
+     * 
+     * @param column The column of the place in the level.
+     * @param height Its height, pixels from the bottom of the level.
+     * @return {@code true} if it can.
+     */
+    private boolean canGive(int column, int height)
+    {
+        int before = 0;
+        for (int i = 0; i < Math.min(given, COUNT); i++)
+        {
+            if (time - lastTimes[i] < CROWN_TIME
+                && Math.abs(lastColumns[i] - column) <= CROWN_WIDTH
+                && Math.abs(lastHeights[i] - height) <= CROWN_HEIGHT)
+            {
+                before++;
+            }
+        }
+        return before < CROWN_LEAVES;
+    }
+
+    /**
+     * Start a leaf over a place of foliage.
+     * 
+     * @param air The air.
+     * @param index The index of the leaf.
+     * @param column The column of the place in the level.
+     * @param height Its height, pixels from the bottom of the level.
+     */
+    private void start(Air air, int index, int column, int height)
+    {
+        x[index] = getLeft(air) + column - air.getLevelX(air.getLeft());
+        y[index] = getTop(air) + air.getLevelY(air.getY()) + air.getHeight() / 2.0 - height;
+        previousX[index] = x[index];
+        previousY[index] = y[index];
+        phase[index] = random.nextDouble(0.0, TURN);
+        pace[index] = TURN * Scale.STEP_SECONDS / random.nextDouble(SHORTEST, LONGEST);
+        vigour[index] = 1.0 + random.nextDouble(0.0, SPREAD);
+        shape[index] = look.lands() ? random.nextInt(LeafPictures.SHAPE_COUNT) : LeafPictures.SMALL;
+        age[index] = 0;
+        rest[index] = 0;
+        here[index] = true;
+        final int last = given % COUNT;
+        lastColumns[last] = column;
+        lastHeights[last] = height;
+        lastTimes[last] = time;
+        given++;
     }
 
     /**

@@ -21,13 +21,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.RandomSource;
@@ -244,52 +247,110 @@ final class LeafFieldTest
     }
 
     /**
-     * Test the leaves of an hour in five views of each stage: each one comes on a pixel of foliage, unseen at first,
-     * then little by little; as many come in the view by minute as crossed it when they came from the sky, 17.1 on
-     * average with the density 0.006, and 5 % more.
+     * Get five views with trees of each stage.
      * 
-     * @param stage The stage.
-     * @param left The left of the view.
-     * @param top Its top, from the top of the level.
+     * @return The views.
      */
-    @ParameterizedTest
-    @CsvSource(
+    private static List<Place> getPlaces()
     {
-        "1-1, 100, 860", "1-1, 760, 850", "1-1, 1706, 200", "1-1, 3502, 560", "1-1, 5028, 500", "1-2, 100, 420",
-        "1-2, 2024, 380", "1-2, 2448, 60", "1-2, 5096, 360", "1-2, 6450, 700", "1-3, 350, 960", "1-3, 2940, 340",
-        "1-3, 3290, 270", "1-3, 4535, 540", "1-3, 5640, 960"
-    })
-    void testBirth(String stage, int left, int top)
+        return List.of(new Place("1-1", 100, 860),
+                       new Place("1-1", 760, 850),
+                       new Place("1-1", 1706, 200),
+                       new Place("1-1", 3502, 560),
+                       new Place("1-1", 5028, 500),
+                       new Place("1-2", 100, 420),
+                       new Place("1-2", 2024, 380),
+                       new Place("1-2", 2448, 60),
+                       new Place("1-2", 5096, 360),
+                       new Place("1-2", 6450, 700),
+                       new Place("1-3", 350, 960),
+                       new Place("1-3", 2940, 340),
+                       new Place("1-3", 3290, 270),
+                       new Place("1-3", 4535, 540),
+                       new Place("1-3", 5640, 960));
+    }
+
+    /**
+     * Create the leaves of the swamp, those behind the tiles and those before them.
+     * 
+     * @return The leaves.
+     */
+    private List<Watched> createLeaves()
     {
-        final AmbienceSetup setup = load(stage);
-        final TileMap map = setup.map();
-        final PixelBuffer picture = map.getTileset().getSheet().getImage().copyToBuffer();
-        final PlacedView view = new PlacedView(left, map.getHeight() * Scale.TILE_PIXELS - top, WIDTH, HEIGHT);
-        final Air air = new Air(setup);
         final RandomSource random = new RandomSource(7L);
         final double density = getDensity() / 2.0;
-        final Watched[] fields =
-        {
-            new Watched(new LeafField(density, LeafField.FAR, random)),
-            new Watched(new LeafField(density, LeafField.NEAR, random))
-        };
+        return List.of(new Watched(new LeafField(density, LeafField.FAR, random)),
+                       new Watched(new LeafField(density, LeafField.NEAR, random)));
+    }
+
+    /**
+     * Test the leaves of an hour in five views of each stage: each one comes on a pixel of foliage, unseen at first,
+     * then little by little; at most four of a depth from a crown in ten seconds; 17 to 24 by minute on average.
+     * 
+     * @param place The view.
+     */
+    @ParameterizedTest
+    @MethodSource("getPlaces")
+    void testBirth(Place place)
+    {
+        final AmbienceSetup setup = load(place.stage);
+        final TileMap map = setup.map();
+        final PixelBuffer picture = map.getTileset().getSheet().getImage().copyToBuffer();
+        final PlacedView view = place.createView(map);
+        final Air air = new Air(setup);
+        final List<Watched> leaves = createLeaves();
         for (int step = 0; step < HOUR * MINUTE; step++)
         {
             follow(air, view);
-            for (final Watched watched : fields)
+            for (final Watched watched : leaves)
             {
                 for (final int index : watched.step(air, view))
                 {
-                    final int column = (int) Math.round(watched.field.getDrawnX(air, index)) + left;
+                    final int column = (int) Math.round(watched.field.getDrawnX(air, index)) + place.left;
                     final int height = view.getPixelTop(1.0) - (int) Math.round(watched.field.getDrawnY(air, index));
                     assertTrue(setup.places().isPlace(column, height), () -> "no foliage at " + column + " " + height);
                     assertTrue(isDrawn(map, picture, column, height), "born in the sky");
+                    assertTrue(watched.count(step, column, height) <= 4, "a row from a crown");
                 }
             }
         }
-        final double mean = (double) (fields[0].seen + fields[1].seen) / HOUR;
-        assertTrue(mean > 15.0 && mean < 21.0, "leaves by minute: " + mean);
-        assertTrue(fields[0].without > HOUR * MINUTE / 5, "times without any behind the tiles");
+        final double mean = (double) (leaves.get(0).seen + leaves.get(1).seen) / HOUR;
+        assertTrue(mean > 15.0 && mean < 28.0, "leaves by minute: " + mean);
+        assertTrue(leaves.get(0).without > HOUR * MINUTE / 5, "times without any behind the tiles");
+    }
+
+    /**
+     * Test the mean number of leaves at once, the same views together for an hour each: 2.4, 5 % more than the 2.3 of
+     * the leaves that came from the sky with the density 0.006; none for about a sixth of the time, as then.
+     */
+    @Test
+    void testAtOnce()
+    {
+        final List<Place> places = getPlaces();
+        long sum = 0L;
+        int without = 0;
+        for (final Place place : places)
+        {
+            final AmbienceSetup setup = load(place.stage);
+            final PlacedView view = place.createView(setup.map());
+            final Air air = new Air(setup);
+            final List<Watched> leaves = createLeaves();
+            for (int step = 0; step < HOUR * MINUTE; step++)
+            {
+                follow(air, view);
+                int now = 0;
+                for (final Watched watched : leaves)
+                {
+                    watched.step(air, view);
+                    now += watched.now;
+                }
+                sum += now;
+                without += now == 0 ? 1 : 0;
+            }
+        }
+        final double steps = (double) places.size() * HOUR * MINUTE;
+        assertEquals(2.4, sum / steps, 0.15);
+        assertEquals(0.15, without / steps, 0.03);
     }
 
     /**
@@ -482,6 +543,27 @@ final class LeafFieldTest
     }
 
     /**
+     * A view of a stage.
+     * 
+     * @param stage The stage.
+     * @param left The left of the view.
+     * @param top Its top, from the top of the level.
+     */
+    private record Place(String stage, int left, int top)
+    {
+        /**
+         * Create the view.
+         * 
+         * @param map The tiles of the stage.
+         * @return The view.
+         */
+        private PlacedView createView(TileMap map)
+        {
+            return new PlacedView(left, map.getHeight() * Scale.TILE_PIXELS - top, WIDTH, HEIGHT);
+        }
+    }
+
+    /**
      * Leaves looked at from step to step.
      */
     private static final class Watched
@@ -494,8 +576,12 @@ final class LeafFieldTest
         private final boolean[] viewed = new boolean[LeafField.COUNT];
         /** {@code true} for those that were in the view since they came. */
         private final boolean[] counted = new boolean[LeafField.COUNT];
+        /** The steps and the places in the level of the leaves that came in the last ten seconds. */
+        private final Deque<int[]> last = new ArrayDeque<>();
         /** The number of leaves that were in the view. */
         private int seen;
+        /** The number in the view at the end of the last step. */
+        private int now;
         /** The most in the view at once. */
         private int most;
         /** The steps without any in the view. */
@@ -514,6 +600,26 @@ final class LeafFieldTest
         }
 
         /**
+         * Count the leaves that a crown gave in ten seconds.
+         * 
+         * @param step The step.
+         * @param column The column of the place of the last one in the level.
+         * @param height Its height.
+         * @return The number, with this one.
+         */
+        int count(int step, int column, int height)
+        {
+            last.add(new int[]
+            {
+                step, column, height
+            });
+            last.removeIf(other -> step - other[0] >= MINUTE / 6);
+            return (int) last.stream()
+                             .filter(other -> Math.abs(other[1] - column) <= 96 && Math.abs(other[2] - height) <= 48)
+                             .count();
+        }
+
+        /**
          * Move them by one step: none may come nor go at once in the view.
          * 
          * @param air The air.
@@ -525,7 +631,7 @@ final class LeafFieldTest
             field.step(air);
             air.show(view, 1.0, 0);
             final List<Integer> born = new ArrayList<>();
-            int now = 0;
+            now = 0;
             for (int i = 0; i < LeafField.COUNT; i++)
             {
                 final boolean here = field.isHere(i);
