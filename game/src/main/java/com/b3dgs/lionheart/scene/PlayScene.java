@@ -23,8 +23,8 @@ import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.input.SharedKeyboard;
 import com.b3dgs.lionheart.input.TouchControls;
 import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.stage.StoryRun;
@@ -59,7 +59,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  * the original, owner 2026-12-24); so the play gets its frame back after the continue shown over it.
  * </p>
  */
-public final class PlayScene implements Scene
+public final class PlayScene implements LoadScene
 {
     /** The time of the stage of a stage mode that is not ended. */
     public static final long NOT_ENDED = -1L;
@@ -86,8 +86,10 @@ public final class PlayScene implements Scene
     private final PlayZoom zoom;
     /** The touch controls, {@code null} for none. */
     private PlayTouch touch;
-    /** The run of the speedrun, {@code null} outside this mode. */
-    private Speedrun speedrun;
+    /** The run of a mode whose time counts, {@code null} outside them. */
+    private ModeRun modeRun;
+    /** The network of the player who hosts, {@code null} for a game on this machine only. */
+    private HostLink link;
 
     /**
      * Create the scene.
@@ -124,6 +126,29 @@ public final class PlayScene implements Scene
                      PlaySetup setup,
                      boolean original)
     {
+        this(frame, size, players, services, setup, original, ScreenPlan.SPLIT);
+    }
+
+    /**
+     * Create the scene, the players each in a view or all in the same one.
+     * 
+     * @param frame The frame to draw in.
+     * @param size The logical size of the frame.
+     * @param players The players, by index, at least one.
+     * @param services The services of the launcher.
+     * @param setup What is played.
+     * @param original {@code true} for the original display.
+     * @param plan How the views share the screens.
+     * @throws IllegalArgumentException If there is no player.
+     */
+    PlayScene(CommandBuffer frame,
+              ViewSize size,
+              List<Player> players,
+              PlayServices services,
+              PlaySetup setup,
+              boolean original,
+              ScreenPlan plan)
+    {
         super();
 
         if (players.isEmpty())
@@ -135,9 +160,9 @@ public final class PlayScene implements Scene
         this.players = List.copyOf(players);
         this.services = services;
         debug = PlayDebug.create(services);
-        current = new CurrentStage(services, this.players, size, original, debug, clock);
+        current = new CurrentStage(services, this.players, size, original, plan, debug, clock);
         flow = new PlayFlow(this.players, services, setup, current, clock);
-        zoom = new PlayZoom(current.getViews(), size, services.menus() != null && !original);
+        zoom = new PlayZoom(current.getViews(), size, services.menus() != null && !original && players.size() == 1);
         for (int player = 0; player < players.size(); player++)
         {
             inputs.add(new ActionFrame(Actions.LIST));
@@ -170,7 +195,8 @@ public final class PlayScene implements Scene
      * 
      * @return {@code true} if a stage was loaded since the last call.
      */
-    boolean takeLoaded()
+    @Override
+    public boolean takeLoaded()
     {
         return current.takeLoaded();
     }
@@ -242,18 +268,54 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Make the stage of the stage mode a run of the speedrun (docs/remake/speedrun.md): its clock is drawn over the
-     * play, and what its end tells is shown before the scene is left.
+     * Make the stage of the stage mode a run whose time counts (docs/remake/speedrun.md, docs/remake/battle.md): its
+     * clock is drawn over the play, and what its end tells is shown before the scene is left.
      * 
      * @param run The run.
      * @return This scene.
      */
-    PlayScene against(Speedrun run)
+    PlayScene against(ModeRun run)
     {
-        speedrun = run;
-        flow.setSpeedrun(run);
-        current.setSpeedrun(run);
+        modeRun = run;
+        flow.setModeRun(run);
+        current.setModeRun(run);
         return this;
+    }
+
+    /**
+     * Make the scene the one of the player who hosts a network game: the last player is the guest, whose buttons come
+     * from the session.
+     * 
+     * @param network The network, whose session has the guest in it; the scene ends it when it is left.
+     * @return This scene.
+     */
+    PlayScene host(HostLink network)
+    {
+        link = network;
+        link.setClock(clock);
+        flow.setLink(link);
+        current.setDebugged(link::hasDebug);
+        return this;
+    }
+
+    /**
+     * Get the network of the player who hosts.
+     * 
+     * @return The network, {@code null} for a game on this machine only.
+     */
+    HostLink getLink()
+    {
+        return link;
+    }
+
+    /**
+     * Get the run of the stage mode.
+     * 
+     * @return The run, {@code null} for a mode without.
+     */
+    ModeRun getModeRun()
+    {
+        return modeRun;
     }
 
     /**
@@ -291,7 +353,7 @@ public final class PlayScene implements Scene
         }
         else if (flow.isRunEnded())
         {
-            flow.stepRunEnd(actions.get(0));
+            flow.stepRunEnd(actions);
         }
         else if (current.getPlay().isEnded() && current.getPlay().getMusic().isJinglePlaying())
         {
@@ -300,6 +362,10 @@ public final class PlayScene implements Scene
         else
         {
             stepPlay(actions);
+        }
+        if (link != null)
+        {
+            link.idle(current.getPlay(), current.isReleased(), flow.isRunEnded());
         }
     }
 
@@ -312,12 +378,12 @@ public final class PlayScene implements Scene
     {
         final StagePlay play = current.getPlay();
         zoom.step(play, actions.get(0));
-        if (play.step(actions))
+        if (link == null ? play.step(actions) : link.step(play, actions))
         {
             current.getStage().step();
         }
         zoom.fit(play);
-        if (!flow.isLeaving())
+        if (!flow.isLeaving() && (link == null || !link.isWaiting()))
         {
             clock.step(play);
         }
@@ -381,6 +447,10 @@ public final class PlayScene implements Scene
         {
             touch = new PlayTouch(services.touch(), size, services.textures());
         }
+        if (link != null)
+        {
+            link.open();
+        }
         flow.enter();
     }
 
@@ -388,13 +458,14 @@ public final class PlayScene implements Scene
     public void update(double stepSeconds)
     {
         flow.update();
-        for (int player = 0; player < players.size(); player++)
+        // The buttons of a guest come from the network.
+        final int here = link == null ? players.size() : 1;
+        for (int player = 0; player < here; player++)
         {
             final InputState state = players.get(player).getState();
             final ActionFrame input = inputs.get(player);
             state.advance();
-            input.clear();
-            state.capture(input);
+            SharedKeyboard.read(players, player, input);
             if (player == 0 && touch != null)
             {
                 touch.apply(state, input);
@@ -417,7 +488,7 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Draw the play with the hints of its stage, the clock of the speedrun, the touch controls and the debug view.
+     * Draw the play with the hints of its stage, the clock of its run, the touch controls and the debug view.
      * 
      * @param alpha The part of the step to draw at.
      */
@@ -425,9 +496,9 @@ public final class PlayScene implements Scene
     {
         final PlayStage stage = current.getStage();
         stage.render(frame, alpha);
-        if (speedrun != null)
+        if (modeRun != null)
         {
-            speedrun.render(frame);
+            modeRun.render(frame);
         }
         if (touch != null)
         {
@@ -435,9 +506,13 @@ public final class PlayScene implements Scene
         }
         if (debug != null)
         {
-            debug.render(frame, stage, current.getViews(), alpha);
+            debug.render(frame, stage, alpha);
         }
         current.renderFade(frame);
+        if (link != null)
+        {
+            link.render(frame);
+        }
     }
 
     @Override
@@ -459,6 +534,10 @@ public final class PlayScene implements Scene
     @Override
     public void exit()
     {
+        if (link != null)
+        {
+            link.close();
+        }
         current.silence();
         current.closeSounds();
         if (touch != null)

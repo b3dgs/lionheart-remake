@@ -174,7 +174,7 @@ public final class TurningFireSpitter implements ActorBehaviour
         }
         final Transformable transformable = actors.getTransformable(id);
         final int dx = ScreenUnits.screenX(actors) + PLACES[place][0] - ActorUnits.x(transformable.getX());
-        final int dy = ActorUnits.y(Flight.get(actors).getScreenTop()) + PLACES[place][1]
+        final int dy = ActorUnits.y(Flight.get(actors).getScreenTop(actors, id)) + PLACES[place][1]
                        - ActorUnits.y(transformable.getY());
         speed = ActorUnits.aim(dx, dy, AIM_SPEED);
         moves = ActorUnits.distance(dx, dy) >> 1;

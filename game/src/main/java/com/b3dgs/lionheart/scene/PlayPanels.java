@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.scene;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -25,11 +26,14 @@ import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.panel.PanelLayout;
 import com.b3dgs.lionheart.panel.PanelView;
+import com.b3dgs.lionheart.view.HeroColors;
 import com.b3dgs.lionheart.view.PlayerView;
 
 /**
- * The drawing of the panel of each player at the top of his view, its right group at the right border of the view: it
- * follows the border while the zoom of the picture changes the size of the view.
+ * The drawing of the panel of each player at the top of his view, its right group at the right border of the view, or
+ * at his side of the view that the players share, or at the left of one of several views side by side: it follows the
+ * border while the zoom of the picture changes the size of the view. With them, the pennant of each player who waits
+ * for others, in his panel and over his head.
  */
 final class PlayPanels implements AutoCloseable
 {
@@ -37,6 +41,8 @@ final class PlayPanels implements AutoCloseable
     private final StagePlay play;
     /** The panels. */
     private final PanelView panel;
+    /** The pennants of the heroes who wait for others. */
+    private final ReadyDrawing ready;
     /** The layout of the panel of each view. */
     private final List<PanelLayout> layouts = new ArrayList<>();
     /** The width of the view of each layout. */
@@ -54,24 +60,45 @@ final class PlayPanels implements AutoCloseable
         super();
 
         this.play = play;
-        panel = new PanelView(cache, resources);
+        ready = new ReadyDrawing(play, cache, resources);
+        if (play.getPlayerCount() > 1)
+        {
+            final HeroColors colors = HeroColors.load(resources);
+            panel = new PanelView(cache,
+                                  resources,
+                                  IntStream.range(0, play.getPlayerCount()).mapToObj(colors::getFace).toList());
+        }
+        else
+        {
+            panel = new PanelView(cache, resources);
+        }
         widths = new int[play.getPlayerCount()];
         for (int player = 0; player < widths.length; player++)
         {
-            final PlayerView view = play.getView(player);
-            layouts.add(getLayout(view));
+            final PlayerView view = play.getViews().getPanelView(player);
+            layouts.add(getLayout(view, player));
             widths[player] = view.getWidth();
         }
     }
 
     /**
-     * Get the layout of the panel of a view of its present size.
+     * Get the layout of the panel of a player in his view of its present size.
      * 
      * @param view The view.
-     * @return The layout.
+     * @param player The index of the player.
+     * @return The layout, his own part of a view that the players share, or the same panel at the left
+     *         of a view of his own beside others, which has no room for the one of a whole view.
      */
-    private static PanelLayout getLayout(PlayerView view)
+    private PanelLayout getLayout(PlayerView view, int player)
     {
+        if (play.getPlayerCount() > 1)
+        {
+            final PlayViews views = play.getViews();
+            final int place = views.isViewShared() || views.getDrawnCount() < views.getViewCount() ? player : 0;
+            return play.getArena() == null
+                ? PanelLayout.ofStory(view.getWidth(), place)
+                : PanelLayout.ofShared(view.getWidth(), place);
+        }
         final int base = view.getBase().width();
         return PanelLayout.of(Game.VIEW, base).widen(view.getWidth() - base);
     }
@@ -85,20 +112,35 @@ final class PlayPanels implements AutoCloseable
     {
         for (int player = 0; player < widths.length; player++)
         {
-            final PlayerView view = play.getView(player);
+            final PlayerView view = play.getViews().getPanelView(player);
             if (widths[player] != view.getWidth())
             {
-                layouts.set(player, getLayout(view));
+                layouts.set(player, getLayout(view, player));
                 widths[player] = view.getWidth();
             }
             final Viewport viewport = view.getView().getViewport();
             panel.render(frame, play.getPanel(player), layouts.get(player), viewport.x(), viewport.y());
+            ready.renderPanel(frame, player, layouts.get(player), viewport);
         }
+    }
+
+    /**
+     * Draw the pennant of a hero who waits for others over his head ({@link ReadyDrawing}).
+     * 
+     * @param commands The buffer of the view.
+     * @param player The index of his player.
+     * @param x His middle in the view, pixels.
+     * @param feet His feet in the view, pixels.
+     */
+    void renderHead(CommandBuffer commands, int player, double x, double feet)
+    {
+        ready.renderHead(commands, player, x, feet);
     }
 
     @Override
     public void close()
     {
+        ready.close();
         panel.close();
     }
 }

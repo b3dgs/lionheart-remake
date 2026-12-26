@@ -303,12 +303,15 @@ public final class SwingingPlatform implements ActorBehaviour
     private boolean isKneeling(Actors actors)
     {
         final long last = parts.length == 0 ? World.NO_OBJECT : parts[parts.length - 1];
-        if (!actors.exists(last) || !actors.get(last).getContacts().isStoodOn())
+        boolean kneeling = false;
+        for (int player = 0; actors.exists(last) && player < actors.getSimulation().getPlayerCount(); player++)
         {
-            return false;
+            final long hero = actors.getSimulation().getHero(player);
+            kneeling |= hero != World.NO_OBJECT
+                        && actors.get(last).getContacts().isStoodOnBy(player)
+                        && HeroSight.get(actors).getLook().isKneeling(hero);
         }
-        final long hero = actors.getSimulation().getHero(actors.get(last).getContacts().getStanding());
-        return HeroSight.get(actors).getLook().isKneeling(hero);
+        return kneeling;
     }
 
     /**

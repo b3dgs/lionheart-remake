@@ -20,6 +20,7 @@ import java.util.Arrays;
 import java.util.Set;
 import java.util.TreeSet;
 
+import com.b3dgs.lionengine.graphics.ColorMapping;
 import com.b3dgs.lionengine.graphics.ColorTransform;
 import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
@@ -37,9 +38,10 @@ import com.b3dgs.lionengine.resources.Resources;
 
 /**
  * Draws the hero and his sword trail from {@code hero/hero.json} and {@code hero/hero-trail.json}: the picture the
- * moves chose ({@code Hero.getPicture()}), in the colours of the sword level (the templates {@code sword-1} to
- * {@code sword-4} of both sheets, hero-fight.md "Sword levels"), mirrored when he looks left, moved by the shift of
- * {@code hero/frames.json}. It changes nothing of the play; call {@link #close()} at the end of the scene.
+ * moves chose ({@code Hero.getPicture()}), in the colours of the sword level (the templates {@code sword-1} to {@code
+ * sword-4} of both sheets, hero-fight.md "Sword levels"), and of the clothes of his player ({@link HeroColors}),
+ * mirrored when he looks left, moved by the shift of {@code hero/frames.json}. It changes nothing of the play; call
+ * {@link #close()} at the end of the scene.
  * 
  * <p>
  * The hero is a sprite of the original, not part of the playfield of the tiles: he keeps his colours above the water
@@ -62,19 +64,19 @@ public final class HeroSprites implements AutoCloseable
 
     /** The table of the pictures. */
     private final HeroFrames frames;
-    /** The body, by sword level from 1. */
-    private final Sprite[] bodies = new Sprite[SWORDS];
-    /** The trail, by sword level from 1. */
-    private final Sprite[] trails = new Sprite[SWORDS];
-    /** The images baked, released at the end. */
-    private final Image[] baked = new Image[SWORDS * 2];
+    /** The body, by player, then by sword level from 1. */
+    private final Sprite[] bodies;
+    /** The trail, by player, then by sword level from 1. */
+    private final Sprite[] trails;
+    /** The images baked, those of the bodies, then those of the trails, released at the end. */
+    private final Image[] baked;
     /** The colours of every picture, all different, {@code 0xRRGGBB}. */
     private final int[] colors;
     /** The index map of each baked image by its colours. */
-    private final IndexMap[] indexMaps = new IndexMap[SWORDS * 2];
+    private final IndexMap[] indexMaps;
 
     /**
-     * Load the sheets and bake the colours of each sword level.
+     * Load the sheets and bake the colours of each sword level for one player.
      * 
      * @param resources The resources of the game.
      * @param cache The images of the scene.
@@ -83,20 +85,41 @@ public final class HeroSprites implements AutoCloseable
      */
     public HeroSprites(Resources resources, ImageCache cache, SheetGroup group)
     {
+        this(resources, cache, group, 1);
+    }
+
+    /**
+     * Load the sheets and bake the colours of each sword level for each player, in his clothes ({@link HeroColors}).
+     * 
+     * @param resources The resources of the game.
+     * @param cache The images of the scene.
+     * @param group The sheets of the scene.
+     * @param players The number of players.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If a file cannot be read.
+     */
+    public HeroSprites(Resources resources, ImageCache cache, SheetGroup group, int players)
+    {
         super();
+
+        final int looks = SWORDS * players;
+        bodies = new Sprite[looks];
+        trails = new Sprite[looks];
+        baked = new Image[looks * 2];
+        indexMaps = new IndexMap[looks * 2];
+        final HeroColors clothes = HeroColors.load(resources);
 
         frames = HeroFrames.load(resources);
         final SheetLoader loader = new SheetLoader(resources);
         final SpriteSheet body = group.has(SHEET) ? group.get(SHEET) : loader.load(group, SHEET);
         final SpriteSheet trail = group.has(TRAIL) ? group.get(TRAIL) : loader.load(group, TRAIL);
-        for (int i = 0; i < SWORDS; i++)
+        for (int i = 0; i < looks; i++)
         {
-            final String template = SWORD + (i + 1);
-            baked[i] = cache.bake(body.getImage(), ColorTransform.NONE.withMapping(body.getTemplate(template)));
-            baked[SWORDS + i] = cache.bake(trail.getImage(),
-                                           ColorTransform.NONE.withMapping(trail.getTemplate(template)));
+            final String template = SWORD + (i % SWORDS + 1);
+            final ColorMapping player = clothes.getClothes(i / SWORDS);
+            baked[i] = bake(cache, body.getImage(), body.getTemplate(template), player);
+            baked[looks + i] = bake(cache, trail.getImage(), trail.getTemplate(template), player);
             bodies[i] = new Sprite(body, baked[i]);
-            trails[i] = new Sprite(trail, baked[SWORDS + i]);
+            trails[i] = new Sprite(trail, baked[looks + i]);
         }
         colors = getColors(baked);
         final RasterPalette sources = SpriteWater.getPalette(colors, 0);
@@ -104,6 +127,25 @@ public final class HeroSprites implements AutoCloseable
         {
             indexMaps[i] = cache.bakeIndexMap(baked[i], sources);
         }
+    }
+
+    /**
+     * Bake a picture in the colours of a sword level and of the clothes of a player, which have none in common.
+     * 
+     * @param cache The images of the scene.
+     * @param image The picture.
+     * @param sword The change of the colours of the sword.
+     * @param clothes The change of the colours of the clothes.
+     * @return The image, released by the caller.
+     */
+    private static Image bake(ImageCache cache, Image image, ColorMapping sword, ColorMapping clothes)
+    {
+        ColorMapping both = sword;
+        for (int i = 0; i < clothes.size(); i++)
+        {
+            both = both.with(clothes.getKey(i), clothes.getTarget(i));
+        }
+        return cache.bake(image, ColorTransform.NONE.withMapping(both));
     }
 
     /**
@@ -173,13 +215,14 @@ public final class HeroSprites implements AutoCloseable
                        int trail,
                        int layer)
     {
-        render(commands, pivotX, feetY, picture, right, sword, trail, layer, null);
+        render(commands, 0, pivotX, feetY, picture, right, sword, trail, layer, null);
     }
 
     /**
-     * Draw the hero with the colours of the lines of a view.
+     * Draw the hero of a player with the colours of the lines of a view.
      * 
      * @param commands The buffer of the view.
+     * @param player The index of the player, whose clothes he has.
      * @param pivotX The place of the pivot of the picture in the view: two pixels right of the middle of his body.
      * @param feetY The line of his feet in the view, plus the sinking.
      * @param picture The picture, a cell of the sheet.
@@ -191,6 +234,7 @@ public final class HeroSprites implements AutoCloseable
      *            to draw the pictures as they are.
      */
     public void render(CommandBuffer commands,
+                       int player,
                        double pivotX,
                        double feetY,
                        int picture,
@@ -200,10 +244,10 @@ public final class HeroSprites implements AutoCloseable
                        int layer,
                        SpriteWater water)
     {
-        final int level = Math.clamp(sword, 1, SWORDS) - 1;
+        final int level = player * SWORDS + Math.clamp(sword, 1, SWORDS) - 1;
         final LinePalette palette = water == null ? null : water.getPalette();
         bodies[level].setRaster(palette == null ? null : indexMaps[level], palette);
-        trails[level].setRaster(palette == null ? null : indexMaps[SWORDS + level], palette);
+        trails[level].setRaster(palette == null ? null : indexMaps[bodies.length + level], palette);
         final double x = (double) Math.round(right ? pivotX : pivotX + frames.getMirror(picture));
         final double y = (double) Math.round(feetY);
         draw(commands, bodies[level], picture, right, x, y, layer);

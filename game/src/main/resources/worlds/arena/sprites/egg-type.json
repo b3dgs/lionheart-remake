@@ -1,0 +1,19 @@
+{
+  "format": "lionheart.actor",
+  "version": 1,
+  "type": 46,
+  "sheet": "worlds/world-1/sprites/egg.json",
+  "box": {
+    "x": 0,
+    "y": 0,
+    "width": 16,
+    "height": 16
+  },
+  "baseLine": 60,
+  "values": {
+    "ground": 416,
+    "hatchlingEnemy": 37,
+    "hatchDelay": 52,
+    "hatchRise": 19
+  }
+}

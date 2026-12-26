@@ -130,6 +130,28 @@ public final class StageCamera
      * and tables").
      */
     public static final int FLIGHT_SPEED = 1 << 15;
+    /** Numbers that place a view ({@link #copyTo(int[])}). */
+    public static final int STATE = 10;
+    /** Index of the horizontal camera in these numbers. */
+    private static final int SCREEN_X = 0;
+    /** Index of the vertical camera. */
+    private static final int SCREEN_Y = 1;
+    /** Index of the column of the hero. */
+    private static final int HERO_COLUMN = 2;
+    /** Index of the line of the hero. */
+    private static final int HERO_LINE = 3;
+    /** Index of the wanted distance of the hero. */
+    private static final int CENTER = 4;
+    /** Index of the horizontal move of the earthquake. */
+    private static final int QUAKE_X = 5;
+    /** Index of the vertical move of the earthquake. */
+    private static final int QUAKE_Y = 6;
+    /** Index of the left limit. */
+    public static final int LEFT_LIMIT = 7;
+    /** Index of the left limit of a wider view. */
+    public static final int VIEW_LIMIT = 8;
+    /** Index of the most columns shown left of the picture of the original. */
+    private static final int MOST_SHIFT = 9;
     /**
      * Step of the camera of the flight without forced scrolling: 2 by picture (camera-display.md, "Camera, horizontal",
      * B).
@@ -188,6 +210,8 @@ public final class StageCamera
     private int heroCenter = HERO_CENTER;
     /** {@code true} for the camera of the flight of world 6. */
     private boolean flight;
+    /** {@code true} if the view drawn is one of several side by side, a part of the picture. */
+    private boolean apart;
     /** Drop of the vertical camera of the flight: the {@code dracheOffset} of a flying hero, else 0. */
     private int drop;
     /** Width of the view drawn at its last place, pixels: the forced scrolling holds the hero by its edges. */
@@ -198,6 +222,10 @@ public final class StageCamera
     private int heroColumn;
     /** Line of the feet of the hero at the last step, pixels of the map, downwards. */
     private int heroLine;
+    /** {@code true} if the last step kept the heroes in the picture. */
+    private boolean holding;
+    /** Columns the last step carried the heroes, 16.16. */
+    private int carried;
 
     /**
      * Create the camera of a map.
@@ -347,6 +375,32 @@ public final class StageCamera
     }
 
     /**
+     * Draw a view of its own for each of several heroes, side by side, or not (docs/remake/coop.md, "Split screen").
+     * Such a view may be narrower than the picture of the original: it shows the part of it where its hero is. The
+     * forced scrolling holds him by the edges of the picture of the original, whatever the size of the view drawn: no
+     * step depends on it. On the ride and the flight he is never right of its middle: what comes is seen. No view
+     * starts left of the picture.
+     * 
+     * @param apart {@code true} for a view of several side by side.
+     */
+    public void setApart(boolean apart)
+    {
+        this.apart = apart;
+    }
+
+    /**
+     * Set the column a view narrower than the picture shows, when it is not the place followed: the hero of the view
+     * among several who scroll together. Call it between {@link #step(int, int, boolean, int, boolean)} and
+     * {@link #place(PlayerView, int)}.
+     * 
+     * @param heroX The horizontal place of the hero, pixels.
+     */
+    public void lookAt(int heroX)
+    {
+        heroColumn = heroX + HERO_MIDDLE;
+    }
+
+    /**
      * Tell whether the camera is the one of the flight.
      * 
      * @return {@code true} for the camera of the flight.
@@ -401,6 +455,8 @@ public final class StageCamera
         final int old = screenX;
         int hero = heroX;
         int camera;
+        holding = forced || smartCenter;
+        carried = 0;
         if (forced)
         {
             smartCenter = true;
@@ -411,6 +467,7 @@ public final class StageCamera
             }
             currForceX = approach(currForceX, forceX, flight ? FLIGHT_FORCE_STEP : FORCE_STEP);
             realScreenX += currForceX;
+            carried = currForceX;
             hero = holdHero(hero + currForceX);
             camera = realScreenX >> FRACTION;
         }
@@ -434,6 +491,18 @@ public final class StageCamera
         heroColumn = (hero >> FRACTION) + HERO_MIDDLE;
         heroLine = heroY;
         return hero;
+    }
+
+    /**
+     * Carry one of several heroes of the picture as the last step carried the place it followed, and keep him in the
+     * picture (camera-display.md, "Camera, horizontal", A.4 and A.5).
+     * 
+     * @param heroX His horizontal place, 16.16.
+     * @return His horizontal place after the forced scrolling, 16.16.
+     */
+    public int hold(int heroX)
+    {
+        return holding ? holdHero(heroX + carried) : heroX;
     }
 
     /**
@@ -584,7 +653,8 @@ public final class StageCamera
      * of the camera and its update. The forced scrolling holds the hero by the edges of the view of its last place, of
      * its size without zoom ({@link PlayerView#getBase()}). A view made smaller by the zoom also follows the hero where
      * he would leave it ({@value #SIGHT_SIDE} columns at each side, {@value #SIGHT_TOP} lines over his feet and
-     * {@value #SIGHT_BOTTOM} under them; docs/remake/views.md, "Zoom").
+     * {@value #SIGHT_BOTTOM} under them; docs/remake/views.md, "Zoom"), and so does a view of several side by side
+     * ({@link #setApart(boolean)}).
      * 
      * @param view The view of the player.
      * @param margin The columns of the map left of the picture of the original: {@value #MARGIN_TWO} with two
@@ -594,15 +664,18 @@ public final class StageCamera
     {
         final int width = view.getWidth();
         final int height = view.getHeight();
-        heldWidth = view.getBase().width();
+        heldWidth = apart ? PlayerView.ORIGINAL_WIDTH : view.getBase().width();
         heldMargin = margin;
         int left = getStillLeft(width, margin);
         int top = getStillTop(height);
         if (width < heldWidth)
         {
-            left = Math.clamp(see(left, heroColumn - SIGHT_SIDE, heroColumn + SIGHT_SIDE - width),
-                              limits.getLow(width, margin),
-                              limits.getHigh(width, margin));
+            final int ahead = apart && (flight || limits.isRide()) ? width / 2 : SIGHT_SIDE;
+            final int high = limits.getHigh(width, margin);
+            final int low = limits.getLow(width, margin);
+            left = Math.clamp(see(left, heroColumn - SIGHT_SIDE, heroColumn + ahead - width),
+                              apart ? Math.clamp((long) screenX + margin, low, high) : low,
+                              high);
             top = Math.clamp(see(top, heroLine - SIGHT_TOP, heroLine + SIGHT_BOTTOM - height),
                              limits.getTopLow(height),
                              limits.getTopHigh(height));
@@ -732,13 +805,18 @@ public final class StageCamera
      * except in the flight, where it is {@value #FLIGHT_SHIFT} (docs/game.md, "World 6 and the boss maps"). The flight
      * starts at the left of the map and scrolls by itself, and no view starts left of the picture of the original
      * there: with a shift the view stood still until the camera of the logic had moved by it (2 columns in a picture,
-     * the owner saw it in 7_1); the columns added go to the right, ahead of the flight.
+     * the owner saw it in 7_1); the columns added go to the right, ahead of the flight. A view of several side by side
+     * that is narrower than the picture starts at its left too, to show what comes from the right.
      * 
      * @param width The width of the view, pixels.
      * @return The columns added left of the column of the original, 0 in the view of the original.
      */
     private int getViewShiftX(int width)
     {
+        if (apart && flight)
+        {
+            return FLIGHT_SHIFT;
+        }
         final int shift = ViewShift.getX(width);
         return Math.min(shift, flight ? FLIGHT_SHIFT : limits.getMostShift());
     }
@@ -895,5 +973,52 @@ public final class StageCamera
     public int getMapHeight()
     {
         return limits.getMapHeight();
+    }
+
+    /**
+     * Copy what places a view, for the camera of another machine ({@link #show(int[])}).
+     * 
+     * @param state The numbers written, {@link #STATE} long.
+     */
+    public void copyTo(int[] state)
+    {
+        state[SCREEN_X] = screenX;
+        state[SCREEN_Y] = screenY;
+        state[HERO_COLUMN] = heroColumn;
+        state[HERO_LINE] = heroLine;
+        state[CENTER] = heroCenter;
+        state[QUAKE_X] = earthquake.getOffsetX();
+        state[QUAKE_Y] = earthquake.getOffsetY();
+        state[LEFT_LIMIT] = limits.getLeftLimit();
+        state[VIEW_LIMIT] = limits.getViewLimit();
+        state[MOST_SHIFT] = limits.getMostShift();
+    }
+
+    /**
+     * Show the camera of another machine, which places the view of this one whatever its size. Its limits must be
+     * inside the map; the other numbers place a view that is kept in these limits.
+     * 
+     * @param state The numbers of {@link #copyTo(int[])}.
+     * @throws IllegalStateException If the limits are not those of a camera of this map.
+     */
+    public void show(int[] state)
+    {
+        limits.show(state[LEFT_LIMIT], state[VIEW_LIMIT], state[MOST_SHIFT]);
+        screenX = state[SCREEN_X];
+        screenY = state[SCREEN_Y];
+        heroColumn = state[HERO_COLUMN];
+        heroLine = state[HERO_LINE];
+        heroCenter = state[CENTER];
+        earthquake.show(state[QUAKE_X], state[QUAKE_Y]);
+    }
+
+    /**
+     * Get the column of the hero.
+     * 
+     * @return The column of its middle, in pixels from the left of the map.
+     */
+    public int getHeroColumn()
+    {
+        return heroColumn;
     }
 }

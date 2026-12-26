@@ -104,6 +104,8 @@ public final class PassivePart implements ActorBehaviour
     private int saddleSteps;
     /** The hero stood on the saddle when it last changed its picture. */
     private boolean carrying;
+    /** Player whose hero the saddle carries. */
+    private int rider;
     /** Place given by the owner of a part of the neck, left, meters, {@link Double#NaN} for none. */
     private double placeX = Double.NaN;
     /** Place given by the owner of a part of the neck, top, meters, y upwards. */
@@ -122,6 +124,7 @@ public final class PassivePart implements ActorBehaviour
     {
         actor.setBits(0);
         marks = 0;
+        rider = 0;
         angle = 0;
         dragonSteps = DRAGON_RATE - 1;
         saddleSteps = 0;
@@ -267,7 +270,7 @@ public final class PassivePart implements ActorBehaviour
             code = actor.getAnimation().advance();
             if ((marks & SADDLE) != 0)
             {
-                carrying = actor.getContacts().isStoodOn();
+                carrying = actor.getContacts().isStoodOnBy(rider);
                 saddleSteps = (saddleSteps + 1) % SADDLE_Y.length;
                 up = Scale.toMeters(SADDLE_Y[saddleSteps]);
             }
@@ -305,6 +308,16 @@ public final class PassivePart implements ActorBehaviour
     public void setMarks(int marks)
     {
         this.marks = marks;
+    }
+
+    /**
+     * Set the rider of the saddle: the hero it carries, whoever else stands on it.
+     * 
+     * @param player The index of his player.
+     */
+    public void setRider(int player)
+    {
+        rider = player;
     }
 
     /**

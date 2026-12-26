@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import java.util.Arrays;
 import java.util.BitSet;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
@@ -54,6 +55,8 @@ final class StageCells implements Cells, TileShapes
     private static final double CELL = 16.0;
     /** Half a cell of the original, pixels. */
     private static final double HALF_CELL = 8.0;
+    /** First room for the cells changed. */
+    private static final int CHANGES = 64;
     /** The slope of 30 degrees in the ground byte. */
     private static final int SLOPE_30 = 1;
     /** The slope of 45 degrees in the ground byte. */
@@ -65,6 +68,12 @@ final class StageCells implements Cells, TileShapes
     private final TileMarks marks;
     /** The cells without ground, by index. */
     private final BitSet cleared;
+    /** The cells whose tile was changed, by index. */
+    private final BitSet changed = new BitSet();
+    /** The indexes of the cells changed, in the order of their first change. */
+    private int[] changedCells = new int[0];
+    /** The number of cells changed. */
+    private int changeCount;
     /** The solid or platform cells found before the cells without ground are taken out. */
     private Box[] boxes = new Box[0];
     /** The slopes found before the cells without ground are taken out. */
@@ -634,6 +643,46 @@ final class StageCells implements Cells, TileShapes
         return tile == TileMap.EMPTY ? NO_TILE : tile;
     }
 
+    /**
+     * Keep a changed cell.
+     * 
+     * @param index The index of the cell.
+     */
+    private void keepChange(int index)
+    {
+        if (!changed.get(index))
+        {
+            changed.set(index);
+            if (changeCount == changedCells.length)
+            {
+                changedCells = Arrays.copyOf(changedCells, Math.max(CHANGES, changeCount * 2));
+            }
+            changedCells[changeCount] = index;
+            changeCount++;
+        }
+    }
+
+    /**
+     * Get the number of cells whose tile was changed since the map was entered.
+     * 
+     * @return The number.
+     */
+    int getChangeCount()
+    {
+        return changeCount;
+    }
+
+    /**
+     * Get a cell whose tile was changed.
+     * 
+     * @param index The index, in the order of the first changes.
+     * @return The column and the row of the cell: row x width + column.
+     */
+    int getChange(int index)
+    {
+        return changedCells[index];
+    }
+
     @Override
     public void setTile(int column, int row, int tile, boolean keepMarks)
     {
@@ -649,6 +698,7 @@ final class StageCells implements Cells, TileShapes
         {
             map.set(column, row, tile);
         }
+        keepChange(row * map.getWidth() + column);
         if (!keepMarks)
         {
             marks.set(column, row, 0);

@@ -110,6 +110,16 @@ final class FightRules implements HeroFight
     }
 
     /**
+     * Get the hits the heroes take.
+     * 
+     * @return The hits.
+     */
+    HeroWounds getWounds()
+    {
+        return wounds;
+    }
+
+    /**
      * Get the strokes given.
      * 
      * @return The stroke routines.

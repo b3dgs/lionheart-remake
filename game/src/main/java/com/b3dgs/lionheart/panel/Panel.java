@@ -72,6 +72,12 @@ public final class Panel implements Consumer<Event>
     private int shownSword;
     /** {@code true} when the sword is in the panel, the option of the remake (requirement S1). */
     private boolean swordVisible;
+    /** {@code true} when the face and the lives are in the panel, {@code false} where the hero has none. */
+    private boolean livesVisible = true;
+    /** The player whose colours the face has. */
+    private int player;
+    /** {@code true} when the face alone tells the player, his lives in the panel or not. */
+    private boolean playerVisible;
     /** Amulet shown. */
     private boolean shownAmulet;
     /** The prompt. */
@@ -117,6 +123,29 @@ public final class Panel implements Consumer<Event>
     }
 
     /**
+     * Put the face and the lives in the panel, as the original has them, or leave them out of it: a hero of an arena
+     * has no life (docs/remake/battle.md).
+     * 
+     * @param visible {@code true} to show them.
+     */
+    public void setLivesVisible(boolean visible)
+    {
+        livesVisible = visible;
+    }
+
+    /**
+     * Put the face of a player in the panel, in his colours, whether the lives are in it or not: the players who share
+     * a view know their panel by it (docs/remake/versus.md, "Panels").
+     * 
+     * @param index The index of the player.
+     */
+    public void showPlayer(int index)
+    {
+        player = index;
+        playerVisible = true;
+    }
+
+    /**
      * Show the hearts of the stock.
      */
     public void refreshHearts()
@@ -159,6 +188,21 @@ public final class Panel implements Consumer<Event>
                 refreshHearts();
             }
         }
+    }
+
+    /**
+     * Copy what the panel shows, for the panel of another machine, which refreshes from it.
+     * 
+     * @param shown The stock written.
+     */
+    public void copyTo(Stock shown)
+    {
+        shown.setHearts(shownHearts);
+        shown.setHitPoints(shownHitPoints);
+        shown.setCrystals(shownCrystals);
+        shown.setLives(shownLives);
+        shown.setSword(shownSword);
+        shown.setAmulet(shownAmulet);
     }
 
     /**
@@ -246,19 +290,25 @@ public final class Panel implements Consumer<Event>
         {
             addPrompt(pieces);
         }
-        pieces.add(new Piece(PieceKind.CRYSTAL_ICON, 0, "", PanelLayout.CRYSTAL_ICON_X, PanelLayout.TOP));
-        addNumber(pieces, PieceKind.CRYSTAL_DIGIT, shownCrystals, PanelLayout.CRYSTAL_TENS_X);
+        pieces.add(new Piece(PieceKind.CRYSTAL_ICON, 0, "", layout.getCrystalX(), PanelLayout.TOP));
+        addNumber(pieces, PieceKind.CRYSTAL_DIGIT, shownCrystals, layout.getCrystalTensX());
         if (swordVisible)
         {
             final int level = Math.clamp(shownSword, 1, SWORDS);
-            pieces.add(new Piece(PieceKind.SWORD, level, "", PanelLayout.SWORD_X, PanelLayout.SWORD_Y));
+            pieces.add(new Piece(PieceKind.SWORD, level, "", layout.getSwordX(), PanelLayout.SWORD_Y));
         }
         if (shownAmulet)
         {
             pieces.add(new Piece(PieceKind.AMULET, 0, "", layout.getAmuletX(), PanelLayout.TOP));
         }
-        pieces.add(new Piece(PieceKind.FACE, 0, "", layout.getFaceX(), PanelLayout.TOP));
-        addNumber(pieces, PieceKind.LIVES_DIGIT, shownLives, layout.getLivesX());
+        if (livesVisible || playerVisible)
+        {
+            pieces.add(new Piece(PieceKind.FACE, player, "", layout.getFaceX(), PanelLayout.TOP));
+        }
+        if (livesVisible)
+        {
+            addNumber(pieces, PieceKind.LIVES_DIGIT, shownLives, layout.getLivesX());
+        }
         return pieces;
     }
 

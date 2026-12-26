@@ -57,6 +57,17 @@ public final class PickupRegistry implements ActorRegistry
     }
 
     /**
+     * Tell if a type is one that the hero takes.
+     * 
+     * @param type The type.
+     * @return {@code true} for a pickup.
+     */
+    public static boolean isPickup(int type)
+    {
+        return FACTORIES.containsKey(Integer.valueOf(type));
+    }
+
+    /**
      * Create the registry.
      */
     public PickupRegistry()

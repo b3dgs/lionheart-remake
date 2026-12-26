@@ -25,6 +25,7 @@ import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.core.Simulation;
 
 /**
  * Type 108: the head of the boss of bones (docs/remake/desert.md, "Boss"; original/desert/BOSS.md,
@@ -230,7 +231,7 @@ public final class CrumblingBoss implements ActorBehaviour
         final int hits = kind.getFile().hits();
         if (bySword > 0)
         {
-            fullHitPoints = bySword * Math.max(1, actors.getSimulation().getStock(0).getSword());
+            fullHitPoints = bySword * Math.max(1, getSword(actors.getSimulation()));
         }
         else
         {
@@ -249,6 +250,25 @@ public final class CrumblingBoss implements ActorBehaviour
         heroX = x;
         mode = RISE;
         frame = 0;
+    }
+
+    /**
+     * Get the best sword of the heroes there.
+     * 
+     * @param simulation The play.
+     * @return Its level.
+     */
+    private static int getSword(Simulation simulation)
+    {
+        int sword = 0;
+        for (int player = 0; player < simulation.getPlayerCount(); player++)
+        {
+            if (simulation.getHero(player) != World.NO_OBJECT)
+            {
+                sword = Math.max(sword, simulation.getStock(player).getSword());
+            }
+        }
+        return sword;
     }
 
     /**

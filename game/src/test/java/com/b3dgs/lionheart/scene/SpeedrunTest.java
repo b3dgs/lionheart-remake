@@ -81,7 +81,7 @@ final class SpeedrunTest
                                           NORMAL);
         assertFalse(run.isEnded());
         assertNull(run.getText());
-        run.end(steps);
+        run.end(steps, true);
         assertTrue(run.isEnded());
         return run.getText();
     }
@@ -222,7 +222,7 @@ final class SpeedrunTest
     {
         final PlayScene play = walk.start(GameMode.SPEEDRUN, STORY, "7-2", NORMAL);
         final int steps = walk.replay("7-2", step -> true);
-        assertTrue(play.getPlay().isBossVictory());
+        assertTrue(play.getPlay().getBossSwitch().isEnded());
         assertEquals(steps, play.getResult());
         assertEquals(steps, getWritten(STORY, "7-2", NORMAL));
         walk.leave();
@@ -231,12 +231,13 @@ final class SpeedrunTest
     }
 
     /**
-     * Test the cheat mode: once it was on, for one step here, the run keeps no best time and tells nothing at its end.
+     * Test the cheat mode, with the debug view: once it was on, for one step here, the run keeps no best time and tells nothing at its end.
      */
     @Test
     void testCheats()
     {
         final PlayScene play = walk.start(GameMode.SPEEDRUN, CUSTOM, DUSK, NORMAL);
+        play.getPlay().getCheats().allow(play.getPlay(), true);
         walk.replay(DUSK, step ->
         {
             if (step == 0 || step == 1)

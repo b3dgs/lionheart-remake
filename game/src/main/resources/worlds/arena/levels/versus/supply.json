@@ -1,0 +1,19 @@
+{
+  "format": "lionheart.supply",
+  "version": 1,
+  "every": 20.0,
+  "left": 16.0,
+  "right": 46.0,
+  "object": {
+    "record": 1,
+    "enemy": 5,
+    "type": 38,
+    "area": [
+      31.0,
+      32.0,
+      1.0,
+      1.0
+    ],
+    "flags": 128
+  }
+}

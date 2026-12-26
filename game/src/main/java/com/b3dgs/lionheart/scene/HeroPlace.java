@@ -101,7 +101,7 @@ final class HeroPlace
      */
     static double findFeet(ActorGround ground, double x, double feet, double invented)
     {
-        final double column = x - Scale.toMeters((double) StageLevel.HERO_MIDDLE - START_COLUMN);
+        final double column = getFoot(x);
         final boolean found = ground.find(column, feet - HALF_PIXEL, START_ROWS);
         double start = feet;
         if (found)
@@ -113,6 +113,17 @@ final class HeroPlace
             start = invented;
         }
         return start;
+    }
+
+    /**
+     * Get the column where the ground under a hero is searched.
+     * 
+     * @param x The middle of the hero, meters.
+     * @return The column, meters.
+     */
+    static double getFoot(double x)
+    {
+        return x - Scale.toMeters((double) StageLevel.HERO_MIDDLE - START_COLUMN);
     }
 
     /**

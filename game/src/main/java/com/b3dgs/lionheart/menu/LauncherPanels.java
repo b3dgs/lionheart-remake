@@ -25,6 +25,8 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.input.Action;
+import com.b3dgs.lionheart.input.PlayerBindings;
+import com.b3dgs.lionheart.input.SharedKeyboard;
 
 /**
  * The panels of the launcher menu and their rows. The first panel chooses what is played (the mode, the story set,
@@ -49,12 +51,20 @@ public final class LauncherPanels
     private static final String CONTROLS = "launcher.controls";
     /** Key of the heading of the keys and of the row that opens them. */
     private static final String KEYS = "launcher.keys";
-    /** Key of what the panel says of a mode the game cannot play yet. */
+    /** Key of what the network mode is, without an end to tell. */
+    private static final String NETWORK = "launcher.hint.network";
+    /** Key of what the first panel says of the story of two players on one view. */
+    private static final String COOP = "launcher.hint.coop";
+    /** Key of what the first panel says of the story of two players, each with his view. */
+    private static final String COOP_SPLIT = "launcher.hint.coop-split";
+    /** Key of what the panel says of a mode this machine cannot play. */
     private static final String UNAVAILABLE = "launcher.hint.unavailable";
     /** Key of what the panel says of an option that the original display fixes. */
     private static final String VIEW_FIXED = "launcher.hint.view-fixed";
     /** Key of what the panel says of an option that the option "Original game" sets. */
     private static final String SET_BY_ORIGINAL = "launcher.hint.set-by-original";
+    /** Key of the title of the panel of the keys of a later player, with his number. */
+    private static final String KEYS_OF_PLAYER = "launcher.keys-player";
     /** The value of the action whose key is waited for. */
     private static final String WAITED = "...";
     /** Prefix of the keys of the texts of the launcher menu. */
@@ -77,9 +87,9 @@ public final class LauncherPanels
 
     /**
      * Create the first panel: the mode, the story set, the difficulty, the stage of a stage mode or the seed of
-     * its level, the start, the options and the quit (when the platform can). A mode with its own stage shows neither
-     * the story set nor the stage. Under the rows it says that a mode cannot be played yet, or the
-     * best time of the stage chosen for the speedrun.
+     * its level, or the views of the co-op, the start, the options and the quit (when the platform can). A mode with
+     * its own stage shows neither the story set nor the stage. Under the rows it says when this machine cannot play it,
+     * or the best time of the speedrun and of the battle.
      * 
      * @param model The model.
      * @param navigator The navigator.
@@ -88,21 +98,42 @@ public final class LauncherPanels
     public static LauncherPanel home(LauncherModel model, LauncherNavigator navigator)
     {
         final Supplier<String> state = () -> getState(model);
+        final BooleanSupplier local = () -> !model.getMode().isNetwork();
         final List<LauncherRow> rows = new ArrayList<>();
         rows.add(row(model, "launcher.mode").value(() -> model.text(model.getMode().getKey()))
                                             .onChange(model::changeMode)
                                             .hint(state));
         rows.add(row(model, "launcher.story").value(model::getStoryText)
                                              .onChange(model::changeStory)
-                                             .shownWhen(() -> !model.getMode().hasOwnStage())
+                                             .shownWhen(() -> !model.getMode().hasOwnStage() && local.getAsBoolean())
                                              .hint(state));
         rows.add(row(model, "menu.difficulty").value(model::getDifficultyText)
                                               .onChange(model::changeDifficulty)
+                                              .shownWhen(() -> model.getMode().hasDifficulty() && local.getAsBoolean())
                                               .hint(state));
         rows.add(level(model, state));
+        final BooleanSupplier split = () -> model.getOptions().splitScreen();
+        rows.add(row(model, "launcher.screens").value(pick(model,
+                                                           split,
+                                                           "launcher.screens.split",
+                                                           "launcher.screens.shared"))
+                                               .onChange(direction -> model.toggleSplitScreen())
+                                               .shownWhen(() -> model.getMode().isCoop())
+                                               .hint(state));
+        final Runnable start = () ->
+        {
+            if (model.getMode().isNetwork())
+            {
+                navigator.open(() -> LauncherNetworkPanels.choice(model, navigator));
+            }
+            else
+            {
+                model.start();
+            }
+        };
         final List<LauncherRow> actions = new ArrayList<>();
-        actions.add(row(model, "menu.start").onActivate(model::start)
-                                            .enabledWhen(() -> model.getMode().isAvailable())
+        actions.add(row(model, "menu.start").onActivate(start)
+                                            .enabledWhen(model::isAvailable)
                                             .hint(state));
         actions.add(link(model, navigator, OPTIONS, LauncherPanels::options));
         if (model.getRequests().quit() != null)
@@ -144,23 +175,32 @@ public final class LauncherPanels
      * Get what the first panel says of the mode chosen.
      * 
      * @param model The model.
-     * @return That the mode cannot be played yet, else the best time of the stage chosen for a mode
-     *         against the clock, else nothing.
+     * @return That this machine cannot play the mode, else the best time of what is chosen for a mode against the
+     *         clock or held in an arena, what to do in a mode of two players or how the last network game ended, else
+     *         nothing.
      */
     private static String getState(LauncherModel model)
     {
         final String state;
-        if (!model.getMode().isAvailable())
+        if (!model.isAvailable())
         {
             state = model.text(UNAVAILABLE);
         }
-        else if (model.getMode().isTimed())
+        else if (model.getMode().isTimed() || model.getMode().isHeld())
         {
             state = model.getBestText();
         }
+        else if (model.getMode().isDuel())
+        {
+            state = model.getDuelText();
+        }
+        else if (model.getMode().isCoop())
+        {
+            state = model.text(model.getOptions().splitScreen() ? COOP_SPLIT : COOP);
+        }
         else
         {
-            state = null;
+            state = model.getMode().isNetwork() ? model.getNetwork().getEndText(NETWORK) : null;
         }
         return state;
     }
@@ -179,9 +219,9 @@ public final class LauncherPanels
         rows.add(row(model, "launcher.language").value(model::getLanguageText).onChange(model::changeLanguage));
         final LauncherRow sword = toggle(model,
                                          "launcher.sword-level",
-                                         model::isSwordLevelShown,
-                                         model::toggleSwordLevel);
-        rows.add(sword.enabledWhen(model::isViewChosen).hint(set(model, "launcher.hint.sword-level")));
+                                         model.getPicture()::isSwordLevelShown,
+                                         model.getPicture()::toggleSwordLevel);
+        rows.add(sword.enabledWhen(model.getPicture()::isViewChosen).hint(set(model, "launcher.hint.sword-level")));
         rows.add(LauncherRow.space());
         rows.add(link(model, navigator, DISPLAY, LauncherPanels::display));
         rows.add(link(model, navigator, SOUND, LauncherPanels::sound));
@@ -203,29 +243,33 @@ public final class LauncherPanels
     public static LauncherPanel display(LauncherModel model, LauncherNavigator navigator)
     {
         final BooleanSupplier display = () -> model.getFeatures().view();
-        final BooleanSupplier chosen = model::isViewChosen;
+        final BooleanSupplier chosen = model.getPicture()::isViewChosen;
         final List<LauncherRow> rows = new ArrayList<>();
         final LauncherRow original = toggle(model,
                                             "launcher.original-game",
-                                            model::isOriginalGame,
-                                            model::toggleOriginalGame);
+                                            model.getPicture()::isOriginalGame,
+                                            model.getPicture()::toggleOriginalGame);
         rows.add(original.enabledWhen(display)
                          .hint(pick(model, display, "launcher.hint.original-game", VIEW_FIXED)));
-        rows.add(row(model, "launcher.view").value(model::getViewText)
-                                            .onChange(model::changeView)
+        rows.add(row(model, "launcher.view").value(model.getPicture()::getViewText)
+                                            .onChange(model.getPicture()::changeView)
                                             .enabledWhen(chosen)
                                             .hint(set(model, "launcher.hint.view")));
-        rows.add(row(model, "launcher.filter").value(model::getFilterText).onChange(model::changeFilter));
-        rows.add(toggle(model, "launcher.scaling", () -> model.getOptions().wholeScaling(), model::toggleScaling));
+        rows.add(row(model, "launcher.filter").value(model.getPicture()::getFilterText)
+                                              .onChange(model.getPicture()::changeFilter));
+        rows.add(toggle(model,
+                        "launcher.scaling",
+                        () -> model.getOptions().wholeScaling(),
+                        model.getPicture()::toggleScaling));
         final LauncherRow effects = toggle(model,
                                            "launcher.cinematic-effects",
-                                           model::isCinematicEffectsShown,
-                                           model::toggleCinematicEffects);
+                                           model.getPicture()::isCinematicEffectsShown,
+                                           model.getPicture()::toggleCinematicEffects);
         rows.add(effects.enabledWhen(chosen).hint(set(model, "launcher.hint.cinematic-effects")));
         final LauncherRow ambience = toggle(model,
                                             "launcher.ambience",
-                                            model::isAmbienceShown,
-                                            model::toggleAmbience);
+                                            model.getPicture()::isAmbienceShown,
+                                            model.getPicture()::toggleAmbience);
         rows.add(ambience.enabledWhen(chosen).hint(set(model, "launcher.hint.ambience")));
         return new LauncherPanel(() -> model.text(DISPLAY), rows, List.of(done(model, navigator)));
     }
@@ -247,7 +291,7 @@ public final class LauncherPanels
             {
                 key = VIEW_FIXED;
             }
-            else if (model.isOriginalGame())
+            else if (model.getPicture().isOriginalGame())
             {
                 key = SET_BY_ORIGINAL;
             }
@@ -280,7 +324,7 @@ public final class LauncherPanels
 
     /**
      * Create the panel of the controls: the joystick of the original options (one or two buttons), the assisted jump
-     * (requirement P4), the keys, and the touch controls on a device that has them.
+     * (requirement P4), the keys of each player of the keyboard, and the touch controls on a device that has them.
      * 
      * @param model The model.
      * @param navigator The navigator.
@@ -309,50 +353,71 @@ public final class LauncherPanels
                                                   .onChange(direction -> model.getControls().toggleTouchSide())
                                                   .shownWhen(touch));
         rows.add(LauncherRow.space());
-        rows.add(link(model, navigator, KEYS, LauncherPanels::keys));
+        for (int i = 0; i < SharedKeyboard.PLAYERS; i++)
+        {
+            final int player = i;
+            final Runnable open = () -> navigator.open(() -> keys(model, navigator, player));
+            rows.add(new LauncherRow(getKeysTitle(model, player)).onActivate(open));
+        }
         return new LauncherPanel(() -> model.text(CONTROLS), rows, List.of(done(model, navigator)));
     }
 
     /**
-     * Create the panel of the keys: a row per action of {@link LauncherKeys#ACTIONS} with its keys, whose
-     * confirmation waits for the key to give it, its value then {@value #WAITED}, and the keys of a first start.
+     * Create the panel of the keys of a player: a row per action of {@link PlayerBindings#getActions(int)} with its
+     * keys, whose confirmation waits for the key to give it, its value then {@value #WAITED}, and the keys of a first
+     * start.
      * 
      * @param model The model.
      * @param navigator The navigator.
+     * @param player The index of the player.
      * @return The panel.
      */
-    public static LauncherPanel keys(LauncherModel model, LauncherNavigator navigator)
+    public static LauncherPanel keys(LauncherModel model, LauncherNavigator navigator, int player)
     {
         final List<LauncherRow> rows = new ArrayList<>();
         final AtomicReference<Action> waited = new AtomicReference<>();
         final Supplier<String> waiting = () -> navigator.isCapturing() ? model.text("launcher.hint.press") : null;
-        for (final Action action : LauncherKeys.ACTIONS)
+        for (final Action action : PlayerBindings.getActions(player))
         {
             final BooleanSupplier asked = () -> navigator.isCapturing() && action.equals(waited.get());
             final Runnable capture = () ->
             {
                 waited.set(action);
-                navigator.capture(code -> LauncherKeys.give(model, action, code));
+                navigator.capture(code -> LauncherKeys.give(model, player, action, code));
             };
-            final Supplier<String> keys = () -> asked.getAsBoolean() ? WAITED : getKeys(model, action);
+            final Supplier<String> keys = () -> asked.getAsBoolean() ? WAITED : getKeys(model, player, action);
             rows.add(row(model, KEY_PREFIX + action.name()).value(keys)
                                                            .onActivate(capture)
                                                            .hint(waiting));
         }
-        final LauncherRow reset = row(model, "launcher.keys-reset").onActivate(() -> LauncherKeys.reset(model));
-        return new LauncherPanel(() -> model.text(KEYS), rows, List.of(reset, done(model, navigator)));
+        final Runnable restore = () -> LauncherKeys.reset(model, player);
+        final LauncherRow reset = row(model, "launcher.keys-reset").onActivate(restore);
+        return new LauncherPanel(getKeysTitle(model, player), rows, List.of(reset, done(model, navigator)));
     }
 
     /**
-     * Get the keys of an action of the first player as the panel shows them.
+     * Get the title of the keys of a player, which is also the text of the row that opens their panel.
      * 
      * @param model The model.
+     * @param player The index of the player.
+     * @return The text, which names the players after the first one.
+     */
+    private static Supplier<String> getKeysTitle(LauncherModel model, int player)
+    {
+        return () -> player == 0 ? model.text(KEYS) : model.text(KEYS_OF_PLAYER, Integer.valueOf(player + 1));
+    }
+
+    /**
+     * Get the keys of an action of a player as the panel shows them.
+     * 
+     * @param model The model.
+     * @param player The index of the player.
      * @param action The action.
      * @return The names of its keys.
      */
-    private static String getKeys(LauncherModel model, Action action)
+    private static String getKeys(LauncherModel model, int player, Action action)
     {
-        return LauncherKeys.getText(model.getOptions().getBindings(0), action);
+        return LauncherKeys.getText(model.getOptions().getBindingsOf(player + 1).get(player), action);
     }
 
     /**

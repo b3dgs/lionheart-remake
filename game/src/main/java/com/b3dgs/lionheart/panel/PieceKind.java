@@ -31,7 +31,7 @@ public enum PieceKind
     SWORD,
     /** The icon of the amulet, only with the amulet. */
     AMULET,
-    /** The face of the hero. */
+    /** The face of the hero: the value is the index of the player, whose colours it has. */
     FACE,
     /** A digit of the lives: the value is the digit. */
     LIVES_DIGIT,

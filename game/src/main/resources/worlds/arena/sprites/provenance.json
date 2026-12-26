@@ -1,0 +1,24 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "egg-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "The type file of worlds/world-1/sprites with the ground of the arena"
+    },
+    "hatchling-type.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "The type file of worlds/world-1/sprites with the ground of the arena"
+    }
+  }
+}

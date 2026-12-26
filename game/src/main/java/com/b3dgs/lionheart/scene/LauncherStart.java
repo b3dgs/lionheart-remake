@@ -24,6 +24,7 @@ import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.runtime.Scene;
+import com.b3dgs.lionheart.network.NetworkAccess;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -76,6 +77,14 @@ final class LauncherStart
         final LauncherFlow launcher = new LauncherFlow(menus, switcher, frame, players, launch.original());
         launcher.setDisplay(display::apply);
         launcher.setDataFolder(launch.dataFolder());
+        if (!launch.original())
+        {
+            final NetworkAccess access = NetworkAccess.of(display.platform(),
+                                                          launch.clock(),
+                                                          launch.localNetwork(),
+                                                          launch.log());
+            launcher.setNetwork(new NetworkStart(menus, frame, players.get(0), access));
+        }
         menus.setLauncher(launcher::create);
     }
 }

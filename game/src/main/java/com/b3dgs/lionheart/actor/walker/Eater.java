@@ -69,8 +69,8 @@ public final class Eater implements ActorBehaviour
     {
         final ActorAnimation animation = actor.getAnimation();
         final Meals meals = Meals.get(actors);
-        final int player = actor.getContacts().getStanding();
-        if (player != Event.NONE && meals.getPlant(player) == Meals.NO_PLANT)
+        final int player = findMeal(actors, meals, actor);
+        if (player != Event.NONE)
         {
             actors.soundAlways(id, SOUND_BITE);
             actors.getSimulation().getEvents().eaten(player, id);
@@ -86,6 +86,27 @@ public final class Eater implements ActorBehaviour
                 animation.start(Chunks.STAR);
             }
         }
+    }
+
+    /**
+     * Find a hero to eat.
+     * 
+     * @param actors The actors of the play.
+     * @param meals The heroes eaten.
+     * @param actor Its trait.
+     * @return The first player whose hero stands on it and is not eaten yet, {@link Event#NONE} for none.
+     */
+    private static int findMeal(Actors actors, Meals meals, Actor actor)
+    {
+        int found = Event.NONE;
+        for (int player = actors.getSimulation().getPlayerCount() - 1; player >= 0; player--)
+        {
+            if (actor.getContacts().isStoodOnBy(player) && meals.getPlant(player) == Meals.NO_PLANT)
+            {
+                found = player;
+            }
+        }
+        return found;
     }
 
     /**

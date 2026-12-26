@@ -17,12 +17,10 @@
 package com.b3dgs.lionheart.convert.beginner;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
+import com.b3dgs.lionheart.convert.level.MapTable;
 import com.b3dgs.lionheart.convert.level.OriginalMap;
 import com.b3dgs.lionheart.convert.level.Placement;
 
@@ -42,18 +40,6 @@ final class BeginnerTables
     static final String MAP = "-map.tsv";
     /** Suffix of the table of the objects. */
     static final String OBJECTS = "-objects.tsv";
-    /** Index of the column of the x of a cell. */
-    private static final int COLUMN_X = 0;
-    /** Index of the column of the y of a cell. */
-    private static final int COLUMN_Y = 1;
-    /** Index of the column of the tile of a cell. */
-    private static final int COLUMN_TILE = 2;
-    /** Index of the column of the ground of a cell, in hexadecimal. */
-    private static final int COLUMN_GROUND = 3;
-    /** Index of the column of the flags of a cell, in hexadecimal. */
-    private static final int COLUMN_FLAGS = 4;
-    /** Base of the ground and of the flags. */
-    private static final int HEX = 16;
 
     /**
      * Read the map of a stage.
@@ -65,28 +51,8 @@ final class BeginnerTables
      */
     static OriginalMap readMap(BeginnerStage stage, int blank) throws IOException
     {
-        final int count = stage.width() * stage.height();
-        final OriginalMap map = new OriginalMap(stage.width(),
-                                                stage.height(),
-                                                new int[count],
-                                                new int[count],
-                                                new int[count]);
-        Arrays.fill(map.tiles(), blank);
         final String name = stage.stage().getName() + MAP;
-        for (final String[] row : rows(name))
-        {
-            final int x = Integer.parseInt(row[COLUMN_X]);
-            final int y = Integer.parseInt(row[COLUMN_Y]);
-            if (x < 0 || y < 0 || x >= stage.width() || y >= stage.height())
-            {
-                throw new IOException(name + ": cell " + x + "," + y + " outside the map");
-            }
-            final int index = map.index(x, y);
-            map.tiles()[index] = Integer.parseInt(row[COLUMN_TILE]);
-            map.grounds()[index] = Integer.parseInt(row[COLUMN_GROUND], HEX);
-            map.flags()[index] = Integer.parseInt(row[COLUMN_FLAGS], HEX);
-        }
-        return map;
+        return MapTable.read(BeginnerTables.class, name, stage.width(), stage.height(), blank);
     }
 
     /**
@@ -99,34 +65,11 @@ final class BeginnerTables
     static List<Placement> readObjects(BeginnerStage stage) throws IOException
     {
         final List<Placement> objects = new ArrayList<>();
-        for (final String[] row : rows(stage.stage().getName() + OBJECTS))
+        for (final String[] row : MapTable.rows(BeginnerTables.class, stage.stage().getName() + OBJECTS))
         {
             objects.add(Placement.of(row, 0));
         }
         return objects;
-    }
-
-    /**
-     * Read the rows of a table, without its header nor its blank lines.
-     * 
-     * @param name The name of the table.
-     * @return The rows, split by tab.
-     * @throws IOException If there is no such table.
-     */
-    private static List<String[]> rows(String name) throws IOException
-    {
-        try (InputStream input = BeginnerTables.class.getResourceAsStream(name))
-        {
-            if (input == null)
-            {
-                throw new IOException("No table " + name);
-            }
-            return new String(input.readAllBytes(), StandardCharsets.UTF_8).lines()
-                                                                           .skip(1)
-                                                                           .filter(line -> !line.isBlank())
-                                                                           .map(line -> line.split("\t", -1))
-                                                                           .toList();
-        }
     }
 
     /**

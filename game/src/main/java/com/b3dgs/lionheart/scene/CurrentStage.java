@@ -16,8 +16,8 @@
  */
 package com.b3dgs.lionheart.scene;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Player;
@@ -31,7 +31,7 @@ import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * The stage a {@link PlayScene} holds and its loads: the loading picture, the {@link PlayStage} with its
- * {@link StagePlay}, what is opened and closed with it (the debug view, the clock of the speedrun, the passage) and the
+ * {@link StagePlay}, what is opened and closed with it (the debug view, the clock of the run, the passage) and the
  * sounds of the play.
  */
 final class CurrentStage
@@ -44,6 +44,8 @@ final class CurrentStage
     private final ViewSize size;
     /** {@code true} for the original display. */
     private final boolean original;
+    /** How the views share the screens. */
+    private final ScreenPlan plan;
     /** The views of the players. */
     private final List<PlayerView> views;
     /** The debug view, {@code null} when it is not asked. */
@@ -66,8 +68,10 @@ final class CurrentStage
     private PendingLoad pending;
     /** The play closed by a load, its cheat mode kept in the next one, {@code null} for none. */
     private StagePlay previous;
-    /** The run of the speedrun, {@code null} outside this mode. */
-    private Speedrun speedrun;
+    /** Tells if the debug view is allowed to every machine of the play. */
+    private BooleanSupplier debugged;
+    /** The run of a mode whose time counts, {@code null} outside them. */
+    private ModeRun modeRun;
 
     /**
      * Create the holder, without a stage.
@@ -76,6 +80,7 @@ final class CurrentStage
      * @param players The players, by index.
      * @param size The size of the frame.
      * @param original {@code true} for the original display.
+     * @param plan How the views share the screens.
      * @param debug The debug view, {@code null} for none.
      * @param clock The time of the play.
      */
@@ -83,6 +88,7 @@ final class CurrentStage
                  List<Player> players,
                  ViewSize size,
                  boolean original,
+                 ScreenPlan plan,
                  PlayDebug debug,
                  SpeedrunClock clock)
     {
@@ -92,25 +98,11 @@ final class CurrentStage
         this.players = players;
         this.size = size;
         this.original = original;
+        this.plan = plan;
         this.debug = debug;
         this.clock = clock;
-        views = original ? splitOriginal(players.size()) : PlayTouch.split(size, players.size());
-    }
-
-    /**
-     * Create the views of the original display, at the place of a stage with two playfields until a stage is loaded.
-     * 
-     * @param players The number of players.
-     * @return The views, by player.
-     */
-    private static List<PlayerView> splitOriginal(int players)
-    {
-        final List<PlayerView> views = new ArrayList<>(players);
-        for (int player = 0; player < players; player++)
-        {
-            views.add(new PlayerView(player, OriginalScreen.getViewport(OriginalScreen.getLeftTwo(), player, players)));
-        }
-        return views;
+        debugged = services.developer()::hasDebug;
+        views = plan.createViews(size, players.size(), original);
     }
 
     /**
@@ -127,7 +119,7 @@ final class CurrentStage
                                                                    : OriginalScreen.getLeftOne();
         for (int player = 0; player < views.size(); player++)
         {
-            views.get(player).getView().setViewport(OriginalScreen.getViewport(left, player, views.size()));
+            views.get(player).getView().setViewport(plan.getOriginal(left, player, views.size()));
         }
     }
 
@@ -192,13 +184,23 @@ final class CurrentStage
     }
 
     /**
-     * Give the loads the run of the speedrun, opened with each stage and closed with it.
+     * Set who tells if the debug view is allowed to both machines of a network game, which opens the cheat mode.
+     * 
+     * @param told Tells it at each load.
+     */
+    void setDebugged(BooleanSupplier told)
+    {
+        debugged = told;
+    }
+
+    /**
+     * Give the loads the run whose time counts, opened with each stage and closed with it.
      * 
      * @param run The run.
      */
-    void setSpeedrun(Speedrun run)
+    void setModeRun(ModeRun run)
     {
-        speedrun = run;
+        modeRun = run;
     }
 
     /**
@@ -229,6 +231,16 @@ final class CurrentStage
     boolean isLoading()
     {
         return loading != null;
+    }
+
+    /**
+     * Tell if the stage loaded may be shown to the guest of a network game.
+     * 
+     * @return {@code true} without a loading picture, or once the player let the stage start.
+     */
+    boolean isReleased()
+    {
+        return loading == null || loading.isReleased();
     }
 
     /**
@@ -338,7 +350,7 @@ final class CurrentStage
         leave();
         loads.start();
         loadStage(start, game);
-        play.showAtOnce();
+        play.getWaits().showAtOnce();
         play.getMusic().setSounds(sounds);
     }
 
@@ -418,7 +430,7 @@ final class CurrentStage
      */
     private void loadStage(StageStart start, StoryRun game)
     {
-        stage = new PlayStage(services, start, players, views, size);
+        stage = new PlayStage(services, start, players, views, size, plan.getOwn());
         play = stage.getPlay();
         keepCheats();
         placeOriginal();
@@ -426,7 +438,7 @@ final class CurrentStage
         {
             for (int player = 0; player < players.size(); player++)
             {
-                game.give(play.getStock(player));
+                game.give(player, play.getStock(player));
                 play.getPanel(player).refresh();
             }
         }
@@ -434,16 +446,16 @@ final class CurrentStage
         {
             debug.open(stage);
         }
-        if (speedrun != null)
+        if (modeRun != null)
         {
-            speedrun.open(play, clock, services, stage.getCache());
+            modeRun.open(play, clock, services, stage.getCache());
         }
         stage.startPassage(services, game, sounds, PlayStage.getFrameHeight(views, size));
         loads.end();
     }
 
     /**
-     * Keep the cheat mode of the play before in the play loaded.
+     * Keep the cheat mode of the play before in the play loaded, where the mode played has it ({@link CheatRule}).
      */
     private void keepCheats()
     {
@@ -452,6 +464,8 @@ final class CurrentStage
             play.setCheats(previous.getCheats());
             previous = null;
         }
+        final boolean allowed = CheatRule.isAllowed(players.size(), modeRun != null, debugged.getAsBoolean());
+        play.getCheats().allow(play, allowed);
     }
 
     /**
@@ -499,9 +513,9 @@ final class CurrentStage
             loading = null;
         }
         pending = null;
-        if (speedrun != null)
+        if (modeRun != null)
         {
-            speedrun.close();
+            modeRun.close();
         }
         if (debug != null)
         {

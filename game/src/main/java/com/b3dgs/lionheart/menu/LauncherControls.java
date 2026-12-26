@@ -16,7 +16,6 @@
  */
 package com.b3dgs.lionheart.menu;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.b3dgs.lionengine.input.Bindings;
@@ -97,22 +96,13 @@ public final class LauncherControls
     }
 
     /**
-     * Keep the bindings of the first player and give them to him at once ({@link LauncherKeys}).
+     * Keep the bindings of the players of the keyboard and give them to them at once ({@link LauncherKeys}).
      * 
-     * @param first The bindings of the first player.
+     * @param bindings The bindings of each player, by index.
      */
-    public void setKeys(Bindings first)
+    public void setKeys(List<Bindings> bindings)
     {
-        final List<Bindings> bindings = new ArrayList<>(model.getOptions().bindings());
-        if (bindings.isEmpty())
-        {
-            bindings.add(first);
-        }
-        else
-        {
-            bindings.set(0, first);
-        }
         model.change(options -> options.bindings(bindings));
-        model.getRequests().bindings().accept(model.getOptions().bindings());
+        model.getRequests().bindings().accept(model.getOptions().getBindingsOf(bindings.size()));
     }
 }

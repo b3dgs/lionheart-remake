@@ -16,179 +16,66 @@
  */
 package com.b3dgs.lionheart.actor.scroller;
 
-import com.b3dgs.lionengine.ecs.World;
+import java.util.List;
+import java.util.stream.Stream;
+
 import com.b3dgs.lionheart.actor.Actors;
-import com.b3dgs.lionheart.actor.part.PassivePart;
 
 /**
- * The facts of the flight of world 6 shared by the dragon of the hero, its parts and its fire balls
- * (docs/reference/specs/objects-castle-flight.md, "State", "82 Flugdrache", "86 FireBall"): the orders of the joystick
- * ({@code flying_up}, {@code flying_down}) the scene gives after each step, so the dragon obeys them one step later;
- * the fire ball tested in this step ({@code whatFireball}); whether the saddle carries the hero and its
- * {@code dracheOffset}, which the scene gives to the hero and to the camera. One per play.
- * 
- * <p>
- * The dragon steps before its parts, so what it tells of its saddle is the one of the step before; the scene reads the
- * {@code dracheOffset} of the saddle again after the actors moved ({@link #readSaddle(Actors)}): in the original the
- * saddle sets it in the step of the objects, before the hero and the camera of the same step (camera-display.md,
- * "Order"), so the vertical camera of a hero carried by the bobbing saddle does not move.
+ * The flight of world 6: the facts of each rider ({@link FlightRider}), by player. One per play.
  */
 public final class Flight
 {
     /** Fire balls in turn. */
     public static final int FIRE_BALLS = 3;
 
-    /** Order up of the joystick. */
-    private boolean up;
-    /** Order down of the joystick. */
-    private boolean down;
-    /** The fire ball tested in this step, 0 to 2. */
-    private int tested;
-    /** The saddle carries the hero. */
-    private boolean carried;
-    /** The {@code dracheOffset} of the saddle, pixels. */
-    private int drop;
-    /** The saddle, {@link World#NO_OBJECT} for none. */
-    private long saddle = World.NO_OBJECT;
-    /** Top of the screen of the first player ({@code screenY}), m, y upwards. */
-    private double screenTop;
+    /** The facts of each rider, by index of the player. */
+    private final List<FlightRider> riders;
 
     /**
-     * Get the facts of the flight of a play.
+     * Get the flight of a play.
      * 
      * @param actors The actors of the play.
-     * @return The facts, one per play.
+     * @return The flight, one per play.
      */
     public static Flight get(Actors actors)
     {
-        return actors.getShared(Flight.class, Flight::new);
+        return actors.getShared(Flight.class, () -> new Flight(actors.getSimulation().getPlayerCount()));
     }
 
     /**
-     * Create the facts: no order, the fire ball 0, not carried.
+     * Create the flight.
+     * 
+     * @param players The count of players.
      */
-    private Flight()
+    private Flight(int players)
     {
         super();
+
+        riders = Stream.generate(FlightRider::new).limit(players).toList();
     }
 
     /**
-     * Set the orders of the joystick for the next step of the dragon (hero.md, "8. Flight").
+     * Get the facts of a rider.
      * 
-     * @param up {@code true} for up.
-     * @param down {@code true} for down, which wins.
+     * @param player The index of the player.
+     * @return His facts.
      */
-    public void setOrders(boolean up, boolean down)
+    public FlightRider getRider(int player)
     {
-        this.up = up;
-        this.down = down;
+        return riders.get(player);
     }
 
     /**
-     * Tell the order up.
-     * 
-     * @return {@code true} for up.
-     */
-    public boolean isUp()
-    {
-        return up;
-    }
-
-    /**
-     * Tell the order down.
-     * 
-     * @return {@code true} for down.
-     */
-    public boolean isDown()
-    {
-        return down;
-    }
-
-    /**
-     * Go to the next fire ball tested ({@code whatFireball}: 0, 1, 2, 0...).
-     */
-    void nextTested()
-    {
-        tested = (tested + 1) % FIRE_BALLS;
-    }
-
-    /**
-     * Get the fire ball tested against the enemies in this step.
-     * 
-     * @return Its number, 0 to 2.
-     */
-    public int getTested()
-    {
-        return tested;
-    }
-
-    /**
-     * Set what the saddle tells.
-     * 
-     * @param saddle The saddle.
-     * @param carried {@code true} if the hero stood on it at its last picture.
-     * @param drop Its {@code dracheOffset}, pixels.
-     */
-    void setSaddle(long saddle, boolean carried, int drop)
-    {
-        this.saddle = saddle;
-        this.carried = carried;
-        this.drop = drop;
-    }
-
-    /**
-     * Read the {@code dracheOffset} of the saddle after the actors moved in this step, kept as it is without a saddle.
-     * Whether it carries the hero stays the one the dragon told, one step later.
+     * Get the top of the screen ({@code screenY}) an object flies in: the one of the hero it looks at
+     * ({@link Actors#findHero(long)}), since heroes in views of their own fly at any height, each in his screen.
      * 
      * @param actors The actors of the play.
+     * @param id The object.
+     * @return The top, m, y upwards, the one of the first player while no hero is there.
      */
-    public void readSaddle(Actors actors)
+    double getScreenTop(Actors actors, long id)
     {
-        if (saddle != World.NO_OBJECT
-            && actors.exists(saddle)
-            && actors.get(saddle).getBehaviour() instanceof final PassivePart part)
-        {
-            drop = part.getDracheOffset();
-        }
-    }
-
-    /**
-     * Tell whether the saddle carries the hero: he flies, in a boss part ({@code flying}).
-     * 
-     * @return {@code true} if carried.
-     */
-    public boolean isCarried()
-    {
-        return carried;
-    }
-
-    /**
-     * Set the top of the screen of the first player ({@code screenY}), after the cameras moved.
-     * 
-     * @param screenTop The top, m, y upwards.
-     */
-    public void setScreenTop(double screenTop)
-    {
-        this.screenTop = screenTop;
-    }
-
-    /**
-     * Get the top of the screen of the first player ({@code screenY}).
-     * 
-     * @return The top, m, y upwards.
-     */
-    public double getScreenTop()
-    {
-        return screenTop;
-    }
-
-    /**
-     * Get the {@code dracheOffset} of the saddle: the drop of the vertical camera of the flight.
-     * 
-     * @return The offset, pixels.
-     */
-    public int getDrop()
-    {
-        return drop;
+        return riders.get(Math.max(0, actors.findPlayer(actors.findHero(id)))).getScreenTop();
     }
 }

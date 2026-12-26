@@ -17,8 +17,9 @@
 package com.b3dgs.lionheart.menu;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
@@ -35,8 +36,6 @@ import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.stage.StoryFile;
 import com.b3dgs.lionheart.stage.StoryIndex;
 import com.b3dgs.lionheart.strings.Strings;
-import com.b3dgs.lionheart.view.Filters;
-import com.b3dgs.lionheart.view.ViewMode;
 
 /**
  * What the panels of the launcher menu read and change: the options of the player, each by its own change, the texts
@@ -51,14 +50,14 @@ public final class LauncherModel
     private static final String KEY = "launcher.";
     /** Prefix of the key of the name of a language. */
     private static final String LANGUAGE_KEY = KEY + "language.";
-    /** Prefix of the key of the name of a view. */
-    private static final String VIEW_KEY = KEY + "view.";
-    /** Prefix of the key of the name of a filter. */
-    private static final String FILTER_KEY = KEY + "filter.";
     /** Key of what the menu says of the best time of a stage. */
     private static final String BEST_KEY = "speedrun.best";
     /** Key of what the menu says of a stage without a best time. */
     private static final String NO_TIME_KEY = "speedrun.none";
+    /** Key of what to do in a mode held in an arena, without a time yet. */
+    private static final String HOLD_KEY = "launcher.hint.battle";
+    /** Key of what to do in a mode won by the last player alive. */
+    private static final String DUEL_KEY = "launcher.hint.versus";
 
     /** The resources of the game. */
     private final Resources resources;
@@ -76,8 +75,14 @@ public final class LauncherModel
     private final LauncherSeed seed;
     /** The controls of the players. */
     private final LauncherControls controls;
+    /** The id of the own stage of the modes that have one, read when first asked. */
+    private final Map<GameMode, String> ownStages = new EnumMap<>(GameMode.class);
     /** The texts, in the language of the options. */
     private StringTable strings;
+    /** The network game. */
+    private final LauncherNetwork network;
+    /** The options of the picture. */
+    private final LauncherPicture picture = new LauncherPicture(this);
 
     /**
      * Create the model.
@@ -107,6 +112,7 @@ public final class LauncherModel
         stories = new LauncherStories(resources);
         seed = new LauncherSeed(saves, sound);
         controls = new LauncherControls(this);
+        network = new LauncherNetwork(this, saves);
         settle();
     }
 
@@ -187,6 +193,17 @@ public final class LauncherModel
     }
 
     /**
+     * Check if there is a text.
+     * 
+     * @param key The key of the text.
+     * @return {@code true} if the strings have it.
+     */
+    boolean hasText(String key)
+    {
+        return strings.has(key);
+    }
+
+    /**
      * Get a text.
      * 
      * @param key The key of the text.
@@ -231,11 +248,20 @@ public final class LauncherModel
     }
 
     /**
+     * Switch the views of the co-op: one for each player, side by side, or one that they share.
+     */
+    public void toggleSplitScreen()
+    {
+        final boolean split = !getOptions().splitScreen();
+        change(options -> options.splitScreen(split));
+    }
+
+    /**
      * Start the mode chosen, if the game can play it: the options are written first.
      */
     public void start()
     {
-        if (getMode().isAvailable())
+        if (isAvailable())
         {
             write();
             requests.start().run();
@@ -397,6 +423,26 @@ public final class LauncherModel
     }
 
     /**
+     * Get the network game.
+     * 
+     * @return The network game.
+     */
+    public LauncherNetwork getNetwork()
+    {
+        return network;
+    }
+
+    /**
+     * Tell if this machine can play the mode chosen.
+     * 
+     * @return {@code true} if so, <code>false</code> for the network mode without a network.
+     */
+    public boolean isAvailable()
+    {
+        return !getMode().isNetwork() || network.getLobby() != null;
+    }
+
+    /**
      * Get the seed of the mode whose level is made from one.
      * 
      * @return The seed, to read and to change.
@@ -404,6 +450,16 @@ public final class LauncherModel
     public LauncherSeed getSeed()
     {
         return seed;
+    }
+
+    /**
+     * Get the options of the picture.
+     * 
+     * @return The options.
+     */
+    public LauncherPicture getPicture()
+    {
+        return picture;
     }
 
     /**
@@ -454,182 +510,6 @@ public final class LauncherModel
     }
 
     /**
-     * Get the name of the view played as the player reads it: the view of the original in the original game
-     * ({@link #isOriginalGame()}), else the view chosen.
-     * 
-     * @return The text.
-     */
-    public String getViewText()
-    {
-        final ViewMode view = isOriginalGame() ? ViewMode.ORIGINAL : getOptions().view();
-        return text(VIEW_KEY + view.name().toLowerCase(Locale.ROOT));
-    }
-
-    /**
-     * Tell if the player chooses the view, the dynamic effects of the cinematics and the ambience: not on the original
-     * display, which fixes them, nor with the option "Original game", which sets them.
-     * 
-     * @return {@code true} if the rows of the view and of the effects change something.
-     */
-    public boolean isViewChosen()
-    {
-        return features.view() && !getOptions().originalGame();
-    }
-
-    /**
-     * Change the view: the next one of {@link Options#VIEWS} or the one before, as a ring. The frame takes its size
-     * when the game starts. Nothing changes when the display fixes the view or the option "Original game" sets it.
-     * 
-     * @param direction -1 or +1.
-     */
-    public void changeView(int direction)
-    {
-        if (isViewChosen())
-        {
-            final ViewMode view = LauncherValues.next(Options.VIEWS, getOptions().view(), direction);
-            change(options -> options.view(view));
-        }
-    }
-
-    /**
-     * Tell if the option "Original game" is on: chosen, or forced by the original display.
-     * 
-     * @return {@code true} for the original game.
-     */
-    public boolean isOriginalGame()
-    {
-        return !features.view() || getOptions().originalGame();
-    }
-
-    /**
-     * Switch the option "Original game" (docs/remake/views.md, "Decisions"): the view of the original, its rules, its
-     * flicker and its flight, or the remake in the view chosen. The frame takes its size when the game starts. Nothing
-     * changes on the original display, which forces it.
-     */
-    public void toggleOriginalGame()
-    {
-        if (features.view())
-        {
-            final boolean original = !getOptions().originalGame();
-            change(options -> options.originalGame(original));
-        }
-    }
-
-    /**
-     * Tell if the dynamic effects of the cinematics are shown: chosen, never in the original game.
-     * 
-     * @return {@code true} if they are shown.
-     */
-    public boolean isCinematicEffectsShown()
-    {
-        return !isOriginalGame() && getOptions().cinematicEffects();
-    }
-
-    /**
-     * Tell if the ambience of the worlds is shown (requirement S10): chosen, never in the original game.
-     * 
-     * @return {@code true} if it is shown.
-     */
-    public boolean isAmbienceShown()
-    {
-        return !isOriginalGame() && getOptions().ambience();
-    }
-
-    /**
-     * Switch the ambience of the worlds (requirement S10), which the original game never shows: nothing changes on the
-     * original display nor with the option "Original game".
-     */
-    public void toggleAmbience()
-    {
-        if (isViewChosen())
-        {
-            final boolean shown = !getOptions().ambience();
-            change(options -> options.ambience(shown));
-        }
-    }
-
-    /**
-     * Tell if the panel of the play shows the level of the sword (requirement S1): chosen, never in the original game.
-     * 
-     * @return {@code true} if it is shown.
-     */
-    public boolean isSwordLevelShown()
-    {
-        return !isOriginalGame() && getOptions().swordLevel();
-    }
-
-    /**
-     * Switch the level of the sword in the panel of the play (requirement S1), which the original game never shows:
-     * nothing changes on the original display nor with the option "Original game".
-     */
-    public void toggleSwordLevel()
-    {
-        if (isViewChosen())
-        {
-            final boolean shown = !getOptions().swordLevel();
-            change(options -> options.swordLevel(shown));
-        }
-    }
-
-    /**
-     * Get the filters offered: none, then those the renderer supports.
-     * 
-     * @return The ids of the filters.
-     */
-    public List<String> getFilters()
-    {
-        return Filters.offered(features.supported()).stream().map(OutputFilter::id).toList();
-    }
-
-    /**
-     * Get the name of the filter chosen as the player reads it.
-     * 
-     * @return The text of its key when the strings have it, else the name of its id in capitals.
-     */
-    public String getFilterText()
-    {
-        final String id = getOptions().filter();
-        final String name = id.substring(id.lastIndexOf(':') + 1);
-        final String key = FILTER_KEY + name;
-        return strings.has(key) ? text(key) : name.toUpperCase(Locale.ROOT);
-    }
-
-    /**
-     * Change the filter: the next one offered or the one before, as a ring. The display follows at once.
-     * 
-     * @param direction -1 or +1.
-     */
-    public void changeFilter(int direction)
-    {
-        final String filter = LauncherValues.next(getFilters(), getOptions().filter(), direction);
-        change(options -> options.filter(filter));
-        requests.display().accept(getOptions());
-    }
-
-    /**
-     * Switch the scaling by whole multiples. The display follows at once.
-     */
-    public void toggleScaling()
-    {
-        final boolean whole = !getOptions().wholeScaling();
-        change(options -> options.wholeScaling(whole));
-        requests.display().accept(getOptions());
-    }
-
-    /**
-     * Switch the dynamic effects of the cinematics (requirement S8), which the original game never shows: nothing
-     * changes on the original display nor with the option "Original game".
-     */
-    public void toggleCinematicEffects()
-    {
-        if (isViewChosen())
-        {
-            final boolean effects = !getOptions().cinematicEffects();
-            change(options -> options.cinematicEffects(effects));
-        }
-    }
-
-    /**
      * Change the volume of the music by one level, heard at once.
      * 
      * @param direction -1 or +1.
@@ -654,14 +534,56 @@ public final class LauncherModel
     }
 
     /**
-     * Get the best time of the stage chosen, in the story set and the difficulty chosen (docs/remake/speedrun.md).
+     * Get the story set the times of the mode are kept with: the id of a mode with its own stage, else the story set
+     * chosen.
      * 
-     * @return The text with the minutes, the seconds and the hundredths, or that there is no time yet.
+     * @return The name.
+     */
+    public String getTimeStory()
+    {
+        return getMode().hasOwnStage() ? getMode().getId() : getStory();
+    }
+
+    /**
+     * Get the stage the times of the mode are kept with: the start of the story of a mode with its own stage, else the
+     * stage chosen.
+     * 
+     * @return The id of the stage.
+     */
+    public String getTimeStage()
+    {
+        if (getMode().hasOwnStage())
+        {
+            return ownStages.computeIfAbsent(getMode(), mode -> StoryFile.load(resources, getStoryFile()).start());
+        }
+        return getStage();
+    }
+
+    /**
+     * Get the best time of what the mode plays in the difficulty chosen (docs/remake/speedrun.md,
+     * docs/remake/battle.md).
+     * 
+     * @return The text with the minutes, the seconds and the hundredths; without a time yet, that there is none, or
+     *         what to do in a mode held in an arena.
      */
     public String getBestText()
     {
-        final long best = saves.getBestTimes().get(getStory(), getStage(), getOptions().difficulty());
-        return best == BestTimes.NO_TIME ? text(NO_TIME_KEY) : text(BEST_KEY, LauncherValues.formatTime(best));
+        final long best = saves.getBestTimes().get(getTimeStory(), getTimeStage(), getOptions().difficulty());
+        if (best == BestTimes.NO_TIME)
+        {
+            return text(getMode().isHeld() ? HOLD_KEY : NO_TIME_KEY);
+        }
+        return text(BEST_KEY, LauncherValues.formatTime(best));
+    }
+
+    /**
+     * Get what to do in a mode won by the last player alive, of which nothing is kept (docs/remake/versus.md).
+     * 
+     * @return The text.
+     */
+    public String getDuelText()
+    {
+        return text(DUEL_KEY);
     }
 
     /**

@@ -497,30 +497,43 @@ public final class Levels
         writer.name(OBJECTS).beginArray();
         for (final Placement object : objects)
         {
-            writer.beginObject();
-            writer.name("record").value(object.number());
-            writer.name("enemy").value(object.enemy());
-            writer.name("type").value(type(stage, object, types));
-            writer.name("area").beginArray();
-            writer.value(Scale.toMeters(object.x()));
-            writer.value(Scale.toMetersY(object.y2(), heightPixels));
-            writer.value(Math.max(0.0, Scale.toMeters((double) object.x2() - object.x())));
-            writer.value(Math.max(0.0, Scale.toMeters((double) object.y2() - object.y())));
-            writer.endArray();
-            writer.name("attached").value(object.attached());
-            writer.name("delay").value(Scale.toSeconds(object.delay()));
-            writer.name("flags").value(object.flags());
-            writer.name("params").beginArray();
-            for (final int param : object.params())
-            {
-                writer.value(param);
-            }
-            writer.endArray();
-            writer.endObject();
+            writeRecord(writer, object, type(stage, object, types), heightPixels);
         }
         writer.endArray();
         writer.endObject();
         return writer.toBytes();
+    }
+
+    /**
+     * Write an object of a placement file, or of a file of the same records.
+     * 
+     * @param writer The writer, in the list of the objects.
+     * @param object The object.
+     * @param type Its type, {@code -1} for a place without an object.
+     * @param heightPixels The height of the map in pixels.
+     */
+    public static void writeRecord(JsonWriter writer, Placement object, int type, double heightPixels)
+    {
+        writer.beginObject();
+        writer.name("record").value(object.number());
+        writer.name("enemy").value(object.enemy());
+        writer.name("type").value(type);
+        writer.name("area").beginArray();
+        writer.value(Scale.toMeters(object.x()));
+        writer.value(Scale.toMetersY(object.y2(), heightPixels));
+        writer.value(Math.max(0.0, Scale.toMeters((double) object.x2() - object.x())));
+        writer.value(Math.max(0.0, Scale.toMeters((double) object.y2() - object.y())));
+        writer.endArray();
+        writer.name("attached").value(object.attached());
+        writer.name("delay").value(Scale.toSeconds(object.delay()));
+        writer.name("flags").value(object.flags());
+        writer.name("params").beginArray();
+        for (final int param : object.params())
+        {
+            writer.value(param);
+        }
+        writer.endArray();
+        writer.endObject();
     }
     // CHECKSTYLE ON: ExecutableStatementCount
 }

@@ -25,6 +25,9 @@ a play with every family shown is the play of a normal build (`PlayDebugTest.tes
 | Families shown over the play | `debug.DebugSwitches`, held by `scene.PlayDebug` for one play | The state and the hit points; the others off |
 | Statistics shown | `debug.DebugSwitches` of `debug.DebugStatistics`, held by `scene.FrameRender` for the whole run | Off |
 
+A program started with it has the cheat mode of the original in every mode, those which have none for a player too (requirement P13,
+`scene.CheatRule`); over the network, when both programs were ([network.md](network.md), "Input").
+
 Nothing is saved: a new play starts with the defaults. The texts are for the developer, in English, and are not in the strings files.
 
 ## Constants and tables

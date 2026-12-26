@@ -351,7 +351,7 @@ final class DesertStageTest
             for (int i = 0; i < DROWN && play.getRestarts(0) == 0; i++)
             {
                 step(play, 1);
-                heard |= play.isHeard(13);
+                heard |= play.getLog().isHeard(13);
             }
             assertTrue(heard, "sound of the water");
             assertEquals(1, play.getRestarts(0));

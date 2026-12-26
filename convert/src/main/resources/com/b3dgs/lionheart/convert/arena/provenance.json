@@ -1,0 +1,24 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "arena-map.tsv": {
+      "author": "Byron 3D Games Studio",
+      "source": "level/swamp/coop/stage1 of lionheart-remake, branch old at 46c2eeb",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Cells of the picture of the level matched with the tiles of 1_1"
+      ],
+      "comment": "The map of the battle of the old remake as numbers of tiles of the original, read by the converter arena (docs/remake/battle.md)"
+    },
+    "battle.xml": {
+      "author": "Byron 3D Games Studio",
+      "source": "stage/battle/stage1.xml of lionheart-remake, branch old at 46c2eeb",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Copied as it is"
+      ],
+      "comment": "The 84 waves of the battle of the old remake, read by the converter arena (docs/remake/battle.md)"
+    }
+  }
+}

@@ -1,8 +1,8 @@
 # Other modes: what exists, what to decide
 
-Status: page of questions for batch G29 of [game-6-more.md](../batches/game-6-more.md). Owner, 2026-12-22: the default of each of
-the 28 questions is taken. One session per mode, each played by the owner before the next. The speedrun is built:
-[speedrun.md](speedrun.md).
+Status: every mode is built. Owner, 2026-12-22: the default of each of
+the 28 questions is taken. Built: the speedrun ([speedrun.md](speedrun.md)), the battle ([battle.md](battle.md)), the versus
+([versus.md](versus.md)), the co-op, on one screen and split ([coop.md](coop.md)), and both over the network ([network.md](network.md)).
 
 ## What the old remake had
 
@@ -33,19 +33,20 @@ mode: a stroke hurts another player and pushes him away.
 | Speedrun | Played | `LauncherFlow`, `PlayScene.alone`: any stage of the story set, with its enemies, for one player |
 | | | Clock on screen, pauses out of it, time told at the end, best time by stage and difficulty in the menu |
 | | | The stock of a new game; a game over gives 2 lives back, the time goes on |
-| Battle | Listed only | `GameMode` calls it "fights against the bosses": not the waves of `old` |
-| Versus | Listed only | `GameMode` says two players. The strokes test the actors only, never another hero (`FightRules`) |
-| Co-op | Listed only | `StagePlay` plays two heroes: own inputs, stock, camera, panel, restart (`#testTwoHeroes`) |
-| | | Views side by side (`PlayTouch.split`), each a half of the frame: 213 pixels of 426, 160 of 320 |
-| Network | Listed only | Steps of 1/50 s, seeded random, inputs given by player or recorded (`Simulation.step`). No dependency yet |
+| Battle | Played | The arena and the 84 waves of `old` with the actors of world 1, for one player: 8 hearts, no life |
+| | | Won at 176.7 s, lost when dead; clock on screen, longest time by difficulty in the menu |
+| Versus | Played | Two players on one keyboard in the arena, one view for both: 8 hearts, no life, one round |
+| | | Strokes between heroes by a rule of the stage, a colour and a panel for each, a potion every 20 s |
+| Co-op | Played | The whole story for two players on one keyboard, on one view or split, on its own save |
+| | | A stock, a mount and a dragon for each; a death does nothing to the other |
+| | | Split: a half of the screen, a camera and a panel for each, each free in the stage |
+| Network | Played | The versus and the co-op on two machines: one hosts and plays, the other joins from a list or by address |
+| | | The host decides, the guest shows; 10 s of silence, then the host plays on alone |
 
 Places written for one player:
-- The story: `Game.PLAYERS` is 1; at a stage end the stock of one player goes to all (after a boss, the first player's).
-- One game over stops all. One exit ends the stage for all. The farthest checkpoint is shared. Any player pauses or quits.
-- A restart of one player creates the actors alive again for all, and in some stages the killed ones too.
-- Ride and flight: the actors read the screen of the first player; one `Flight` and one `DragonFight` serve all.
-- A dragon follows the nearest hero, not its rider, and the orders of the last player replace those of the others.
-- Every device and the touch controls go to the first player. No menu row for the keys of the second; no gamepad on the desktop.
+- An exit ends the stage once all have reached it (`stage.Arrivals`). The farthest checkpoint is shared. Any player pauses or quits.
+- The passage without interruption is for one player.
+- Every gamepad and the touch controls go to the first player; no gamepad on the desktop.
 
 ## Questions
 ### Every mode with several players
@@ -65,20 +66,28 @@ Built with the four defaults: [speedrun.md](speedrun.md).
 11. A clock on screen, a best time kept by stage and difficulty, pauses out of the time? Default: yes to the three.
 12. One player, or a race on a split screen as `old`? Default: one player; the race after the co-op.
 ### Battle
+Built with the three defaults: [battle.md](battle.md).
+
 13. Waves in an arena (`old`) or the bosses in a row (`GameMode`)? Default: the waves, the bosses as a second choice later.
 14. Convert the arena and the 84 waves of `old`, or a new arena? Default: convert them, then tune with the actors of world 1.
 15. Alone or with a second player, ending at 176.7 s or without end? Default: alone first, the end of `old`.
 ### Versus
+Built with the three defaults, and those of 1, 2 and 6 to 8: [versus.md](versus.md).
+
 16. Last alive wins with 8 hit points (`old`), or rounds? Default: as `old`, one round; rounds once it is played.
 17. What does a stroke do to a hero: hit points, push, time without a new hit? Default: 1 point, the throw of an enemy hit.
 18. The arena of the battle, with or without items? Default: the same arena, without monsters, one potion from time to time.
 ### Co-op on one screen, then split
+Both built with the defaults of 1 to 8 and 19 to 23: [coop.md](coop.md).
+
 19. The whole story, or stages alone? Default: the whole story, on its own save.
-20. Must both reach the exit? Today the first ends the stage. Default: the first ends it, the other follows with his own stock.
+20. Must both reach the exit? Decided (owner, 2026-12-26): yes, and all must reach the point of a boss before it starts ([coop.md](coop.md), "Arrivals").
 21. Ride (world 5) and flight (world 6): two mounts, one for two, or no co-op there? Default: two mounts, one forced scrolling.
 22. Bosses: more hit points for two? Default: no, as the original.
 23. Split: always, or only when far apart? Side by side or stacked? Default: a choice in the menu, side by side.
 ### Network
+Built with the five defaults: [network.md](network.md).
+
 24. Which modes, how many players? Default: co-op and versus, 2 players, one hosts and plays.
 25. The local network only, or the Internet by address, without a server of ours? Default: both, the local games listed alone.
 26. The engine gives a server that decides, not steps in lockstep. Keep it? Default: yes, tried first with one stage of world 1.
@@ -88,7 +97,7 @@ Built with the four defaults: [speedrun.md](speedrun.md).
 ## Order proposed
 
 1. Speedrun: built, to be played by the owner before the next mode.
-2. Battle for one player: one arena and its waves, no rule of several players. Engine: nothing new.
-3. Versus: the smallest stage with two players: devices, colours, strokes. Engine: `input-sdl` for gamepads on the desktop (G34).
-4. Co-op: one screen, then split; the places above are corrected first. Engine: cameras and views, already there.
-5. Network, last. Engine: `network`, `multiplayer` (`Host`, prediction). The game describes each state sent and its objects.
+2. Battle for one player: built, to be played by the owner. Its arena is also the one of the versus.
+3. Versus: built, to be played by the owner. Next for it: `input-sdl` of the engine for gamepads on the desktop (G34).
+4. Co-op, on one screen and split: built, to be played by the owner.
+5. Network: built, to be played by the owner on two machines, one of them with Android.

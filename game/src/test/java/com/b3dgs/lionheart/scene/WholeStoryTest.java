@@ -268,7 +268,7 @@ final class WholeStoryTest
             assertEquals(kept, walk.getKept(play), id);
             poses[0] += Heroes.isHappy(hero) ? 1 : 0;
         });
-        assertTrue(play.isBossVictory(), id);
+        assertTrue(play.getBossSwitch().isEnded(), id);
         assertNull(play.getExit(), id);
         assertEquals(restarts, play.getRestarts(0), id);
         assertTrue(poses[0] > 0, () -> "the pose of the victory of " + id);
