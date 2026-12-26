@@ -214,7 +214,8 @@ final class Air
     /**
      * Get the places of the stage from which the ambience comes.
      * 
-     * @return The ceilings of the drops or the trees of the leaves, none for the other kinds.
+     * @return The ceilings of the drops, the trees of the leaves or the grounds under the fireflies, none for the other
+     *         kinds.
      */
     Places getPlaces()
     {

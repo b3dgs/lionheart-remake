@@ -48,7 +48,7 @@ import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
- * Test the drops of the ceilings of Underworld (docs/remake/themes.md, "Drops").
+ * Test the drops of the ceilings of Underworld and of the citadel (docs/remake/themes.md, "Drops").
  */
 final class DropFieldTest
 {
@@ -66,6 +66,8 @@ final class DropFieldTest
     private static final int BLACK = 0xFF000000;
     /** Steps in which the drawing gives its two pictures and their colours to the renderer, before the first drop. */
     private static final int PIECES = 4;
+    /** The stage of the citadel. */
+    private static final String CITADEL = "7-1";
     /** Rounding of the places. */
     private static final double SMALL = 1.0E-6;
 
@@ -86,7 +88,8 @@ final class DropFieldTest
      */
     private TileMap load(String stage)
     {
-        final ResourceKey level = new ResourceKey("worlds/underworld/levels/" + stage + "/level.json");
+        final String world = CITADEL.equals(stage) ? "world-7" : "underworld";
+        final ResourceKey level = new ResourceKey("worlds/" + world + "/levels/" + stage + "/level.json");
         maps = LevelMaps.create(new LevelLoader(resources).load(level), group, resources);
         return maps.getLayers().getMaps().get(0);
     }
@@ -124,7 +127,7 @@ final class DropFieldTest
      * @param stage The stage.
      */
     @ParameterizedTest
-    @ValueSource(strings = {"u-1", "u-2", "u-e", "u-1-small", "u-2-small", "u-e-small"})
+    @ValueSource(strings = {"u-1", "u-2", "u-e", "u-1-small", "u-2-small", "u-e-small", CITADEL})
     void testCeilings(String stage)
     {
         final TileMap map = load(stage);
@@ -161,6 +164,64 @@ final class DropFieldTest
     }
 
     /**
+     * Test the places in the citadel: under its floors, its beams and its steps, as many as they are wide. The bricks of
+     * the wall behind are light stones too: hardly any drop hangs from their joints, and none from the top of the
+     * tower, that no ceiling closes.
+     */
+    @Test
+    void testWalls()
+    {
+        final TileMap map = load(CITADEL);
+        final Places ceilings = Ceilings.of(map);
+        int stones = 0;
+        int high = 0;
+        for (int i = 0; i < ceilings.getCount(); i++)
+        {
+            stones += ceilings.getHeight(i) % Scale.TILE_PIXELS == 0 ? 0 : 1;
+            // The floor of the highest room
+            high += ceilings.getHeight(i) > 135 * Scale.TILE_PIXELS ? 1 : 0;
+        }
+        assertTrue(ceilings.getCount() > 3000, "places: " + ceilings.getCount());
+        assertTrue(stones <= ceilings.getCount() / 1000, "in the wall: " + stones);
+        assertEquals(0, high);
+    }
+
+    /**
+     * Test the water of the citadel, that rises to its top: it takes each place, none drips under it.
+     */
+    @Test
+    void testFlood()
+    {
+        final TileMap map = load(CITADEL);
+        final AmbienceSetup setup = new AmbienceSetup(textures, WIDTH, HEIGHT, map, Ceilings.of(map), 2, 3, 8);
+        final Air air = new Air(setup);
+        final DropField field = new DropField(setup, DENSITY, new RandomSource(5L));
+        final PlacedView view = new PlacedView(130, 700, WIDTH, HEIGHT);
+        int rings = 0;
+        for (int step = 0; step < 20 * MINUTE; step++)
+        {
+            // 28 x 536 / 65536 of a pixel by step, as after the marker of the stage
+            final double water = 460.0 + step % MINUTE * 0.229 + 4.0 * Math.sin(step * 0.05);
+            if (step % MINUTE == 0)
+            {
+                view.cut(130, 700);
+            }
+            air.follow(view, water + 8.0);
+            field.step(air);
+            for (int i = 0; i < field.getCount(); i++)
+            {
+                assertTrue(!field.isShown(i) || field.getLine(air, i) <= air.getSurface(), "over the water");
+                if (field.getSplash(i) < DropPictures.SPLASHES)
+                {
+                    assertTrue(field.getSplashLine(air, i) <= air.getSurface(), "a ring goes up with it");
+                    rings += field.getSplashLine(air, i) == air.getSurface() ? 1 : 0;
+                }
+            }
+        }
+        assertTrue(rings > 100, "rings: " + rings);
+    }
+
+    /**
      * Test each drop, the water going up and down and the camera jumping now and then: it hangs under a ceiling, swells
      * inside its time, falls faster and faster, and ends in a splash of its size on the ground or on the water, never
      * under it.
@@ -175,7 +236,7 @@ final class DropFieldTest
     @CsvSource(
     {
         "u-1, 0, 600, 224, 160", "u-1, 1650, 420, 224, 160", "u-1, 1700, 250, 224, 160", "u-2, 400, 240, 80, 48",
-        "u-e, 70, 210, 56, 24"
+        "u-e, 70, 210, 56, 24", "7-1, 130, 700, 560, 90", "7-1, 130, 2300, 2120, 60"
     })
     void testDrops(String stage, int left, int top, int water, int tide)
     {

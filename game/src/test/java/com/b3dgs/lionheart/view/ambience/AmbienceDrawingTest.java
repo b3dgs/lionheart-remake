@@ -222,15 +222,12 @@ final class AmbienceDrawingTest
     }
 
     /**
-     * Test the particles in a view that does not move: about their density at every time, 0.3 by square of 16 pixels.
-     * 
-     * @param kind The kind.
+     * Test the snow in a view that does not move: about its density at every time, 0.3 by square of 16 pixels.
      */
-    @ParameterizedTest
-    @EnumSource(value = Kind.class, names = {"SNOW", "EMBERS"})
-    void testDensity(Kind kind)
+    @Test
+    void testDensity()
     {
-        try (AmbienceDrawing drawing = create(kind, 0.5, 0.0))
+        try (AmbienceDrawing drawing = create(Kind.SNOW, 0.5, 0.0))
         {
             final double expected = 0.3 * WIDTH * HEIGHT / 256.0;
             for (int i = 0; i < STEPS; i++)
@@ -245,7 +242,7 @@ final class AmbienceDrawingTest
     }
 
     /**
-     * Test the water: no snow under its surface, embers there.
+     * Test the water: no snow under its surface, no ember either.
      */
     @Test
     void testWater()
@@ -259,7 +256,10 @@ final class AmbienceDrawingTest
                 fire.step(view, middle);
             }
             assertTrue(getLine(draw(snow, 1.0)) < HEIGHT / 3.0, "in the half above the water");
-            assertEquals(HEIGHT / 2.0, getLine(draw(fire, 1.0)), HEIGHT / 8.0, "in the whole view");
+            final List<int[]> embers = draw(fire, 1.0);
+            assertFalse(embers.isEmpty());
+            // The middle of the waves is 8 lines under their top
+            embers.forEach(entry -> assertTrue(entry[3] < HEIGHT / 2 + 8, "over the water"));
         }
     }
 
@@ -319,12 +319,12 @@ final class AmbienceDrawingTest
     }
 
     /**
-     * Test the layers: the kinds of the worlds are never over the actors.
+     * Test the layers: every kind but the snow is never over the actors.
      * 
      * @param kind The kind.
      */
     @ParameterizedTest
-    @EnumSource(value = Kind.class, names = {"LEAVES", "FOG", "RAIN", "WIND", "DUST", "SAND", "DROPS", "WISPS"})
+    @EnumSource(value = Kind.class, names = {"SNOW"}, mode = Mode.EXCLUDE)
     void testLayers(Kind kind)
     {
         try (AmbienceDrawing drawing = create(kind, -2.0, 0.5))
@@ -346,10 +346,11 @@ final class AmbienceDrawingTest
      * @param kind The kind, without those that are over the ground of the level: the drops of a rain end on it, a fog
      *            comes on it ({@link FogFieldTest}), a dust follows it ({@link DustFieldTest}), nor the drops of its
      *            ceilings ({@link DropFieldTest}), nor the wisps of its open air ({@link WispFieldTest}), nor the
-     *            leaves of its trees ({@link LeafFieldTest}).
+     *            leaves of its trees ({@link LeafFieldTest}), nor the fireflies over its grounds
+     *            ({@link FireflyFieldTest}), nor the embers of its lava ({@link EmberFieldTest}).
      */
     @ParameterizedTest
-    @EnumSource(value = Kind.class, names = {"RAIN", "FOG", "DUST", "SAND", "DROPS", "WISPS", "LEAVES"}, mode = Mode.EXCLUDE)
+    @EnumSource(value = Kind.class, names = {"SNOW", "WIND"})
     void testCut(Kind kind)
     {
         final PlacedView still = new PlacedView(LEFT, TOP, WIDTH, HEIGHT);
@@ -439,7 +440,7 @@ final class AmbienceDrawingTest
      * @param kind The kind.
      */
     @ParameterizedTest
-    @EnumSource(value = Kind.class, names = {"LEAVES", "FOG", "RAIN", "WIND", "DROPS", "WISPS"})
+    @EnumSource(value = Kind.class, names = {"SNOW", "DUST", "SAND"}, mode = Mode.EXCLUDE)
     void testPart(Kind kind)
     {
         try (AmbienceDrawing drawing = create(kind, -2.0, 0.0))

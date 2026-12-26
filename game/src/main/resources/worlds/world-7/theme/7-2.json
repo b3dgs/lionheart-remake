@@ -67,5 +67,16 @@
     "wobble": true,
     "cover": false,
     "margin": 20
+  },
+  "ambience": {
+    "kind": "embers",
+    "density": 0.1,
+    "registers": [
+      8,
+      14,
+      1
+    ],
+    "wind": 0.0,
+    "gusts": 0.0
   }
 }

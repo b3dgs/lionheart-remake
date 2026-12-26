@@ -1027,5 +1027,14 @@
         "written": 0
       }
     ]
+  },
+  "ambience": {
+    "kind": "fireflies",
+    "density": 0.011,
+    "registers": [
+      2
+    ],
+    "wind": 0.0,
+    "gusts": 0.0
   }
 }

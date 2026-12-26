@@ -172,6 +172,27 @@ final class AirGround
     }
 
     /**
+     * Tell if a column of the level is blank, out of the map or with clear tiles alone: the edge of a map that the
+     * original never shows, where its water is not seen either.
+     * 
+     * @param air The air.
+     * @param x The column in the air.
+     * @return {@code true} if nothing is drawn there.
+     */
+    static boolean isBlank(Air air, double x)
+    {
+        final TileMap map = air.getMap();
+        final int tx = (int) Math.floor(air.getLevelX(x) / Scale.TILE_PIXELS);
+        final boolean inside = tx >= 0 && tx < map.getWidth();
+        boolean blank = true;
+        for (int ty = 0; inside && ty < map.getHeight() && blank; ty++)
+        {
+            blank = map.isEmpty(tx, ty) || map.get(tx, ty) == CLEAR;
+        }
+        return blank;
+    }
+
+    /**
      * No instance.
      */
     private AirGround()

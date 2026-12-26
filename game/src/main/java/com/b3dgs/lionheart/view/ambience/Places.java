@@ -22,7 +22,8 @@ import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
  * The places of a level where something of an ambience comes from, found once in its tiles when it is loaded: the
- * ceilings of the drops ({@link Ceilings}), the trees of the leaves ({@link Foliage}). They are sorted by column.
+ * ceilings of the drops ({@link Ceilings}), the trees of the leaves ({@link Foliage}), the grounds under the fireflies
+ * ({@link Floors}). They are sorted by column.
  */
 public final class Places
 {
@@ -67,6 +68,7 @@ public final class Places
         {
             case DROPS -> Ceilings.of(map);
             case LEAVES -> Foliage.of(map);
+            case FIREFLIES -> Floors.of(map);
             default -> NONE;
         };
     }

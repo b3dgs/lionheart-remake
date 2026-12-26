@@ -13,3 +13,6 @@ The effects of [themes.md](../../remake/themes.md) ("Ambience of the worlds") in
 | [drops.png](drops.png) | The drops of Underworld: `u-1` and `u-2`; then a heavy drop of `u-1` from the plants of its ceiling to its splash, three times larger; then one that falls in the water of `u-2`, four times larger |
 | [sounds.png](sounds.png) | The thunder and the drop beside the explosion and the small potion: the wave and the spectrogram of each, up to 3 kHz in 2.1 s above, to 6 kHz in 0.4 s below ([sound.md](../../remake/sound.md), "Sounds of the ambience") |
 | [wisps.png](wisps.png) | The wisps of the secret stage, 8-1: its start, its water at two times, the top of the castle; then one wisp at eight times of its life, 1.6 seconds apart, two times larger |
+| [fireflies.png](fireflies.png) | The fireflies of world 5: the forest of 5-1 and the airship in the theme of 5-e; then one of 5-1 dark, coming and lit, eight times larger |
+| [embers.png](embers.png) | The embers of the hall of Norka, 7-2, in the fight: the lava high, then low under the view; then a burst at four times 0.1 second apart, four times larger |
+| [citadel.png](citadel.png) | The drops of the citadel, 7-1: one under a floor over the water that rises; then the same one from its first point to its fall, four times larger |
