@@ -644,10 +644,10 @@ final class LauncherFlowTest
         }));
         create(null);
         menus.sound().tune(1);
-        assertTrue(menus.hasTune());
+        assertTrue(menus.sound().hasTune());
 
         menus.toLauncher();
-        assertFalse(menus.hasTune());
+        assertFalse(menus.sound().hasTune());
         assertInstanceOf(LauncherScene.class, switched.get(0));
     }
 

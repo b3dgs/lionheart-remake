@@ -150,7 +150,7 @@ final class Startup
                                     new AudioJukebox(audio, resources)));
         return GameRun.of(platform, loop, scenes, () ->
         {
-            menus.stopSounds();
+            menus.sound().stop();
             render.close();
         }, () -> close(backend, devices));
     }

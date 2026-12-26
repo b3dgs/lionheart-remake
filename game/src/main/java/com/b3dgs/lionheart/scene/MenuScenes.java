@@ -38,12 +38,8 @@ import com.b3dgs.lionheart.menu.MenuNavigator;
 import com.b3dgs.lionheart.menu.MenuPage;
 import com.b3dgs.lionheart.menu.MenuPages;
 import com.b3dgs.lionheart.menu.MenuScene;
-import com.b3dgs.lionheart.menu.MenuSound;
 import com.b3dgs.lionheart.menu.TouchSizes;
 import com.b3dgs.lionheart.save.Options;
-import com.b3dgs.lionheart.sound.SoundPan;
-import com.b3dgs.lionheart.sound.Sounds;
-import com.b3dgs.lionheart.sound.Tracks;
 import com.b3dgs.lionheart.view.OriginalScreen;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -90,6 +86,8 @@ public final class MenuScenes
     private boolean returning;
     /** The launcher's layout of the touch controls, {@code null} for none. */
     private final TouchLayout touch;
+    /** The sounds of the menu. */
+    private final MenuSounds sounds;
     /** What the platform offers. */
     private final MenuModel.Features features;
     /** The services given to the play, with these scenes. */
@@ -102,10 +100,6 @@ public final class MenuScenes
     private MenuModel model;
     /** The main menu shown, {@code null} before the first. */
     private MenuScene title;
-    /** The sound test, {@code null} until a tune is chosen. */
-    private Sounds tunes;
-    /** The sounds of the ping of the menu, {@code null} until the first ping. */
-    private Sounds pings;
     /** {@code true} when the last story ended with the amulet. */
     private boolean amulet;
     /** The logical size of the frame of the play. */
@@ -189,6 +183,7 @@ public final class MenuScenes
                                           isFlickerOffered(refreshRate),
                                           touch != null);
         services = base.withMenus(this);
+        sounds = new MenuSounds(services);
     }
 
     /**
@@ -417,7 +412,7 @@ public final class MenuScenes
      */
     public void toLauncher()
     {
-        stopTunes();
+        sounds.stopTunes();
         returning = false;
         switcher.accept(launcher != null ? launcher.get() : title());
     }
@@ -562,7 +557,7 @@ public final class MenuScenes
      */
     public void toPlay()
     {
-        stopSounds();
+        sounds.stop();
         popper.run();
     }
 
@@ -588,7 +583,7 @@ public final class MenuScenes
     public Scene play()
     {
         ensureModel();
-        stopSounds();
+        sounds.stop();
         final Options options = model.getOptions();
         services = services.withTouch(TouchSizes.layout(options, touch));
         if (services.development())
@@ -627,7 +622,7 @@ public final class MenuScenes
      */
     PlayServices prepare()
     {
-        stopSounds();
+        sounds.stop();
         services = services.withTouch(TouchSizes.layout(services.saves().getOptions(), touch));
         return services;
     }
@@ -664,7 +659,7 @@ public final class MenuScenes
         final Runnable quit = getQuit();
         final Runnable start = () -> title.leave(() -> switcher.accept(startGame()));
         final MenuModel.Actions actions = new MenuModel.Actions(start, introduction, quit);
-        return new MenuModel(services.resources(), services.saves(), services.strings(), actions, sound());
+        return new MenuModel(services.resources(), services.saves(), services.strings(), actions, sounds);
     }
 
     /**
@@ -746,84 +741,13 @@ public final class MenuScenes
     }
 
     /**
-     * Create the sounds of the menu: the tune effect and the tunes of the sound test.
+     * Get the sounds of the menu: the tune effect and the tunes of the sound test.
      * 
      * @return The sounds.
      */
-    MenuSound sound()
+    MenuSounds sound()
     {
-        return new MenuSound()
-        {
-            @Override
-            public void ping()
-            {
-                playPing();
-            }
-
-            @Override
-            public void tune(int number)
-            {
-                stopTunes();
-                if (number > 0)
-                {
-                    tunes = services.audio().createSounds();
-                    tunes.play(Tracks.soundTest(number));
-                }
-            }
-        };
-    }
-
-    /**
-     * Play the tune effect of the menu: effect -1 of the module {@code options_ping}, silent while a tune of the sound
-     * test is loaded (menu.md, "Input").
-     */
-    private void playPing()
-    {
-        if (tunes == null)
-        {
-            if (pings == null)
-            {
-                pings = services.audio().createSounds();
-                pings.setEffects(Tracks.MENU);
-            }
-            pings.getEffects().play(Tracks.MENU_PING, SoundPan.CENTER);
-            pings.step();
-        }
-    }
-
-    /**
-     * Stop the sounds of the menu before the play or at the end of the game: the ping and the tune of the sound test.
-     */
-    void stopSounds()
-    {
-        stopTunes();
-        if (pings != null)
-        {
-            pings.close();
-            pings = null;
-        }
-    }
-
-    /**
-     * Tell if a tune of the sound test is loaded.
-     * 
-     * @return {@code true} from the choice of a tune until it is stopped.
-     */
-    boolean hasTune()
-    {
-        return tunes != null;
-    }
-
-    /**
-     * Stop the tune of the sound test.
-     */
-    private void stopTunes()
-    {
-        if (tunes != null)
-        {
-            tunes.close();
-            tunes = null;
-        }
+        return sounds;
     }
 
     /**
