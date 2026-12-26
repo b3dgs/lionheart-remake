@@ -34,9 +34,9 @@ import com.b3dgs.lionheart.actor.ShotField;
  * <li>removed beyond {@value #RIGHT} pixels right of the screen and beyond the right of the window of the logic
  * ({@link com.b3dgs.lionheart.actor.ActorGround#getWindowRight()}, owner: it lives to the edge of the frame; the same
  * in every view, docs/remake/views.md, "Decisions", 3), or if it touched an enemy in the step before;</li>
- * <li>when its number is the fire ball tested ({@link Flight#getTested()}), each object that can be hit and is shown,
- * whose box meets its own, is struck with the strength {@value #STRENGTH} whatever the last stroke of the hero was,
- * several in the same step; it then disappears;</li>
+ * <li>when its number is the fire ball tested ({@link FlightRider#getTested()}), each object that can be hit and is
+ * shown, whose box meets its own, is struck with the strength {@value #STRENGTH} whatever the last stroke of the hero
+ * was, several in the same step; it then disappears;</li>
  * <li>its picture advances;</li>
  * <li>it moves by {@value #SPEED} pixels plus the forced scrolling to the right, and vertically by its own speed plus
  * {@value Mount#SPEED} pixels up or down with the order of the joystick: it follows the dragon. No wall stops it.</li>

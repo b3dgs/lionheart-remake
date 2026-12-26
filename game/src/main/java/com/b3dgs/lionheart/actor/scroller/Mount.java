@@ -39,7 +39,7 @@ import com.b3dgs.lionheart.core.Scale;
  * boss part. In its first step it creates its parts (the enemies of its value {@value #PARTS}, passive parts of
  * type 25, the last one the saddle the hero stands on). Each next step:
  * <ol>
- * <li>the fire ball tested goes to the next of 0, 1, 2 ({@link Flight#getTested()});</li>
+ * <li>the fire ball tested goes to the next of 0, 1, 2 ({@link FlightRider#getTested()});</li>
  * <li>in a boss part, near the metal dragon ({@code x - 400 >= 0}): from the line 170 down it is kept at
  * {@code min(d + 170, 300)} at most; there is no shot;</li>
  * <li>outside a boss part its counter of shots, {@value #SHOTS_FIRST} at the start, decreases; below 0 it becomes
