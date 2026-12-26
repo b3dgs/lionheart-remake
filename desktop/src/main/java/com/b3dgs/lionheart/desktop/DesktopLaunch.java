@@ -27,21 +27,26 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
+import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.audio.javasound.JavaSoundBackend;
+import com.b3dgs.lionengine.input.InputDevice;
 import com.b3dgs.lionengine.input.awt.AwtInput;
+import com.b3dgs.lionengine.input.sdl.SdlGamepads;
+import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.resources.FileStorageProvider;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionheart.core.DataFolder;
+import com.b3dgs.lionheart.input.DeviceSet;
 import com.b3dgs.lionheart.scene.DeveloperMode;
 import com.b3dgs.lionheart.scene.Launch;
 
 /**
- * What the desktop launcher gives the game: the keyboard and the mouse of the window, the sound line, the storage of
- * the player, the clock of the system, and the folder of the screenshots of the key F12 in the pictures folder of the
- * user (owner, 2026-12-21).
+ * What the desktop launcher gives the game: the keyboard and the mouse of the window, the gamepads, the sound line, the
+ * storage of the player, the clock of the system, and the folder of the screenshots of the key F12 in the pictures
+ * folder of the user (owner, 2026-12-21).
  */
 final class DesktopLaunch
 {
@@ -125,7 +130,8 @@ final class DesktopLaunch
      * @param developer What is added for a developer.
      * @param original {@code true} for the original display.
      * @param refreshRate The refresh rate of the display, hertz, 0 when it is not known.
-     * @param log The log of the game; it gets a warning when there is no sound line, the game then plays unheard.
+     * @param log The log of the game; it gets a warning when there is no sound line, the game then plays unheard, and
+     *            when the gamepads cannot start, the game then goes on with the keyboard.
      * @return The start.
      */
     static Launch create(AwtPlatform platform,
@@ -135,7 +141,7 @@ final class DesktopLaunch
                          int refreshRate,
                          Log log)
     {
-        return new Launch(inbox -> List.of(new AwtInput(platform, inbox)),
+        return new Launch(inbox -> createDevices(platform, inbox, log),
                           inbox -> JavaSoundBackend.openOrSilent(inbox, log),
                           storage,
                           developer,
@@ -148,6 +154,35 @@ final class DesktopLaunch
                                                                  log)),
                           refreshRate,
                           log);
+    }
+
+    /**
+     * Create the input devices: the keyboard and the mouse of the window, then the slots of the gamepads, which SDL
+     * reads; they are plugged in and out while the game runs.
+     * 
+     * @param platform The platform of the window.
+     * @param inbox The inbox of the loop.
+     * @param log The log, told when SDL cannot start: there is then no slot, and the game goes on with the keyboard.
+     * @return The devices, SDL closed with them.
+     */
+    static DeviceSet createDevices(AwtPlatform platform, Inbox inbox, Log log)
+    {
+        return withGamepads(platform, inbox, new AwtInput(platform, inbox), log);
+    }
+
+    /**
+     * Add the slots of the gamepads to a device.
+     * 
+     * @param platform The platform, whose focus the gamepads follow.
+     * @param inbox The inbox of the loop.
+     * @param device The device of the window.
+     * @param log The log, told when SDL cannot start.
+     * @return The devices, SDL closed with them.
+     */
+    static DeviceSet withGamepads(Platform platform, Inbox inbox, InputDevice device, Log log)
+    {
+        final SdlGamepads gamepads = SdlGamepads.openOrNone(platform, inbox, log);
+        return DeviceSet.of(device, gamepads, gamepads::close);
     }
 
     /**

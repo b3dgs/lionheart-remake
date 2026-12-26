@@ -85,6 +85,6 @@ Sie können in sechs Sprachen spielen: Englisch, Französisch, Deutsch, Spanisch
 | Extras | Ein Launcher-Menü, die Option „Originalspiel“, eine Stufe für Anfänger, eine Sprunghilfe, ein Speedrun-Modus und dynamische Effekte im Intro |
 
 ::: tip Was noch nicht fertig ist
-Kein Gamepad auf dem Desktop, eine gespeicherte Geschichte lässt sich nach dem Verlassen des Spiels nicht fortsetzen,
+Eine gespeicherte Geschichte lässt sich nach dem Verlassen des Spiels nicht fortsetzen,
 und einige Texte des Intros und der Credits gibt es nur auf Englisch.
 :::

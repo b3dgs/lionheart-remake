@@ -45,7 +45,8 @@ Places written for one player:
 - A restart of one player creates the actors alive again for all, and in some stages the killed ones too.
 - Ride and flight: the actors read the screen of the first player; one `Flight` and one `DragonFight` serve all.
 - A dragon follows the nearest hero, not its rider, and the orders of the last player replace those of the others.
-- Every device and the touch controls go to the first player. No menu row for the keys of the second; no gamepad on the desktop.
+- Every device and the touch controls go to the first player. The keys and the buttons of the second are chosen in the menu and kept
+  in `options.json` (`Options.getBindings(1)`): the left of the keyboard and a gamepad of his own. No play reads them yet.
 
 ## Questions
 ### Every mode with several players
@@ -89,6 +90,6 @@ Built with the four defaults: [speedrun.md](speedrun.md).
 
 1. Speedrun: built, to be played by the owner before the next mode.
 2. Battle for one player: one arena and its waves, no rule of several players. Engine: nothing new.
-3. Versus: the smallest stage with two players: devices, colours, strokes. Engine: `input-sdl` for gamepads on the desktop (G34).
+3. Versus: the smallest stage with two players: devices, colours, strokes. Engine: nothing new, the gamepads are there.
 4. Co-op: one screen, then split; the places above are corrected first. Engine: cameras and views, already there.
 5. Network, last. Engine: `network`, `multiplayer` (`Host`, prediction). The game describes each state sent and its objects.

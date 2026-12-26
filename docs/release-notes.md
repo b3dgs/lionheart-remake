@@ -41,9 +41,9 @@ From the sources: [README.md](../README.md), "Quick start" and "Android".
 
 ### Controls
 
-| Action | Keyboard | Gamepad (Android) | Touch |
+| Action | Keyboard | Gamepad | Touch |
 |---|---|---|---|
-| Move, kneel, climb | Arrows | Pad | Pad on the left |
+| Move, kneel, climb | Arrows | Direction pad, left stick | Pad on the left |
 | Jump | Space, or Up with the option "1 button" | A | Button |
 | Stroke | Control, left or right | X | Button |
 | Pause | P | Start | |
@@ -61,7 +61,6 @@ checkpoint, the new picture of the hero shown at once, no flicker by default, th
 
 ### Known gaps
 
-- No gamepad on the desktop yet (keyboard and mouse only); the gamepad works on Android (batch G34).
 - A saved story cannot be resumed after the game was left.
 - No route is recorded for Lionhard: its levels are those of Hard, which the tests play to their end with the strokes of Hard only.
 - The effects do not overlap, and the texts of the intro, of the credits and of the info page of the options are in English only.

@@ -105,7 +105,8 @@ public record Options(ViewMode view,
                                                       SYSTEM_LANGUAGE,
                                                       1.0,
                                                       1.0,
-                                                      List.of(Actions.createDefaultBindings()),
+                                                      List.of(Actions.createDefaultBindings(0),
+                                                              Actions.createDefaultBindings(1)),
                                                       DEFAULT_STORY,
                                                       DEFAULT_DIFFICULTY,
                                                       false,
@@ -237,7 +238,7 @@ public record Options(ViewMode view,
     }
 
     /**
-     * Get the bindings of a player: his own, or the default ones when the options have none for him.
+     * Get the bindings of a player: his own, or his default ones when the options have none for him.
      * 
      * @param player The index of the player.
      * @return The bindings.
@@ -248,7 +249,7 @@ public record Options(ViewMode view,
         {
             return bindings.get(player);
         }
-        return Actions.createDefaultBindings();
+        return Actions.createDefaultBindings(player);
     }
 
     /**

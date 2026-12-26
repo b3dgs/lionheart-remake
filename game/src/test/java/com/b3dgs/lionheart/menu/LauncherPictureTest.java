@@ -79,7 +79,8 @@ final class LauncherPictureTest
         panels.put("display", LauncherPanels::display);
         panels.put("sound", LauncherPanels::sound);
         panels.put("controls", LauncherPanels::controls);
-        panels.put("keys", LauncherPanels::keys);
+        panels.put("keys", (model, page) -> LauncherPanels.keys(model, page, 0));
+        panels.put("keys-second", (model, page) -> LauncherPanels.keys(model, page, 1));
         return panels;
     }
 

@@ -27,8 +27,11 @@ import java.util.function.BiFunction;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.input.GamepadAxis;
+import com.b3dgs.lionengine.input.GamepadButton;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.BestTime;
 import com.b3dgs.lionheart.save.BestTimes;
 import com.b3dgs.lionheart.strings.Strings;
@@ -45,7 +48,8 @@ final class LauncherPanelsTest
                                                                                                            LauncherPanels::display,
                                                                                                            LauncherPanels::sound,
                                                                                                            LauncherPanels::controls,
-                                                                                                           LauncherPanels::keys);
+                                                                                                           LauncherPanelsTest::keysFirst,
+                                                                                                           LauncherPanelsTest::keysSecond);
     /** A measure of 12 pixels per character in the large font and 7 in the small one. */
     private static final LauncherLayout.Measure MEASURE = (text, large) -> text.length() * (large ? 12 : 7);
     /** The layout of the frame of the base view. */
@@ -359,7 +363,8 @@ final class LauncherPanelsTest
     {
         final LauncherPanel panel = LauncherPanels.controls(model, new LauncherPage(LauncherPanels.first(model)));
 
-        assertEquals(List.of("Joystick", "Assisted jump", "Touch size", "Touch pad", "", "Keys", "Done"), labels(panel));
+        assertEquals(List.of("Joystick", "Assisted jump", "Touch size", "Touch pad", "",
+                             "Keys, player 1", "Keys, player 2", "Done"), labels(panel));
         assertEquals("1 Button", row(panel, "Joystick").getValue());
         assertEquals("Up jumps, as in the original", row(panel, "Joystick").getHint());
         row(panel, "Joystick").change(1);
@@ -377,38 +382,125 @@ final class LauncherPanelsTest
                                                                                              true,
                                                                                              "en"),
                                                                   true);
-        assertEquals(List.of("Joystick", "Assisted jump", "", "Keys", "Done"),
+        assertEquals(List.of("Joystick", "Assisted jump", "", "Keys, player 1", "Keys, player 2", "Done"),
                      labels(LauncherPanels.controls(desktop, new LauncherPage(LauncherPanels.first(desktop)))));
     }
 
     /**
-     * Test the keys: a row per action with its keys; its confirmation waits for a key, the panel says so, and the key
-     * pressed is given to the action; the keys of a first start.
+     * Test the keys: a row per action with its keys and its buttons; its confirmation waits for one, the panel says so,
+     * and the key or the button pressed is given to the action, the other one kept; the keys of a first start.
      */
     @Test
     void testKeys()
     {
         final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
-        page.open(() -> LauncherPanels.keys(model, page));
+        page.open(() -> LauncherPanels.keys(model, page, 0));
         final LauncherPanel panel = page.getPanel();
 
         assertEquals(List.of("Left", "Right", "Up", "Down", "Jump", "Sword", "Pause", "Quit", "Default keys", "Done"),
                      labels(panel));
-        assertEquals("SPACE", row(panel, "Jump").getValue());
+        assertEquals("Keys, player 1", panel.heading().get());
+        assertEquals("SPACE / A", row(panel, "Jump").getValue());
         assertNull(row(panel, "Jump").getHint());
 
         confirm(page, "Jump");
         assertTrue(page.isCapturing());
         assertEquals("...", row(panel, "Jump").getValue());
-        assertEquals("LEFT", row(panel, "Left").getValue());
-        assertEquals("Press a key", row(panel, "Jump").getHint());
+        assertEquals("LEFT / PAD LEFT", row(panel, "Left").getValue());
+        assertEquals("Press a key or a pad button", row(panel, "Jump").getHint());
         page.update(input.clear().code(Key.J), LAYOUT.plan(panel, MEASURE));
         assertFalse(page.isCapturing());
-        assertEquals("J", row(panel, "Jump").getValue());
-        assertEquals(List.of("bindings 1"), fixture.asked);
+        assertEquals("J / A", row(panel, "Jump").getValue());
+        assertEquals(List.of("bindings 2"), fixture.asked);
+
+        confirm(page, "Jump");
+        page.update(input.clear().code(GamepadAxis.RIGHT_TRIGGER), LAYOUT.plan(panel, MEASURE));
+        assertEquals("J / RT", row(panel, "Jump").getValue());
 
         confirm(page, "Default keys");
-        assertEquals("SPACE", row(panel, "Jump").getValue());
+        assertEquals("SPACE / A", row(panel, "Jump").getValue());
+    }
+
+    /**
+     * Test the keys of the second player: opened from the controls, whose row says what they are for, and changed alone.
+     */
+    @Test
+    void testKeysOfTheSecondPlayer()
+    {
+        final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
+        page.open(() -> LauncherPanels.controls(model, page));
+        assertNull(row(page.getPanel(), "Keys, player 1").getHint());
+        assertEquals("For the modes with two players", row(page.getPanel(), "Keys, player 2").getHint());
+
+        row(page.getPanel(), "Keys, player 2").activate();
+        final LauncherPanel panel = page.getPanel();
+        assertEquals("Keys, player 2", panel.heading().get());
+        assertEquals("H / A", row(panel, "Jump").getValue());
+        assertEquals("- / START", row(panel, "Pause").getValue());
+        confirm(page, "Jump");
+        page.update(input.clear().code(Key.J), LAYOUT.plan(panel, MEASURE));
+        assertEquals("J / A", row(panel, "Jump").getValue());
+        assertEquals("SPACE / A", row(LauncherPanels.keys(model, page, 0), "Jump").getValue());
+    }
+
+    /**
+     * Test the longest names of a key and of a button given to an action, in every language: the panel keeps all its rows
+     * and the value stays inside the frame picture; the columns do not move while the key is waited for.
+     */
+    @Test
+    void testLongestKeysFit()
+    {
+        final ViewSize play = new ViewSize(320, 240);
+        final LauncherLayout layout = LauncherLayout.of(MenuFrame.doubled(play), play);
+        final LauncherScreen screen = new LauncherScreen(LauncherFixture.RESOURCES, new RecordingBackend(), layout);
+        for (final String language : Strings.LANGUAGES)
+        {
+            final LauncherModel translated = new LauncherFixture().model(new LauncherModel.Features(filter -> true,
+                                                                                                    true,
+                                                                                                    true,
+                                                                                                    language),
+                                                                         true);
+            LauncherKeys.give(translated, 0, Actions.LEFT, Key.NUMPAD_SUBTRACT);
+            LauncherKeys.give(translated, 0, Actions.LEFT, GamepadButton.DPAD_DOWN);
+            LauncherKeys.give(translated, 0, Actions.JUMP, Key.CONTROL_RIGHT);
+            final LauncherPage page = new LauncherPage(LauncherPanels.first(translated));
+            page.open(() -> LauncherPanels.keys(translated, page, 0));
+            final LauncherPlan plan = screen.plan(page.getPanel());
+            final String value = page.getPanel().rows().get(0).getValue();
+            assertEquals("NUM SUBTRACT / PAD DOWN", value);
+            assertTrue(plan.getValueTextX() + screen.getWidth(value, plan.isLarge())
+                       <= layout.getBoxX() + layout.getBoxWidth() - LauncherLayout.EDGE, language);
+            assertEquals(page.getPanel().getShown().size(), plan.getRows(), language);
+
+            page.getPanel().rows().get(0).activate();
+            assertEquals("...", page.getPanel().rows().get(0).getValue());
+            assertEquals(plan.getValueX(), screen.plan(page.getPanel()).getValueX(), language);
+        }
+        screen.close();
+    }
+
+    /**
+     * Create the panel of the keys of the first player.
+     * 
+     * @param model The model.
+     * @param navigator The navigator.
+     * @return The panel.
+     */
+    private static LauncherPanel keysFirst(LauncherModel model, LauncherNavigator navigator)
+    {
+        return LauncherPanels.keys(model, navigator, 0);
+    }
+
+    /**
+     * Create the panel of the keys of the second player.
+     * 
+     * @param model The model.
+     * @param navigator The navigator.
+     * @return The panel.
+     */
+    private static LauncherPanel keysSecond(LauncherModel model, LauncherNavigator navigator)
+    {
+        return LauncherPanels.keys(model, navigator, 1);
     }
 
     /**

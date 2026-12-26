@@ -20,11 +20,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.b3dgs.lionengine.input.Bindings;
+import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.Options;
 
 /**
  * The controls of the players that the launcher menu reads and changes: the joystick, the assisted jump, the size and
- * the hand of the touch controls and the keys of the first player. Each change is kept in the options of the model
+ * the hand of the touch controls and the bindings of the players. Each change is kept in the options of the model
  * with the tune effect of a change ({@link LauncherModel}).
  */
 public final class LauncherControls
@@ -97,21 +98,27 @@ public final class LauncherControls
     }
 
     /**
-     * Keep the bindings of the first player and give them to him at once ({@link LauncherKeys}).
+     * Get the bindings of the players who have their own ({@link Actions#PLAYERS}).
      * 
-     * @param first The bindings of the first player.
+     * @return The bindings by player, a copy to change.
      */
-    public void setKeys(Bindings first)
+    public List<Bindings> getBindings()
     {
-        final List<Bindings> bindings = new ArrayList<>(model.getOptions().bindings());
-        if (bindings.isEmpty())
+        final List<Bindings> bindings = new ArrayList<>(Actions.PLAYERS);
+        for (int player = 0; player < Actions.PLAYERS; player++)
         {
-            bindings.add(first);
+            bindings.add(model.getOptions().getBindings(player));
         }
-        else
-        {
-            bindings.set(0, first);
-        }
+        return bindings;
+    }
+
+    /**
+     * Keep the bindings of the players and give them to them at once ({@link LauncherKeys}).
+     * 
+     * @param bindings The bindings by player.
+     */
+    public void setBindings(List<Bindings> bindings)
+    {
         model.change(options -> options.bindings(bindings));
         model.getRequests().bindings().accept(model.getOptions().bindings());
     }

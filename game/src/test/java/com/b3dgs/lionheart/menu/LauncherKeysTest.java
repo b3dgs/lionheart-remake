@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.Bindings;
+import com.b3dgs.lionengine.input.GamepadAxis;
 import com.b3dgs.lionengine.input.GamepadButton;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
@@ -86,7 +87,42 @@ final class LauncherKeysTest
                 }
             }
         }
-        assertThrows(IllegalArgumentException.class, () -> LauncherKeys.bind(defaults, Actions.JUMP, GamepadButton.B));
+        assertThrows(IllegalArgumentException.class,
+                     () -> LauncherKeys.bind(defaults, Actions.JUMP, PointerButton.LEFT));
+        assertThrows(IllegalArgumentException.class,
+                     () -> LauncherKeys.bind(defaults, Actions.LEFT, GamepadAxis.LEFT_X));
+    }
+
+    /**
+     * Test a button of the gamepad given to an action: it replaces the buttons of the action and is taken from the
+     * action that had it; the keys and the stick that moves stay; a trigger is a button.
+     */
+    @Test
+    void testButtons()
+    {
+        final Bindings defaults = Actions.createDefaultBindings();
+        assertEquals("LEFT / PAD LEFT", LauncherKeys.getFullText(defaults, Actions.LEFT));
+        assertEquals("CONTROL / X", LauncherKeys.getFullText(defaults, Actions.ATTACK));
+        assertEquals("PAGE DOWN / -", LauncherKeys.getFullText(defaults, Actions.HELP));
+
+        final Bindings bound = LauncherKeys.bind(defaults, Actions.JUMP, GamepadButton.X);
+        assertEquals("SPACE / X", LauncherKeys.getFullText(bound, Actions.JUMP));
+        assertEquals("CONTROL / -", LauncherKeys.getFullText(bound, Actions.ATTACK));
+        assertEquals("SPACE / A",
+                     LauncherKeys.getFullText(LauncherKeys.bind(defaults, Actions.JUMP, GamepadButton.A),
+                                              Actions.JUMP),
+                     "the button it had");
+
+        final Bindings trigger = LauncherKeys.bind(defaults, Actions.ATTACK, GamepadAxis.RIGHT_TRIGGER);
+        assertEquals("CONTROL / RT", LauncherKeys.getFullText(trigger, Actions.ATTACK));
+
+        final Bindings left = LauncherKeys.bind(defaults, Actions.LEFT, GamepadButton.LEFT_SHOULDER);
+        assertEquals("LEFT / LB", LauncherKeys.getFullText(left, Actions.LEFT));
+        assertEquals(-1, left.getSign(Actions.LEFT, GamepadAxis.LEFT_X), "the stick still moves");
+        assertTrue(LauncherKeys.isButton(GamepadButton.START));
+        assertFalse(LauncherKeys.isButton(GamepadAxis.LEFT_Y));
+        assertFalse(LauncherKeys.isButton(Key.A));
+        assertFalse(LauncherKeys.isButton(InputState.NO_CODE));
     }
 
     /**
@@ -103,8 +139,8 @@ final class LauncherKeysTest
         assertEquals(LauncherKeys.NONE, LauncherKeys.getText(bound, Actions.LEFT));
         assertArrayEquals(new int[]
         {
-            GamepadButton.DPAD_LEFT
-        }, bound.getCodes(Actions.LEFT), "its button of the pad stays");
+            GamepadButton.DPAD_LEFT, GamepadAxis.LEFT_X
+        }, bound.getCodes(Actions.LEFT), "its button and its stick of the gamepad stay");
 
         final Bindings cheat = LauncherKeys.bind(defaults, Actions.JUMP, Key.S);
         assertArrayEquals(defaults.getCodes(Actions.SOUND_TEST), cheat.getCodes(Actions.SOUND_TEST));

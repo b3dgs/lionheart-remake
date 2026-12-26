@@ -56,15 +56,16 @@ En Windows, use `android/gradlew.bat`.
 
 ## Controles
 
-| Acción | Teclado | Mando (Android) | Táctil |
+| Acción | Teclado | Mando | Táctil |
 |---|---|---|---|
-| Moverse, arrodillarse, trepar | Flechas | Cruceta | Cruceta a la izquierda |
+| Moverse, arrodillarse, trepar | Flechas | Cruceta, stick izquierdo | Cruceta a la izquierda |
 | Salto | Space, o Up con la opción «1 botón» | A | Botón |
 | Espada | Control izquierdo o derecho | X | Botón |
 | Pausa | P | Start | |
 | Volver al menú | Escape | Back | |
 | Captura de pantalla | F12 | | |
 
-Las teclas del primer jugador se configuran en el menú del launcher (Opciones, Controles, Teclas). Las opciones se
+Las teclas y los botones del mando de cada jugador se configuran en el menú del launcher (Opciones, Controles, Teclas).
+Las teclas del segundo jugador son para los modos de dos jugadores, que aún están por llegar. Las opciones se
 guardan en `options.json`, en su carpeta de datos de usuario (`~/.local/share/lionheart-remake/` en Linux,
 `%APPDATA%\lionheart-remake\` en Windows).

@@ -55,15 +55,16 @@ On Windows, use `android/gradlew.bat`.
 
 ## Controls
 
-| Action | Keyboard | Gamepad (Android) | Touch |
+| Action | Keyboard | Gamepad | Touch |
 |---|---|---|---|
-| Move, kneel, climb | Arrows | Pad | Pad on the left |
+| Move, kneel, climb | Arrows | Direction pad, left stick | Pad on the left |
 | Jump | Space, or Up with the option "1 button" | A | Button |
 | Stroke | Left or right Control | X | Button |
 | Pause | P | Start | |
 | Back to the menu | Escape | Back | |
 | Screenshot | F12 | | |
 
-You set the keys of the first player in the launcher menu (Options, Controls, Keys). The options are kept in
+You set the keys and the gamepad buttons of each player in the launcher menu (Options, Controls, Keys). The keys of the
+second player are for the modes with two players, still to come. The options are kept in
 `options.json` in your user data folder (`~/.local/share/lionheart-remake/` on Linux, `%APPDATA%\lionheart-remake\`
 on Windows).

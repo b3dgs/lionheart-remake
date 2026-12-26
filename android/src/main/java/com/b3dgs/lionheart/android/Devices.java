@@ -16,18 +16,15 @@
  */
 package com.b3dgs.lionheart.android;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import android.app.Activity;
 import android.graphics.Rect;
 import android.os.Build;
 import android.util.DisplayMetrics;
 
 import com.b3dgs.lionengine.Inbox;
-import com.b3dgs.lionengine.input.InputDevice;
 import com.b3dgs.lionengine.input.android.AndroidInput;
 import com.b3dgs.lionengine.platform.android.AndroidPlatform;
+import com.b3dgs.lionheart.input.DeviceSet;
 
 /**
  * The devices of the activity: its input, touches, keys and gamepads, the size of its window and the refresh rate of
@@ -43,16 +40,13 @@ final class Devices
      * @param inbox The inbox of the loop.
      * @return The devices.
      */
-    static List<InputDevice> create(AndroidPlatform platform, Inbox inbox)
+    static DeviceSet create(AndroidPlatform platform, Inbox inbox)
     {
         final AndroidInput input = new AndroidInput(platform, inbox);
-        final List<InputDevice> devices = new ArrayList<>();
-        devices.add(input);
-        for (int slot = 0; slot < input.getGamepadCount(); slot++)
+        return DeviceSet.of(input, input, () ->
         {
-            devices.add(input.getGamepad(slot));
-        }
-        return devices;
+            // Released with the platform
+        });
     }
 
     /**

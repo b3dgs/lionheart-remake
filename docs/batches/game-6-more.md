@@ -6,7 +6,6 @@ the lionengine skill: read it before any call.
 | Batch | Subject | Model, effort | Waits for | Can run with |
 |---|---|---|---|---|
 | G29 | Battle, versus, co-op, network | Opus, high | The owner plays each mode before the next | |
-| G34 | Gamepad on the desktop, safe area of the touch controls | Opus, high | | |
 | G35 | Sound of the remake | Opus, high | | |
 
 ## G29: other modes
@@ -22,21 +21,11 @@ and the questions, whose defaults are taken (owner, 2026-12-22). The modes are l
 starts in `scene.LauncherFlow`. Each mode built gets its own page in `docs/remake/`.
 
 - Battle: one player, one arena and its waves. No rule of several players.
-- Versus: two players, so two devices (batch G34), colours, strokes that hurt a hero (`fight.FightRules` tests the actors only).
+- Versus: two players, so two devices (the keys and the gamepad of the second are chosen in the menu, `Options.getBindings(1)`: attach them), colours, strokes that hurt a hero (`fight.FightRules` tests the actors only).
 - Co-op: the places written for one player are corrected first: the stock of the story, one game over and one restart for all, the
   screen of the first player read by the actors of the ride and the flight, one `Flight` and one `DragonFight` for all, the dragon
   that follows the nearest hero and not its rider.
 - Network: last.
-
-## G34: gamepad on the desktop, safe area
-
-The desktop launcher reads the keyboard and the mouse only, while the default bindings already name the buttons and Android plays with a
-gamepad. Wire the gamepads in `desktop` (module `lionengine-input-sdl`, `SdlGamepads`, skill task "Play with gamepads on desktop"), with the
-natives in the packages of Windows and Linux and a start that goes on without them when SDL cannot start (`SdlGamepads.openOrNone`, which logs
-it), unless the desktop launcher of the engine gives them already (`context.getGamepads()`). The buttons in the keys panel of the launcher
-menu, and the keys of the second player. The owner tries it with a pad: the cloud has none. The safe area of the touch controls: the engine
-keeps the surface clear of the display cutout on Android but gives the game no insets; if the controls must also avoid the gesture
-areas of the system, an engine change request first. The pad and the buttons have three sizes and a hand in the menu, no size in pixels.
 
 ## G35: sound of the remake
 

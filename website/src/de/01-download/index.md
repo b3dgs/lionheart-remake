@@ -57,15 +57,16 @@ Unter Windows verwenden Sie `android/gradlew.bat`.
 
 ## Steuerung
 
-| Aktion | Tastatur | Gamepad (Android) | Touch |
+| Aktion | Tastatur | Gamepad | Touch |
 |---|---|---|---|
-| Bewegen, knien, klettern | Pfeiltasten | Steuerkreuz | Steuerkreuz links |
+| Bewegen, knien, klettern | Pfeiltasten | Steuerkreuz, linker Stick | Steuerkreuz links |
 | Sprung | Space, oder Up mit der Option „1 Knopf“ | A | Button |
 | Schwert | Control links oder rechts | X | Button |
 | Pause | P | Start | |
 | Zurück zum Menü | Escape | Back | |
 | Screenshot | F12 | | |
 
-Die Tasten des ersten Spielers legen Sie im Launcher-Menü fest (Optionen, Steuerung, Tasten). Die Optionen werden in
+Die Tasten und die Gamepad-Knöpfe jedes Spielers legen Sie im Launcher-Menü fest (Optionen, Steuerung, Tasten). Die
+Tasten des zweiten Spielers sind für die Modi mit zwei Spielern, die noch kommen. Die Optionen werden in
 `options.json` in Ihrem Benutzerdatenordner gespeichert (`~/.local/share/lionheart-remake/` unter Linux,
 `%APPDATA%\lionheart-remake\` unter Windows).

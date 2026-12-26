@@ -85,6 +85,6 @@ Pode jogar em seis línguas: inglês, francês, alemão, espanhol, português e 
 | Extras | Um menu de launcher, a opção "Jogo original", um nível Beginner, um salto assistido, um modo Speedrun e efeitos dinâmicos na intro |
 
 ::: tip O que ainda não está feito
-Não há comando no computador, uma história guardada não pode ser retomada depois de sair do jogo, e alguns textos da
+Uma história guardada não pode ser retomada depois de sair do jogo, e alguns textos da
 intro e dos créditos estão apenas em inglês.
 :::

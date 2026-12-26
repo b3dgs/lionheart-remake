@@ -52,6 +52,7 @@ import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.input.DeviceSet;
 import com.b3dgs.lionheart.menu.MenuFade;
 import com.b3dgs.lionheart.menu.MenuScreen;
 import com.b3dgs.lionheart.save.Options;
@@ -237,7 +238,7 @@ final class GameTest
 
         Game.start(platform,
                    backend,
-                   new Launch(inbox -> List.of(),
+                   new Launch(inbox -> DeviceSet.of(),
                               inbox -> new SilentAudioBackend(),
                               storage,
                               developer,
@@ -357,7 +358,7 @@ final class GameTest
         final Keys keys = new Keys();
         Game.start(platform,
                    backend,
-                   new Launch(inbox -> List.of(keys),
+                   new Launch(inbox -> DeviceSet.of(keys),
                               inbox -> new SilentAudioBackend(),
                               storage,
                               DeveloperMode.OFF,
@@ -454,7 +455,7 @@ final class GameTest
 
         Game.start(platform,
                    backend,
-                   new Launch(inbox -> List.of(),
+                   new Launch(inbox -> DeviceSet.of(),
                               inbox -> new SilentAudioBackend(),
                               new MemoryProvider(),
                               DeveloperMode.OFF,

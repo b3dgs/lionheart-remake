@@ -41,6 +41,12 @@
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-input-awt</artifactId>
         </dependency>
+        <!-- The gamepads, read by SDL. It brings its natives of every system, as sc68 below: they are packaged. -->
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-input-sdl</artifactId>
+            <version>${lionengine.version}</version>
+        </dependency>
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-resources</artifactId>
@@ -115,6 +121,18 @@
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-audio-codec-sc68</artifactId>
+        </dependency>
+        <!-- Tests only: a gamepad without hardware, and the platform without window it is played on. -->
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-input-sdl</artifactId>
+            <version>${lionengine.version}</version>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-test-support</artifactId>
         </dependency>
         <!-- Tests only: the renderer drawing on the GPU, to compare the shaders of the game with their CPU twins. -->
         <dependency>

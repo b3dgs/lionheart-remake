@@ -15,7 +15,7 @@ Elsewhere:
 - What an option does once it is set: requirement V1 (view and "Original game", which also gives V4, the flicker, and V5, the 25
   pictures of the flight; [views.md](views.md), "Decisions"), V7 (filters), S8 and S10 (dynamic effects,
   specified in [cinematic-effects.md](cinematic-effects.md)), P4 (assisted jump), S1 (sword level,
-  [game.md](../game.md), "Sword level in the panel"), P5 (keys), P1 and P2 (difficulty, progress).
+  [game.md](../game.md), "Sword level in the panel"), P5 (keys and buttons), P1 and P2 (difficulty, progress).
 
 Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left", "top" and the like are inclusive.
 
@@ -43,7 +43,7 @@ Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left
 | `assistedJump` | boolean | false | | In the next play |
 | `touchSize` | whole number | 1 | 0 to 2 | When a play starts |
 | `touchLeftHanded` | boolean | false | | When a play starts |
-| `bindings` | list, a document per player | the default keys | The menu changes the first player only | At once |
+| `bindings` | list, a document per player | the default keys and buttons of each player (`input.Actions.createDefaultBindings`) | Two players (`Actions.PLAYERS`); a player the file does not have takes his defaults | At once |
 
 **When it is written.** A change goes at once to the options held in memory. The file is written, if its content changed:
 
@@ -71,7 +71,7 @@ The file takes them at the next write.
 | Panel shown, and the stack of the panels it was opened from, each with its cursor and its scroll | First panel, empty stack |
 | Row of the cursor | First enabled row with an action or a change, else the first row that can take the cursor |
 | First row drawn (scroll) | 0 |
-| Action whose key is waited for | None |
+| Action whose key or button is waited for | None |
 | Fade: black, up, shown, down, with its step | Black |
 | Place of the pointer at the last step, and whether it was on the frame | Not on the frame |
 
@@ -111,7 +111,7 @@ Fonts:
 | File | `panel/fonts/font-large.fnt` | `panel/fonts/font-loading.fnt` |
 | Lines of a text | 22 (`LARGE_LINES`) | 11 (`LINES`) |
 | From a row to the next | 26 (`LARGE_PITCH`) | 14 (`PITCH`) |
-| Room of a value between its arrows | 210 (`LARGE_VALUE_WIDTH`) | 140 (`VALUE_WIDTH`) |
+| Least room of a value between its arrows, more for a wider value | 210 (`LARGE_VALUE_WIDTH`) | 140 (`VALUE_WIDTH`) |
 | From the texts to the left arrow (`GAP`) | 20 | 16 |
 | From the left arrow to the value (`ARROW`) | 16 | 12 |
 | From the end of a value to its right arrow | 8 | 6 |
@@ -239,11 +239,13 @@ held and stop at 0 and 10. Level = volume x 10, rounded; a change writes the lev
 | Touch size | Value | `launcher.touch-size` | Small = 0, Medium = 1, Large = 2 | Medium | Shown with touch controls only |
 | Touch pad | Value | `launcher.touch-side` | Right hand = `touchLeftHanded` false, Left hand = true | Right hand | Shown with touch controls only |
 | | Space | | | | |
-| Keys | Link | `launcher.keys` | | | |
+| Keys, player 1 | Link | `launcher.keys` | | | |
+| Keys, player 2 | Link | `launcher.keys` | | | |
 | Done | Action | `menu.done` | | | |
 
 Under Joystick: "Up jumps, as in the original" (`launcher.hint.joystick-1`) or "Only the jump button jumps"
 (`launcher.hint.joystick-2`). Under Assisted jump: "A jump a little late or early still counts" (`launcher.hint.assisted-jump`).
+Under Keys, player 2: "For the modes with two players" (`launcher.hint.keys-second`): no mode played today has two.
 
 The touch sizes multiply the pad and the buttons of the launcher of the platform by 0.75, 1.0 and 1.35, rounded; the margin is
 kept (`menu.TouchSizes`). From the layout of Android (`input.TouchLayout.DEFAULT`: pad 76, button 36, margin 10):
@@ -254,20 +256,27 @@ kept (`menu.TouchSizes`). From the layout of Android (`input.TouchLayout.DEFAULT
 | Medium | 76 | 36 |
 | Large | 103 | 49 |
 
-**Keys** (`keys`), heading `launcher.keys`: a row per action, a space, Default keys (`launcher.keys-reset`), Done. A row shows the
-keys of its action, joined by ", ", or "-" for none (`menu.LauncherKeys`). A key shows as its engine name without `KEY_`, its
-words apart; the left and the right Control of an action are the one name CONTROL. Its confirmation waits for a key; left and right do nothing.
+**Keys** (`keys`), a panel per player, heading `launcher.keys` "Keys, player 1" or "Keys, player 2": a row per action, a space,
+Default keys (`launcher.keys-reset`), Done. A row shows the keys of its action, then " / ", then its buttons of the gamepad, each
+list joined by ", ", or "-" for none (`menu.LauncherKeys`). Its confirmation waits for a key or a button; left and right do nothing.
 
-| Row | Key of the text | Action | Default key shown |
-|---|---|---|---|
-| Left | `launcher.key.left` | `LEFT` | LEFT |
-| Right | `launcher.key.right` | `RIGHT` | RIGHT |
-| Up | `launcher.key.up` | `UP` | UP |
-| Down | `launcher.key.down` | `DOWN` | DOWN |
-| Jump | `launcher.key.jump` | `JUMP` | SPACE |
-| Sword | `launcher.key.attack` | `ATTACK` | CONTROL |
-| Pause | `launcher.key.pause` | `PAUSE` | P |
-| Quit | `launcher.key.back` | `BACK` | ESCAPE |
+| Row | Key of the text | Action | Player 1 | Player 2 |
+|---|---|---|---|---|
+| Left | `launcher.key.left` | `LEFT` | LEFT / PAD LEFT | S / PAD LEFT |
+| Right | `launcher.key.right` | `RIGHT` | RIGHT / PAD RIGHT | F / PAD RIGHT |
+| Up | `launcher.key.up` | `UP` | UP / PAD UP | E / PAD UP |
+| Down | `launcher.key.down` | `DOWN` | DOWN / PAD DOWN | D / PAD DOWN |
+| Jump | `launcher.key.jump` | `JUMP` | SPACE / A | H / A |
+| Sword | `launcher.key.attack` | `ATTACK` | CONTROL / X | G / X |
+| Pause | `launcher.key.pause` | `PAUSE` | P / START | - / START |
+| Quit | `launcher.key.back` | `BACK` | ESCAPE / BACK | - / BACK |
+
+- Second player: the left of the keyboard ([modes.md](modes.md), question 6), with letters at the same place on a QWERTY, an AZERTY and
+  a QWERTZ keyboard. P and Escape of the first player pause and leave for both.
+- A name is the one of the engine without its prefix, its words apart, in capitals in every language. The left and the right Control
+  of an action are the one name CONTROL. The numeric keypad is NUM, the direction pad PAD, the shoulders LB and RB, the triggers LT and
+  RT, the sticks pressed LS and RS.
+- The left stick moves as the direction pad does. It is not shown, not chosen, and kept whatever is chosen.
 
 ### Modes
 
@@ -328,7 +337,8 @@ would reach the line under the rows. The first panel places its rows as if it ha
 when a mode adds or removes a row.
 
 **Columns.** A row with a value has its text at the left of a column as wide as the widest text of these rows, then the gap, the
-left arrow, the value, its right arrow. The two columns are centred together as if a value took half its room. They then move left
+left arrow, the value, its right arrow. The room of the values is the least one above, or the widest value of the panel if it is
+wider, the value of a row that waits for a key counted as it was. The two columns are centred together as if a value took half its room. They then move left
 as needed to keep the whole room of the values 40 pixels from the side of the box. A row without value is centred.
 
 **Font.** Decided for each panel at each drawing (`LauncherLayout.plan`), from all its rows, hidden ones and spaces included:
@@ -355,7 +365,7 @@ view:
 | Options | 6 | 1 |
 | Display | 5 | 1 |
 | Sound | 2 | 1 |
-| Controls | 6 | 1 |
+| Controls | 7 | 1 |
 | Keys | 8 | 2 |
 
 No panel of the menu scrolls, in the fallback neither: 10 rows and actions at most, for 12.
@@ -383,13 +393,18 @@ Read once per step from the first player (`menu.MenuInput`). Nothing acts during
 
 | What | Keys and buttons at a first start | Effect |
 |---|---|---|
-| Up, down | Arrows, pad | Cursor to the next row that can take it. One row per press, no repeat. Stops at both ends |
-| Left, right | Arrows, pad | Value before, next value. The action of a row without value ignores them |
-| Jump, attack or pause | Space, a control key, P; pad buttons A, X, start | Runs the action of the row, else its next value |
-| Back | Escape; pad button back | Leaves the panel. Nothing on the first panel |
+| Up, down | Arrows; direction pad, left stick | Cursor to the next row that can take it. One row per press, no repeat. Stops at both ends |
+| Left, right | Arrows; direction pad, left stick | Value before, next value. The action of a row without value ignores them |
+| Jump, attack or pause | Space, a control key, P; buttons A, X, start | Runs the action of the row, else its next value |
+| Back | Escape; button back | Leaves the panel. Nothing on the first panel |
 
-These are the actions of the play: keys changed in the panel of the keys act on the menu at once. The desktop launcher attaches
-the keyboard and the mouse only (`desktop.DesktopLaunch`), no gamepad.
+These are the actions of the play: keys and buttons changed in their panel act on the menu at once. The step that follows such a
+change takes no press from a button still held, so that the button just given to Jump or to Quit does not act on the panel.
+
+**Gamepads.** On the desktop (`desktop.DesktopLaunch`, `SdlGamepads` of the engine) and on Android, up to four gamepads, all of the
+first player as the keyboard, the mouse and the touch controls are. A gamepad may be plugged in or out at any time: what it held
+is released, the play goes on without a pause, and it works again once it is back. When SDL cannot start on the desktop, the log
+has the warning "No gamepad library: the game runs without gamepads" and the game is played with the keyboard.
 
 **Rows that take the cursor** (`LauncherRow.isChoice`): those with an action or a change, enabled, or disabled with a text for
 the line under the rows. A disabled row does nothing. Spaces, and disabled rows without text, are skipped.
@@ -411,20 +426,22 @@ Seed, Music and Sound effects only.
   reached 24 pixels at each side of the middle, on 8 lines.
 - The pad and the buttons of the touch controls are not drawn: a finger clicks the rows.
 
-**Capture of a key.** The confirmation of a row of the keys waits for a button. The value shows "...", the line under the rows
-says "Press a key" (`launcher.hint.press`). The next step with a button pressed decides:
+**Capture of a key or a button.** The confirmation of a row of the keys waits for a button. The value shows "...", the line under
+the rows says "Press a key or a pad button" (`launcher.hint.press`). The next step with a button pressed decides:
 
 | Button | Result |
 |---|---|
-| Back action, whatever its key | The wait ends, nothing changes |
-| Key of the keyboard | It becomes the only key of the action, and the wait ends |
-| Button of a gamepad | The wait ends, nothing changes |
+| Back action of the first player, whatever its key or its button | The wait ends, nothing changes |
+| Key of the keyboard | It becomes the only key of the action, its buttons kept, and the wait ends |
+| Button or trigger of a gamepad | It becomes the only button of the action, its keys kept, and the wait ends |
+| Stick of a gamepad | Ignored, the wait goes on |
 | Left button of the mouse, or a tap | The wait ends, nothing changes; the row under the pointer does not act |
 | Another button of the pointer | Ignored, the wait goes on |
 
-The key is taken from the seven other actions of the panel, which may then show "-". The gamepad buttons of every action are
-kept, and so are the keys of the other actions of the game, those of the cheat mode for example. "Default keys" gives the first
-player every binding of a first start, gamepad included.
+The key or the button is taken from the seven other actions of the panel, which may then show "-". A key is taken from the other
+player too, as both share the keyboard; a button is not, as each has his gamepad. The keys of the other actions of the game, those
+of the cheat mode for example, are kept. "Default keys" gives the player of the panel every binding of a first start, gamepad
+included, and takes its keys from the other player.
 
 **Sound.** A move of the cursor and a change of an option each play the tune effect of the main menu (`MenuSound.ping`). A
 confirmation of an action, the opening of a panel and the way back play nothing. The menu has no music.
@@ -538,10 +555,12 @@ drawing.
   default.
 - **Window closed by the system.** Nothing is written then: the desktop platform tells the background only when the window is
   minimised. A change made on the first panel, or in a panel that is not left yet, is lost.
-- **Key given twice.** The last action to take it has it; the other shows "-". The key of the back action cannot be given to
-  another action: it ends the wait. An action can lose its last key: a menu without key for up or down is used with the pointer,
+- **Key or button given twice.** The last action to take it has it; the other shows "-". What the first player has on the back
+  action cannot be given to another action, in either panel: it ends the wait. An action can lose its last key: a menu without key for up or down is used with the pointer,
   and "Default keys" repairs it.
 - **Key of the cheat mode or of the screenshot.** Accepted. The key then does both.
+- **`options.json` with the keys of a version without gamepad on the desktop.** Its bindings are kept as they are: "Default keys" gives
+  the left stick.
 - **Android.** The rows of the keys are shown on every device. A tap opens the wait and the next one ends it without a change. The
   back key of Android is bound to the back action (`input.Actions.createDefaultBindings`), as Escape: it leaves a panel. It stays
   bound when the player gives the back action another key, is not shown in the keys panel, and is added to the bindings of an
@@ -583,12 +602,16 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `menu.LauncherPageTest#testOpenAndBack`, `#testPointer` | Stack of the panels; hover, click, left arrow |
 | `menu.LauncherPageTest#testScroll`, `#testCapture` | Scroll and marks; the button waited for, a click that ends the wait |
 | `menu.LauncherPanelsTest#testHome`, `#testHomeRandom`, `#testHomeSpeedrun`, `#testHomeUnavailable`, `#testOptions`, `#testSwordLevel`, `#testDisplay`, `#testSound`, `#testControls`, `#testKeys` | Rows, values and texts of each panel |
+| `menu.LauncherPanelsTest#testKeysOfTheSecondPlayer`, `#testLongestKeysFit` | The panel of the second player, changed alone; the longest names inside the frame, the columns still while a key is waited for |
 | `menu.LauncherPanelsTest#testPanelsFitInEveryLanguage` | Large font in the base and wide view, no text over another, in six languages, "Original game" off and on |
 | `menu.LauncherModelTest#testOriginalGame`, `save.OptionsFileTest#testOriginalGame`, `scene.MenuScenesTest#testOriginalDisplay` | The option "Original game": its view, the view chosen kept, no dynamic effect, one member of the file, forced by the original display |
 | `menu.LauncherModelTest#testQuit`, `#testUnknownNames` | Options written before the quit; unknown story set, difficulty and stage replaced |
 | `menu.LauncherModelTest#testSeed` | The seed as a ring, kept in the options, the next one written |
 | `menu.LauncherModelTest` (the other tests) | Change of each option, what is told to the game, best time of the stage chosen, how a time is written |
-| `menu.LauncherKeysTest#testNames`, `#testBind`, `#testTaken` | Names of the keys, key given, key taken from another action, cheat keys kept |
+| `menu.LauncherKeysTest#testNames`, `#testBind`, `#testTaken`, `#testButtons` | Names of the keys and of the buttons, key or button given, taken from another action, cheat keys and stick kept |
+| `menu.LauncherModelTest#testKeysOfTheSecondPlayer`, `input.ActionsTest#testSecondPlayer`, `save.OptionsFileTest` | Keys and buttons of the second player: his defaults, a key taken from the other player and a button not, written and read |
+| `menu.MenuInputTest#testGamepad`, `#testRebound` | Menu moved by a gamepad, a trigger as a button to give; a button just given does not act |
+| `desktop.DesktopGamepadTest#testPluggedInAndOut`, `#testWithoutSdl` (module desktop) | A virtual gamepad of SDL plugged in, played, unplugged while held, plugged in again; the start without SDL |
 | `menu.LauncherStoriesTest#testNames`, `#testEveryStorySet` | Sets of the game, each with its texts and its files |
 | `menu.LauncherSceneTest#testEnter`, `#testLeave` | Frame asked, fades of 15 steps, what follows run once |
 | `menu.LauncherSceneTest#testInput`, `#testPointer` | Input ignored in a fade, options written at the way back; pointer at rest |
@@ -618,7 +641,10 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | Random mode: a way to type the seed | None: one by one, held to repeat |
 | Frame: which picture of the ending, its size | The gold one of `hall.png`, at its own pixels, as slim as the texts and the logo; the silver one of `reunion.png` has thin straight bars, and doubled the gold one touches the edges of the screen and leaves less room for the texts |
 | Title of the first panel | The blue logo of the main menu, near the blue of the values; the golden one of the introduction looks olive beside this frame |
-| Keys of the second player, buttons of a gamepad | No row |
+| Second player: his keys | E, S, D, F, G and H. S and D are also keys of the cheat mode of the first player, both answer |
+| Names of the buttons | Those of the pads of Xbox, whatever the pad |
+| Gamepad unplugged during a play | No pause |
+| Left stick | Moves as the direction pad, not shown nor chosen |
 | Key also used by the cheat mode or the screenshot | Accepted without a warning, both actions answer |
 | Touch controls by pixels | Three sizes and a hand only |
 | Default view | Wide (`Options.DEFAULT_VIEW`) |

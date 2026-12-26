@@ -85,6 +85,6 @@ Vous pouvez jouer en six langues : anglais, français, allemand, espagnol, portu
 | Extras | Un menu de launcher, l'option « Jeu original », une difficulté Débutant, un saut assisté, un mode Speedrun et des effets dynamiques dans l'intro |
 
 ::: tip Ce qui n'est pas encore fait
-Pas de manette sur ordinateur, une histoire sauvegardée ne peut pas être reprise une fois le jeu quitté, et certains
+Une histoire sauvegardée ne peut pas être reprise une fois le jeu quitté, et certains
 textes de l'intro et des crédits sont uniquement en anglais.
 :::

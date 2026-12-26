@@ -27,7 +27,7 @@ para cima, e segundos. Uma classe, `core.Scale`, faz todas as conversões.
 | Módulo | Contém | Distribuído |
 |---|---|---|
 | `game` | Toda a lógica, o desenho e os recursos, independente da plataforma | Nos dois launchers |
-| `desktop` | O launcher AWT: janela, teclado e rato | Sim |
+| `desktop` | O launcher AWT: janela, teclado, rato e comandos | Sim |
 | `android` | O build Gradle de `game` com a sua activity | Sim |
 | `editor` | O editor dos dados, com playtests | Nunca |
 | `convert` | Os conversores dos ficheiros originais para os recursos | Nunca |

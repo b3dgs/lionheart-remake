@@ -39,6 +39,7 @@ import com.b3dgs.lionheart.debug.DebugStatistics;
 import com.b3dgs.lionheart.gallery.AudioJukebox;
 import com.b3dgs.lionheart.gallery.GalleryScene;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.input.DeviceSet;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -95,7 +96,8 @@ final class Startup
                                                       log,
                                                       players.get(0).getState());
         final GameLoop loop = LoadSteps.createLoop(config, launch.clock(), log, scenes, render, render::step);
-        bind(players, saves, launch.devices().apply(loop.getInbox()));
+        final DeviceSet devices = launch.devices().apply(loop.getInbox());
+        bind(players, saves, devices.devices());
         platform.addLifecycleListener(saves);
         final Resources resources = Game.createPlayerResources(launch.dataFolder());
         if (launch.developer().hasDebug())
@@ -149,7 +151,25 @@ final class Startup
         {
             menus.stopSounds();
             render.close();
-        }, backend);
+        }, () -> close(backend, devices));
+    }
+
+    /**
+     * Close what the launcher gave: the audio backend, then the input devices, even if the first fails.
+     * 
+     * @param backend The audio backend.
+     * @param devices The input devices.
+     */
+    private static void close(AudioBackend backend, DeviceSet devices)
+    {
+        try
+        {
+            backend.close();
+        }
+        finally
+        {
+            devices.closer().run();
+        }
     }
 
     /**

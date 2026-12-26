@@ -19,6 +19,8 @@ package com.b3dgs.lionheart.menu;
 import java.util.Arrays;
 
 import com.b3dgs.lionengine.input.Action;
+import com.b3dgs.lionengine.input.Bindings;
+import com.b3dgs.lionengine.input.GamepadAxis;
 import com.b3dgs.lionengine.input.InputCodes;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.PointerButton;
@@ -67,6 +69,8 @@ public final class MenuInput
     private double pointerX;
     /** The vertical place of the pointer, pixels of the frame. */
     private double pointerY;
+    /** The bindings of the step before, {@code null} before the first one. */
+    private Bindings bindings;
     /** The code of the button pressed. */
     private int code = NO_CODE;
 
@@ -79,20 +83,22 @@ public final class MenuInput
     }
 
     /**
-     * Read a step of a player. Call {@link InputState#advance()} first.
+     * Read a step of a player. Call {@link InputState#advance()} first. In the first step of new bindings an action is
+     * not pressed by a button that was already held: the one just given to it would act at once.
      * 
      * @param state The state of the player, advanced.
      */
     public void read(InputState state)
     {
-        step(Actions.LEFT, state);
-        step(Actions.RIGHT, state);
-        step(Actions.UP, state);
-        step(Actions.DOWN, state);
-        confirm = state.wasPressed(Actions.JUMP) || state.wasPressed(Actions.ATTACK)
-                  || state.wasPressed(Actions.PAUSE);
-        back = state.wasPressed(Actions.BACK);
-        code = state.getPressedCode();
+        final boolean rebound = bindings != null && !bindings.equals(state.getBindings());
+        bindings = state.getBindings();
+        step(Actions.LEFT, state, rebound);
+        step(Actions.RIGHT, state, rebound);
+        step(Actions.UP, state, rebound);
+        step(Actions.DOWN, state, rebound);
+        confirm = !rebound && isConfirmed(state);
+        back = !rebound && state.wasPressed(Actions.BACK);
+        code = readCode(state);
         pointerInside = state.isPointerInside(POINTER);
         pointerX = state.getPointerX(POINTER);
         pointerY = state.getPointerY(POINTER);
@@ -100,15 +106,45 @@ public final class MenuInput
     }
 
     /**
+     * Read the button pressed. A trigger of a gamepad is one, pushed half way; a stick is none: it moves, and the
+     * player who waits to bind a button may touch it.
+     * 
+     * @param state The state of the player.
+     * @return The code of the button, {@link #NO_CODE} for none.
+     */
+    private static int readCode(InputState state)
+    {
+        final int pushed = state.getPushedAxis();
+        if (state.getPressedCode() == NO_CODE
+            && (pushed == GamepadAxis.LEFT_TRIGGER || pushed == GamepadAxis.RIGHT_TRIGGER))
+        {
+            return pushed;
+        }
+        return state.getPressedCode();
+    }
+
+    /**
+     * Tell if a player confirms.
+     * 
+     * @param state The state of the player.
+     * @return {@code true} if the jump, the stroke or the pause was pressed.
+     */
+    private static boolean isConfirmed(InputState state)
+    {
+        return state.wasPressed(Actions.JUMP) || state.wasPressed(Actions.ATTACK) || state.wasPressed(Actions.PAUSE);
+    }
+
+    /**
      * Read one direction.
      * 
      * @param action The action of the direction.
      * @param state The state of the player.
+     * @param rebound {@code true} in the first step of new bindings, which presses nothing.
      */
-    private void step(Action action, InputState state)
+    private void step(Action action, InputState state, boolean rebound)
     {
         final int index = action.id();
-        pressed[index] = state.wasPressed(action);
+        pressed[index] = !rebound && state.wasPressed(action);
         if (state.isDown(action))
         {
             held[index]++;
@@ -377,9 +413,9 @@ public final class MenuInput
     }
 
     /**
-     * Tell if the button pressed can be bound: a key or a gamepad button, not a button of the pointer.
+     * Tell if the button pressed can be bound: a key, a button or a trigger of a gamepad, not a button of the pointer.
      * 
-     * @return {@code true} if a key or a gamepad button was pressed.
+     * @return {@code true} if a key, a button or a trigger of a gamepad was pressed.
      */
     public boolean isBindable()
     {
