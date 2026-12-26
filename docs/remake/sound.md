@@ -1,8 +1,8 @@
 # Sound of the remake
 
 The effects of the original play on one voice, in the middle: each one cuts the one before. The remake keeps the one voice, places each effect
-in the picture, plays three effects that the original has and never asks, and gives a sound to two effects of its ambience: the thunder and
-the drops.
+in the picture, and gives a sound to two effects of its ambience: the thunder and the drops. Three effects that the original has and never
+asks are ready, and turned off.
 
 ## Scope
 
@@ -14,7 +14,8 @@ Units: pixels of the view, steps of the play of 1/50 second; a side from -50 % (
 
 Decided (owner): the effects of the play are the same in every view, with the option "Original game" (and the original display) or not; the
 sounds of the ambience go with the ambience. One voice: an accepted
-effect cuts the one before (2026-12-26). At most 50 % to one side, the effects of the hero in the middle, the three effects (2026-12-25). A thunder and a sound of the drops, from the same synthesizer as
+effect cuts the one before (2026-12-26). At most 50 % to one side, the effects of the hero in the middle (2026-12-25). The three effects are
+kept in the code and turned off, as in the original (2026-12-26). A thunder and a sound of the drops, from the same synthesizer as
 the other sounds (2026-12-26).
 
 Not kept: up to 4 effects together (asked on 2026-12-25, taken out on 2026-12-26 once heard). Several talismans taken in a row played the same
@@ -26,6 +27,7 @@ effect at full gain on several voices, and the sound seemed saturated.
 |---|---|---|
 | Last effect accepted, its lock | `sound.SoundArbiter` | None |
 | Voice: the effect that plays, its note, its side | `sound.AudioEffects` | Silent |
+| The three effects turned on or not | `core.Events` (`setNewSounds`), for every play; nothing of the game and no option turns them on | Off |
 | Sound of the ambience: the one asked in the step, the one that plays, the rest after a drop | `sound.AmbientSounds`, `sound.EffectService` | None, none, 0 |
 | Rule of the side | `sound.SoundPan`, given by the play (`scene.PlayPan`) | The middle |
 
@@ -80,6 +82,10 @@ A player whose hero is out of the play watches the view of the other one: the ef
 The host finds the side for the view of the guest and sends it with the effect ([network.md](network.md), "What is sent").
 
 ## The three effects
+
+They are silent, as in the original: heard on 2026-12-26, they seemed strange, the fire of the dragon the most, as it comes back at each
+shot (owner). The code that asks each one is kept and tested, behind one switch, off: `Events.setNewSounds`. In a network game, the switch of
+the host counts. Once turned on:
 
 | Effect | Priority | When | Heard |
 |---|---|---|---|
@@ -167,9 +173,10 @@ whose effects are those of `1-e`. In `u-1` and `u-2` the drops are the only effe
 | `scene.PlayPanTest` | Side in one view, split screen, network |
 | `scene.PlayPanTest#testOneAtATime` | Talismans taken in a row: one effect at a time |
 | `scene.PlayMirrorTest#testSounds` | The guest hears the effects of the host on the sides of his own view |
-| `hero.HeroStateTest#testWater`, `#testSinkHeard` | Effect 9: its step, accepted after the splash |
-| `actor.boss.weakpoint.MetalDragonTest#testBeam` | Effect 23 |
-| `scene.World6FlightTest#testFireBalls` | Effect 57 |
+| `core.EventsTest#testNewSounds` | The three effects off until turned on |
+| `hero.HeroStateTest#testWater`, `#testSinkHeard` | Effect 9: off, silent; on, its step, accepted after the splash |
+| `actor.boss.weakpoint.MetalDragonTest#testBeam` | Effect 23, off and on |
+| `scene.World6FlightTest#testFireBalls` | Effect 57, off and on |
 | `convert.sound.AmbienceEffectsTest`, `convert.sound.PaulaWaveTest#testVolume` | The files of the thunder and of the drop, their lengths, how loud they are beside the explosion, the same bytes at each run |
 | `view.ambience.RainTest#testThunder`, `#testThunderPlace` | One thunder by lightning, in the step of its flash, at its place, another variant each time |
 | `view.ambience.DropFieldTest#testTold` | Each drop that ends in the view, in the step of its splash, with its size and its place |
@@ -182,6 +189,7 @@ whose effects are those of `1-e`. In `u-1` and `u-2` the drops are the only effe
 
 | Question | Choice taken |
 |---|---|
+| The three effects: which ones to turn on, when, with an option or not | All off, no option |
 | When the effect 9 is heard | In the middle of the drowning (step 25), for the reason above |
 | Pickups, bite of a plant | Effects of the hero: in the middle |
 | The other hero in a network game with one view by player | At his place in the view, not in the middle |

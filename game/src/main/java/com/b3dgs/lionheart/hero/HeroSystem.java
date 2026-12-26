@@ -492,7 +492,7 @@ final class HeroSystem implements GameSystem
         {
             if (hero.hurt.sinking && hero.hurt.eaten == SINK_STEP)
             {
-                simulation.getEvents().heroSound(hero.player, SOUND_SINK, transformable.getX(), hero.step.startFeet);
+                simulation.getEvents().newSound(hero.player, SOUND_SINK, transformable.getX(), hero.step.startFeet);
             }
             HeroDeath.drown(hero);
             movable.setVelocity(0.0, 0.0);
