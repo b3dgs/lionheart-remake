@@ -65,16 +65,34 @@ public final class AmbienceDrawing implements AutoCloseable
         final RandomSource random = new RandomSource(SEED);
         effect = switch (theme.kind())
         {
-            case SNOW, EMBERS -> new ParticleDrawing(theme, setup, random);
+            case SNOW -> new ParticleDrawing(theme, setup, random);
             case LEAVES -> new LeafDrawing(theme, setup, random);
             case FOG -> new FogDrawing(theme, setup, random);
             case DUST, SAND -> new DustDrawing(theme, setup, random);
             case RAIN -> new RainDrawing(theme, setup, random);
             case DROPS -> new DropDrawing(theme, setup, random);
-            case WISPS -> new WispDrawing(theme, setup, random);
+            case WISPS, FIREFLIES, EMBERS -> createLights(theme, setup, random);
             case WIND -> new WindDrawing(theme, theme.density(), setup.among(), setup, random);
         };
         gusts = theme.gusts() > 0.0 ? new Swell(new RandomSource(SEED + 1L), SHORTEST, LONGEST) : null;
+    }
+
+    /**
+     * Create the effect of a kind that has lights of its own.
+     * 
+     * @param theme The ambience of the theme.
+     * @param setup What it is drawn from.
+     * @param random The source of the ambience.
+     * @return The effect.
+     */
+    private static AmbienceEffect createLights(ThemeAmbience theme, AmbienceSetup setup, RandomSource random)
+    {
+        return switch (theme.kind())
+        {
+            case FIREFLIES -> new FireflyDrawing(theme, setup, random);
+            case EMBERS -> new EmberDrawing(theme, setup, random);
+            default -> new WispDrawing(theme, setup, random);
+        };
     }
 
     /**

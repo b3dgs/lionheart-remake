@@ -177,6 +177,33 @@ final class ThemeConverterTest
     }
 
     /**
+     * Test the red pulse of the colour 11 (camera-display.md, "Red pulse of 7_2"): in 7_2 as the table of the
+     * reference has it, in no other theme; the palette keeps the colour of the tiles.
+     * 
+     * @param folder The output folder.
+     * @throws IOException If a file cannot be read or written.
+     */
+    @Test
+    void testPulse(@TempDir Path folder) throws IOException
+    {
+        new ThemeConverter().convert(ORIGINAL, new Output(folder));
+
+        for (final Stage stage : Stage.ALL)
+        {
+            final String theme = compact(folder, "world-" + stage.world() + "/theme/" + stage.getName() + ".json");
+            assertEquals("7_2".equals(stage.id()), theme.contains("\"pulse\""), stage.id());
+        }
+        final String hall = compact(folder, "world-7/theme/7-2.json");
+        assertTrue(hall.contains("\"pulse\":{\"register\":11,\"pace\":1.25,\"length\":128,\"stops\":["
+                                 + "{\"from\":0,\"color\":\"100\"},{\"from\":72,\"color\":\"200\"},"
+                                 + "{\"from\":80,\"color\":\"300\"},{\"from\":88,\"color\":\"400\"},"
+                                 + "{\"from\":104,\"color\":\"300\"},{\"from\":112,\"color\":\"200\"},"
+                                 + "{\"from\":120,\"color\":\"100\"}]}"),
+                   hall);
+        assertTrue(hall.contains("\"323\",\"300\",\"572\""), hall);
+    }
+
+    /**
      * Test the text of a colour: three digits for a colour of the Amiga, six otherwise.
      */
     @Test

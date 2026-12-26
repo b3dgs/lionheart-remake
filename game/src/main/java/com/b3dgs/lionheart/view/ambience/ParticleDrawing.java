@@ -23,9 +23,9 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
- * Squares of whole pixels fixed to the level, snow and embers, of the same density wherever the camera moves, in
+ * Squares of whole pixels fixed to the level, snow, of the same density wherever the camera moves, in
  * two depths, each half of the density ({@link GrainField}). The near ones are large, fast and carried by the whole
- * wind, the far ones small, slow and of the darkest register of the theme. They are over the whole scene. Snow stops on
+ * wind, the far ones small, slow and of the darkest register of the theme. They are over the whole scene and stop on
  * the surface of the water.
  */
 final class ParticleDrawing implements AmbienceEffect
@@ -35,12 +35,7 @@ final class ParticleDrawing implements AmbienceEffect
     /** Snow, the farthest depth first. */
     private static final GrainField.Depth[] SNOW =
     {
-        new GrainField.Depth(1, -1.2, 0.6, 0.8, true), new GrainField.Depth(2, -2.0, 1.0, 1.0, true)
-    };
-    /** Embers. */
-    private static final GrainField.Depth[] EMBERS =
-    {
-        new GrainField.Depth(1, 0.8, 0.6, 0.7, false), new GrainField.Depth(2, 1.5, 1.0, 1.0, false)
+        new GrainField.Depth(1, -1.2, 0.6, 0.8), new GrainField.Depth(2, -2.0, 1.0, 1.0)
     };
 
     /** The picture: a pixel by depth, the farthest first. */
@@ -65,10 +60,9 @@ final class ParticleDrawing implements AmbienceEffect
         pictures = new TilePictures(setup.textures(),
                                     List.of(() -> TilePicture.dots(theme.getRegister(0, DEPTHS),
                                                                    theme.getRegister(1, DEPTHS))));
-        final GrainField.Depth[] looks = theme.kind() == ThemeAmbience.Kind.SNOW ? SNOW : EMBERS;
         fields = new GrainField[]
         {
-            new GrainField(setup, density, looks[0], random), new GrainField(setup, density, looks[1], random)
+            new GrainField(setup, density, SNOW[0], random), new GrainField(setup, density, SNOW[1], random)
         };
         layer = setup.front();
     }

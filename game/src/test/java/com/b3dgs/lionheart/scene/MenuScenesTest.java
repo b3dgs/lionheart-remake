@@ -181,7 +181,7 @@ final class MenuScenesTest
         assertTrue(menus.isOriginalGame());
         assertTrue(menus.getServices().pictureOptions().flicker());
         assertTrue(menus.getServices().pictureOptions().halfRate());
-        assertFalse(menus.getServices().cinematicEffects());
+        assertFalse(menus.getServices().dynamicEffects());
     }
 
     /**

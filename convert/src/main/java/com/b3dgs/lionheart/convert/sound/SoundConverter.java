@@ -204,6 +204,7 @@ public final class SoundConverter implements Converter
             modules.computeIfAbsent(row[0], m -> new ArrayList<>()).add(row);
         }
         addBossEffects(modules, Tables.rows(folder.resolve("instruments.tsv")));
+        SpikeEffects.add(modules);
         AmbienceEffects.add(modules);
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
@@ -219,7 +220,7 @@ public final class SoundConverter implements Converter
             writer.name(EFFECTS).beginArray();
             for (final String[] row : module.getValue())
             {
-                writeEffect(writer, effects, module.getKey(), row);
+                writeEffect(writer, effects, row);
             }
             writer.endArray();
             writer.endObject();
@@ -296,13 +297,12 @@ public final class SoundConverter implements Converter
      * 
      * @param writer The writer.
      * @param effects The files of the effects.
-     * @param module The module in the original.
-     * @param row The row of the effect.
+     * @param row The row of the effect, whose module holds its instrument.
      * @throws IOException If a file cannot be read or written.
      */
-    private static void writeEffect(JsonWriter writer, EffectFiles effects, String module, String[] row)
-            throws IOException
+    private static void writeEffect(JsonWriter writer, EffectFiles effects, String[] row) throws IOException
     {
+        final String module = row[0];
         final int period = Integer.parseInt(row[PERIOD]);
         final int note = Integer.parseInt(row[NOTE]);
         final int rate = (int) Math.round((double) PAULA_CLOCK / period);

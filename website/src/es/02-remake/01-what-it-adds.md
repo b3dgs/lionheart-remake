@@ -1,6 +1,6 @@
 ---
 title: Lo que añade el remake
-description: El menú del launcher los efectos dinámicos de las cinemáticas y el ambiente de los mundos, donde el original no hace nada.
+description: El menú del launcher, los efectos dinámicos de las cinemáticas y el ambiente de los mundos, donde el original no hace nada.
 ---
 
 <!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/themes.md, docs/remake/third-cave.md, docs/remake/battle.md, docs/remake/versus.md, docs/remake/coop.md, docs/remake/network.md -->
@@ -36,9 +36,9 @@ no usa ningún servidor nuestro y no abre nada antes de que usted cree una parti
 
 ## Efectos dinámicos en las cinemáticas
 
-Una opción, desactivada por defecto, añade luz en movimiento, polvo, niebla y viento a la introducción y al vuelo de la secuencia final. Las imágenes,
-los textos, los colores y los tiempos siguen siendo los del original. La opción «Juego original» y la pantalla original
-nunca los muestran.
+La opción «Efectos dinámicos», activada por defecto, añade luz en movimiento, polvo, niebla y viento a la introducción y
+al vuelo de la secuencia final. Las imágenes, los textos, los colores y los tiempos siguen siendo los del original. La
+opción «Juego original» y la pantalla original nunca los muestran.
 
 | Efecto | Lo que se ve |
 |---|---|
@@ -53,19 +53,32 @@ nunca los muestran.
 
 ## Ambiente de los mundos
 
-Una opción, activada por defecto, añade a los mundos efectos lentos y aleatorios, en los colores de sus tiles. Ninguno
-tapa a un personaje ni cambia el juego. La opción «Juego original» y la pantalla original nunca los muestran.
+La misma opción añade también a los mundos efectos lentos y aleatorios, en los colores de sus tiles. Ninguno tapa a un
+personaje ni cambia el juego. Desactivada, no hay efectos dinámicos en ninguna parte. La opción «Juego original» y la
+pantalla original nunca los muestran.
 
 | Mundo | Lo que se ve |
 |---|---|
 | Pantano | Caen algunas hojas de los árboles |
 | Cueva de las arañas | Bancos de niebla aquí y allá en el suelo |
-| Ciudad antigua | Chaparrones, a veces con rayos, breves destellos y truenos |
+| Ciudad antigua | Chaparrones que se oyen salpicar, a veces con rayos, breves destellos y truenos |
 | Lava | Bocanadas de polvo sobre la lava |
+| Bosque y aeronave | Las luciérnagas parpadean entre los árboles |
 | Desierto | Arena a ras de suelo, con ráfagas de viento |
 | Libélula | Ráfagas de viento |
+| Ciudadela | Caen gotas de agua mientras se inunda, y se oyen |
+| Sala de Norka | Suben ascuas de la lava |
 | Underworld | Gotas de agua caen de los techos, y se oyen |
 | Nivel secreto | Unos fuegos fatuos vagan entre los árboles |
+
+El rojo detrás de los árboles de la sala de Norka late como en el original: no es un efecto del remake, así que está con
+o sin la opción.
+
+## El nivel de la espada en el panel
+
+Una opción del menú del launcher, desactivada por defecto, muestra la espada de su nivel, de 1 a 4, entre los cristales y
+el amuleto. Procede de una imagen del panel del original que el juego nunca mostró. La opción «Juego original» y la
+pantalla original nunca la muestran.
 
 ## Una tercera cueva de las arañas
 

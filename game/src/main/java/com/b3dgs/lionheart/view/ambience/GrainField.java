@@ -20,7 +20,7 @@ import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * The grains of a depth, snow or embers: each one goes straight, carried by the wind.
+ * The grains of a depth of snow: each one goes straight, carried by the wind.
  */
 final class GrainField extends DriftField
 {
@@ -69,7 +69,7 @@ final class GrainField extends DriftField
      */
     boolean isShown(Air air, int index)
     {
-        return shown[index] && !(look.stopped() && getY(index) > air.getSurface());
+        return shown[index] && getY(index) <= air.getSurface();
     }
 
     /**
@@ -89,9 +89,8 @@ final class GrainField extends DriftField
      * @param speed The speed on y, meters per second, y upwards.
      * @param wind The part of the wind that carries it.
      * @param opacity Its opacity.
-     * @param stopped {@code true} for a grain that ends on the surface of the water.
      */
-    record Depth(int pixels, double speed, double wind, double opacity, boolean stopped)
+    record Depth(int pixels, double speed, double wind, double opacity)
     {
         // Values only
     }

@@ -18,21 +18,18 @@ package com.b3dgs.lionheart.view.ambience;
 
 import java.util.Arrays;
 
-import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * The places of a level where a drop of water can hang, read once from its tiles when it is loaded
+ * What finds the places of a level where a drop of water can hang, once in its tiles when it is loaded
  * (docs/remake/themes.md, "Drops"). A place is under a solid tile, over a free way down to a ground or to the bottom of
  * the level. The stones are often drawn lower than their solid edge: a place is then at the lowest light pixels
  * drawn under it, the tips of the stones. Where nothing solid is over a ground, the tips are those of what hangs from
- * the top of the level.
+ * the top of the level. The first pixel of a drop is under the height of its place.
  */
-public final class Ceilings
+final class Ceilings
 {
-    /** No place at all: an ambience without drops. */
-    public static final Ceilings NONE = new Ceilings(new int[1], new int[0], new boolean[0], 0);
     /** Most lines from a solid edge to the tip of its stones. */
     static final int DEPTH = 24;
     /** Dark lines under a tip. */
@@ -41,31 +38,21 @@ public final class Ceilings
     private static final int TIP = 2;
     /** Columns on each side of a tip in which a drop does not hang from the solid edge. */
     private static final int ASIDE = 16;
-    /** Tries to find a place at a height. */
-    private static final int TRIES = 6;
-
-    /** The index of the first place of each column, and the number of places. */
-    private final int[] first;
-    /** The height of each place, pixels from the bottom of the level: the first pixel of the drop is under it. */
-    private final int[] heights;
-    /** The column of each place. */
-    private final int[] columns;
 
     /**
-     * Create the places.
+     * Keep the places found where a drop hangs.
      * 
      * @param starts The index of the first place found in each column, and the number of places found.
      * @param lines The line of each place found, from the top of the level.
      * @param tips {@code true} for a tip, {@code false} for a solid edge.
      * @param bottom The height of the level, pixels.
+     * @return The places.
      */
-    private Ceilings(int[] starts, int[] lines, boolean[] tips, int bottom)
+    private static Places keep(int[] starts, int[] lines, boolean[] tips, int bottom)
     {
-        super();
-
-        first = new int[starts.length];
-        final int[] keptHeights = new int[lines.length];
-        final int[] keptColumns = new int[lines.length];
+        final int[] first = new int[starts.length];
+        final int[] heights = new int[lines.length];
+        final int[] columns = new int[lines.length];
         int count = 0;
         for (int x = 0; x < starts.length - 1; x++)
         {
@@ -74,15 +61,14 @@ public final class Ceilings
             {
                 if (tips[i] ? isLowest(starts, lines, tips, x, i) : !isAside(starts, lines, tips, x, i))
                 {
-                    keptHeights[count] = bottom - lines[i];
-                    keptColumns[count] = x;
+                    heights[count] = bottom - lines[i];
+                    columns[count] = x;
                     count++;
                 }
             }
         }
         first[starts.length - 1] = count;
-        heights = Arrays.copyOf(keptHeights, count);
-        columns = Arrays.copyOf(keptColumns, count);
+        return new Places(first, Arrays.copyOf(heights, count), Arrays.copyOf(columns, count));
     }
 
     /**
@@ -133,7 +119,7 @@ public final class Ceilings
      * @param map Its tiles.
      * @return The places.
      */
-    public static Ceilings of(TileMap map)
+    static Places of(TileMap map)
     {
         final CeilingFinder finder = new CeilingFinder(map);
         final int width = map.getWidth() * Scale.TILE_PIXELS;
@@ -144,85 +130,14 @@ public final class Ceilings
             finder.find(x);
         }
         starts[width] = finder.getCount();
-        return new Ceilings(starts,
-                            finder.getLines(),
-                            finder.getTips(),
-                            map.getHeight() * Scale.TILE_PIXELS);
+        return keep(starts, finder.getLines(), finder.getTips(), map.getHeight() * Scale.TILE_PIXELS);
     }
 
     /**
-     * Choose a place in a part of the level, any of them as often.
-     * 
-     * @param random The source of the choice.
-     * @param left The first column.
-     * @param right The column after the last one.
-     * @param low The least height, pixels from the bottom of the level.
-     * @param high The largest height.
-     * @return The index of the place, -1 if none was found.
+     * No instance.
      */
-    int choose(RandomSource random, int left, int right, int low, int high)
+    private Ceilings()
     {
-        final int last = first.length - 1;
-        final int from = first[Math.clamp(left, 0, last)];
-        final int count = first[Math.clamp(right, 0, last)] - from;
-        for (int i = 0; i < TRIES && count > 0; i++)
-        {
-            final int index = from + random.nextInt(count);
-            if (heights[index] >= low && heights[index] <= high)
-            {
-                return index;
-            }
-        }
-        return -1;
-    }
-
-    /**
-     * Tell if a drop can hang at a place.
-     * 
-     * @param column The column in the level.
-     * @param height The height, pixels from the bottom of the level.
-     * @return {@code true} if it can.
-     */
-    boolean isPlace(int column, int height)
-    {
-        final int last = first.length - 1;
-        boolean place = false;
-        for (int i = first[Math.clamp(column, 0, last)]; i < first[Math.clamp(column + 1L, 0, last)]; i++)
-        {
-            place = place || heights[i] == height;
-        }
-        return place;
-    }
-
-    /**
-     * Get the number of places.
-     * 
-     * @return The number.
-     */
-    int getCount()
-    {
-        return heights.length;
-    }
-
-    /**
-     * Get the column of a place.
-     * 
-     * @param index The index of the place.
-     * @return The column in the level.
-     */
-    int getColumn(int index)
-    {
-        return columns[index];
-    }
-
-    /**
-     * Get the height of a place.
-     * 
-     * @param index The index of the place.
-     * @return The height, pixels from the bottom of the level.
-     */
-    int getHeight(int index)
-    {
-        return heights[index];
+        throw new UnsupportedOperationException();
     }
 }

@@ -39,6 +39,8 @@ public final class ClockView implements AutoCloseable
     public static final int LAYER = PanelView.LAYER - 2;
     /** Pixels from the top of the view to the band, as the panel. */
     public static final int TOP = PanelLayout.TOP;
+    /** Pixels from the top of the view to the band under a sword of the panel, in the middle of the top. */
+    public static final int TOP_UNDER_SWORD = PanelLayout.SWORD_Y + PanelLayout.SWORD_SIZE;
     /** Width of the place of a digit, the widest of the font. */
     public static final int DIGIT_WIDTH = 8;
     /** Pixels between the sides of the band and the time. */
@@ -115,13 +117,15 @@ public final class ClockView implements AutoCloseable
      * @param frame The frame, with the viewport of the whole frame.
      * @param time The time as the player reads it.
      * @param view The place of the view in the frame.
+     * @param line The line of the clock below the top of the view: {@link #TOP}, or {@link #TOP_UNDER_SWORD} when the
+     *            panel of the view shows the sword where the clock would be.
      */
-    public void render(CommandBuffer frame, String time, Viewport view)
+    public void render(CommandBuffer frame, String time, Viewport view, int line)
     {
         final int width = getWidth(time);
         final int height = LINES + 2 * PADDING_Y;
         final int left = view.x() + (view.width() - width) / 2;
-        final int top = view.y() + TOP;
+        final int top = view.y() + line;
         frame.add(bandTexture, 0, 0, 1, 1)
              .pivot(0, 0)
              .position((float) left, (float) top)

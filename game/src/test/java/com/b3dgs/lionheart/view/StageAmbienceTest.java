@@ -46,6 +46,8 @@ final class StageAmbienceTest
 {
     /** Size of the view. */
     private static final ViewSize SIZE = new ViewSize(426, 240);
+    /** The stage whose start is far over its lava, before the hero falls in the hall. */
+    private static final String HALL = "7-2";
     /** Steps after which an ambience is seen, but the rain. */
     private static final int STEPS = 300;
     /** Steps after which it rains, for the first time. */
@@ -123,13 +125,18 @@ final class StageAmbienceTest
     @ParameterizedTest
     @ValueSource(strings =
     {
-        "1-1", "2-1", "3-1", "4-1", "6-1", "6-e", "d-1", "d-2", "d-e", "u-1",
-        "u-2", "u-e", "8-1"
+        "1-1", "2-1", "3-1", "4-1", "5-1", "5-e", "6-1", "6-e", "7-1", HALL,
+        "8-1", "d-1", "d-2", "d-e", "u-1", "u-2", "u-e"
     })
     void testWorlds(String stage)
     {
         try (PictureRig rig = load(stage, PictureOptions.DEFAULT); PictureRig plain = load(stage, ThemeVariant.PLAIN))
         {
+            if (HALL.equals(stage))
+            {
+                rig.lookAt(200, 400);
+                plain.lookAt(200, 400);
+            }
             assertArrayEquals(plain.draw(), rig.draw(), "before the first step");
             int seen = 0;
             for (int i = 0; i < STEPS / MOVED || seen == 0; i++)
@@ -260,10 +267,12 @@ final class StageAmbienceTest
     @ParameterizedTest
     @CsvSource(
     {
-        "1-1, 1010, 460, true", "1-1, 1010, 560, true", "1-1, 1010, 700, true", "1-1, 1010, 1040, true",
+        "1-1, 330, 930, true", "1-1, 330, 960, true", "1-1, 330, 990, true", "1-1, 1010, 1040, true",
         "1-3, 900, 600, true", "2-1, 600, 400, false", "3-1, 1000, 600, false", "4-1, 600, 500, false",
         "4-1, 6100, 730, false", "6-1, 600, 400, false", "d-1, 1000, 170, false", "d-2, 900, 130, false",
         "u-1, 200, 160, true", "u-1, 1850, 300, true", "u-2, 600, 100, true", "u-e, 280, 100, true",
+        "5-1, 600, 160, false", "5-1, 5000, 130, false", "5-e, 1000, 1400, false", "5-e, 1000, 600, false",
+        "7-1, 300, 2350, true", "7-1, 300, 1500, true", "7-2, 200, 400, false", "7-2, 100, 450, false",
         "8-1, 170, 780, false", "8-1, 1150, 1500, false", "8-1, 4080, 230, false"
     })
     void testColours(String stage, int x, int y, boolean whole)
@@ -444,7 +453,7 @@ final class StageAmbienceTest
                                              PictureHook.NONE,
                                              change))
         {
-            rig.lookAt(1010, 560);
+            rig.lookAt(330, 990);
             draw(rig, STEPS);
             rig.getPicture().followHero(1.0);
             draw(rig, MOVED);
@@ -469,41 +478,29 @@ final class StageAmbienceTest
     }
 
     /**
-     * Test the other worlds: the same picture with the ambience and without it.
+     * Test the original game: no ambience, whatever the theme has.
      * 
      * @param stage The stage.
      */
     @ParameterizedTest
     @ValueSource(strings =
     {
-        "5-1", "7-1"
+        "3-1", "5-1"
     })
-    void testOthers(String stage)
+    void testOriginal(String stage)
     {
-        try (PictureRig rig = load(stage, PictureOptions.DEFAULT); PictureRig plain = load(stage, ThemeVariant.PLAIN))
-        {
-            assertArrayEquals(draw(plain, STEPS), draw(rig, STEPS));
-        }
-    }
-
-    /**
-     * Test the original game: no ambience, whatever the theme has.
-     */
-    @Test
-    void testOriginal()
-    {
-        try (PictureRig rig = load("3-1", PictureOptions.ORIGINAL);
-             PictureRig dry = new PictureRig("3-1",
+        try (PictureRig rig = load(stage, PictureOptions.ORIGINAL);
+             PictureRig dry = new PictureRig(stage,
                                              SIZE,
                                              PictureOptions.ORIGINAL,
                                              Copper.HERO_LINE,
                                              parts -> withAmbience(parts, null),
                                              PictureHook.NONE);
-             PictureRig plain = load("3-1", ThemeVariant.PLAIN);
-             PictureRig wet = load("3-1", PictureOptions.DEFAULT))
+             PictureRig plain = load(stage, ThemeVariant.PLAIN);
+             PictureRig wet = load(stage, PictureOptions.DEFAULT))
         {
             assertArrayEquals(draw(dry, RAIN), draw(rig, RAIN));
-            assertFalse(Arrays.equals(draw(plain, RAIN), draw(wet, RAIN)), "rain without the option");
+            assertFalse(Arrays.equals(draw(plain, RAIN), draw(wet, RAIN)), "an ambience with the option");
         }
     }
 
@@ -527,6 +524,7 @@ final class StageAmbienceTest
                               parts.flash(),
                               parts.objects(),
                               parts.groups(),
-                              ambience);
+                              ambience,
+                              parts.pulse());
     }
 }

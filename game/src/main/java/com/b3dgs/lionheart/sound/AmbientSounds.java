@@ -28,7 +28,7 @@ import java.util.Map;
 public final class AmbientSounds
 {
     /** Fewest steps from a drop heard to the next one: one a second at most. */
-    static final int DROP_REST = 60;
+    public static final int DROP_REST = 60;
 
     /** The effects, whose voice they take. */
     private final EffectService effects;
@@ -42,8 +42,10 @@ public final class AmbientSounds
     private double side;
     /** How far from the middle of its view it is. */
     private double distance;
-    /** Steps before a drop can be heard again. */
-    private int rest;
+    /** The rest that the sound asked leaves after it, steps. */
+    private int pause;
+    /** Steps before each sound can be heard again. */
+    private final int[] rests = new int[AmbientSound.values().length];
 
     /**
      * Create the sounds.
@@ -80,10 +82,11 @@ public final class AmbientSounds
      * 
      * @param sound The sound.
      * @param variant The variant, which gives its note.
+     * @param rest The steps from it, once heard, to the next one of its kind.
      * @param x The column of its source in the view, -1 at the left, 1 at the right.
      * @param y The line of its source in the view, -1 at the bottom, 1 at the top.
      */
-    public void ask(AmbientSound sound, int variant, double x, double y)
+    public void ask(AmbientSound sound, int variant, int rest, double x, double y)
     {
         final int change = sound.getNotes(variant);
         final double far = Math.max(Math.abs(x), Math.abs(y));
@@ -93,6 +96,7 @@ public final class AmbientSounds
             notes = change;
             side = Math.clamp(x, -1.0, 1.0) * SoundPan.MOST;
             distance = far;
+            pause = rest;
         }
     }
 
@@ -113,17 +117,20 @@ public final class AmbientSounds
      */
     public void step()
     {
-        rest = Math.max(0, rest - 1);
+        for (int i = 0; i < rests.length; i++)
+        {
+            rests[i] = Math.max(0, rests[i] - 1);
+        }
         final AmbientSound kept = asked;
         asked = null;
-        if (kept == null || kept == AmbientSound.DROP && rest > 0)
+        if (kept == null || rests[kept.ordinal()] > 0)
         {
             return;
         }
         final SoundEffect row = rows.get(kept);
-        if (row != null && effects.playAmbient(kept, row, notes, side) && kept == AmbientSound.DROP)
+        if (row != null && effects.playAmbient(kept, row, notes, side))
         {
-            rest = DROP_REST;
+            rests[kept.ordinal()] = pause;
         }
     }
 }

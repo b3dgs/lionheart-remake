@@ -26,7 +26,8 @@ import com.b3dgs.lionengine.tilemap.TileMap;
  * @param width The largest width drawn of the view, pixels.
  * @param height The largest height of the view, pixels.
  * @param map The tiles of the stage: the rain ends on their ground.
- * @param ceilings The ceilings of the stage, from which drops fall, {@link Ceilings#NONE} for a theme without drops.
+ * @param places The places of the stage from which the ambience comes: the ceilings of the drops, the trees of
+ *            the leaves, the grounds under the fireflies, {@link Places#NONE} for the other kinds.
  * @param behind The layer of what is behind the tiles.
  * @param among The layer of what is between the tiles and the actors.
  * @param front The layer of what is over the whole scene.
@@ -35,7 +36,7 @@ public record AmbienceSetup(TextureStore textures,
                             int width,
                             int height,
                             TileMap map,
-                            Ceilings ceilings,
+                            Places places,
                             int behind,
                             int among,
                             int front)

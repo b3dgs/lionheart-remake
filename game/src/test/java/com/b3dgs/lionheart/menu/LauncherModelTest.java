@@ -307,23 +307,18 @@ final class LauncherModelTest
         model.getPicture().toggleScaling();
         assertEquals(List.of("display lionengine:crt false", "display lionengine:crt true"), fixture.asked);
 
-        model.getPicture().toggleCinematicEffects();
-        assertTrue(fixture.options().cinematicEffects());
-        assertTrue(model.getPicture().isCinematicEffectsShown());
-        assertTrue(model.getPicture().isAmbienceShown(), "on at a first start");
-        model.getPicture().toggleAmbience();
-        assertFalse(fixture.options().ambience());
-        assertFalse(model.getPicture().isAmbienceShown());
+        assertTrue(model.getPicture().isDynamicEffectsShown(), "on at a first start");
+        model.getPicture().toggleDynamicEffects();
+        assertFalse(fixture.options().dynamicEffects());
+        assertFalse(model.getPicture().isDynamicEffectsShown());
 
         final LauncherFixture plain = new LauncherFixture();
         final LauncherModel fixed = plain.model(new LauncherModel.Features(filter -> false, false, false, "en"), false);
         fixed.getPicture().changeView(1);
         fixed.getPicture().toggleOriginalGame();
-        fixed.getPicture().toggleCinematicEffects();
-        assertFalse(plain.options().cinematicEffects(), "never on the original display");
-        fixed.getPicture().toggleAmbience();
-        assertTrue(plain.options().ambience(), "not written");
-        assertFalse(fixed.getPicture().isAmbienceShown(), "never on the original display");
+        fixed.getPicture().toggleDynamicEffects();
+        assertTrue(plain.options().dynamicEffects(), "not written");
+        assertFalse(fixed.getPicture().isDynamicEffectsShown(), "never on the original display");
         assertEquals(Options.DEFAULT_VIEW, plain.options().view(), "fixed by the display");
         assertFalse(plain.options().originalGame(), "not written");
         assertTrue(fixed.getPicture().isOriginalGame(), "forced by the original display");
@@ -334,14 +329,13 @@ final class LauncherModelTest
     }
 
     /**
-     * Test the option "Original game": on, the view of the original shown and the view and the dynamic effects of the
-     * cinematics set, the view chosen kept for the way back; off, the view chosen again.
+     * Test the option "Original game": on, the view of the original shown and the view and the dynamic effects
+     * set, the view chosen kept for the way back; off, the view chosen again.
      */
     @Test
     void testOriginalGame()
     {
         final LauncherModel played = fixture.model();
-        played.getPicture().toggleCinematicEffects();
         assertFalse(played.getPicture().isOriginalGame());
         assertTrue(played.getPicture().isViewChosen());
 
@@ -351,20 +345,16 @@ final class LauncherModelTest
         assertFalse(played.getPicture().isViewChosen(), "set by the original game");
         assertEquals(ViewMode.ORIGINAL, fixture.options().playedView());
         assertEquals("Original", played.getPicture().getViewText());
-        assertFalse(played.getPicture().isCinematicEffectsShown(), "none in the original game");
-        assertFalse(played.getPicture().isAmbienceShown(), "none in the original game");
-        played.getPicture().toggleAmbience();
-        assertTrue(fixture.options().ambience(), "kept for the way back");
+        assertFalse(played.getPicture().isDynamicEffectsShown(), "none in the original game");
         played.getPicture().changeView(1);
-        played.getPicture().toggleCinematicEffects();
+        played.getPicture().toggleDynamicEffects();
         assertEquals(Options.DEFAULT_VIEW, fixture.options().view(), "set by the original game");
-        assertTrue(fixture.options().cinematicEffects(), "kept for the way back");
+        assertTrue(fixture.options().dynamicEffects(), "kept for the way back");
 
         played.getPicture().toggleOriginalGame();
         assertFalse(fixture.options().originalGame());
         assertEquals(Options.DEFAULT_VIEW, fixture.options().playedView(), "the view chosen again");
-        assertTrue(played.getPicture().isCinematicEffectsShown());
-        assertTrue(played.getPicture().isAmbienceShown());
+        assertTrue(played.getPicture().isDynamicEffectsShown());
     }
 
     /**

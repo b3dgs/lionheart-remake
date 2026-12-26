@@ -21,8 +21,8 @@ import java.util.function.BooleanSupplier;
 import com.b3dgs.lionengine.render.RenderBackend;
 
 /**
- * The dynamic effects of the cinematics, an option of the remake off by default
- * ({@code save.Options.cinematicEffects}): the renderer that draws them and the choice of the player, read each time a
+ * The dynamic effects of the cinematics, those of the option of the remake on by default
+ * ({@code save.Options.dynamicEffects}): the renderer that draws them and the choice of the player, read each time a
  * cinematic starts. Without them a cinematic is drawn as the original, by the same commands as before the option.
  * 
  * @param renderer The renderer the effects are registered on ({@code cinematic.effect.EffectFilter.register}),

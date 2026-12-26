@@ -41,7 +41,7 @@ the player, from 0. The rules take 4 players; the launcher starts 2 (`GameMode.g
 | `PlayArena.POSE` | 350 | Steps of the pose of the winner, those after an amulet |
 | `ModeRun.DELAY` | 25 | Steps before a button leaves the end of a run ([speedrun.md](speedrun.md)) |
 | `PanelLayout.SHARED_FACE_X` | 37 | Left of the face from the left of a panel in a shared view |
-| `PanelLayout.SHARED_WIDTH` | 102 | Width of such a panel, to the right of the sword |
+| `PanelLayout.SHARED_WIDTH` | 107 | Width of such a panel, to the right of the sword |
 | `PanelLayout.SHARED_HEIGHT` | 18 | Lines from a panel to the one of the third player, under it |
 | `Supply.SLOT` | `Slots.SPAWN` + 200 | After the objects of the level and the waves |
 
@@ -135,7 +135,7 @@ The change is baked once in the images of the hero, with the colours of the swor
 
 One panel per player at the top of the view: the first at the left, the second at the right border, a third and a fourth under them. Each has the hearts,
 the face with a bright outline of his colour, the crystals and the sword of its player. There is no number of lives. The clock is
-between them.
+between them, at line 1 with or without the swords.
 
 ## Screens
 

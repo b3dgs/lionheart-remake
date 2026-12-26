@@ -49,6 +49,13 @@ final class RainField extends DriftField
     /** Pixels around the view where a splash is not lost. */
     private static final double AROUND = 16.0;
 
+    /** The most splashes heard in a second as the rain comes: 2 in a drizzle of {@link Showers#DRIZZLE}. */
+    private static final double FEWEST = 1.3;
+    /** The most splashes heard in a second of the strongest rain. */
+    private static final double MOST = 7.0;
+    /** The part of a rest by which it may be longer, so that the splashes are never a beat. */
+    private static final double LONGER = 0.5;
+
     /** The source of the drops. */
     private final RandomSource random;
     /** The speed and the size of each drop, a part of those of the others. */
@@ -65,8 +72,12 @@ final class RainField extends DriftField
     private final int[] splashSteps = new int[SPLASH_COUNT];
     /** {@code true} for the splash of a large drop. */
     private final boolean[] splashLarge = new boolean[SPLASH_COUNT];
+    /** The size of the drop of each splash, from 0 to 1, beside the others of its rain. */
+    private final double[] splashSize = new double[SPLASH_COUNT];
     /** The next splash. */
     private int splash;
+    /** The splashes that started in the last step. */
+    private int fresh;
     /** The strength of the rain, from 0 to 1. */
     private double strength;
 
@@ -97,6 +108,7 @@ final class RainField extends DriftField
     void step(Air air, double now)
     {
         strength = now;
+        fresh = 0;
         for (int i = 0; i < SPLASH_COUNT; i++)
         {
             splashSteps[i]++;
@@ -126,7 +138,7 @@ final class RainField extends DriftField
         {
             if (isShown(index))
             {
-                addSplash(air, x, ground, vigour[index] * strength > random.nextDouble());
+                addSplash(air, x, ground, vigour[index] * strength > random.nextDouble(), getVigour(index));
             }
             here[index] = random.nextDouble() < strength;
             from[index] = Math.max(from[index], ground + random.nextDouble(NEAREST, FARTHEST));
@@ -154,8 +166,9 @@ final class RainField extends DriftField
      * @param x Its column in the air.
      * @param y Its line in the air.
      * @param large {@code true} for the one of a large drop.
+     * @param size The size of the drop, from 0 to 1, beside the others of its rain.
      */
-    void addSplash(Air air, double x, double y, boolean large)
+    void addSplash(Air air, double x, double y, boolean large, double size)
     {
         final double column = x - air.getLeft();
         if (column >= -AROUND
@@ -166,8 +179,57 @@ final class RainField extends DriftField
             splashY[splash] = y;
             splashSteps[splash] = 0;
             splashLarge[splash] = large;
+            splashSize[splash] = size;
+            fresh = Math.min(fresh + 1, SPLASH_COUNT);
             splash = (splash + 1) % SPLASH_COUNT;
         }
+    }
+
+    /**
+     * Get the size of a drop beside the others of its rain.
+     * 
+     * @param index The index of the drop.
+     * @return The size, from 0, the smallest and slowest ones, to 1.
+     */
+    private double getVigour(int index)
+    {
+        return (vigour[index] - 1.0 + SPREAD) / (2.0 * SPREAD);
+    }
+
+    /**
+     * Tell the splash heard of those that started in the last step: the last one in the view. Which one it is, its size
+     * and the rest after it are chosen by its drop, so that no random number is drawn for the sound.
+     * 
+     * @param air The air.
+     * @param ear The listener.
+     */
+    void tell(Air air, AmbienceEar ear)
+    {
+        for (int i = 1; i <= fresh; i++)
+        {
+            final int index = Math.floorMod(splash - i, SPLASH_COUNT);
+            final double x = air.getSideX(splashX[index]);
+            final double y = air.getSideY(splashY[index]);
+            if (Math.abs(x) <= 1.0 && Math.abs(y) <= 1.0)
+            {
+                final int size = (int) Math.min(AmbienceEar.SPLASHES - 1.0, splashSize[index] * AmbienceEar.SPLASHES);
+                ear.hearSplash(size, getRest(splashX[index] - Math.floor(splashX[index])), x, y);
+                return;
+            }
+        }
+    }
+
+    /**
+     * Get the rest after a splash heard: about two are heard in a second of a drizzle, up to seven in the strongest
+     * downpour.
+     * 
+     * @param part The part of the longer rest that is taken, from 0 to 1.
+     * @return The rest, steps, never shorter than the one of the strength of the rain.
+     */
+    private int getRest(double part)
+    {
+        final double shortest = Scale.RATE / Scale.interpolate(FEWEST, MOST, strength);
+        return (int) Math.ceil(shortest * (1.0 + LONGER * part));
     }
 
     /**

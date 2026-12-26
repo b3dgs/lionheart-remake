@@ -11,15 +11,17 @@ the decision of the owner, after playing the whole game ([game.md](game.md), "Wa
   endings, the intro and the extro on their music points, the menu, the options, the continue and the game over of the original.
 - A launcher menu before them: the mode (story, training, random levels, a stage alone against the
   clock, a battle against waves of enemies, two players against each other on one keyboard or a gamepad each, the story for two on one screen or a split one, or either of these two on two machines), the story set, the difficulty and every option of the remake: language, "Original game" (the view, the rules, the flicker and the flight of the
-  original), view, filter, dynamic effects of the cinematics, ambience of the worlds, volumes, joystick, assisted jump, keys, touch controls.
+  original), view, filter, dynamic effects, volumes, joystick, assisted jump, keys, touch controls.
 - More to play than the original story: a training level that teaches each move, levels made from a number, a best time by stage and
   difficulty in the speedrun, an arena where to stay alive until the last of 84 waves, a versus for two in the same arena, the whole story for two heroes on one screen or a split one,
   the versus and the story for two over the network (one player hosts, no server, nothing is opened before he asks), and three story sets: Underworld (a world of the previous remake), the third spider cave, and a sample
   set whose last two stages follow each other without interruption ([what the remake adds](remake/README.md)).
-- Two additions to the picture, each an option, neither in the original game: an ambience of the worlds, on by default
-  (leaves, fog, rain and lightnings, dust, sand and wind, drops of water, wisps), in the colours of the tiles; and dynamic effects,
-  off by default, in the intro (light, dust, fog and wind) and in the flight of the extro (wind). The thunder of the storms and
-  the drops of Underworld are heard, made of the instruments of the music as the other effects.
+- Dynamic effects, one option, on by default and never in the original game: an ambience in every world (leaves from the
+  trees, fog, rain and lightnings, dust, fireflies, sand and wind, drops of water, embers over the lava of the last boss,
+  wisps) in the colours of the tiles, and effects in the intro (light, dust, fog and wind) and in the flight of the extro
+  (wind). The thunder, the splashes of the rain and the drops are heard, made from the music as the other effects.
+- An option, off by default, shows the sword level in the panel, with the swords of a picture of the panel of the original
+  that the game never showed.
 - Four difficulties: Normal, Hard and Lionhard as the original, with their own levels, and Beginner (one more heart and one more
   try than Normal, strokes twice as strong) with a shorter story, one stage by world, on the levels of the previous remake.
 - A continue goes on in the stage as it was. The progress is saved at each stage and each checkpoint: "Continue" of the
@@ -27,7 +29,9 @@ the decision of the owner, after playing the whole game ([game.md](game.md), "Wa
 - The picture of the original line by line (colours, layers, water, moon), in three views: 320 x 240, as wide as the screen up to
   426 x 240, and the original 280 x 208 on its screen of 320 x 240 (`--original`, 50 pictures per second in a window).
 - The music of the original modules played by their own replay program, the effects with the priorities of the original.
-  One at a time, each on its side of the picture ([sound](remake/sound.md)).
+  One at a time, each on its side of the picture ([sound](remake/sound.md)). The spikes are heard when they rise in the
+  worlds 1, 5, 7 and 8.
+- The red behind the hall of the last boss pulses, as in the original.
 - Six languages: English, French, German, Spanish, Portuguese, Italian.
 - In the story for two, a boss fight and the exit of a stage start once both heroes are there; a pennant shows the one who waits.
 - The cheat mode of the original, with its keys, in the story for one player, the training and the random levels.

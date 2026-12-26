@@ -64,7 +64,7 @@ public final class LauncherPicture
     }
 
     /**
-     * Tell if the player chooses the view, the dynamic effects of the cinematics and the ambience: not on the original
+     * Tell if the player chooses the view, the dynamic effects: not on the original
      * display, which fixes them, nor with the option "Original game", which sets them.
      * 
      * @return {@code true} if the rows of the view and of the effects change something.
@@ -114,36 +114,13 @@ public final class LauncherPicture
     }
 
     /**
-     * Tell if the dynamic effects of the cinematics are shown: chosen, never in the original game.
+     * Tell if the dynamic effects of the remake are shown (requirements S8 and S10): chosen, not in the original game.
      * 
      * @return {@code true} if they are shown.
      */
-    public boolean isCinematicEffectsShown()
+    public boolean isDynamicEffectsShown()
     {
-        return !isOriginalGame() && model.getOptions().cinematicEffects();
-    }
-
-    /**
-     * Tell if the ambience of the worlds is shown (requirement S10): chosen, never in the original game.
-     * 
-     * @return {@code true} if it is shown.
-     */
-    public boolean isAmbienceShown()
-    {
-        return !isOriginalGame() && model.getOptions().ambience();
-    }
-
-    /**
-     * Switch the ambience of the worlds (requirement S10), which the original game never shows: nothing changes on the
-     * original display nor with the option "Original game".
-     */
-    public void toggleAmbience()
-    {
-        if (isViewChosen())
-        {
-            final boolean shown = !model.getOptions().ambience();
-            model.change(options -> options.ambience(shown));
-        }
+        return !isOriginalGame() && model.getOptions().dynamicEffects();
     }
 
     /**
@@ -215,15 +192,15 @@ public final class LauncherPicture
     }
 
     /**
-     * Switch the dynamic effects of the cinematics (requirement S8), which the original game never shows: nothing
-     * changes on the original display nor with the option "Original game".
+     * Switch the dynamic effects (requirements S8 and S10), which the original game never shows: nothing changes on the
+     * original display nor with the option "Original game".
      */
-    public void toggleCinematicEffects()
+    public void toggleDynamicEffects()
     {
         if (isViewChosen())
         {
-            final boolean effects = !model.getOptions().cinematicEffects();
-            model.change(options -> options.cinematicEffects(effects));
+            final boolean effects = !model.getOptions().dynamicEffects();
+            model.change(options -> options.dynamicEffects(effects));
         }
     }
 }

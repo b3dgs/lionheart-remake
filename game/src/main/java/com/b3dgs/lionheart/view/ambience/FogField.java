@@ -35,7 +35,7 @@ final class FogField
     static final int COUNT = 8 * CLOUDS;
     /** Mean way between two banks in a level with a ground everywhere, pixels, before those too near another one. */
     private static final double APART = 420.0;
-    /** Shortest way between two banks at the same height, pixels: more than a bank, so there is clear air between. */
+    /** Shortest way between two banks at the same height, pixels: there is clear air between. */
     private static final double CLEAR = 360.0;
     /** Lines between two banks at different heights. */
     private static final double CLEAR_LINES = 128.0;
@@ -46,7 +46,7 @@ final class FogField
     /** Pixels after the border where a cloud is lost. */
     private static final double LOST = 128.0;
     /** Longest way from the middle of a bank to the middle of a cloud, pixels. */
-    private static final double SPREAD = 64.0;
+    private static final double SPREAD = 70.0;
     /** Shortest part of the longest way. */
     private static final double NEAREST = 0.5;
     /** Shortest time in which a cloud comes or goes, seconds. */
@@ -59,10 +59,15 @@ final class FogField
     private static final double LONG_STAY = 14.0;
     /** Mean time of a cloud, seconds. */
     private static final double MEAN = SHORT_FADE + LONG_FADE + (SHORT_STAY + LONG_STAY) / 2.0;
+    /**
+     * New banks for one that goes, those too near another one counted: a view at rest has fog 10 % more often than with
+     * one for one.
+     */
+    private static final double OFTEN = 1.35;
     /** Slowest drift without wind, pixels by step. */
-    private static final double SLOW = 0.05;
+    private static final double SLOW = 0.055;
     /** Fastest drift without wind, pixels by step. */
-    private static final double FAST = 0.15;
+    private static final double FAST = 0.165;
     /** Longest wait, a part of the mean one. */
     private static final double LONGEST_WAIT = 4.0;
 
@@ -156,7 +161,7 @@ final class FogField
         final double lines = Math.min(height, Math.abs(moveY));
         come(air, moveX > 0.0 ? left + width - columns : left, columns, top, height, 1.0);
         come(air, left, width, moveY > 0.0 ? top + height - lines : top, lines, 1.0);
-        come(air, left, width, top, height, Scale.STEP_SECONDS / MEAN);
+        come(air, left, width, top, height, OFTEN * Scale.STEP_SECONDS / MEAN);
     }
 
     /**

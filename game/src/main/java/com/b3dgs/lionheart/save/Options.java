@@ -33,7 +33,7 @@ import com.b3dgs.lionheart.view.ViewMode;
  * @param originalGame {@code true} for the option "Original game" (docs/remake/views.md, "Decisions"): the view of the
  *            original ({@link ViewMode#ORIGINAL}) and every rule of the original mode, the flicker of the original on
  *            a display of 50 Hz or a multiple of it (requirement V4), the flight of 6_1 and 6_e at 25 pictures per
- *            second (V5), no dynamic effect in the cinematics nor ambience; {@code false} for the remake in the view
+ *            second (V5), no dynamic effect in the cinematics nor in the play; {@code false} for the remake in the view
  *            chosen.
  * @param filter The id of the output filter of the engine (requirement V7), {@code lionengine:none} for none.
  * @param swordLevel {@code true} to show the sword level in the panel (requirement S1).
@@ -49,11 +49,10 @@ import com.b3dgs.lionheart.view.ViewMode;
  * @param touchSize The size of the touch controls, from 0 (small) to {@link #TOUCH_SIZES} - 1 (large).
  * @param jumpWithUp {@code true} if the stick up jumps (one button, the original default), {@code false}
  *            if only the jump button does (two buttons, menu.md, "What the values change in the game").
- * @param cinematicEffects {@code true} for the dynamic effects of the remake in the cinematics (rays of the sun,
- *            flame of the candle, dust, wind of the wings and of the flight), {@code false} for the pictures of
- *            the original alone.
- * @param ambience {@code true} for the ambience of the themes in the play (the kinds of docs/remake/themes.md, as
- *            leaves, fog, rain or dust), never in the original game.
+ * @param dynamicEffects {@code true} for the dynamic effects of the remake (docs/remake/cinematic-effects.md and
+ *            docs/remake/themes.md): those of the cinematics (rays of the sun, flame of the candle, dust, wind) and the
+ *            ambience of the themes in the play, as leaves, fog, rain or dust, with its sounds; {@code false} for none
+ *            of them. Never in the original game.
  * @param mode The id of the mode of the game chosen in the launcher menu ({@code menu.GameMode}).
  * @param stage The id of the stage a stage mode plays, in the story chosen; empty for the first stage of the story.
  * @param seed The seed of the level of the mode that makes it from one, from 0 to {@link #SEEDS} - 1.
@@ -75,8 +74,7 @@ public record Options(ViewMode view,
                       boolean touchLeftHanded,
                       int touchSize,
                       boolean jumpWithUp,
-                      boolean cinematicEffects,
-                      boolean ambience,
+                      boolean dynamicEffects,
                       String mode,
                       String stage,
                       int seed,
@@ -118,7 +116,6 @@ public record Options(ViewMode view,
                                                       false,
                                                       DEFAULT_TOUCH_SIZE,
                                                       true,
-                                                      false,
                                                       true,
                                                       DEFAULT_MODE,
                                                       DEFAULT_STAGE,
@@ -143,8 +140,7 @@ public record Options(ViewMode view,
      * @param touchLeftHanded The touch controls for the left hand.
      * @param touchSize The size of the touch controls.
      * @param jumpWithUp The stick up jumps.
-     * @param cinematicEffects The dynamic effects of the cinematics.
-     * @param ambience The ambience of the themes.
+     * @param dynamicEffects The dynamic effects of the cinematics and of the play.
      * @param mode The id of the mode of the game.
      * @param stage The id of the stage of the stage modes.
      * @param seed The seed of the levels made from one.
@@ -170,7 +166,7 @@ public record Options(ViewMode view,
     }
 
     /**
-     * Keep the values, the story, the scaling, the touch controls, the cinematics and the mode of a first start.
+     * Keep the values, the story, the scaling, the touch controls, the dynamic effects and the mode of a first start.
      * 
      * @param view The view.
      * @param originalGame The option "Original game".
@@ -207,7 +203,6 @@ public record Options(ViewMode view,
              false,
              DEFAULT_TOUCH_SIZE,
              true,
-             false,
              true,
              DEFAULT_MODE,
              DEFAULT_STAGE,
@@ -226,13 +221,13 @@ public record Options(ViewMode view,
     }
 
     /**
-     * Tell if the dynamic effects of the remake are shown in the cinematics: chosen, and never in the original game.
+     * Tell if the dynamic effects of the remake are shown: chosen, and never in the original game.
      * 
-     * @return {@code true} if {@link #cinematicEffects()} is on and {@link #originalGame()} off.
+     * @return {@code true} if {@link #dynamicEffects()} is on and {@link #originalGame()} off.
      */
-    public boolean showsCinematicEffects()
+    public boolean showsDynamicEffects()
     {
-        return cinematicEffects && !originalGame;
+        return dynamicEffects && !originalGame;
     }
 
     /**

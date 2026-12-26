@@ -27,7 +27,7 @@ import com.b3dgs.lionengine.tilemap.Tileset;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * What finds the places of {@link Ceilings}, column by column.
+ * What finds the places where a drop may hang for {@link Ceilings}, column by column.
  */
 final class CeilingFinder
 {
@@ -42,8 +42,16 @@ final class CeilingFinder
     private static final double LIGHT_TOP = 60.0;
     /** The part of the way from the top of the level to the ground where something hangs. */
     private static final double HANGING = 0.6;
+    /** Tiles from the top of the level in which something that hangs from there starts: lower, it is a wall. */
+    private static final int HANGING_TILES = 3;
     /** Dark lines under a tip of what hangs from the top of the level: more, it is full of shades. */
     private static final int DARK_TOP = 24;
+    /** Columns on each side of a tip of a stone in which a wall behind it would have light pixels. */
+    private static final int WALL_WIDTH = 8;
+    /** Lines under a tip in which a wall behind it would have light pixels. */
+    private static final int WALL_HEIGHT = 32;
+    /** Light pixels there from which it is a wall of light stones, whose joints and shades are no tips. */
+    private static final int WALL = 20;
     /** Parts of the components in the light of a colour, from the red. */
     private static final double[] PARTS = {0.299, 0.587, 0.114};
 
@@ -162,7 +170,11 @@ final class CeilingFinder
         {
             return;
         }
-        if (top)
+        if (!top)
+        {
+            findUnder(x, edge, ground);
+        }
+        else if (isHanging(x))
         {
             final int last = (int) (ground * HANGING);
             for (int tip = getTip(x, edge, last, true); tip >= 0; tip = getTip(x, tip, last, true))
@@ -170,17 +182,25 @@ final class CeilingFinder
                 add(tip, true);
             }
         }
-        else
+    }
+
+    /**
+     * Find the place of a column under a solid tile: the tip of its stone, or its edge.
+     * 
+     * @param x The column.
+     * @param edge The line of the edge.
+     * @param ground The line of the ground.
+     */
+    private void findUnder(int x, int edge, int ground)
+    {
+        final int tip = getTip(x, edge, edge + Ceilings.DEPTH, false);
+        if (tip >= 0 && ground - tip >= SHORTEST && !isWall(x, tip))
         {
-            final int tip = getTip(x, edge, edge + Ceilings.DEPTH, false);
-            if (tip >= 0 && ground - tip >= SHORTEST)
-            {
-                add(tip, true);
-            }
-            else if (tip < 0 && !isLight(x, edge, edge + Ceilings.DEPTH, LIGHT))
-            {
-                add(edge, false);
-            }
+            add(tip, true);
+        }
+        else if (tip < 0 && !isLight(x, edge, edge + Ceilings.DEPTH, LIGHT))
+        {
+            add(edge, false);
         }
     }
 
@@ -211,6 +231,26 @@ final class CeilingFinder
     }
 
     /**
+     * Tell if a wall of light stones is behind the air under a tip, as the bricks of a tower.
+     * 
+     * @param x The column of the tip.
+     * @param tip The line under it.
+     * @return {@code true} if there are too many light pixels for the dark behind a stone that hangs.
+     */
+    private boolean isWall(int x, int tip)
+    {
+        int light = 0;
+        for (int column = x - WALL_WIDTH; column <= x + WALL_WIDTH; column++)
+        {
+            for (int line = tip; line < tip + WALL_HEIGHT; line++)
+            {
+                light += getLight(column, line) >= LIGHT ? 1 : 0;
+            }
+        }
+        return light >= WALL;
+    }
+
+    /**
      * Tell if a column has a light pixel.
      * 
      * @param x The column.
@@ -227,6 +267,23 @@ final class CeilingFinder
             light = getLight(x, line) >= least;
         }
         return light;
+    }
+
+    /**
+     * Tell if something is drawn at the top of a column of the level.
+     * 
+     * @param x The column.
+     * @return {@code false} under an open sky.
+     */
+    private boolean isHanging(int x)
+    {
+        boolean drawn = false;
+        for (int i = 1; i <= HANGING_TILES; i++)
+        {
+            // The tile 0 has no pixel, none is less
+            drawn = drawn || map.get(x / Scale.TILE_PIXELS, map.getHeight() - i) > 0;
+        }
+        return drawn;
     }
 
     /**

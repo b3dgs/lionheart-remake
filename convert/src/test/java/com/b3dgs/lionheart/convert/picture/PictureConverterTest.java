@@ -432,45 +432,54 @@ final class PictureConverterTest
     }
 
     /**
-     * Test the sword of the panel: a cell of 11 x 18 pixels for each level, the shape of the pickup without its glow, in
-     * the colours of the trail of the level (hero-fight.md, "Sword levels"), in a black outline.
+     * Test the sword of the panel: the four cells of 16 x 16 pixels of the picture of the panel of the original, side by
+     * side, their ground transparent, its colours spread to 8 bits, the same bytes at each run, and the entry of the
+     * provenance of the picture.
      * 
      * @param folder The output folder.
+     * @param again A second output folder.
      * @throws IOException If a file cannot be read or written.
      */
     @Test
-    void testSword(@TempDir Path folder) throws IOException
+    void testSword(@TempDir Path folder, @TempDir Path again) throws IOException
     {
         new PictureConverter().convert(ORIGINAL, new Output(folder));
+        new PictureConverter().convert(ORIGINAL, new Output(again));
 
-        final IndexedPicture source = IndexedPicture.read(ORIGINAL.resolve("objects/3_x/54.png"));
+        final IndexedPicture source = IndexedPicture.read(ORIGINAL.resolve("unused/score.bmp"));
         final IndexedPicture sword = IndexedPicture.read(folder.resolve("panel/sword.png"));
-        assertEquals(44, sword.getWidth());
-        assertEquals(18, sword.getHeight());
+        assertEquals(64, sword.getWidth());
+        assertEquals(16, sword.getHeight());
         assertEquals(0, sword.getTransparent());
-        assertArrayEquals(new int[]
+        assertEquals(0x444444, sword.getPalette()[0]);
+        assertEquals(0xBBBBBB, sword.getPalette()[7]);
+        assertEquals(0x666677, sword.getPalette()[4]);
+        final int[] tops =
         {
-            0, 0, 0x99AA99, 0x778877, 0x666666, 0x44BB66, 0x229900, 0x006600, 0xDDCC00, 0x998800, 0x776600, 0xFFDD00,
-            0xFF6600, 0xFF3300
-        }, Arrays.copyOf(sword.getPalette(), 14));
-        for (int y = 0; y < 16; y++)
+            14, 34, 55, 77
+        };
+        for (int level = 0; level < tops.length; level++)
         {
-            for (int x = 0; x < 9; x++)
+            int drawn = 0;
+            for (int y = 0; y < 16; y++)
             {
-                final int color = source.get(20 + x, y);
-                for (int level = 0; level < 4; level++)
+                for (int x = 0; x < 16; x++)
                 {
-                    final int drawn = sword.get(level * 11 + 1 + x, 1 + y);
-                    final boolean inside = color == 11 || color == 5;
-                    assertEquals(Boolean.valueOf(inside), Boolean.valueOf(drawn >= 2), level + " " + x + " " + y);
-                    assertTrue(!inside || drawn >= 2 + level * 3 && drawn < 5 + level * 3, level + " " + x + " " + y);
+                    final int color = source.get(155 + x, tops[level] + y);
+                    assertEquals(color, sword.get(level * 16 + x, y), level + " " + x + " " + y);
+                    drawn += color == 0 ? 0 : 1;
                 }
             }
+            assertTrue(drawn > 40, "a sword at level " + (level + 1));
         }
+        assertArrayEquals(Files.readAllBytes(folder.resolve("panel/sword.png")),
+                          Files.readAllBytes(again.resolve("panel/sword.png")));
         final String sheet = Files.readString(folder.resolve("panel/sword.json"), StandardCharsets.UTF_8);
         assertEquals(4, number(sheet, "columns"));
-        assertEquals(11, number(sheet, "cellWidth"));
-        assertEquals(18, number(sheet, "cellHeight"));
+        assertEquals(16, number(sheet, "cellWidth"));
+        assertEquals(16, number(sheet, "cellHeight"));
+        final String provenance = Files.readString(ORIGINAL.resolve("provenance.json"), StandardCharsets.UTF_8);
+        assertTrue(provenance.contains("\"original/unused/score.bmp\""), "the entry of the picture");
     }
 
     /**

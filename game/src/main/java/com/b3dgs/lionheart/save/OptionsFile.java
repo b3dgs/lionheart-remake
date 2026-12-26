@@ -46,20 +46,29 @@ import com.b3dgs.lionheart.view.ViewMode;
  * {@link Actions#LIST}.
  * 
  * <pre>
- * {"format": "lionheart.options", "version": 1, "view": "wide", "originalGame": false,
+ * {"format": "lionheart.options", "version": 2, "view": "wide", "originalGame": false,
  *  "filter": "lionengine:none", "swordLevel": false, "assistedJump": false, "language": "system",
  *  "musicVolume": 1.0, "effectsVolume": 1.0,
  *  "bindings": [{"format": "lionengine.bindings", "version": 1, "actions": {"left": ["KEY_LEFT"], ...}}]}
  * </pre>
+ * 
+ * <p>
+ * The version 1 had one member for the dynamic effects of the cinematics, off by default, and one for the ambience of
+ * the play, on by default: the one of today is on if either was, a missing one counting with its default.
+ * </p>
  */
 public final class OptionsFile
 {
     /** Name of the format. */
     public static final String FORMAT = DataFiles.PREFIX + "options";
     /** Newest version of the format. */
-    public static final int VERSION = 1;
-    /** The steps from each older version to the next ({@link Migrations}): none yet. */
-    public static final List<UnaryOperator<JsonObject>> MIGRATIONS = List.of();
+    public static final int VERSION = 2;
+    /** The steps from each older version to the next ({@link Migrations}). */
+    public static final List<UnaryOperator<JsonObject>> MIGRATIONS = List.of(OptionsFile::mergeEffects);
+    /** The member of the version 1 for the effects of the cinematics, off by default. */
+    private static final String FIRST_CINEMATIC_EFFECTS = "cinematicEffects";
+    /** The member of the version 1 for the ambience of the play, on by default. */
+    private static final String FIRST_AMBIENCE = "ambience";
 
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
@@ -135,13 +144,9 @@ public final class OptionsFile
     private static final Parameter<Boolean> JUMP_WITH_UP =
         SCHEMA.bool("jumpWithUp").description("The stick up jumps, else only the jump button does.")
               .defaultValue(Boolean.TRUE);
-    /** The dynamic effects of the cinematics. */
-    private static final Parameter<Boolean> CINEMATIC_EFFECTS =
-        SCHEMA.bool("cinematicEffects").description("Dynamic effects of the remake in the cinematics.")
-              .defaultValue(Boolean.FALSE);
-    /** The ambience of the themes. */
-    private static final Parameter<Boolean> AMBIENCE =
-        SCHEMA.bool("ambience").description("Ambience of the themes in the play, as leaves, fog, rain or dust.")
+    /** The dynamic effects of the cinematics and of the play. */
+    private static final Parameter<Boolean> DYNAMIC_EFFECTS =
+        SCHEMA.bool("dynamicEffects").description("Dynamic effects of the remake in the cinematics and in the play.")
               .defaultValue(Boolean.TRUE);
     /** The mode of the game. */
     private static final Parameter<String> MODE = SCHEMA.text("mode")
@@ -226,8 +231,7 @@ public final class OptionsFile
         final boolean touchLeft = TOUCH_LEFT.readBoolean(configuration);
         final int touchSize = TOUCH_SIZE.readInt(configuration);
         final boolean jumpWithUp = JUMP_WITH_UP.readBoolean(configuration);
-        final boolean cinematicEffects = CINEMATIC_EFFECTS.readBoolean(configuration);
-        final boolean ambience = AMBIENCE.readBoolean(configuration);
+        final boolean dynamicEffects = DYNAMIC_EFFECTS.readBoolean(configuration);
         final String mode = MODE.read(configuration);
         final String stage = STAGE.read(configuration);
         final int seed = SEED.readInt(configuration);
@@ -248,12 +252,37 @@ public final class OptionsFile
                            touchLeft,
                            touchSize,
                            jumpWithUp,
-                           cinematicEffects,
-                           ambience,
+                           dynamicEffects,
                            mode,
                            stage,
                            seed,
                            splitScreen);
+    }
+
+    /**
+     * Bring the members of the version 1 to the version 2: the two options of the effects become one, on if either was.
+     * A member of an object is not removed: the object is written again without the two.
+     * 
+     * @param root The root of a document of the version 1.
+     * @return The root with the members of the version 2.
+     */
+    private static JsonObject mergeEffects(JsonObject root)
+    {
+        final JsonWriter writer = new JsonWriter();
+        writer.beginObject();
+        for (int i = 0; i < root.size(); i++)
+        {
+            final String name = root.getKey(i);
+            if (!FIRST_CINEMATIC_EFFECTS.equals(name) && !FIRST_AMBIENCE.equals(name))
+            {
+                writer.name(name).value(root.getValue(i));
+            }
+        }
+        final boolean cinematics = root.has(FIRST_CINEMATIC_EFFECTS) && root.get(FIRST_CINEMATIC_EFFECTS).asBoolean();
+        final boolean ambience = !root.has(FIRST_AMBIENCE) || root.get(FIRST_AMBIENCE).asBoolean();
+        writer.name(DYNAMIC_EFFECTS.getName()).value(cinematics || ambience);
+        writer.endObject();
+        return new JsonReader().read(writer.toBytes(), root.getSource()).asObject();
     }
 
     /**
@@ -283,8 +312,7 @@ public final class OptionsFile
         writer.name(TOUCH_LEFT.getName()).value(options.touchLeftHanded());
         writer.name(TOUCH_SIZE.getName()).value(options.touchSize());
         writer.name(JUMP_WITH_UP.getName()).value(options.jumpWithUp());
-        writer.name(CINEMATIC_EFFECTS.getName()).value(options.cinematicEffects());
-        writer.name(AMBIENCE.getName()).value(options.ambience());
+        writer.name(DYNAMIC_EFFECTS.getName()).value(options.dynamicEffects());
         writer.name(MODE.getName()).value(options.mode());
         writer.name(STAGE.getName()).value(options.stage());
         writer.name(SEED.getName()).value(options.seed());

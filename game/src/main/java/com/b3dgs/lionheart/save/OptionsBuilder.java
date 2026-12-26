@@ -56,10 +56,8 @@ public final class OptionsBuilder
     private int touchSize;
     /** The stick up jumps. */
     private boolean jumpWithUp;
-    /** The dynamic effects of the cinematics. */
-    private boolean cinematicEffects;
-    /** The ambience of the themes. */
-    private boolean ambience;
+    /** The dynamic effects of the cinematics and of the play. */
+    private boolean dynamicEffects;
     /** The mode of the game. */
     private String mode;
     /** The stage of the stage modes. */
@@ -93,8 +91,7 @@ public final class OptionsBuilder
         touchLeftHanded = options.touchLeftHanded();
         touchSize = options.touchSize();
         jumpWithUp = options.jumpWithUp();
-        cinematicEffects = options.cinematicEffects();
-        ambience = options.ambience();
+        dynamicEffects = options.dynamicEffects();
         mode = options.mode();
         stage = options.stage();
         seed = options.seed();
@@ -282,27 +279,15 @@ public final class OptionsBuilder
     }
 
     /**
-     * Set the dynamic effects of the cinematics.
+     * Set the dynamic effects.
      * 
-     * @param cinematicEffects {@code true} for the effects of the remake, {@code false} for the pictures of the
-     *            original alone.
+     * @param dynamicEffects {@code true} for the effects of the remake in the cinematics and in the play, {@code false}
+     *            for the pictures and the sounds of the original alone.
      * @return This builder.
      */
-    public OptionsBuilder cinematicEffects(boolean cinematicEffects)
+    public OptionsBuilder dynamicEffects(boolean dynamicEffects)
     {
-        this.cinematicEffects = cinematicEffects;
-        return this;
-    }
-
-    /**
-     * Set the ambience of the themes.
-     * 
-     * @param ambience {@code true} for the leaves, the fog, the rain, the dust and the wind of the themes.
-     * @return This builder.
-     */
-    public OptionsBuilder ambience(boolean ambience)
-    {
-        this.ambience = ambience;
+        this.dynamicEffects = dynamicEffects;
         return this;
     }
 
@@ -377,8 +362,7 @@ public final class OptionsBuilder
                            touchLeftHanded,
                            touchSize,
                            jumpWithUp,
-                           cinematicEffects,
-                           ambience,
+                           dynamicEffects,
                            mode,
                            stage,
                            seed,

@@ -17,62 +17,86 @@
 package com.b3dgs.lionheart.convert.theme;
 
 import java.util.List;
-import java.util.Optional;
 
 import com.b3dgs.lionengine.JsonWriter;
+import com.b3dgs.lionheart.convert.level.Stage;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 import com.b3dgs.lionheart.theme.ThemeAmbience.Kind;
 
 /**
  * The ambience of a stage as the member {@code ambience} of its theme (docs/remake/themes.md, "Ambience"), an addition
  * of the remake by world: leaves in the swamp, fog in the spider cave, rain on the ancient town, dust over the lava,
- * breaths of wind around the dragonfly, sand over the desert, drops of water in Underworld, wisps in the secret stage.
- * The other worlds have none. Its colours are registers of the palette of the tiles.
+ * fireflies in the forest of the airship, breaths of wind around the dragonfly, drops of water in the citadel that
+ * floods, embers in the hall of Norka, wisps in the secret stage, sand over the desert, drops of water in Underworld.
+ * Its colours are registers of the palette of the tiles.
  */
 public final class Ambience
 {
-    /** Leaves in the tones of the foliage, black edge first, few at once, carried by gusts. */
+    /** Leaves of the trees in the tones of the foliage, black edge first, few at once, carried by gusts. */
     private static final ThemeAmbience SWAMP = new ThemeAmbience(Kind.LEAVES,
-                                                                 0.006,
+                                                                 0.0063,
                                                                  List.of(7, 6, 4, 3, 2, 1),
                                                                  0.8,
                                                                  0.5);
     /** Banks of fog in the light tone of the stones. */
-    private static final ThemeAmbience CAVE = new ThemeAmbience(Kind.FOG, 0.4, List.of(2), 0.0, 0.3);
+    private static final ThemeAmbience CAVE = new ThemeAmbience(Kind.FOG, 0.44, List.of(2), 0.0, 0.3);
     /** Rain by showers, with storms, in the two light tones of the stones. */
     private static final ThemeAmbience TOWN = new ThemeAmbience(Kind.RAIN, 0.6, List.of(2, 1), -4.0, 0.6);
     /** Puffs of dust over the lava: dark stone, the orange and the yellow of its light on the stones. */
     private static final ThemeAmbience LAVA = new ThemeAmbience(Kind.DUST, 1.5, List.of(6, 2, 1), 1.6, 0.5);
+    /** Fireflies of the forest at dusk, the same under the airship, in the sand of the stones and of the trunks. */
+    private static final ThemeAmbience FOREST = new ThemeAmbience(Kind.FIREFLIES, 0.011, List.of(2), 0.0);
     /** Breaths against the flight. */
-    private static final ThemeAmbience DRAGONFLY = new ThemeAmbience(Kind.WIND, 0.03, List.of(1), -7.0, 0.7);
+    private static final ThemeAmbience DRAGONFLY = new ThemeAmbience(Kind.WIND, 0.033, List.of(1), -7.7, 0.7);
+    /** Drops of water from the beams of the citadel, fewer than in a cave: its dark stones and their lights. */
+    private static final ThemeAmbience CITADEL = new ThemeAmbience(Kind.DROPS, 0.0088, List.of(5, 4, 2, 1), 0.0);
+    /** Embers of the lava of the last stage: a cooled stone, the orange of its tiles, their pale light. */
+    private static final ThemeAmbience NORKA = new ThemeAmbience(Kind.EMBERS, 0.2, List.of(8, 14, 1), 0.0);
+    /** The last stage, that has another ambience than its world. */
+    private static final String LAST = "7_2";
     /** Sand of the desert, a shadow and two lights of its stones, against the way of the stages. */
     private static final ThemeAmbience DESERT = new ThemeAmbience(Kind.SAND, 4.0, List.of(4, 2, 1), -4.0, 0.5);
     /** Drops of water from the ceilings of Underworld, no wind there. */
     private static final ThemeAmbience UNDERWORLD = new ThemeAmbience(Kind.DROPS, 0.015, List.of(5, 28, 30, 22), 0.0);
     /** Wisps of the secret stage: the green of the plants, the blue of the roots, the light on both. */
-    private static final ThemeAmbience SECRET = new ThemeAmbience(Kind.WISPS, 0.0075, List.of(12, 2, 1), 0.0);
-    /** The ambience of each world of the original, from world 1, none for the worlds after the last one. */
-    private static final List<Optional<ThemeAmbience>> WORLDS = List.of(Optional.of(SWAMP),
-                                                                        Optional.of(CAVE),
-                                                                        Optional.of(TOWN),
-                                                                        Optional.of(LAVA),
-                                                                        Optional.empty(),
-                                                                        Optional.of(DRAGONFLY),
-                                                                        Optional.empty(),
-                                                                        Optional.of(SECRET));
+    private static final ThemeAmbience SECRET = new ThemeAmbience(Kind.WISPS, 0.00825, List.of(12, 2, 1), 0.0);
+    /** The ambience of each world of the original, from world 1. */
+    private static final List<ThemeAmbience> WORLDS = List.of(SWAMP,
+                                                              CAVE,
+                                                              TOWN,
+                                                              LAVA,
+                                                              FOREST,
+                                                              DRAGONFLY,
+                                                              CITADEL,
+                                                              SECRET);
 
     /**
-     * Write the ambience of a world, nothing for a world without one.
+     * Write the ambience of a stage of the original: the one of its world, but for the last stage.
+     * 
+     * @param writer The writer, in the root of the theme.
+     * @param stage The stage.
+     */
+    static void write(JsonWriter writer, Stage stage)
+    {
+        if (LAST.equals(stage.id()))
+        {
+            write(writer, NORKA);
+        }
+        else
+        {
+            write(writer, stage.world());
+        }
+    }
+
+    /**
+     * Write the ambience of a world.
      * 
      * @param writer The writer, in the root of the theme.
      * @param world The number of the world.
      */
     public static void write(JsonWriter writer, int world)
     {
-        if (world <= WORLDS.size())
-        {
-            WORLDS.get(world - 1).ifPresent(ambience -> write(writer, ambience));
-        }
+        write(writer, WORLDS.get(world - 1));
     }
 
     /**

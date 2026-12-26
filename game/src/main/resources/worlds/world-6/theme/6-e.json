@@ -54,11 +54,11 @@
   "flash": 2,
   "ambience": {
     "kind": "wind",
-    "density": 0.03,
+    "density": 0.033,
     "registers": [
       1
     ],
-    "wind": -7.0,
+    "wind": -7.7,
     "gusts": 0.7
   }
 }

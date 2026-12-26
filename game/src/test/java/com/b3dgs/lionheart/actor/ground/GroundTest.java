@@ -131,7 +131,7 @@ final class GroundTest
     }
 
     /**
-     * Test the spike without the value of its effect: no sound (world 1 only).
+     * Test the spike without the value of its effect: no sound.
      */
     @Test
     void testSpikeSilent()

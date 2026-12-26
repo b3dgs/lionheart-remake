@@ -654,7 +654,8 @@ final class PlayDrawing implements AutoCloseable
      * Draw the views and the panels; nothing while the play is black ({@link StagePlay#isBlack()}). The frame keeps a
      * guard band of {@link #GUARD} columns at each side, where the views at the edges of the frame draw their guard
      * columns; the guard columns of a view inside the frame (the original display) are masked in black. The scenery
-     * takes the colours of the flash of the lantern of the metal dragon ({@link DragonFight#getFlashColours(Actors)}).
+     * takes the colours of the flash of the lantern of the metal dragon ({@link DragonFight#getFlashColours(Actors)})
+     * and the pulse of its theme at the last step played.
      * 
      * @param frame The frame.
      * @param alpha The part of a step elapsed since the last step.
@@ -670,6 +671,7 @@ final class PlayDrawing implements AutoCloseable
         for (int player = 0; player < pictures.size(); player++)
         {
             pictures.get(player).setWritten(written);
+            pictures.get(player).setSteps(play.getSteps());
             final PlayerView view = play.getViews().getDrawnView(player);
             view.getView().render(frame, getShown(view, alpha), renderers.get(player));
         }

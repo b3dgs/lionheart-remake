@@ -1,6 +1,6 @@
 ---
 title: Was das Remake hinzufügt
-description: Das Launcher-Menü die dynamischen Effekte der Zwischensequenzen und die Atmosphäre der Welten, wo das Original nichts tut.
+description: Das Launcher-Menü, die dynamischen Effekte der Zwischensequenzen und die Atmosphäre der Welten, wo das Original nichts tut.
 ---
 
 <!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/themes.md, docs/remake/third-cave.md, docs/remake/battle.md, docs/remake/versus.md, docs/remake/coop.md, docs/remake/network.md -->
@@ -37,8 +37,9 @@ nutzt keinen Server von uns und öffnet nichts, bevor Sie ein Spiel eröffnen od
 
 ## Dynamische Effekte in den Zwischensequenzen
 
-Eine Option, standardmäßig aus, fügt dem Intro und dem Flug des Outros bewegtes Licht, Staub, Nebel und Wind hinzu. Die Bilder, Texte, Farben
-und das Timing bleiben die des Originals. Die Option „Originalspiel“ und die Originalanzeige zeigen sie nie.
+Die Option „Dynamische Effekte“, standardmäßig an, fügt dem Intro und dem Flug des Outros bewegtes Licht, Staub, Nebel
+und Wind hinzu. Die Bilder, Texte, Farben und das Timing bleiben die des Originals. Die Option „Originalspiel“ und die
+Originalanzeige zeigen sie nie.
 
 | Effekt | Was Sie sehen |
 |---|---|
@@ -53,19 +54,32 @@ und das Timing bleiben die des Originals. Die Option „Originalspiel“ und die
 
 ## Atmosphäre der Welten
 
-Eine Option, standardmäßig an, fügt den Welten langsame, zufällige Effekte in den Farben ihrer Tiles hinzu. Keiner
-verdeckt eine Figur oder ändert das Spiel. Die Option „Originalspiel“ und die Originalanzeige zeigen sie nie.
+Dieselbe Option fügt auch den Welten langsame, zufällige Effekte in den Farben ihrer Tiles hinzu. Keiner verdeckt eine
+Figur oder ändert das Spiel. Ist sie aus, gibt es nirgends dynamische Effekte. Die Option „Originalspiel“ und die
+Originalanzeige zeigen sie nie.
 
 | Welt | Was Sie sehen |
 |---|---|
 | Sumpf | Ein paar Blätter fallen von den Bäumen |
 | Spinnenhöhle | Hier und da Nebelbänke am Boden |
-| Alte Stadt | Regenschauer, manchmal mit Blitzen, kurzem Aufleuchten und Donner |
+| Alte Stadt | Regenschauer, die man plätschern hört, manchmal mit Blitzen, kurzem Aufleuchten und Donner |
 | Lava | Staubwolken über der Lava |
+| Wald und Luftschiff | Glühwürmchen blinken zwischen den Bäumen |
 | Wüste | Sand dicht über dem Boden, mit Windstößen |
 | Libelle | Windstöße |
+| Zitadelle | Wassertropfen fallen, während sie überflutet wird, und man hört sie |
+| Norkas Halle | Glutfunken steigen aus der Lava auf |
 | Underworld | Wassertropfen fallen von den Decken, und man hört sie |
 | Geheimes Level | Einige Irrlichter wandern zwischen den Bäumen |
+
+Das Rot hinter den Bäumen in Norkas Halle pulsiert wie im Original: Es ist kein Effekt des Remakes und daher mit und
+ohne die Option da.
+
+## Die Schwertstufe in der Anzeigeleiste
+
+Eine Option des Launcher-Menüs, standardmäßig aus, zeigt das Schwert Ihrer Stufe, 1 bis 4, zwischen den Kristallen und dem
+Amulett. Es stammt aus einem Bild der Anzeigeleiste des Originals, das das Spiel nie gezeigt hat. Die Option
+„Originalspiel“ und die Originalanzeige zeigen es nie.
 
 ## Eine dritte Spinnenhöhle
 

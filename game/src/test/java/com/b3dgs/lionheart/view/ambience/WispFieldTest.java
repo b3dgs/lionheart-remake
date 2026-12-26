@@ -52,7 +52,7 @@ final class WispFieldTest
     /** Steps of a minute. */
     private static final int MINUTE = 60 * Scale.RATE;
     /** The wisps by square meter in the theme of 8-1. */
-    private static final double DENSITY = 0.0075;
+    private static final double DENSITY = 0.00825;
     /** The middle of the water of 8-1, pixels from the bottom of the level. */
     private static final int WATER = 40;
     /** Largest change of an opacity in a step. */
@@ -102,7 +102,7 @@ final class WispFieldTest
                                 group,
                                 resources);
         final TileMap map = maps.getLayers().getMaps().get(0);
-        setup = new AmbienceSetup(textures, WIDTH, HEIGHT, map, Ceilings.NONE, 2, 3, 8);
+        setup = new AmbienceSetup(textures, WIDTH, HEIGHT, map, Places.NONE, 2, 3, 8);
         field = new WispField(setup, DENSITY, new RandomSource(5L));
         air = new Air(setup);
         final int count = field.getCount();
@@ -181,7 +181,8 @@ final class WispFieldTest
 
     /**
      * Test the wisps of a view that does not move, over some hours, the waves going up and down: lives and pulses in
-     * their bounds, always in the open air, few at once, at times none, of each tone and of each size.
+     * their bounds, always in the open air, few at once, at times none, of each tone and of each size. None for
+     * 0.6 % of the time at least and seven or more for 3 % at most: 1 % and 2 % before the density went up by 10 %.
      * 
      * @param left The left of the view.
      * @param top The top of the view, from the bottom of the level.
@@ -239,8 +240,8 @@ final class WispFieldTest
         final double mean = (double) sum / steps;
         assertTrue(open > living - living / 200, "in the open air, but for the corner of a tile: " + (living - open));
         assertTrue(mean > fewest && mean < most, "at once: " + mean);
-        assertTrue(times[0] > steps / 100, "times without any: " + times[0]);
-        assertTrue(times[times.length - 1] < steps / 50, "seldom many: " + times[times.length - 1]);
+        assertTrue(times[0] > steps / 150, "times without any: " + times[0]);
+        assertTrue(times[times.length - 1] < steps / 33, "seldom many: " + times[times.length - 1]);
         for (final int[] tone : kinds)
         {
             for (final int count : tone)

@@ -39,7 +39,7 @@ final class DustDrawing implements AmbienceEffect
     /** The grains of a dust, the farthest first. */
     private static final DustField.Look[] DUST =
     {
-        new DustField.Look(1, 64.0, 0.6, 0.8), new DustField.Look(1, 48.0, 1.0, 1.0)
+        new DustField.Look(1, 76.8, 0.6, 0.8), new DustField.Look(1, 57.6, 1.0, 1.0)
     };
     /** The grains of a sand. */
     private static final DustField.Look[] SAND =

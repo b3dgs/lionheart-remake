@@ -41,12 +41,15 @@ public final class PanelLayout
     public static final int CRYSTAL_ICON_X = 57;
     /** Left of the tens of the crystals. */
     public static final int CRYSTAL_TENS_X = 73;
-    /** Left of the sword, after the crystals, a choice of the remake (requirement S1). */
-    public static final int SWORD_X = 90;
-    /** Top of the sword: a line over the panel, for the outline of a picture as high as the panel. */
-    public static final int SWORD_Y = TOP - 1;
-    /** Width of the sword with its outline. */
-    public static final int SWORD_WIDTH = 11;
+    /** Width and height of the sword, a cell of the picture of the panel of the original (requirement S1). */
+    public static final int SWORD_SIZE = 16;
+    /** Top of the sword. */
+    public static final int SWORD_Y = TOP;
+    /**
+     * Place of the sword between the number of the crystals and the amulet, in hundredths of the way from the right of
+     * the number to the left of the amulet: the one of the picture of the owner (requirement S1).
+     */
+    public static final int SWORD_PART = 48;
     /** Left of the amulet, in the original view. */
     public static final int AMULET_X = 201;
     /** Left of the face, in the original view. */
@@ -66,12 +69,14 @@ public final class PanelLayout
 
     /** Left of the face in the panel of a player who shares a view, between the hearts and the crystals. */
     public static final int SHARED_FACE_X = 37;
+    /** Left of the sword where no amulet is, one column after the number of the crystals. */
+    private static final int SWORD_AFTER = CRYSTAL_TENS_X + 2 * DIGIT_WIDTH + 1;
     /** Width of the panel of a player who shares a view: up to the right of the sword. */
-    public static final int SHARED_WIDTH = SWORD_X + SWORD_WIDTH + 1;
+    public static final int SHARED_WIDTH = SWORD_AFTER + SWORD_SIZE + 1;
     /** Lines between two panels, one under the other, of players who share a view. */
     public static final int SHARED_HEIGHT = 18;
     /** Width of the panel of a player who shares a view through a story: up to the right of the amulet. */
-    public static final int STORY_WIDTH = 132;
+    public static final int STORY_WIDTH = 137;
     /** Height of the face, the line under it included. */
     private static final int FACE_HEIGHT = 17;
     /** Columns between the left of the face and the one of the pennant under it. */
@@ -286,25 +291,30 @@ public final class PanelLayout
      */
     public int getSwordX()
     {
-        return places.crystals() + SWORD_X - CRYSTAL_ICON_X;
+        return places.sword();
     }
 
     /**
      * The columns of the pieces after the hearts, pixels from the left of the panel.
      * 
-     * @param crystals The left of the crystal; its number and the sword follow it.
+     * @param crystals The left of the crystal; its number follows it.
+     * @param sword The left of the sword.
      * @param amulet The left of the amulet.
      * @param face The left of the face.
      * @param lives The left of the tens of the lives.
      */
-    private record Places(int crystals, int amulet, int face, int lives)
+    private record Places(int crystals, int sword, int amulet, int face, int lives)
     {
         /** Left of the lives beside the face in a story. */
         private static final int STORY_LIVES = 53;
         /** Left of the crystal in a story. */
         private static final int STORY_CRYSTALS = 70;
-        /** Left of the amulet in a story. */
-        private static final int STORY_AMULET = 115;
+        /** Left of the sword in a story, one column after the number of the crystals. */
+        private static final int STORY_SWORD = STORY_CRYSTALS + SWORD_AFTER - CRYSTAL_ICON_X;
+        /** Left of the amulet in a story, one column after the sword. */
+        private static final int STORY_AMULET = STORY_SWORD + SWORD_SIZE + 1;
+        /** Hundredths. */
+        private static final int HUNDRED = 100;
 
         /**
          * Get the places of the panel of a view of one player.
@@ -314,7 +324,10 @@ public final class PanelLayout
          */
         private static Places ofOne(int shift)
         {
-            return new Places(CRYSTAL_ICON_X, AMULET_X + shift, FACE_X + shift, LIVES_TENS_X + shift);
+            final int number = CRYSTAL_TENS_X + 2 * DIGIT_WIDTH;
+            final int amulet = AMULET_X + shift;
+            final int sword = number + ((amulet - number) * SWORD_PART + HUNDRED / 2) / HUNDRED;
+            return new Places(CRYSTAL_ICON_X, sword, amulet, FACE_X + shift, LIVES_TENS_X + shift);
         }
 
         /**
@@ -324,7 +337,7 @@ public final class PanelLayout
          */
         private static Places ofArena()
         {
-            return new Places(CRYSTAL_ICON_X, AMULET_X, SHARED_FACE_X, LIVES_TENS_X);
+            return new Places(CRYSTAL_ICON_X, SWORD_AFTER, AMULET_X, SHARED_FACE_X, LIVES_TENS_X);
         }
 
         /**
@@ -334,7 +347,7 @@ public final class PanelLayout
          */
         private static Places ofStory()
         {
-            return new Places(STORY_CRYSTALS, STORY_AMULET, SHARED_FACE_X - 1, STORY_LIVES);
+            return new Places(STORY_CRYSTALS, STORY_SWORD, STORY_AMULET, SHARED_FACE_X - 1, STORY_LIVES);
         }
     }
 }

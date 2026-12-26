@@ -3522,6 +3522,11 @@
       "by": 4120
     },
     {
+      "probe": "sfx17",
+      "equals": true,
+      "by": 4120
+    },
+    {
       "probe": "sfx34",
       "equals": true,
       "by": 4120

@@ -327,19 +327,20 @@ final class GameTest
     }
 
     /**
-     * Start the game with the dynamic effects of the cinematics chosen in the options, start the story from the
+     * Start the game with members of the options file, start the story from the
      * launcher menu, run the intro past the fade in of its landscape, and count the effects of its last frame.
      * 
+     * @param members The members of the options file.
      * @param original {@code true} for the original display.
      * @return The number of effects the last frame gave the renderer.
      * @throws IOException If the options cannot be written.
      */
-    private static int effects(boolean original) throws IOException
+    private static int effects(String members, boolean original) throws IOException
     {
         final MemoryProvider storage = new MemoryProvider();
         try (OutputStream output = storage.openWrite(Saves.OPTIONS_KEY))
         {
-            output.write("{\"format\": \"lionheart.options\", \"version\": 1, \"cinematicEffects\": true}"
+            output.write(("{\"format\": \"lionheart.options\", \"version\": 2, " + members + "}")
                                                                                                            .getBytes(StandardCharsets.UTF_8));
         }
         final long[] nanos =
@@ -415,15 +416,17 @@ final class GameTest
 
     /**
      * Test the dynamic effects of the cinematics at the start: chosen in the options, the intro gives the rays of its
-     * landscape to the renderer; never on the original display, which shows the original alone.
+     * landscape to the renderer; none once off, in the original game nor on the original display.
      * 
      * @throws IOException If the options cannot be written.
      */
     @Test
     void testCinematicEffects() throws IOException
     {
-        assertEquals(5, effects(false));
-        assertEquals(0, effects(true));
+        assertEquals(5, effects("\"dynamicEffects\": true", false));
+        assertEquals(0, effects("\"dynamicEffects\": false", false));
+        assertEquals(0, effects("\"dynamicEffects\": true, \"originalGame\": true", false));
+        assertEquals(0, effects("\"dynamicEffects\": true", true));
     }
 
     /**

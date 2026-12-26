@@ -85,7 +85,9 @@ final class SpeedrunDrawing implements AutoCloseable
                 shown = clock.getSteps();
                 time = LauncherValues.formatTime(shown);
             }
-            clockView.render(frame, time, view);
+            // In a shared view the swords are beside the panels, at the sides: nothing is under the clock
+            final boolean underSword = play.getPlayerCount() == 1 && play.getPanel(0).isSwordVisible();
+            clockView.render(frame, time, view, underSword ? ClockView.TOP_UNDER_SWORD : ClockView.TOP);
         }
         if (run.isEnded())
         {

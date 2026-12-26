@@ -913,5 +913,17 @@
     "wobble": true,
     "cover": false,
     "margin": 64
+  },
+  "ambience": {
+    "kind": "drops",
+    "density": 0.0088,
+    "registers": [
+      5,
+      4,
+      2,
+      1
+    ],
+    "wind": 0.0,
+    "gusts": 0.0
   }
 }

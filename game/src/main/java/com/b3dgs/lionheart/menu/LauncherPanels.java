@@ -265,15 +265,10 @@ public final class LauncherPanels
                         () -> model.getOptions().wholeScaling(),
                         model.getPicture()::toggleScaling));
         final LauncherRow effects = toggle(model,
-                                           "launcher.cinematic-effects",
-                                           model.getPicture()::isCinematicEffectsShown,
-                                           model.getPicture()::toggleCinematicEffects);
-        rows.add(effects.enabledWhen(chosen).hint(set(model, "launcher.hint.cinematic-effects")));
-        final LauncherRow ambience = toggle(model,
-                                            "launcher.ambience",
-                                            model.getPicture()::isAmbienceShown,
-                                            model.getPicture()::toggleAmbience);
-        rows.add(ambience.enabledWhen(chosen).hint(set(model, "launcher.hint.ambience")));
+                                           "launcher.dynamic-effects",
+                                           model.getPicture()::isDynamicEffectsShown,
+                                           model.getPicture()::toggleDynamicEffects);
+        rows.add(effects.enabledWhen(chosen).hint(set(model, "launcher.hint.dynamic-effects")));
         return new LauncherPanel(() -> model.text(DISPLAY), rows, List.of(done(model, navigator)));
     }
 

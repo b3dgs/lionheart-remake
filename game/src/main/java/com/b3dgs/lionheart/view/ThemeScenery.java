@@ -21,7 +21,6 @@ import java.util.Objects;
 
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
-import com.b3dgs.lionheart.theme.ThemeAmbience;
 import com.b3dgs.lionheart.theme.ThemeColor;
 import com.b3dgs.lionheart.theme.ThemeGround;
 import com.b3dgs.lionheart.theme.ThemeLayer;
@@ -31,7 +30,7 @@ import com.b3dgs.lionheart.theme.ThemeParts;
 import com.b3dgs.lionheart.view.ambience.AmbienceDrawing;
 import com.b3dgs.lionheart.view.ambience.AmbienceEar;
 import com.b3dgs.lionheart.view.ambience.AmbienceSetup;
-import com.b3dgs.lionheart.view.ambience.Ceilings;
+import com.b3dgs.lionheart.view.ambience.Places;
 
 // CHECKSTYLE OFF: ClassDataAbstractionCoupling
 /**
@@ -139,12 +138,11 @@ final class ThemeScenery
                                                                options.groundContinued());
         light = parts.light() == null ? null : new LightDrawing(parts, given, view, copper, textures);
         final boolean ambient = parts.ambience() != null && options.ambience();
-        final boolean drops = ambient && parts.ambience().kind() == ThemeAmbience.Kind.DROPS;
         air = new AmbienceSetup(textures,
                                 view.getLargestDrawn().width(),
                                 view.getLargestDrawn().height(),
                                 setup.map(),
-                                drops ? Ceilings.of(setup.map()) : Ceilings.NONE,
+                                ambient ? Places.of(parts.ambience(), setup.map()) : Places.NONE,
                                 StagePicture.LAYER_BACKGROUND,
                                 StagePicture.LAYER_TILES,
                                 StagePicture.LAYER_AMBIENCE);

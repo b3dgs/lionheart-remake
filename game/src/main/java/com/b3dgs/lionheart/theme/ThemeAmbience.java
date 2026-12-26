@@ -30,15 +30,17 @@ import com.b3dgs.lionengine.JsonValue;
  * 
  * <pre>
  * "ambience": {"kind": "snow", "density": 0.3, "registers": [2, 1], "wind": -0.5}
- * "ambience": {"kind": "leaves", "density": 0.006, "registers": [7, 6, 4, 3, 2, 1], "wind": 0.8}
+ * "ambience": {"kind": "leaves", "density": 0.0063, "registers": [7, 6, 4, 3, 2, 1], "wind": 0.8}
  * </pre>
  * 
  * @param kind The kind.
  * @param density The particles by square meter, a square meter being a tile, above 0 to {@value #MAX_DENSITY}.
- *            For leaves, how many are in the view on average; for a rain, those of the strongest one; for a dust or a
- *            sand, the grains just over their floor in each of two depths, where they are the thickest; for drops, the
- *            places that drip at once; for wisps, those that live at once where all is open air; for a fog, the
- *            opacity of a cloud where it is the thickest.
+ *            For leaves, those in the air of a view with trees, on average; for a rain, those of the strongest
+ *            one; for a dust or a sand, the grains just over their floor in each of two depths, where they are the
+ *            thickest; for drops, the places that drip at once; for wisps, those that live
+ *            at once where all is open air; for fireflies, those that shine at once in a view with a ground; for
+ *            embers, those in the air, as if all were in the 10 meters over the lava; for a fog, the opacity of a
+ *            cloud where it is the thickest.
  * @param registers The registers of the palette of the tiles that it is drawn with, from the darkest tone to the
  *            lightest: what it draws has the colours of the tiles on its lines, whatever changes them.
  * @param wind The speed of the air, meters per second, positive to the right, at most {@value #MAX_WIND} on both sides,
@@ -181,7 +183,7 @@ public record ThemeAmbience(Kind kind, double density, List<Integer> registers, 
     {
         /** Flakes that fall: a cold land. */
         SNOW,
-        /** Sparks that rise: over a lava. */
+        /** Sparks that a lava throws, alone or by bursts, that rise, cool and go out: the hall of a volcano. */
         EMBERS,
         /** Grains and low clouds by puffs over the water or the lava, the thinner the higher, the density over it. */
         DUST,
@@ -197,6 +199,8 @@ public record ThemeAmbience(Kind kind, double density, List<Integer> registers, 
         DROPS,
         /** Small lights that wander in the open air and pulse, the density being those at once: a dark garden. */
         WISPS,
+        /** Small lights over the grounds that shine now and then, dark in between: a forest at dusk. */
+        FIREFLIES,
         /** Lines that run with the wind: a flight. */
         WIND;
 

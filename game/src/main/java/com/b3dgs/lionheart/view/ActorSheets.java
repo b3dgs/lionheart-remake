@@ -21,6 +21,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -33,6 +34,7 @@ import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.graphics.SheetLoader;
 import com.b3dgs.lionengine.graphics.Sprite;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
+import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
@@ -77,6 +79,10 @@ final class ActorSheets
     private final ColorMapping objectColours;
     /** The index map of the registers of each sheet, created at its first drawing. */
     private final Map<ResourceKey, Integer> indexMaps = new HashMap<>();
+    /** The slots of the register of the pulse of each sheet drawn in the colours of a boss, empty for none. */
+    private final Map<ResourceKey, byte[]> pulseSlots = new HashMap<>();
+    /** The index map of the register of the pulse of each picture in the colours of a boss that has some. */
+    private final Map<Image, Integer> pulseMaps = new IdentityHashMap<>();
     /** The name of the template of the colours of the tileset of the map drawn, {@code 5-e} for example. */
     private final String stageColours;
 
@@ -296,6 +302,58 @@ final class ActorSheets
     }
 
     /**
+     * Get the index map of a picture in the colours of a boss, created the first time: the pixels of the register of
+     * the pulse of the theme, which the original writes every frame over the colour of the boss (camera-display.md,
+     * "Order", {@code ShowColors}). The other ones are drawn as they are.
+     * 
+     * @param key The key of the sheet.
+     * @param image The picture of the sheet in the colours of the boss.
+     * @return The handle of the index map, {@value Copper#FOREGROUND_COLORS} colours, {@link CommandBuffer#NO_RASTER}
+     *         for a theme without pulse or a sheet without such a pixel.
+     */
+    int getPulseMap(ResourceKey key, Image image)
+    {
+        if (parts.pulse() == null || pulseSlots.computeIfAbsent(key, this::createPulseSlots).length == 0)
+        {
+            return CommandBuffer.NO_RASTER;
+        }
+        final byte[] slots = pulseSlots.get(key);
+        return pulseMaps.computeIfAbsent(image,
+                                         i -> Integer.valueOf(textures.createIndexMap(i.getTextureX(),
+                                                                                      i.getTextureY(),
+                                                                                      i.getWidth(),
+                                                                                      i.getHeight(),
+                                                                                      Copper.FOREGROUND_COLORS,
+                                                                                      slots)))
+                        .intValue();
+    }
+
+    /**
+     * Get the slots of the pixels of a sheet that have the register of the pulse of the theme.
+     * 
+     * @param key The key of the sheet.
+     * @return The slots, by row, none for the other pixels; empty if the sheet has no such pixel.
+     */
+    private byte[] createPulseSlots(ResourceKey key)
+    {
+        final byte[] slots = getSlots(getTilesetPixels(key), registers, parts.palette(), parts.objects());
+        final int register = parts.pulse().register();
+        boolean found = false;
+        for (int i = 0; i < slots.length; i++)
+        {
+            if (slots[i] == register)
+            {
+                found = true;
+            }
+            else
+            {
+                slots[i] = 0;
+            }
+        }
+        return found ? slots : new byte[0];
+    }
+
+    /**
      * Get the pixels of a sheet in the colours of the tileset, before those of the objects alone.
      * 
      * @param key The key of the sheet.
@@ -345,6 +403,11 @@ final class ActorSheets
             releases.add(() -> textures.release(handle.intValue()));
         }
         flashMaps.clear();
+        for (final Integer handle : pulseMaps.values())
+        {
+            releases.add(() -> textures.release(handle.intValue()));
+        }
+        pulseMaps.clear();
         flashes.clear();
         bossSprites.clear();
         for (final Image image : baked)

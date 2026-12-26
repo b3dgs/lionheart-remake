@@ -21,7 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -29,6 +31,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+
+import javax.imageio.ImageIO;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -41,6 +45,7 @@ import com.b3dgs.lionengine.graphics.PngEncoder;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.panel.Panel;
 import com.b3dgs.lionheart.panel.PanelLayout;
 import com.b3dgs.lionheart.panel.PieceKind;
 import com.b3dgs.lionheart.save.Saves;
@@ -71,7 +76,7 @@ final class OptionsPictureTest
     private static final double LATE = 0.9;
 
     /**
-     * Load a stage with an options file, on a display, without the ambience of its theme.
+     * Load a stage with an options file, on a display, without the dynamic effects.
      * 
      * @param id The stage.
      * @param option The member of the options file.
@@ -80,7 +85,7 @@ final class OptionsPictureTest
      */
     private static DrawnStage load(String id, String option, int refreshRate)
     {
-        return loadWith(id, option + ", \"ambience\": false", refreshRate);
+        return loadWith(id, option + ", \"dynamicEffects\": false", refreshRate);
     }
 
     /**
@@ -96,7 +101,7 @@ final class OptionsPictureTest
         final MemoryProvider storage = new MemoryProvider();
         try (OutputStream output = storage.openWrite(Saves.OPTIONS_KEY))
         {
-            output.write(("{\"format\": \"lionheart.options\", \"version\": 1, " + option + "}")
+            output.write(("{\"format\": \"lionheart.options\", \"version\": 2, " + option + "}")
                                                                                                .getBytes(StandardCharsets.UTF_8));
         }
         catch (final IOException exception)
@@ -208,20 +213,20 @@ final class OptionsPictureTest
     }
 
     /**
-     * Test the ambience of the themes (requirement S10): drawn at a first start, not once it is off nor with the option
+     * Test the ambience of the themes (requirement S10), of the dynamic effects: drawn at a first start, not once it is off nor with the option
      * "Original game"; the play is the same.
      */
     @Test
     void testAmbience()
     {
         try (DrawnStage first = loadWith("1-1", "\"originalGame\": false", 60);
-             DrawnStage off = loadWith("1-1", "\"ambience\": false", 60);
-             DrawnStage original = loadWith("1-1", "\"originalGame\": true, \"ambience\": true", 60);
-             DrawnStage plain = loadWith("1-1", "\"originalGame\": true, \"ambience\": false", 60))
+             DrawnStage off = loadWith("1-1", "\"dynamicEffects\": false", 60);
+             DrawnStage original = loadWith("1-1", "\"originalGame\": true, \"dynamicEffects\": true", 60);
+             DrawnStage plain = loadWith("1-1", "\"originalGame\": true, \"dynamicEffects\": false", 60))
         {
             for (final DrawnStage stage : List.of(first, off, original, plain))
             {
-                stage.step(FLIGHT_STEPS);
+                stage.step(4 * FLIGHT_STEPS);
             }
             assertTrue(first.getPlay().getView(0).getPictureOptions().ambience());
             assertFalse(original.getPlay().getView(0).getPictureOptions().ambience());
@@ -233,14 +238,14 @@ final class OptionsPictureTest
     }
 
     /**
-     * Test the thunder of the first storm of 3-1: heard with the ambience, never without it nor in the original game.
+     * Test the thunder of the first storm of 3-1: heard with the dynamic effects, never without them nor in the original game.
      */
     @Test
     void testAmbienceSounds()
     {
         assertTrue(countSounds("\"originalGame\": false") > 0);
-        assertEquals(0, countSounds("\"ambience\": false"));
-        assertEquals(0, countSounds("\"originalGame\": true, \"ambience\": true"));
+        assertEquals(0, countSounds("\"dynamicEffects\": false"));
+        assertEquals(0, countSounds("\"originalGame\": true, \"dynamicEffects\": true"));
     }
 
     /**
@@ -262,52 +267,20 @@ final class OptionsPictureTest
     }
 
     /**
-     * Count the pixels of a colour where the panel has the sword.
+     * Test the sword of the panel: with the option, the cell of each level of the picture of the panel of the original,
+     * between the crystals and the amulet, from the pickup on; without it or in the original game, the panel of the
+     * original.
      * 
-     * @param pixels The pixels of the view.
-     * @param rgb The colour, {@code 0xRRGGBB}.
-     * @return The number of pixels.
-     */
-    private static int count(int[] pixels, int rgb)
-    {
-        int count = 0;
-        for (int y = 0; y < 18; y++)
-        {
-            for (int x = PanelLayout.SWORD_X; x < PanelLayout.SWORD_X + PanelLayout.SWORD_WIDTH; x++)
-            {
-                if ((pixels[y * SIZE.width() + x] & 0xFFFFFF) == rgb)
-                {
-                    count++;
-                }
-            }
-        }
-        return count;
-    }
-
-    /**
-     * Test the sword of the panel: with the option, in the three colours of the trail of each level, over its black
-     * outline, from the pickup on; without it or in the original game, the panel of the original.
-     * 
-     * @throws IOException If a picture cannot be written.
+     * @throws IOException If a picture cannot be read or written.
      */
     @Test
     void testSwordLevel() throws IOException
     {
-        final int[][] colors =
+        final BufferedImage cells;
+        try (InputStream input = OptionsPictureTest.class.getResourceAsStream("/panel/sword.png"))
         {
-            {
-                0x99AA99, 0x778877, 0x666666
-            },
-            {
-                0x44BB66, 0x229900, 0x006600
-            },
-            {
-                0xDDCC00, 0x998800, 0x776600
-            },
-            {
-                0xFFDD00, 0xFF6600, 0xFF3300
-            }
-        };
+            cells = ImageIO.read(input);
+        }
         try (DrawnStage plain = load("1-1", "\"swordLevel\": false", 60);
              DrawnStage original = load("1-1", "\"swordLevel\": true, \"originalGame\": true", 60);
              DrawnStage shown = load("1-1", "\"swordLevel\": true", 60))
@@ -322,22 +295,27 @@ final class OptionsPictureTest
                                 .noneMatch(piece -> piece.kind() == PieceKind.SWORD));
             }
             final int[] none = plain.draw(1.0);
-            for (int level = 1; level <= colors.length; level++)
+            for (int level = 1; level <= Panel.SWORDS; level++)
             {
                 shown.getPlay().getSimulation().getStock(0).setSword(level);
                 shown.getPlay().getPanel(0).refresh();
                 final int[] pixels = shown.draw(1.0);
                 write(pixels, "sword-" + level + ".png");
-                for (final int rgb : colors[level - 1])
-                {
-                    assertTrue(count(pixels, rgb) >= 9, "level " + level + " " + Integer.toHexString(rgb));
-                }
                 for (int i = 0; i < pixels.length; i++)
                 {
-                    final int x = i % SIZE.width();
-                    final boolean sword = i / SIZE.width() < 18 && x >= PanelLayout.SWORD_X
-                                          && x < PanelLayout.SWORD_X + PanelLayout.SWORD_WIDTH;
-                    assertTrue(sword || pixels[i] == none[i], "nothing else changes " + i);
+                    final int x = i % SIZE.width() - layout.getSwordX();
+                    final int y = i / SIZE.width() - PanelLayout.SWORD_Y;
+                    final boolean inside = x >= 0 && x < PanelLayout.SWORD_SIZE
+                                           && y >= 0 && y < PanelLayout.SWORD_SIZE;
+                    final int argb = inside ? cells.getRGB((level - 1) * PanelLayout.SWORD_SIZE + x, y) : 0;
+                    if (argb >>> 24 == 0)
+                    {
+                        assertEquals(none[i], pixels[i], "nothing else changes " + i);
+                    }
+                    else
+                    {
+                        assertEquals(argb & 0xFFFFFF, pixels[i] & 0xFFFFFF, "level " + level + " at " + x + " " + y);
+                    }
                 }
             }
         }

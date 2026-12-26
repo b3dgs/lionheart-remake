@@ -94,7 +94,7 @@ public final class StagePicture implements AutoCloseable
     public static final int LAYER_WAVES = 6;
     /** Layer of the foreground of the ride, in front of everything. */
     public static final int LAYER_FOREGROUND = 7;
-    /** Layer of the ambience over the whole scene: snow and embers. */
+    /** Layer of the ambience over the whole scene: snow. */
     public static final int LAYER_AMBIENCE = 8;
     /** Key of the pictures of the waves. */
     public static final ResourceKey WAVES_FILE = new ResourceKey("panel/waves.png");
@@ -746,6 +746,16 @@ public final class StagePicture implements AutoCloseable
     public void setWritten(int[] colours)
     {
         copper.setWritten(colours);
+    }
+
+    /**
+     * Set the steps of the play, from the next frame ({@link Copper#setSteps(long)}): the pulse of the theme.
+     * 
+     * @param steps The steps.
+     */
+    public void setSteps(long steps)
+    {
+        copper.setSteps(steps);
     }
 
     /**

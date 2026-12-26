@@ -24,14 +24,14 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `input` | Actions, default bindings and keys of each player (`PlayerBindings`), the devices given to the players, the keyboard shared (`DeviceSet`) | engine only |
 | `strings` | Texts in six languages; `StringsTest` checks the keys, the placeholders, the characters of the font of each key and its width (72 pixels for `hud.*`, 250 for the menus, 320 for the stories) | core |
 | `sound` | `SoundService`, effects and music | core |
-| `theme` | Tiles, parallax, colour effects, tints and ambience of a world | core |
+| `theme` | Tiles, parallax, colour effects, tints, pulse (`ThemePulse`: the red of 7-2, a colour from the steps of the play) and ambience of a world | core |
 | `actor` | `Actor` trait, `ActorRegistry`, spawn and pickup systems, `ActorUnits` (whole pixels, hero looked at, creation of what an object makes) and the state of the play that several packages read: `WaterLine`, `ShotField`, `LevelHeight`, `HeroSight` (the `HeroLook` of the play), `Meals`, `ShotParams` | core |
 | `actor.<behaviour>` | The types of the table below, one registry each | core, actor, actor.boss; a boss, `climber` and `scroller` also `actor.part` (the parts they drive) |
 | `actor.catalog` | `ActorCatalog`: every registry, one owner per type | actor.* |
 | `hero` | Moves of the hero, from the actions of his player | core, input |
 | `fight` | Strokes, hits given and taken, strokes between heroes (`HeroDuel`) | core, input, hero, actor |
 | `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world, tints by group of its theme | core, theme, view.ambience, actor, actor.boss (`BossBody`, `BossPart`), hero (all read only) |
-| `view.ambience` | Ambience of a theme over a view: `AmbienceDrawing`, an effect by kind (leaves, fog, rain with its lightnings, dust, sand, drops, wisps, wind, snow and embers), each drawn in the colours of the tiles through their line palette (`TilePictures`), the `Air` that follows the camera, the gusts. Its random source is its own, the play never reads it. It tells an `AmbienceEar` the thunder of a lightning and the end of a drop | core, theme |
+| `view.ambience` | Ambience of a theme over a view: `AmbienceDrawing`, an effect by kind (leaves, fog, rain with its lightnings, dust, sand, drops, wisps, fireflies, wind, snow, the embers of a lava), each drawn in the colours of the tiles through their line palette (`TilePictures`), the `Air` that follows the camera, the gusts. Its random source is its own, the play never reads it. It tells an `AmbienceEar` the thunder of a lightning, the splashes of the rain and the end of a drop | core, theme |
 | `panel` | Energy, lives, points, keys | core, strings, hero, view (`ViewMode`) |
 | `stage` | Readers of world, stage, story, difficulty; rules of a stage (checkpoints, exits, restart) | all of the above |
 | `save` | Options and saves through the engine storage | core, input, strings, view |
@@ -176,7 +176,7 @@ Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `
 | `difficulties/<difficulty>.json` | `lionheart.difficulty` 1 | `stage.DifficultyFile` | `data/difficulty.json` |
 | `stories/<story>/story.json` | `lionheart.story` 1 | `stage.StoryFile` | `data/story.json` |
 | `stories/stories.json` | `lionheart.stories` 1 | `stage.StoryIndex` | `data/stories.json` |
-| `options.json` (user data) | `lionheart.options` 1 | `save.OptionsFile` | `OptionsFileTest` |
+| `options.json` (user data) | `lionheart.options` 2 | `save.OptionsFile` | `OptionsFileTest` |
 | `saves/<story>-<difficulty>.json`, `saves/<story>-coop-<difficulty>.json` (user data) | `lionheart.save` 1 | `save.ProgressFile` | `ProgressFileTest` |
 | `times.json` (user data) | `lionheart.times` 1 | `save.BestTimesFile` | `BestTimesTest` |
 | `gallery/<converter>.json` | `lionheart.gallery` 1 | `gallery.Contents` | `game/src/main/resources/gallery/` |

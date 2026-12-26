@@ -111,7 +111,7 @@ final class RainTest
     private AmbienceSetup setup()
     {
         final TileMap map = maps.getLayers().getMaps().get(0);
-        return new AmbienceSetup(textures, WIDTH, HEIGHT, map, Ceilings.NONE, BEHIND, AMONG, FRONT);
+        return new AmbienceSetup(textures, WIDTH, HEIGHT, map, Places.NONE, BEHIND, AMONG, FRONT);
     }
 
     /**
@@ -405,6 +405,82 @@ final class RainTest
         {
             assertTrue(variant, "each variant");
         }
+    }
+
+    /**
+     * Test the splashes told as they are drawn: one at most in a step, one that starts in it, in the view and where it
+     * is drawn, on both sides; every size; a rest in the bounds of the strength of the rain; none without rain.
+     */
+    @Test
+    void testSplashes()
+    {
+        final Air air = new Air(setup());
+        final RainField field = new RainField(setup(), DENSITY, new RandomSource(1L));
+        final HeardEar ear = new HeardEar();
+        for (final double strength : new double[]
+        {
+            Showers.DRIZZLE, 1.0
+        })
+        {
+            final int[] sizes = new int[AmbienceEar.SPLASHES];
+            int left = 0;
+            int right = 0;
+            for (int step = 0; step < STEPS; step++)
+            {
+                air.follow(view, Double.NEGATIVE_INFINITY);
+                air.blow(0.0, 1.0);
+                field.step(air, strength);
+                field.tell(air, ear);
+                final List<HeardEar.Splash> told = ear.takeSplashes();
+                assertTrue(told.size() <= 1, "one in a step");
+                for (final HeardEar.Splash splash : told)
+                {
+                    assertTrue(isDrawn(field, air, splash), "drawn at " + splash);
+                    final double most = SECOND / splash.rest();
+                    assertTrue(strength < 1.0 ? most <= 1.0 && splash.rest() < SECOND : most <= 6.0 && most >= 4.0,
+                               () -> strength + ": " + splash);
+                    sizes[splash.size()]++;
+                    left += splash.x() < -0.5 ? 1 : 0;
+                    right += splash.x() > 0.5 ? 1 : 0;
+                }
+            }
+            for (final int size : sizes)
+            {
+                assertTrue(size > 10, "every size");
+            }
+            assertTrue(left > 10 && right > 10, left + " and " + right);
+        }
+        for (int step = 0; step < STEPS; step++)
+        {
+            field.step(air, 0.0);
+            field.tell(air, ear);
+            assertTrue(step < SECOND * 2 || ear.takeSplashes().isEmpty(), "the last drops, then silence");
+            ear.takeSplashes();
+        }
+    }
+
+    /**
+     * Tell if a splash told is one that starts, where it is drawn.
+     * 
+     * @param field The drops.
+     * @param air The air.
+     * @param told The splash told.
+     * @return {@code true} if it is.
+     */
+    private static boolean isDrawn(RainField field, Air air, HeardEar.Splash told)
+    {
+        for (int i = 0; i < RainField.SPLASH_COUNT; i++)
+        {
+            final double x = (told.x() + 1.0) * WIDTH / 2.0;
+            final double y = (1.0 - told.y()) * HEIGHT / 2.0;
+            if (field.getSplashPicture(i) == 0
+                && Math.abs(field.getSplashX(air, i) - x) < 1.0E-6
+                && Math.abs(field.getSplashY(air, i) - y) < 1.0E-6)
+            {
+                return x >= 0.0 && x <= WIDTH && y >= 0.0 && y <= HEIGHT;
+            }
+        }
+        return false;
     }
 
     /**

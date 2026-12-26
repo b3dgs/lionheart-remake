@@ -34,15 +34,15 @@ final class ThemeAmbiences
     private static final List<Choice> CHOICES = List.of(
         // Snow, light, blown to the left
         new Choice(ThemeAmbience.Kind.SNOW, 0.25, -0.6, 0.0, 0xFFFFFF),
-        // Embers
-        new Choice(ThemeAmbience.Kind.EMBERS, 0.12, 0.3, 0.0, 0xFFAA44),
+        // Embers of the water: cooled, the orange of a lava, a pale light
+        new Choice(ThemeAmbience.Kind.EMBERS, 0.2, 0.0, 0.0, 0x774455, 0xAA5533, 0xDDDDCC),
         // Dust over the water, by puffs, blown to the right
         new Choice(ThemeAmbience.Kind.DUST, 1.5, 1.6, 0.5, 0x443322, 0xDDAA77, 0xEEDDBB),
         // Sand over the ground and breaths of wind, blown to the left
         new Choice(ThemeAmbience.Kind.SAND, 4.0, -4.0, 0.5, 0xAA8855, 0xEECC99, 0xFFEEDD),
         // Leaves, few at once, in the tones of the foliage of the swamp, blown to the right by gusts
         new Choice(ThemeAmbience.Kind.LEAVES,
-                   0.006,
+                   0.0063,
                    0.8,
                    0.5,
                    0x000000,
@@ -58,9 +58,11 @@ final class ThemeAmbiences
         // Drops from the ceilings: water, the lights in it, a gleam
         new Choice(ThemeAmbience.Kind.DROPS, 0.015, 0.0, 0.0, 0x000077, 0x555566, 0x888899, 0xCCCCCC),
         // Wisps, two tones of glow, green and blue, and a light heart
-        new Choice(ThemeAmbience.Kind.WISPS, 0.0075, 0.0, 0.0, 0x445522, 0x335577, 0xCCCCCC),
+        new Choice(ThemeAmbience.Kind.WISPS, 0.00825, 0.0, 0.0, 0x445522, 0x335577, 0xCCCCCC),
+        // Fireflies over the grounds, of the colour of sand
+        new Choice(ThemeAmbience.Kind.FIREFLIES, 0.011, 0.0, 0.0, 0xCCAA88),
         // Breaths of wind to the left
-        new Choice(ThemeAmbience.Kind.WIND, 0.03, -7.0, 0.7, 0xDDFFFF));
+        new Choice(ThemeAmbience.Kind.WIND, 0.033, -7.7, 0.7, 0xDDFFFF));
 
     /**
      * Get the names of the ambiences, as a file and a command write them.

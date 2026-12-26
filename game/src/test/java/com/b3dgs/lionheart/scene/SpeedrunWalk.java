@@ -153,6 +153,14 @@ final class SpeedrunWalk
     }
 
     /**
+     * Put the sword in the panel, the option of the remake (requirement S1).
+     */
+    void showSword()
+    {
+        saves.setOptions(saves.getOptions().change().swordLevel(true).build());
+    }
+
+    /**
      * Take the assisted jump off, as in the plays the routes of the arena are recorded in.
      */
     void setExactJump()

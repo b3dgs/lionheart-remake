@@ -220,7 +220,7 @@
         "text editor",
         "Claude Code"
       ],
-      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-swamp-tower.md"
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-swamp-tower.md, the effect of its rise by docs/remake/sound.md"
     },
     "spike-type.json": {
       "author": "Byron 3D Games Studio",
@@ -230,7 +230,7 @@
         "text editor",
         "Claude Code"
       ],
-      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-swamp-tower.md"
+      "comment": "Actor type file: type, sheet, box and base line from original/enemies.tsv and original/objects.tsv, values of docs/reference/specs/objects-swamp-tower.md, the effect of its rise by docs/remake/sound.md"
     },
     "straight-flyer-type.json": {
       "author": "Byron 3D Games Studio",

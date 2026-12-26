@@ -31,7 +31,8 @@ import com.b3dgs.lionheart.core.Scale;
  * 
  * <p>
  * Parameter 1: the pause when down, steps; 2: the pause when up, steps. Value of the type file: {@code peepSound}, the
- * effect when it starts to rise again after peeping (world 1 only), none without it.
+ * effect when it starts to rise again after peeping, none without it. The owner has it in every world
+ * (docs/remake/sound.md, "The spikes"), the reference in world 1 only.
  */
 public final class Spike implements ActorBehaviour
 {

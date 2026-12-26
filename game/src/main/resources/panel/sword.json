@@ -2,9 +2,9 @@
   "format": "lionengine.sheet",
   "version": 1,
   "image": "panel/sword.png",
-  "cellWidth": 11,
-  "cellHeight": 18,
+  "cellWidth": 16,
+  "cellHeight": 16,
   "columns": 4,
   "rows": 1,
-  "comment": "Converted from original/objects/3_x/54.png, never edited"
+  "comment": "Converted from original/unused/score.bmp, never edited"
 }
