@@ -1833,7 +1833,7 @@
   },
   "ambience": {
     "kind": "leaves",
-    "density": 0.006,
+    "density": 0.0063,
     "registers": [
       7,
       6,

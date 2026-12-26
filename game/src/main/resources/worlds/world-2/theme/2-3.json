@@ -106,7 +106,7 @@
   "flash": 17,
   "ambience": {
     "kind": "fog",
-    "density": 0.4,
+    "density": 0.44,
     "registers": [
       2
     ],

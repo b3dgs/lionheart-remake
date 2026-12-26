@@ -227,7 +227,7 @@ final class DropField
      */
     private boolean move(Air air, int index)
     {
-        final Ceilings ceilings = air.getCeilings();
+        final Places ceilings = air.getPlaces();
         final int left = (int) Math.floor(air.getLevelX(air.getLeft()));
         final double middle = air.getLevelY(air.getY());
         final double half = air.getHeight() / 2.0;
@@ -262,7 +262,7 @@ final class DropField
         return near
                && Math.abs(places[index] - air.getY()) <= air.getHeight() / 2.0 + OVER
                && places[index] + DropPictures.HEIGHT < air.getSurface()
-               && air.getCeilings()
+               && air.getPlaces()
                      .isPlace((int) Math.round(air.getLevelX(columns[index])),
                               (int) Math.round(air.getLevelY(places[index])));
     }

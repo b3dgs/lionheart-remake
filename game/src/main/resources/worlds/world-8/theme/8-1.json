@@ -430,7 +430,7 @@
   },
   "ambience": {
     "kind": "wisps",
-    "density": 0.0075,
+    "density": 0.00825,
     "registers": [
       12,
       2,

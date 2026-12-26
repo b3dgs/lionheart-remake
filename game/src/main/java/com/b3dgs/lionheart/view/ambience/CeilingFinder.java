@@ -27,7 +27,7 @@ import com.b3dgs.lionengine.tilemap.Tileset;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * What finds the places of {@link Ceilings}, column by column.
+ * What finds the places where a drop may hang for {@link Ceilings}, column by column.
  */
 final class CeilingFinder
 {

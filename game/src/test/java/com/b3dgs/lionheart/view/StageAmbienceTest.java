@@ -260,7 +260,7 @@ final class StageAmbienceTest
     @ParameterizedTest
     @CsvSource(
     {
-        "1-1, 1010, 460, true", "1-1, 1010, 560, true", "1-1, 1010, 700, true", "1-1, 1010, 1040, true",
+        "1-1, 330, 930, true", "1-1, 330, 960, true", "1-1, 330, 990, true", "1-1, 1010, 1040, true",
         "1-3, 900, 600, true", "2-1, 600, 400, false", "3-1, 1000, 600, false", "4-1, 600, 500, false",
         "4-1, 6100, 730, false", "6-1, 600, 400, false", "d-1, 1000, 170, false", "d-2, 900, 130, false",
         "u-1, 200, 160, true", "u-1, 1850, 300, true", "u-2, 600, 100, true", "u-e, 280, 100, true",
@@ -444,7 +444,7 @@ final class StageAmbienceTest
                                              PictureHook.NONE,
                                              change))
         {
-            rig.lookAt(1010, 560);
+            rig.lookAt(330, 990);
             draw(rig, STEPS);
             rig.getPicture().followHero(1.0);
             draw(rig, MOVED);

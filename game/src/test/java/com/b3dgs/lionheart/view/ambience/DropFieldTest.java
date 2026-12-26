@@ -129,7 +129,7 @@ final class DropFieldTest
     {
         final TileMap map = load(stage);
         final PixelBuffer picture = map.getTileset().getSheet().getImage().copyToBuffer();
-        final Ceilings ceilings = Ceilings.of(map);
+        final Places ceilings = Ceilings.of(map);
         final Set<Integer> parts = new HashSet<>();
         for (int i = 0; i < ceilings.getCount(); i++)
         {
@@ -180,7 +180,7 @@ final class DropFieldTest
     void testDrops(String stage, int left, int top, int water, int tide)
     {
         final TileMap map = load(stage);
-        final Ceilings ceilings = Ceilings.of(map);
+        final Places ceilings = Ceilings.of(map);
         final AmbienceSetup setup = new AmbienceSetup(textures, WIDTH, HEIGHT, map, ceilings, 2, 3, 8);
         final PlacedView view = new PlacedView(left, top, WIDTH, HEIGHT);
         final Air air = new Air(setup);
@@ -382,7 +382,7 @@ final class DropFieldTest
     {
         final TileMap map = load("u-2");
         final Air air = new Air(new AmbienceSetup(textures, WIDTH, HEIGHT, map, Ceilings.of(map), 2, 3, 8));
-        final AmbienceSetup bare = new AmbienceSetup(textures, WIDTH, HEIGHT, map, Ceilings.NONE, 2, 3, 8);
+        final AmbienceSetup bare = new AmbienceSetup(textures, WIDTH, HEIGHT, map, Places.NONE, 2, 3, 8);
         final DropField field = new DropField(bare, DENSITY, new RandomSource(7L));
         final PlacedView view = new PlacedView(400, 240, WIDTH, HEIGHT);
         for (int step = 0; step < MINUTE; step++)

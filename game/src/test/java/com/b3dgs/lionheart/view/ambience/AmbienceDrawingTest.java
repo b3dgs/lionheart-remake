@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
@@ -29,7 +30,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.EnumSource.Mode;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.graphics.ImageCache;
@@ -74,8 +74,6 @@ final class AmbienceDrawingTest
     private static final int AMONG = 3;
     /** Layer over the scene. */
     private static final int FRONT = 8;
-    /** Columns from the edges of the view where something may come or leave. */
-    private static final int EDGE = 16;
 
     /** Registers of the ambience, from the darkest tone. */
     private static final List<Integer> REGISTERS = List.of(7, 4, 2);
@@ -83,8 +81,6 @@ final class AmbienceDrawingTest
     private static final int PALETTE = 77;
     /** Leaves by square meter: more than in a world, to see some at any time. */
     private static final double LEAVES = 0.05;
-    /** Opacity, hundredths, under which a leaf goes away in the view: on the ground or in the water. */
-    private static final int FAINT = 10;
     /** The renderer. */
     private final RecordingBackend textures = new RecordingBackend();
     /** The sheets of the level. */
@@ -130,11 +126,27 @@ final class AmbienceDrawingTest
     /**
      * Get what an ambience is drawn from.
      * 
-     * @return The setup.
+     * @param kind The kind.
+     * @return The setup, with a row of foliage in the upper part of the view for the leaves: the town has no tree.
      */
-    private AmbienceSetup setup()
+    private AmbienceSetup setup(Kind kind)
     {
-        return new AmbienceSetup(textures, WIDTH, HEIGHT, map(), Ceilings.of(map()), BEHIND, AMONG, FRONT);
+        final Places places;
+        if (kind == Kind.LEAVES)
+        {
+            final int[] first = new int[LEFT + WIDTH + 1];
+            Arrays.setAll(first, column -> Math.max(0, column - LEFT));
+            final int[] heights = new int[WIDTH];
+            Arrays.fill(heights, TOP - HEIGHT / 4);
+            final int[] columns = new int[WIDTH];
+            Arrays.setAll(columns, index -> LEFT + index);
+            places = new Places(first, heights, columns);
+        }
+        else
+        {
+            places = Places.of(new ThemeAmbience(kind, LEAVES, REGISTERS, 0.0), map());
+        }
+        return new AmbienceSetup(textures, WIDTH, HEIGHT, map(), places, BEHIND, AMONG, FRONT);
     }
 
     /**
@@ -148,7 +160,7 @@ final class AmbienceDrawingTest
     private AmbienceDrawing create(Kind kind, double wind, double gusts)
     {
         final double density = kind == Kind.LEAVES ? LEAVES : 0.3;
-        return new AmbienceDrawing(new ThemeAmbience(kind, density, REGISTERS, wind, gusts), setup());
+        return new AmbienceDrawing(new ThemeAmbience(kind, density, REGISTERS, wind, gusts), setup(kind));
     }
 
     /**
@@ -329,66 +341,15 @@ final class AmbienceDrawingTest
     }
 
     /**
-     * Test that the leaves come and leave by the edges of the view only, while the camera follows the play, goes back
-     * and zooms.
-     */
-    @Test
-    void testNoPop()
-    {
-        try (AmbienceDrawing drawing = create(Kind.LEAVES, 1.0, 0.8))
-        {
-            view.grow(-40, -30);
-            start(drawing);
-            List<int[]> before = draw(drawing, 1.0);
-            for (int i = 0; i < STEPS; i++)
-            {
-                if (i % 50 == 0 && i < 400)
-                {
-                    view.grow(i < 200 ? 5 : -5, i < 200 ? 4 : -4);
-                }
-                view.move(i / 200 % 2 == 0 ? 4 : -4, i / 100 % 2 == 0 ? 3 : -3);
-                drawing.step(view, Double.NEGATIVE_INFINITY);
-                final List<int[]> now = draw(drawing, 1.0);
-                assertNear(now, before, "came at " + i);
-                assertNear(before, now, "left at " + i);
-                before = now;
-            }
-        }
-    }
-
-    /**
-     * Check that each thing inside the view was near its place in another step.
-     * 
-     * @param things The things.
-     * @param others Those of the other step.
-     * @param message The message of a failure.
-     */
-    private void assertNear(List<int[]> things, List<int[]> others, String message)
-    {
-        for (final int[] entry : things)
-        {
-            final boolean inside = entry[2] > EDGE
-                                   && entry[2] < view.getWidth() - 2 * EDGE
-                                   && entry[3] > EDGE
-                                   && entry[3] < view.getHeight() - 2 * EDGE;
-            assertTrue(!inside || entry[4] < FAINT
-                       || others.stream()
-                                .anyMatch(other -> other[0] == entry[0]
-                                                   && Math.abs(other[2] - entry[2]) <= EDGE
-                                                   && Math.abs(other[3] - entry[3]) <= EDGE),
-                       message + ": " + entry[2] + " " + entry[3]);
-        }
-    }
-
-    /**
      * Test a camera that jumps to another place, as at a boss part or a restart: the air goes on, nothing jumps.
      * 
      * @param kind The kind, without those that are over the ground of the level: the drops of a rain end on it, a fog
      *            comes on it ({@link FogFieldTest}), a dust follows it ({@link DustFieldTest}), nor the drops of its
-     *            ceilings ({@link DropFieldTest}), nor the wisps of its open air ({@link WispFieldTest}).
+     *            ceilings ({@link DropFieldTest}), nor the wisps of its open air ({@link WispFieldTest}), nor the
+     *            leaves of its trees ({@link LeafFieldTest}).
      */
     @ParameterizedTest
-    @EnumSource(value = Kind.class, names = {"RAIN", "FOG", "DUST", "SAND", "DROPS", "WISPS"}, mode = Mode.EXCLUDE)
+    @EnumSource(value = Kind.class, names = {"RAIN", "FOG", "DUST", "SAND", "DROPS", "WISPS", "LEAVES"}, mode = Mode.EXCLUDE)
     void testCut(Kind kind)
     {
         final PlacedView still = new PlacedView(LEFT, TOP, WIDTH, HEIGHT);
@@ -399,7 +360,7 @@ final class AmbienceDrawingTest
                 if (i == STEPS / 8)
                 {
                     view.cut(LEFT + 4000, TOP - 300);
-                    second.enter(setup());
+                    second.enter(setup(kind));
                 }
                 first.step(still, Double.NEGATIVE_INFINITY);
                 second.step(view, Double.NEGATIVE_INFINITY);
@@ -443,134 +404,6 @@ final class AmbienceDrawingTest
                 assertTrue(register == 0 || REGISTERS.contains(Integer.valueOf(register)), "register " + register);
             }
         }
-    }
-
-    /**
-     * Test when and where the leaves of a stage come: out of the view, at random times, few at once and at times none,
-     * as many in a run as at rest.
-     * 
-     * @param speed The pixels by step that the camera runs.
-     */
-    @ParameterizedTest
-    @ValueSource(ints = {0, 3, -3})
-    void testLeaves(int speed)
-    {
-        final int steps = 60 * STEPS;
-        final Air air = new Air(setup());
-        final LeafField field = new LeafField(0.003, LeafField.FAR, new RandomSource(9L));
-        final boolean[] before = new boolean[LeafField.COUNT];
-        final List<Integer> times = new ArrayList<>();
-        long seen = 0L;
-        int most = 0;
-        int without = 0;
-        for (int step = 0; step < steps; step++)
-        {
-            view.move(speed, 0);
-            air.follow(view, Double.NEGATIVE_INFINITY);
-            air.blow(0.8, 0.8);
-            field.step(air);
-            air.show(view, 1.0, PALETTE);
-            int now = 0;
-            for (int i = 0; i < LeafField.COUNT; i++)
-            {
-                if (field.isHere(i))
-                {
-                    final double x = field.getDrawnX(air, i);
-                    final double y = field.getDrawnY(air, i);
-                    final boolean inside = x > 0.0 && x < WIDTH && y > 0.0 && y < HEIGHT;
-                    assertFalse(inside && !before[i], "came in the view");
-                    now += inside ? 1 : 0;
-                    if (!before[i])
-                    {
-                        times.add(Integer.valueOf(step));
-                    }
-                }
-                before[i] = field.isHere(i);
-            }
-            seen += now;
-            most = Math.max(most, now);
-            without += now == 0 ? 1 : 0;
-        }
-        final double expected = 0.003 * 0.8 * WIDTH * HEIGHT / 256.0;
-        assertEquals(expected, (double) seen / steps, expected / 3.0, "about the density, by the strength of the wind");
-        assertTrue(most > 1 && most <= 6, "most at once: " + most);
-        assertTrue(without > steps / 4, "times without any: " + without);
-        int longest = 0;
-        int shortest = steps;
-        for (int i = 1; i < times.size(); i++)
-        {
-            longest = Math.max(longest, times.get(i) - times.get(i - 1));
-            shortest = Math.min(shortest, times.get(i) - times.get(i - 1));
-        }
-        assertTrue(longest > 20 * Math.max(1, shortest), shortest + " " + longest);
-    }
-
-    /**
-     * Test the end of the leaves: some stay on a ground, still and flat, then fade away (a leaf on the ground was drawn
-     * whole, then not at all for its last 0.6 s: the division of its steps was an integer one); none is left under the
-     * water.
-     */
-    @Test
-    void testLeavesEnd()
-    {
-        view.cut(800, 360);
-        final Air air = new Air(setup());
-        final LeafField field = new LeafField(0.05, LeafField.NEAR, new RandomSource(9L));
-        final double[] lines = new double[LeafField.COUNT];
-        int still = 0;
-        int fading = 0;
-        for (int step = 0; step < 20 * STEPS; step++)
-        {
-            final boolean wet = step > 10 * STEPS;
-            air.follow(view, wet ? view.getPixelTop(1.0) - HEIGHT / 2.0 : Double.NEGATIVE_INFINITY);
-            air.blow(0.0, 1.0);
-            field.step(air);
-            for (int i = 0; i < LeafField.COUNT; i++)
-            {
-                final double line = field.getDrawnY(air, i);
-                if (field.isHere(i) && line > 0.0 && line == lines[i])
-                {
-                    assertEquals(LeafPictures.FLAT, field.getPicture(i));
-                    still++;
-                    final double opacity = field.getOpacity(air, i);
-                    assertTrue(wet || opacity > 0.0, "a leaf on the ground is drawn until it is gone");
-                    if (!wet && opacity < air.getPart())
-                    {
-                        fading++;
-                    }
-                }
-                assertTrue(!wet || !field.isHere(i) || step < 11 * STEPS || line < HEIGHT / 2.0 + 24.0, "sunk");
-                lines[i] = field.isHere(i) ? line : Double.NaN;
-            }
-        }
-        assertTrue(still > 0, "leaves on the ground");
-        assertTrue(fading > 0, "leaves that fade on the ground");
-    }
-
-    /**
-     * Test the leaves of a gust: at the top of a strong one, some come together.
-     */
-    @Test
-    void testGust()
-    {
-        final Air air = new Air(setup());
-        final LeafField field = new LeafField(0.003, LeafField.FAR, new RandomSource(9L));
-        int most = 0;
-        int before = 0;
-        for (int step = 0; step < 10 * STEPS; step++)
-        {
-            air.follow(view, Double.NEGATIVE_INFINITY);
-            air.blow(1.2, 1.0);
-            field.step(air);
-            int now = 0;
-            for (int i = 0; i < LeafField.COUNT; i++)
-            {
-                now += field.isHere(i) ? 1 : 0;
-            }
-            most = Math.max(most, now - before);
-            before = now;
-        }
-        assertEquals(3, most);
     }
 
     /**

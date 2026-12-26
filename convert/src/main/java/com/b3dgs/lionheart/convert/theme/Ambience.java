@@ -31,26 +31,26 @@ import com.b3dgs.lionheart.theme.ThemeAmbience.Kind;
  */
 public final class Ambience
 {
-    /** Leaves in the tones of the foliage, black edge first, few at once, carried by gusts. */
+    /** Leaves of the trees in the tones of the foliage, black edge first, few at once, carried by gusts. */
     private static final ThemeAmbience SWAMP = new ThemeAmbience(Kind.LEAVES,
-                                                                 0.006,
+                                                                 0.0063,
                                                                  List.of(7, 6, 4, 3, 2, 1),
                                                                  0.8,
                                                                  0.5);
     /** Banks of fog in the light tone of the stones. */
-    private static final ThemeAmbience CAVE = new ThemeAmbience(Kind.FOG, 0.4, List.of(2), 0.0, 0.3);
+    private static final ThemeAmbience CAVE = new ThemeAmbience(Kind.FOG, 0.44, List.of(2), 0.0, 0.3);
     /** Rain by showers, with storms, in the two light tones of the stones. */
     private static final ThemeAmbience TOWN = new ThemeAmbience(Kind.RAIN, 0.6, List.of(2, 1), -4.0, 0.6);
     /** Puffs of dust over the lava: dark stone, the orange and the yellow of its light on the stones. */
     private static final ThemeAmbience LAVA = new ThemeAmbience(Kind.DUST, 1.5, List.of(6, 2, 1), 1.6, 0.5);
     /** Breaths against the flight. */
-    private static final ThemeAmbience DRAGONFLY = new ThemeAmbience(Kind.WIND, 0.03, List.of(1), -7.0, 0.7);
+    private static final ThemeAmbience DRAGONFLY = new ThemeAmbience(Kind.WIND, 0.033, List.of(1), -7.7, 0.7);
     /** Sand of the desert, a shadow and two lights of its stones, against the way of the stages. */
     private static final ThemeAmbience DESERT = new ThemeAmbience(Kind.SAND, 4.0, List.of(4, 2, 1), -4.0, 0.5);
     /** Drops of water from the ceilings of Underworld, no wind there. */
     private static final ThemeAmbience UNDERWORLD = new ThemeAmbience(Kind.DROPS, 0.015, List.of(5, 28, 30, 22), 0.0);
     /** Wisps of the secret stage: the green of the plants, the blue of the roots, the light on both. */
-    private static final ThemeAmbience SECRET = new ThemeAmbience(Kind.WISPS, 0.0075, List.of(12, 2, 1), 0.0);
+    private static final ThemeAmbience SECRET = new ThemeAmbience(Kind.WISPS, 0.00825, List.of(12, 2, 1), 0.0);
     /** The ambience of each world of the original, from world 1, none for the worlds after the last one. */
     private static final List<Optional<ThemeAmbience>> WORLDS = List.of(Optional.of(SWAMP),
                                                                         Optional.of(CAVE),

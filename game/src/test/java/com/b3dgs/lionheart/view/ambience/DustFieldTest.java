@@ -79,7 +79,7 @@ final class DustFieldTest
     private AmbienceSetup load(String level)
     {
         maps = LevelMaps.create(new LevelLoader(resources).load(new ResourceKey(level)), group, resources);
-        return new AmbienceSetup(textures, WIDTH, HEIGHT, maps.getLayers().getMaps().get(0), Ceilings.NONE, 2, 3, 8);
+        return new AmbienceSetup(textures, WIDTH, HEIGHT, maps.getLayers().getMaps().get(0), Places.NONE, 2, 3, 8);
     }
 
     /**
@@ -142,7 +142,9 @@ final class DustFieldTest
 
     /**
      * Test the grains by square meter with the height over the lava, on average in five minutes: many just over it, few
-     * at the height of the platforms, almost none at the top of the stage, whatever the line on the screen.
+     * at the height of the platforms, almost none at the top of the stage, whatever the line on the screen. The mean
+     * heights are 20 % larger than at first: 0.62, 0.18, 0.033 and 0.005 grains at 32, 100, 200 and 300 lines then,
+     * 0.74, 0.26, 0.06 and 0.015 now.
      * 
      * @param top The top of the view, from the bottom of the level.
      * @param height The height over the lava of the lowest line counted, 32 lines being counted.
@@ -152,7 +154,8 @@ final class DustFieldTest
     @ParameterizedTest
     @CsvSource(
     {
-        "240, 0, 0.7, 1.4", "270, 0, 0.7, 1.4", "240, 100, 0.1, 0.35", "380, 100, 0.1, 0.35", "500, 300, 0.0, 0.02"
+        "240, 0, 0.7, 1.4", "270, 0, 0.7, 1.4", "240, 32, 0.6, 0.9", "240, 100, 0.19, 0.35", "380, 100, 0.19, 0.35",
+        "400, 200, 0.04, 0.09", "500, 300, 0.005, 0.03"
     })
     void testHeight(int top, int height, double least, double most)
     {
@@ -175,6 +178,7 @@ final class DustFieldTest
 
     /**
      * Test the dust over the lava in time: it comes and goes, never at once, and not in the whole view at the same time.
+     * At most 360 grains, 20 % more than before the dust went 20 % higher.
      */
     @Test
     void testChange()
@@ -197,7 +201,7 @@ final class DustFieldTest
                     apart += left > 2 * right || right > 2 * left ? 1 : 0;
                 }
             }
-            assertTrue(least < 60 && most > 3 * least && most < 300, "from " + least + " to " + most);
+            assertTrue(least < 60 && most > 3 * least && most < 360, "from " + least + " to " + most);
             assertTrue(apart > STEPS / LOOK / 10, "clear air beside a puff: " + apart);
         }
     }

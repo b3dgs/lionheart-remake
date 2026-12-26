@@ -82,7 +82,7 @@ final class AirGround
      * @param ty The row of the tile, from the bottom.
      * @return {@code true} if something can stand on it.
      */
-    private static boolean isGround(TileMap map, int tx, int ty)
+    static boolean isGround(TileMap map, int tx, int ty)
     {
         final boolean inside = Math.clamp(tx, 0, map.getWidth() - 1) == tx
                                && Math.clamp(ty, 0, map.getHeight() - 1) == ty;
