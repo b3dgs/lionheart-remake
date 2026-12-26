@@ -89,11 +89,11 @@ final class ActionsTest
         for (final Action action : Actions.LIST)
         {
             final int codes;
-            if (action == Actions.BACK)
+            if (action == Actions.BACK || action == Actions.ATTACK)
             {
                 codes = 3;
             }
-            else if (action.id() < Actions.BACK.id())
+            else if (action.id() < Actions.BACK.id() || action == Actions.CONTROL)
             {
                 codes = 2;
             }
@@ -104,7 +104,10 @@ final class ActionsTest
             assertEquals(codes, bindings.getCodes(action).length, action.name());
         }
         assertEquals(Key.SPACE, bindings.getCodes(Actions.JUMP)[0]);
-        assertEquals(GamepadButton.X, bindings.getCodes(Actions.ATTACK)[1]);
+        assertArrayEquals(new int[]
+        {
+            Key.CONTROL_LEFT, Key.CONTROL_RIGHT, GamepadButton.X
+        }, bindings.getCodes(Actions.ATTACK));
         assertEquals(Key.I, bindings.getCodes(Actions.SKY)[0]);
     }
 

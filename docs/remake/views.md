@@ -12,7 +12,9 @@ Owner, 2026-12-24. **Nothing breaks the original mode**: in the view of the orig
 the play is the one before these decisions at every step: the actors created and removed, `Shot.isFar`, the sounds, the
 objects of world 6, the fire balls, the forced scrolling, the camera and the waits of a restart. The 27 playtests replayed there
 give the trace of the code before them (`scene.PlaytestViewsTest.testOriginalUnchanged`: a hash of the hero, his hit points and
-the number of actors at each step, measured with commit 0102680 on the same playtests).
+the number of actors at each step, measured with commit 0102680 on the same playtests; those of
+1-3, 3-2, 3-3, 5-1 and 5-e again since the boxes of the actors take the offsets of their frames and the shots end on the ground of
+the ride, two rules of the original that hold in its mode too).
 
 1. **One window of the logic** in the base and the wide views, the same for both, so that they play alike: 426 x 240
    (`StageCamera.WINDOW`), placed by `StageCamera.placeWindow` as the widest view would be, whatever the view drawn
@@ -28,12 +30,20 @@ the number of actors at each step, measured with commit 0102680 on the same play
 4. **Clamp of the view**: a view starts no earlier than the column of the margin and the line 16, and ends no later than the
    last column the original shows; a map too small for it keeps the clamp inside the map. The window of the logic is clamped
    alike. The view of the original is unchanged (its left is `screenX + margin`, its top `screenY + 16`).
-5. **Map of 7-2 in the wide view**: its blank first tile column is drawn with the tiles of the next columns
-   (`convert.level.Levels`, `FILLED_FIRST_COLUMN`), its collision kept; the original never shows it. One cell is left blank,
-   whose neighbours carry a floor.
+5. **Map of 7-2 in the wide view**: its first tile column is blank, and stays black in the wide view, which cannot leave it out
+   (a map of 432 columns): the original never shows it, and tiles repeated there look wrong (owner, 2026-12-26).
 6. **Waits of a restart**: after a death and after the continue (YES) the 29 steps of wait and the 10 black steps of the
    original are kept in the view of the original mode only; the base and the wide views restart at once (`StagePlay.restart`,
    `StoryPlayTest.testWaits`, `testWaitsOriginal`; game.md, "Flow of a story").
+7. **No view moves by itself** (owner, 2026-12-26), whatever its size, the zoom included (`SwitchViewsTest`).
+   - At the switch to a boss part in its stage (1-e), a view that shows columns left of the arena stays where it is. Its limit then goes
+     up to the arena with the camera of the logic, never faster (`StageCamera.setLeftLimit`); a restart puts it there at once.
+   - The ride (5-1) starts at the left of its map: every view shows there at most the columns the map has left of the picture of the
+     original (26 at the start), so it scrolls with the camera from the first step. The columns a wide view lacks, up to its 78, come with
+     the ride, one every 100 columns or so, by a step of 2 columns in place of 3 (`StageCamera.setRide`).
+   - The map of the airship (5-e) starts at the left of the screen of the original: a wider view goes on left of it, where the ride is
+     drawn by its layers alone (`StageCamera.enter`). On the ride the window of the logic (1) moves only as much as needed to hold the
+     view drawn, so the play of the base view is the one of its playtests.
 
 ## Scope
 
@@ -43,8 +53,8 @@ simulation depends on the view. The views themselves are [decision 0003](../deci
 "Small rules", "Layers of a larger view" and "Playtests and the size of the view" of [game.md](../game.md). The camera of the
 original is camera-display.md, "Camera, horizontal" and "Camera, vertical"; its windows of the objects objects.md, "Windows".
 
-Package: `view` (`ViewMode`, `ViewSize`, `PlayerView`, `StageCamera`, `StagePicture`, `Copper`), with `actor` (`ActorSpawn`,
-`shooter.Shot`, the objects of `scroller`), `scene` and `panel`.
+Package: `view` (`ViewMode`, `ViewSize`, `PlayerView`, `StageCamera` with its `CameraLimits`, `StagePicture`, `Copper`), with
+`actor` (`ActorSpawn`, `shooter.Shot`, the objects of `scroller`), `scene` and `panel`.
 
 ## Constants and tables
 
@@ -97,7 +107,7 @@ Columns and lines a larger view shows around the picture of the original, the he
 | Fire balls of the dragon in 7-1, the hero on the dragon | The balls live to the right edge of the window of the logic in the base and the wide views, to `screenX + 280` in the view of the original; the hurt hero blinks on the dragon | DONE | `actor.scroller.MountFireBall`; `World6ViewsTest.testFireBallsToEdge` | |
 | Beam of the metal dragon (6-e) | Its picture of 288 starts at `screenX + 16` at most, so alone it would end 64 columns before the right edge of a view of 426 and start 74 inside its left: the original's beam crosses the whole picture. In a wider view the drawing repeats the middle of the picture (slices of 256 columns from its column 16, the pattern repeating every 16) left of it to the left edge of the view, and right of it to the right edge or to the head (2 columns left of it, `HeadBeam.getReach`); the view of the original gets no slice, its picture already covers it; the box stays the 288 x 11 of the picture | DONE | `view.WideBeam`, `actor.boss.weakpoint.HeadBeam`; `WideBeamTest` (280, 320, 384, 426 wide, a drawing with the sheet of the game), `MetalDragonTest.testBeamReach` (reach, box) | |
 | Edges of the map beyond the picture of the original | See Gameplay, "Left, top and right clamp of the view" | DONE | | |
-| Map narrower than the wide view: 7-2 (432) | Its blank first tile column is drawn with the tiles of the next columns, its collision kept (Decisions, 5); one cell stays blank, its neighbours having a floor | DONE | `convert.level.Levels` (`FILLED_FIRST_COLUMN`); `WideStagesTest` (7-2, 0 black columns) | |
+| Map narrower than the wide view: 7-2 (432) | Its blank first tile column stays black, 16 columns at the left end of the view (Decisions, 5) | DONE | `WideStagesTest` (7-2, 16 black columns) | |
 | Touch controls | Placed in the frame of the view | DONE | `scene.PlayTouch.split`; `TouchControlsTest` | |
 | Debug view | Drawn in the viewport of each view, after its camera was clamped: the texts broken between words to fit the view, the hit points and the names of the markers kept inside it, the window of the play as an inset of 80 x 56 ([debug-view.md](debug-view.md)) | DONE | `debug.DebugView`; `PlayDebugTest.testEachView`, `PlaySceneTest.testDebugInEachView` (original, base and wide views, one and two players) | |
 | Screens of the original | Compared at 280 x 208, and the picture of the original found inside the base and wide views | DONE | `StageScreensTest`, `ScreenshotsTest`, `StageViewsTest.testViews` | |
@@ -110,8 +120,9 @@ Columns and lines a larger view shows around the picture of the original, the he
 | Camera of the logic | `screenX`, `screenY`, the dead zone, the vertical window, the forced scrolling, the flight and the limits are in the numbers of the original whatever the view; the view is placed from them | DONE | `view.StageCamera.step`; `StageCameraTest` (`testLimits`, `testDeadZone`, `testVertical`, `testForced`, `testFlightFree`, `testFlightVertical`) | |
 | Anchor of the hero (V3) | 150 of 280 and the hero line of 208 become the same proportion of the view | DONE | `PlayerView.getAnchorX/Y`, `ViewShift.getX/Y`, `place`; `PlayerViewTest.testProportions`, `StageCameraTest.testOrigin` | |
 | Start of a stage | The same `screenX`, `screenY` in every view (measured on every stage); the view kept inside the map | DONE | `StageCamera.startAtHero`; frames of the start of every stage at 280, 320 and 426 drawn | |
-| Left, top and right clamp of the view | A larger view starts at the column of the margin and the line 16 at the earliest and ends at the last column of the original at the latest (Decisions, 4): the blank first columns of 1-3, 2-1, 1-e, 5-e, 6-e and d-e are no longer shown. A map too small keeps the clamp inside the map (7-2 in the wide view). The window of the logic is clamped alike; the view of the original is unchanged | DONE | `StageCamera.place`, `getLow`, `getHigh`, `getTopLow`; `StageCameraTest.testClamp`, `testWindowHoldsTheViews`, `testWindowOfANarrowMap`, `StageClampTest` (1-3, 2-1) | |
-| Boss arenas | A wider view starts at the left limit plus the margin, never left of the arena | DONE | `StageCamera.place`, `setLeftLimit`; `StageCameraTest.testLeftLimit` | |
+| Left, top and right clamp of the view | A larger view starts at the column of the margin and the line 16 at the earliest and ends at the last column of the original at the latest (Decisions, 4): the blank first columns of 1-3, 2-1, 1-e, 5-e, 6-e and d-e are no longer shown. A map too small keeps the clamp inside the map (7-2 in the wide view). The window of the logic is clamped alike; the view of the original is unchanged | DONE | `StageCamera.place`, `CameraLimits.getLow`, `getHigh`, `getTopLow`; `StageCameraTest.testClamp`, `testWindowHoldsTheViews`, `testWindowOfANarrowMap`, `StageClampTest` (1-3, 2-1) | |
+| Boss arenas | A wider view starts at the left limit plus the margin at a start; at the switch it does not jump there, its limit follows the camera (Decisions, 7) | DONE | `StageCamera.place`, `setLeftLimit`, `CameraLimits.follow`; `StageCameraTest.testLeftLimit`, `SwitchViewsTest.testSwitch` | |
+| Start of the ride and switch to the airship | Every view scrolls from the first step and goes on in the new map (Decisions, 7) | DONE | `StageCamera.setRide`, `enter`, `CameraLimits.follow`; `SwitchViewsTest.testRideStart`, `testSwitch` | |
 | Earthquake | The view kept in the map, moved, kept again: a taller view at the bottom still shakes upwards | DONE | `StageCamera.place`; `StageCameraTest.testEarthquakeAtBottom` | |
 | Forced scrolling (5-1, 6-1, 6-e, boss zones) | In the base and the wide views the hero is held by the edges of the view drawn; the view of the original keeps `screenX + 20` to `screenX + 230` (Decisions, 2). The play there depends on the larger view | DONE | `StageCamera.holdHero`; `StageCameraTest.testForcedByViewEdges`, `PlaytestViewsTest` (5-1, 5-e, 6-1, 6-e by view) | |
 | 7-1 in the wider views | Every view scrolls from the start with the camera of the logic | DONE | `scene.PlayCameras`, `StageCamera`; `World6ViewsTest.testScrollFromStart` | |
@@ -125,6 +136,42 @@ Columns and lines a larger view shows around the picture of the original, the he
 | Wall of the passage | Closes once the hero is the width of the window of the logic past the seam (the width of the view in the view of the original), so that it is never seen closing | DONE | `scene.PassageWall`; `PassageTest` | |
 | Proof that a random level can be ended | Searched in the view of 320 x 240, so with the window of the logic of the base and the wide views | DONE | `reach.Reach.VIEW`; `ReachTest` | |
 
+## Zoom
+
+Owner, 2026-12-26: "zoom in and out with mousewheel (reasonable range)". The wheel changes the picture drawn only: the simulation,
+the camera of the logic and its window are the same at every size (`PlayZoomTest.testLogic`). Class `scene.PlayZoom`.
+
+**The zoom is the size of the frame.** The play is drawn in a frame of more or fewer lines, at the proportion of the view, that the
+engine scales to the window. A pixel of the map stays one pixel of the frame, so the layers, the colours of the lines, the water,
+the light, the darkness and the effects are drawn as without zoom, and nothing is resampled in the frame. A zoom of the viewport
+was not taken: at one pixel for one, a part of the columns is doubled and they crawl while the view scrolls.
+
+| Notch | Lines | Wide 16:9 | Base | What is seen |
+|---|---|---|---|---|
+| Out | 270 | 480 | 360 | 1.125 times more of the map |
+| Own size | 240 | 426 | 320 | |
+| In 1 | 216 | 384 | 288 | 1.1 times larger |
+| In 2 | 180 | 320 | 240 | 1.3 times larger |
+| In 3 | 160 | 284 | 214 | 1.5 times larger |
+
+- **Range.** The lines divide 1080 or 2160: a full screen of these heights shows whole pixels. The farthest is held by the window of
+  the logic (426 x 240): the actors are created 16 pixels around it, so a larger view would show them appear. The pictures of the
+  actors outside the window come and go by their distance to it (`view.EdgeFade`: whole at 5 pixels, nothing at 13), so none pops
+  in the 27 columns and 15 lines seen around it (`PlayZoomTest.testNoSuddenActor`).
+- **Never outside the map.** The wheel does not zoom out where the map or the arena of a boss has no room for the larger view, and
+  a view zoomed out goes back to its own size at once when it enters one (`StageCamera.hasRoom`, `PlayZoomTest.testNoRoom`). A
+  window smaller than the frame zoomed out refuses it too.
+- **Zoomed in, the hero stays in sight**: the view follows him inside the view of its own size, with 40 columns at his sides,
+  72 lines above his feet and 24 below them (`StageCamera.see`).
+- **Moves.** One notch by detent; the size goes to it over a few steps, a quarter of the rest at each, by even numbers of lines.
+- **Back to the own size**: the wheel, or a press of the wheel. The notch is kept in a pause, where the wheel works, after a death
+  and from a stage to the next. It is not an option saved.
+- **Not zoomed**: the view of the original mode, the original display and the views of two players, the menus and the cinematics.
+- **Panel.** The panel, the prompts, the clock, the hints and the touch controls keep their pixels and their corners
+  (`scene.PlayPanels`, `PanelLayout.widen`), but the frame is scaled whole, so on the screen they grow and shrink with the
+  picture. A panel of a constant size over a zoomed play needs two frames of different sizes, which the engine does not have.
+- The flight by the mouse of the cheat mode follows the pointer at every size.
+
 ## Decisions
 
 - **Scenes other than the play in the original view** (owner, 2026-12-24): the intro, the extro, the menus of the original, the
@@ -133,9 +180,14 @@ Columns and lines a larger view shows around the picture of the original, the he
   over, continue in the original view" and "Loading pictures").
 - **The cinematics in the wide view**, asked by the owner (2026-12-25), the ways below chosen by the remake: they cover the
   wide frame as far as their pictures go, nothing is stretched and the lines, the texts, the timing and the music do not
-  change. The landscape (960 columns) starts with its first column at the left of the frame instead of 53 columns inside it,
-  so the sun is that much further left, and scrolls up to 13 % slower than in the original until the wall hides its end; the
-  objects in front of it keep their places and their speed. The view of the castle moves by the columns left, 0 in a frame of
+  change. The landscape (960 columns) has in every frame the place and the scroll of the original: one pixel every second
+  step, never a value that depends on the width (owner: a scroll scaled by the width is not smooth, some steps last twice as
+  long). In a wide frame up to 53 columns are missing before its first column until pass 542, and up to 17 after its last one
+  for about a second, as the wall comes in. The first ones are other columns of the landscape, those before column 266, which
+  end on the first 18 columns along the shape of the clouds (table `before` of `intro.json`), so that no join shows; the last
+  ones, seen between the stones of the wall, are its last columns mirrored. The objects in front of it keep their places and
+  their speed. The pictures of the cinematics are drawn at whole pixels and not interpolated between two steps, in every view:
+  a display of 60 Hz shows a column of the landscape for 2 or 3 of its pictures, as with the view of the original. The view of the castle moves by the columns left, 0 in a frame of
   400 or more. The lines of the plain repeat by their period. The base view (320) and the view of the original draw the
   original. Tests: `WideCinematicTest`, `IntroEffectsTest.testRaysStartAndEndOutside`.
 - **The option "Original game"** (owner, 2026-12-24): one row of the launcher menu, first of the display panel, and one boolean
@@ -163,7 +215,9 @@ Columns and lines a larger view shows around the picture of the original, the he
 1. **The view of the original mode and the windows of the original**: it creates and removes the actors by its own view plus
    16 and 64, not by the windows of objects.md ("Windows"), kept so that nothing of the original mode changes (Decisions).
    Proposed: kept.
-2. **The cinematics in the wide view**: the sky of the fortress mirrored at its edges, the slower scroll of the landscape, and black
+2. **The cinematics in the wide view**: the sky of the fortress mirrored at its edges, the columns that go on at the ends of the landscape, and black
    sides kept for the pictures drawn for 320 columns. Proposed: kept.
-3. Already asked in [game.md](../game.md): the panel in the wide views, the loading window, the wobble groups of a taller view,
+3. **The zoom**: its range (270 to 160 lines), the press of the wheel for the own size, and the panel that follows the size of the
+   frame. Proposed: kept.
+4. Already asked in [game.md](../game.md): the panel in the wide views, the loading window, the wobble groups of a taller view,
    the safe area of the touch controls, the 32 lines under the picture of the original display.

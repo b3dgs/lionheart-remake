@@ -191,10 +191,22 @@ public final class JumpingShooter implements ActorBehaviour
     @Override
     public void step(Actors actors, long id, Actor actor)
     {
-        if (hits.check(actors, id, actor, right ? PUSHED_RIGHT : PUSHED_LEFT))
+        if (!hits.check(actors, id, actor, right ? PUSHED_RIGHT : PUSHED_LEFT))
         {
-            return;
+            run(actors, id, actor);
         }
+        actor.setFrameOffset(0.0);
+    }
+
+    /**
+     * Run the rule of its phase, once its animation advanced.
+     * 
+     * @param actors The actors of the play.
+     * @param id The object.
+     * @param actor Its trait.
+     */
+    private void run(Actors actors, long id, Actor actor)
+    {
         final ActorAnimation animation = actor.getAnimation();
         final int code = animation.advance();
         if (animation.is(Chunks.TURN))

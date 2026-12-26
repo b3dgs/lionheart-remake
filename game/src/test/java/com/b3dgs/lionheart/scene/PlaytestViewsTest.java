@@ -70,8 +70,10 @@ final class PlaytestViewsTest
 
     /**
      * Get the playtests with the hash of their trace in the view of the original mode, measured with the code before the
-     * window of the logic (commit 0102680); those of the hard levels, which that code cannot start, with the code that
-     * recorded them.
+     * window of the logic (commit 0102680); those of 1-3, 3-2, 3-3, 5-1 and 5-e again since the boxes of the actors
+     * follow the offsets of their frames and the shots end on the ground of the ride, rules of the original for its mode
+     * too; those of the hard levels, which the first code cannot start, with the code that recorded them, but 1-3 and 3-3
+     * with these two rules.
      * 
      * @return The file and the hash of each playtest.
      */
@@ -80,16 +82,16 @@ final class PlaytestViewsTest
         return Stream.of(Arguments.of("stage-1-1.json", "45cfa876bb6e7162"),
                          Arguments.of("stage-1-1-pickups.json", "8c6937da1121586e"),
                          Arguments.of("stage-1-2.json", "a16e2a87c3e399eb"),
-                         Arguments.of("stage-1-3.json", "265619655f048b99"),
+                         Arguments.of("stage-1-3.json", "7d3d665489ba676f"),
                          Arguments.of("stage-1-e.json", "66c706943dee3e06"),
                          Arguments.of("stage-2-1.json", "4207a0dde049e8c8"),
                          Arguments.of("stage-2-2.json", "dd6d002fdc333a0"),
                          Arguments.of("stage-3-1.json", "9d5c0140d234c610"),
-                         Arguments.of("stage-3-2.json", "a6acb53170ab13d9"),
-                         Arguments.of("stage-3-3.json", "c16faa957f838dbb"),
+                         Arguments.of("stage-3-2.json", "fcbbb563517ee18d"),
+                         Arguments.of("stage-3-3.json", "5493dae5b9e34ebb"),
                          Arguments.of("stage-4-1.json", "32990d2dab8b339e"),
-                         Arguments.of("stage-5-1.json", "8c8b1a94dc054692"),
-                         Arguments.of("stage-5-e.json", "ae05ba5e517c7116"),
+                         Arguments.of("stage-5-1.json", "1f1ed61518982ce7"),
+                         Arguments.of("stage-5-e.json", "caa9f1ed6359ec25"),
                          Arguments.of("stage-6-1.json", "618c5216470603f1"),
                          Arguments.of("stage-6-e.json", "7748e4ee96f28ca7"),
                          Arguments.of("stage-7-1.json", "d32163f8e7fd4e3e"),
@@ -106,12 +108,12 @@ final class PlaytestViewsTest
                          Arguments.of("stage-u-e.json", "7d0dd190ecc8d11f"),
                          Arguments.of("stage-1-1-hard.json", "6ad904a7a52f2671"),
                          Arguments.of("stage-1-2-hard.json", "47c44d09b17d6c47"),
-                         Arguments.of("stage-1-3-hard.json", "b36bebcc1b56f86f"),
+                         Arguments.of("stage-1-3-hard.json", "5b60788adf2b1e7"),
                          Arguments.of("stage-2-1-hard.json", "6bc88ae278870686"),
                          Arguments.of("stage-2-2-hard.json", "b46734d0e4ed7176"),
                          Arguments.of("stage-3-1-hard.json", "df52e74c88b71a7c"),
                          Arguments.of("stage-3-2-hard.json", "5ca62a62bb6895f9"),
-                         Arguments.of("stage-3-3-hard.json", "5b0f67e0722ffdbe"),
+                         Arguments.of("stage-3-3-hard.json", "40cd7d4274ac73c4"),
                          Arguments.of("stage-4-1-hard.json", "dbe94a3abeb4625d"),
                          Arguments.of("stage-7-1-hard.json", "23faa4e3d9ed01fa"),
                          Arguments.of("stage-7-2-hard.json", "b6541e8d71bf6458"),
@@ -287,10 +289,10 @@ final class PlaytestViewsTest
     }
 
     /**
-     * Test a playtest in the view of the original mode: its trace is the one before the window of the logic.
+     * Test a playtest in the view of the original mode: the larger views leave its trace as it was.
      * 
      * @param file The playtest.
-     * @param hash The hash of its trace measured before the window of the logic.
+     * @param hash The hash of its trace ({@link #playtests()}).
      */
     @ParameterizedTest
     @MethodSource("playtests")

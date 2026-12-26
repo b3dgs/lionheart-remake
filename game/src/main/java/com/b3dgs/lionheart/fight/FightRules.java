@@ -123,7 +123,9 @@ final class FightRules implements HeroFight
     public boolean count(Hero hero)
     {
         final Fighter fighter = fighters[hero.getPlayer()];
-        fighter.fire = !hero.getStick().isReleased() && simulation.getInput(hero.getPlayer()).isDown(Actions.ATTACK);
+        fighter.fire = !hero.getStick().isReleased()
+                       && !hero.getStick().isFireTaken()
+                       && simulation.getInput(hero.getPlayer()).isDown(Actions.ATTACK);
         boolean counts = true;
         if (fighter.fire && !hero.isClimbing())
         {

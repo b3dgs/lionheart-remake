@@ -31,7 +31,8 @@ import com.b3dgs.lionheart.view.ViewMode;
  * @param originalGame {@code true} for the option "Original game" (docs/remake/views.md, "Decisions"): the view of the
  *            original ({@link ViewMode#ORIGINAL}) and every rule of the original mode, the flicker of the original on
  *            a display of 50 Hz or a multiple of it (requirement V4), the flight of 6_1 and 6_e at 25 pictures per
- *            second (V5), no dynamic effect in the cinematics; {@code false} for the remake in the view chosen.
+ *            second (V5), no dynamic effect in the cinematics nor ambience; {@code false} for the remake in the view
+ *            chosen.
  * @param filter The id of the output filter of the engine (requirement V7), {@code lionengine:none} for none.
  * @param swordLevel {@code true} to show the sword level in the panel (requirement S1).
  * @param assistedJump {@code true} for the assisted jump (requirement P4).
@@ -48,6 +49,8 @@ import com.b3dgs.lionheart.view.ViewMode;
  *            if only the jump button does (two buttons, menu.md, "What the values change in the game").
  * @param cinematicEffects {@code true} for the dynamic effects of the remake in the cinematics (rays of the sun,
  *            flame of the candle, dust, wind of the wings), {@code false} for the pictures of the original alone.
+ * @param ambience {@code true} for the ambience of the themes in the play (leaves, fog, rain, dust, wind:
+ *            docs/remake/themes.md), never in the original game.
  * @param mode The id of the mode of the game chosen in the launcher menu ({@code menu.GameMode}).
  * @param stage The id of the stage a stage mode plays, in the story chosen; empty for the first stage of the story.
  * @param seed The seed of the level of the mode that makes it from one, from 0 to {@link #SEEDS} - 1.
@@ -68,6 +71,7 @@ public record Options(ViewMode view,
                       int touchSize,
                       boolean jumpWithUp,
                       boolean cinematicEffects,
+                      boolean ambience,
                       String mode,
                       String stage,
                       int seed)
@@ -109,6 +113,7 @@ public record Options(ViewMode view,
                                                       DEFAULT_TOUCH_SIZE,
                                                       true,
                                                       false,
+                                                      true,
                                                       DEFAULT_MODE,
                                                       DEFAULT_STAGE,
                                                       0);
@@ -132,6 +137,7 @@ public record Options(ViewMode view,
      * @param touchSize The size of the touch controls.
      * @param jumpWithUp The stick up jumps.
      * @param cinematicEffects The dynamic effects of the cinematics.
+     * @param ambience The ambience of the themes.
      * @param mode The id of the mode of the game.
      * @param stage The id of the stage of the stage modes.
      * @param seed The seed of the levels made from one.
@@ -194,6 +200,7 @@ public record Options(ViewMode view,
              DEFAULT_TOUCH_SIZE,
              true,
              false,
+             true,
              DEFAULT_MODE,
              DEFAULT_STAGE,
              0);

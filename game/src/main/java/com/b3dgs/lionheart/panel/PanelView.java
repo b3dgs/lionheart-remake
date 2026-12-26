@@ -44,6 +44,8 @@ public final class PanelView implements AutoCloseable
     private static final ResourceKey DIGITS_KEY = new ResourceKey("panel/digits.json");
     /** Key of the sheet of the hearts. */
     private static final ResourceKey HEARTS_KEY = new ResourceKey("panel/hearts.json");
+    /** Key of the sheet of the sword, a cell for each of its levels. */
+    private static final ResourceKey SWORD_KEY = new ResourceKey("panel/sword.json");
     /** Key of the icon of the crystals. */
     private static final ResourceKey CRYSTAL_KEY = new ResourceKey("panel/crystal-icon.png");
     /** Key of the icon of the amulet. */
@@ -59,6 +61,8 @@ public final class PanelView implements AutoCloseable
     private final SpriteSheet digitSheet;
     /** The hearts. */
     private final SpriteSheet heartSheet;
+    /** The sword. */
+    private final SpriteSheet swordSheet;
     /** The icon of the crystals. */
     private final Image crystalIcon;
     /** The icon of the amulet. */
@@ -86,6 +90,7 @@ public final class PanelView implements AutoCloseable
         final SheetLoader sheets = new SheetLoader(resources);
         digitSheet = sheets.load(group, DIGITS_KEY);
         heartSheet = sheets.load(group, HEARTS_KEY);
+        swordSheet = sheets.load(group, SWORD_KEY);
         crystalIcon = cache.load(CRYSTAL_KEY);
         amuletIcon = cache.load(AMULET_KEY);
         faceImage = cache.load(FACE_KEY);
@@ -112,6 +117,7 @@ public final class PanelView implements AutoCloseable
                 case HEART -> cell(frame, heartSheet, piece.value(), left, top);
                 case CRYSTAL_DIGIT, LIVES_DIGIT -> cell(frame, digitSheet, piece.value(), left, top);
                 case CRYSTAL_ICON -> picture(frame, crystalIcon, left, top);
+                case SWORD -> cell(frame, swordSheet, piece.value() - 1, left, top);
                 case AMULET -> picture(frame, amuletIcon, left, top);
                 case FACE -> picture(frame, faceImage, left, top);
                 case TEXT -> text(frame, piece.text(), panel.isFlashWhite() ? WHITE : BLACK, left, top);

@@ -16,27 +16,22 @@
  */
 package com.b3dgs.lionheart.menu;
 
-import java.util.List;
-
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * The places of the launcher menu in its frame. In the frame of the menu in high resolution, twice the frame of the
- * play, the menu is a slim frame: a box of at most {@value #BOX_WIDTH} x {@value #BOX_HEIGHT} pixels, centred, whose
- * edges are thin lines between the ornaments of the larger frame picture, drawn at their own pixels: a corner at each
- * end of the top and of the bottom, a crown in their middle, an ornament in the middle of each side. The texts go
- * inside: a heading, the rows, and a line in the small font for what the panel says of the row of the cursor. The
- * first panel shows the logo of the main menu, at its own pixels as the main menu draws it in this frame, in place of
- * its heading, and fewer rows under it.
+ * scenes, the menu is a box of {@value #BOX_WIDTH} x {@value #BOX_HEIGHT} pixels, centred: the frame picture, drawn at
+ * its own pixels, whose gold leaves go all around the texts. The texts share the room inside in three parts: the title
+ * at the top (the logo of the main menu on the first panel, at its own pixels as the main menu draws it in this frame,
+ * else the heading), the actions of the panel at the bottom, and its rows in the middle, as far from the title as from
+ * the actions. What the panel says of the row of the cursor is a line in the small font, over the actions.
  * 
  * <p>
- * The rows of a panel are drawn in the large font of the other menu screens, 22 lines high, when the box holds them:
- * all the rows of the panel, shown or not, each clear of the corners, and the widest of their texts beside the room of
- * a value, with a space between the heading or the logo and the first row when there is room for it too; else in the
- * small
- * font of the loading pictures, 11 lines high, in which the box holds about twice as many rows
- * ({@link #plan(LauncherPanel, Measure)}). The texts and the values of the rows are two columns, centred together.
- * When the platform refuses the larger frame (the fallback), the frame of the play has no room for the ornaments: the
+ * The rows and the actions are drawn in the large font of the other menu screens, 22 lines high, when the box holds
+ * them: all those of the panel, shown or not, and the widest of their texts beside the room of a value; else in the
+ * small font of the loading pictures, 11 lines high ({@link #plan(LauncherPanel, Measure)}); else they are one list
+ * from under the title, which scrolls. The texts and the values of the rows are two columns, centred together. When
+ * the platform refuses the larger frame (the fallback), the frame of the scenes has no room for the frame picture: the
  * heading, {@value #FALLBACK_ROWS} rows in the small font and the line under them are drawn alone, centred.
  * </p>
  * 
@@ -47,10 +42,10 @@ import com.b3dgs.lionheart.view.ViewSize;
  */
 public final class LauncherLayout
 {
-    /** Width of the box at most, pixels. */
+    /** Width of the box, the one of the frame picture, pixels. */
     public static final int BOX_WIDTH = 620;
-    /** Height of the box at most, pixels. */
-    public static final int BOX_HEIGHT = 448;
+    /** Height of the box, the one of the frame picture, pixels. */
+    public static final int BOX_HEIGHT = 420;
     /** Rows a panel shows in the fallback. */
     public static final int FALLBACK_ROWS = 13;
     /** Lines from a row to the next in the small font. */
@@ -69,7 +64,7 @@ public final class LauncherLayout
     public static final int LARGE_VALUE_WIDTH = 210;
     /** Widest heading, pixels. */
     public static final int HEADING_WIDTH = 150;
-    /** Widest text under the rows, pixels. */
+    /** Widest text of what a panel says of a row, pixels. */
     public static final int HINT_WIDTH = 300;
     /** Scale of the logo: its own pixels, as the main menu draws its logo in the frame in high resolution. */
     public static final float LOGO_SCALE = 1.0F;
@@ -77,43 +72,26 @@ public final class LauncherLayout
     public static final int LOGO_WIDTH = 192;
     /** Height of the logo as drawn, pixels. */
     public static final int LOGO_HEIGHT = 66;
-    /** Room kept between the box and the frame, pixels. */
-    private static final int MARGIN = 6;
-    /** Line of the top edge under the top of the box, where the crown and the corners meet it. */
-    private static final int EDGE_Y = 24;
-    /** Column of the side edges from the side of the box, under the corners. */
-    private static final int EDGE_X = 11;
+    /** Lines of the frame picture at the top and at the bottom of the box. */
+    static final int BAND = 30;
+    /** Columns of the frame picture at each side of the box. */
+    static final int EDGE = 32;
+    /** Top of the logo under the top of the box. */
+    private static final int LOGO_Y = 42;
     /** Top of the heading under the top of the box. */
-    private static final int HEADING_Y = 50;
-    /** Top of the heading in the large font under the top of the box. */
-    private static final int LARGE_HEADING_Y = 46;
-    /** Top of the logo under the top of the box, under the crown. */
-    private static final int LOGO_Y = 46;
-    /** Top of the first row under the top of the box. */
-    private static final int ROWS_Y = 74;
-    /** Top of the first row in the large font under the top of the box. */
-    private static final int LARGE_ROWS_Y = 78;
-    /** Top of the first row of the panel of the logo under the top of the box. */
-    private static final int LOGO_ROWS_Y = LOGO_Y + LOGO_HEIGHT + 8;
-    /** Bottom of the last row over the bottom of the box: over the text under the rows. */
-    private static final int ROWS_BOTTOM = 55;
-    /** Bottom of the last row that reaches over a corner, over the bottom of the box: over the corners. */
-    private static final int CORNER_BOTTOM = 72;
-    /** Room of a corner from the side of the box, pixels: a row further in is clear of the corners. */
-    private static final int CORNER_SIDE = 97;
-    /** Top of the text under the rows over the bottom of the box. */
-    private static final int HINT_BOTTOM = 53;
-    /** Room kept at each side of the box for its line and its ornament, pixels. */
-    private static final int SIDE = 30;
+    private static final int HEADING_Y = 44;
+    /** Bottom of the last action over the bottom of the box. */
+    private static final int ACTIONS_BOTTOM = 42;
+    /** Lines kept between the title and the first row, and between the last row and the line under the rows. */
+    private static final int ROWS_GAP = 10;
+    /** Lines from the text of what the panel says of a row to the first action. */
+    private static final int HINT_GAP = 12;
+    /** Room kept at each side of the box by the rows, pixels: the frame picture and a space. */
+    private static final int SIDE = EDGE + 8;
     /** Room from the texts of the rows to the left arrow of the values, pixels: small font, large font. */
     private static final int[] GAP =
     {
         16, 20
-    };
-    /** Room added between the heading or the logo and the first row when the box has room for it: small, large. */
-    private static final int[] TITLE_GAP =
-    {
-        8, 14
     };
     /** Room from the left arrow of a value to its text, pixels: small font, large font. */
     private static final int[] ARROW =
@@ -133,7 +111,7 @@ public final class LauncherLayout
     private final int width;
     /** Height of the frame, pixels. */
     private final int height;
-    /** {@code true} when the ornaments are drawn, {@code false} in the fallback. */
+    /** {@code true} when the frame picture is drawn, {@code false} in the fallback. */
     private final boolean full;
     /** Left of the box, or of the rows in the fallback, pixels of the frame. */
     private final int left;
@@ -157,11 +135,11 @@ public final class LauncherLayout
 
         this.width = width;
         this.height = height;
-        this.full = full;
-        if (full)
+        this.full = full && width >= BOX_WIDTH && height >= BOX_HEIGHT;
+        if (this.full)
         {
-            boxWidth = even(Math.min(BOX_WIDTH, width - MARGIN * 2));
-            boxHeight = even(Math.min(BOX_HEIGHT, height - MARGIN * 2));
+            boxWidth = BOX_WIDTH;
+            boxHeight = BOX_HEIGHT;
         }
         else
         {
@@ -177,7 +155,7 @@ public final class LauncherLayout
      * 
      * @param applied The size applied.
      * @param play The frame of the play.
-     * @return The layout, with the ornaments when the size applied is at least twice the frame of the play.
+     * @return The layout, with the frame picture when the size applied is at least twice the frame of the play.
      */
     public static LauncherLayout of(ViewSize applied, ViewSize play)
     {
@@ -185,18 +163,7 @@ public final class LauncherLayout
     }
 
     /**
-     * Get a length as an even number of pixels, so that the two halves of the box are the same.
-     * 
-     * @param length The length.
-     * @return The length, one pixel less when it is odd.
-     */
-    private static int even(int length)
-    {
-        return length - length % 2;
-    }
-
-    /**
-     * Tell if the ornaments are drawn.
+     * Tell if the frame picture is drawn.
      * 
      * @return {@code true} in the frame of the menu in high resolution, {@code false} in the fallback.
      */
@@ -230,7 +197,7 @@ public final class LauncherLayout
      * 
      * @return The place, pixels of the frame.
      */
-    int getBoxX()
+    public int getBoxX()
     {
         return left;
     }
@@ -240,7 +207,7 @@ public final class LauncherLayout
      * 
      * @return The place, pixels of the frame.
      */
-    int getBoxY()
+    public int getBoxY()
     {
         return top;
     }
@@ -266,69 +233,10 @@ public final class LauncherLayout
     }
 
     /**
-     * Get the left of an ornament.
-     * 
-     * @param ornament The ornament.
-     * @return The place, pixels of the frame.
-     */
-    public int getX(LauncherOrnament ornament)
-    {
-        return ornament.getX(left, boxWidth);
-    }
-
-    /**
-     * Get the top of an ornament.
-     * 
-     * @param ornament The ornament.
-     * @return The place, pixels of the frame.
-     */
-    public int getY(LauncherOrnament ornament)
-    {
-        return ornament.getY(top, boxHeight);
-    }
-
-    /**
-     * Get the lines of the edges of the box, between its ornaments: two at the top and two at the bottom, from each
-     * corner to the crown, and two at each side, from each corner to the ornament of the side.
-     * 
-     * @return The lines, none in the fallback.
-     */
-    public List<Rule> getRules()
-    {
-        final List<Rule> rules;
-        if (full)
-        {
-            final int right = left + boxWidth;
-            final int bottom = top + boxHeight;
-            final int corner = left + LauncherOrnament.TOP_LEFT.getWidth();
-            final int crown = getX(LauncherOrnament.TOP);
-            final int after = crown + LauncherOrnament.TOP.getWidth();
-            final int span = right - LauncherOrnament.TOP_LEFT.getWidth() - after;
-            final int side = getY(LauncherOrnament.LEFT);
-            final int under = side + LauncherOrnament.LEFT.getHeight();
-            final int first = getY(LauncherOrnament.TOP_LEFT) + LauncherOrnament.TOP_LEFT.getHeight();
-            final int last = getY(LauncherOrnament.BOTTOM_LEFT);
-            rules = List.of(new Rule(corner, top + EDGE_Y, crown - corner, true),
-                            new Rule(after, top + EDGE_Y, span, true),
-                            new Rule(corner, bottom - EDGE_Y - 2, crown - corner, true),
-                            new Rule(after, bottom - EDGE_Y - 2, span, true),
-                            new Rule(left + EDGE_X, first, side - first, false),
-                            new Rule(left + EDGE_X, under, last - under, false),
-                            new Rule(right - EDGE_X - 2, first, side - first, false),
-                            new Rule(right - EDGE_X - 2, under, last - under, false));
-        }
-        else
-        {
-            rules = List.of();
-        }
-        return rules;
-    }
-
-    /**
      * Tell if a panel shows the logo in place of its heading.
      * 
      * @param panel The panel.
-     * @return {@code true} if the panel has the logo and the ornaments are drawn.
+     * @return {@code true} if the panel has the logo and the frame picture is drawn.
      */
     public boolean hasLogo(LauncherPanel panel)
     {
@@ -366,17 +274,8 @@ public final class LauncherLayout
     }
 
     /**
-     * Get the top of the text under the rows, in the small font.
-     * 
-     * @return The place, pixels of the frame.
-     */
-    public int getHintY()
-    {
-        return full ? top + boxHeight - HINT_BOTTOM : top + FALLBACK_ROWS_Y + FALLBACK_ROWS * FALLBACK_PITCH + 2;
-    }
-
-    /**
-     * Place the rows of a panel: in the large font when the box holds them all, else in the small font.
+     * Place the rows and the actions of a panel: in the large font when the box holds them all, else in the small
+     * font.
      * 
      * @param panel The panel.
      * @param measure Gives the width of a text in each font.
@@ -384,31 +283,36 @@ public final class LauncherLayout
      */
     public LauncherPlan plan(LauncherPanel panel, Measure measure)
     {
-        LauncherPlan plan = full ? plan(panel, measure, true) : null;
-        if (plan == null || plan.getBlock() > boxWidth - SIDE * 2 || panel.rows().size() > plan.getRows())
+        final LauncherPlan.Columns columns = full ? getColumns(panel, measure, true) : null;
+        final LauncherPlan plan;
+        if (columns != null && columns.block() <= boxWidth - SIDE * 2 && holds(panel, true))
         {
-            plan = plan(panel, measure, false);
+            plan = new LauncherPlan(true, columns, share(panel, true));
+        }
+        else
+        {
+            plan = new LauncherPlan(false, getColumns(panel, measure, false), getSmallLines(panel));
         }
         return plan;
     }
 
     /**
-     * Place the rows of a panel in a font: the texts of the rows that have a value in a column as wide as the widest
-     * of them, the values in a column of the room of a value. The two are centred together as if the values took half
-     * their room, as most do, so that the rows look centred; a wide text is put further left, to keep the whole room
-     * of the values inside the box.
+     * Place the columns of the rows of a panel in a font: the texts of the rows that have a value in a column as wide
+     * as the widest of them, the values in a column of the room of a value. The two are centred together as if the
+     * values took half their room, as most do, so that the rows look centred; a wide text is put further left, to keep
+     * the whole room of the values inside the box.
      * 
      * @param panel The panel.
      * @param measure Gives the width of a text in each font.
      * @param large {@code true} for the large font.
-     * @return The places of the rows; fewer rows than the panel has when the box does not hold them all in this font.
+     * @return The columns.
      */
-    private LauncherPlan plan(LauncherPanel panel, Measure measure, boolean large)
+    private LauncherPlan.Columns getColumns(LauncherPanel panel, Measure measure, boolean large)
     {
         final int font = large ? 1 : 0;
         int label = 0;
         int centred = 0;
-        for (final LauncherRow row : panel.rows())
+        for (final LauncherRow row : panel.getAll())
         {
             final int rowWidth = measure.getWidth(row.getLabel(), large);
             if (row.hasValue())
@@ -426,165 +330,151 @@ public final class LauncherLayout
         final int lowest = getCenterX() - usable / 2;
         final int highest = Math.max(lowest, getCenterX() + usable / 2 - block);
         final int labelX = Math.clamp((long) getCenterX() - (block - room / 2) / 2, lowest, highest);
-        final LauncherPlan.Columns columns = new LauncherPlan.Columns(getCenterX(),
-                                                                      labelX,
-                                                                      labelX + label + GAP[font],
-                                                                      ARROW[font],
-                                                                      Math.max(block, centred));
-        return new LauncherPlan(large, columns, getLines(panel, measure, columns, block));
+        return new LauncherPlan.Columns(getCenterX(),
+                                        labelX,
+                                        labelX + label + GAP[font],
+                                        ARROW[font],
+                                        block,
+                                        Math.max(block, centred));
     }
 
     /**
-     * Place the lines of the rows of a panel. When the box holds every row of the panel, they start a space under the
-     * heading or the logo if there is room for it, else right under it; when it does not, they start right under the
-     * heading and as many as the box holds are shown, the rest hidden.
+     * Get the height of rows one under the other.
      * 
-     * @param panel The panel.
-     * @param measure Gives the width of a text in each font.
-     * @param columns The columns of the rows; the room of its arrow tells the font.
-     * @param block The width of the two columns together, pixels.
-     * @return The lines.
+     * @param rows The number of rows.
+     * @param large {@code true} for the large font.
+     * @return The lines from the top of the first text to the bottom of the last one, 0 without rows.
      */
-    private LauncherPlan.Lines getLines(LauncherPanel panel, Measure measure, LauncherPlan.Columns columns, int block)
+    private static int getRowsHeight(int rows, boolean large)
     {
-        final boolean large = columns.arrow() == ARROW[1];
-        final int tight = getFirstRowY(panel, large);
-        final int spaced = tight + TITLE_GAP[large ? 1 : 0];
-        final boolean wide = block > boxWidth - SIDE * 2;
-        final int first;
-        final int rows;
-        if (!full)
-        {
-            first = tight;
-            rows = FALLBACK_ROWS;
-        }
-        else if (!wide && holds(panel, measure, columns, spaced))
-        {
-            first = spaced;
-            rows = panel.rows().size();
-        }
-        else if (!wide && holds(panel, measure, columns, tight))
-        {
-            first = tight;
-            rows = panel.rows().size();
-        }
-        else
-        {
-            final int half = (columns.span() + 1) / 2;
-            final boolean clear = isClear(columns.label(), columns.label() + block)
-                                  && isClear(columns.center() - half, columns.center() + half);
-            final int limit = top + boxHeight - (clear ? ROWS_BOTTOM : CORNER_BOTTOM);
-            first = tight;
-            rows = (limit - tight - (large ? LARGE_LINES : LINES)) / getPitch(large) + 1;
-        }
-        return new LauncherPlan.Lines(getHeadingY(large), first, getPitch(large), rows);
+        final int lines = large ? LARGE_LINES : LINES;
+        final int pitch = large ? LARGE_PITCH : PITCH;
+        return rows == 0 ? 0 : (rows - 1) * pitch + lines;
     }
 
     /**
-     * Tell if the box holds every row of a panel, shown or not, one under the other from the first: each over the
-     * text under the rows, and clear of the corners of the bottom when it is as low as them.
+     * Get the bottom of the title of a panel.
      * 
      * @param panel The panel.
-     * @param measure Gives the width of a text in each font.
-     * @param columns The columns of the rows; the room of its arrow tells the font.
-     * @param first The top of the first row, pixels of the frame.
+     * @param large {@code true} for the large font.
+     * @return The line after the logo or after the heading, pixels of the frame.
+     */
+    private int getTitleBottom(LauncherPanel panel, boolean large)
+    {
+        final int heading = large ? LARGE_LINES : LINES;
+        return panel.logo() ? getLogoY() + LOGO_HEIGHT : top + HEADING_Y + heading;
+    }
+
+    /**
+     * Get the top of the actions of a panel, the last one at the bottom of the box.
+     * 
+     * @param panel The panel.
+     * @param large {@code true} for the large font.
+     * @return The place, pixels of the frame.
+     */
+    private int getActionsY(LauncherPanel panel, boolean large)
+    {
+        final int actions = panel.getShown().size() - panel.countRows();
+        return top + boxHeight - ACTIONS_BOTTOM - getRowsHeight(actions, large);
+    }
+
+    /**
+     * Tell if the box holds every row and every action of a panel, shown or not, one under the other, the line of what
+     * the panel says of a row between them.
+     * 
+     * @param panel The panel.
+     * @param large {@code true} for the large font.
      * @return {@code true} if every row has its place.
      */
-    private boolean holds(LauncherPanel panel, Measure measure, LauncherPlan.Columns columns, int first)
+    private boolean holds(LauncherPanel panel, boolean large)
     {
-        final boolean large = columns.arrow() == ARROW[1];
-        final int lines = large ? LARGE_LINES : LINES;
-        final int room = large ? LARGE_VALUE_WIDTH : VALUE_WIDTH;
-        final int end = columns.value() + columns.arrow() * 2 + room;
-        boolean held = true;
-        for (int i = 0; i < panel.rows().size(); i++)
-        {
-            final LauncherRow row = panel.rows().get(i);
-            final int bottom = first + i * getPitch(large) + lines;
-            final int half = measure.getWidth(row.getLabel(), large) / 2;
-            final boolean clear = row.hasValue() ? isClear(columns.label(), end)
-                                                 : isClear(columns.center() - half, columns.center() + half);
-            final boolean high = bottom <= top + boxHeight - CORNER_BOTTOM;
-            held = held && bottom <= top + boxHeight - ROWS_BOTTOM && (high || clear);
-        }
-        return held;
+        final int hint = getActionsY(panel, large) - HINT_GAP - LINES;
+        return getTitleBottom(panel, large) + ROWS_GAP * 2 + getRowsHeight(panel.rows().size(), large) <= hint;
     }
 
     /**
-     * Tell if a span of a row is clear of the corners of the box.
+     * Share the box between the title, the rows and the actions of a panel: the actions at the bottom, the rows in
+     * the middle of what is left, over the line of what the panel says of a row.
      * 
-     * @param from The left of the span, pixels of the frame.
-     * @param to The right of the span, pixels of the frame.
-     * @return {@code true} if the span is between the corners.
-     */
-    private boolean isClear(int from, int to)
-    {
-        return from >= left + CORNER_SIDE && to <= left + boxWidth - CORNER_SIDE;
-    }
-
-    /**
-     * Get the top of the heading.
-     * 
+     * @param panel The panel, which the box holds.
      * @param large {@code true} for the large font.
-     * @return The place, pixels of the frame.
+     * @return The lines.
      */
-    private int getHeadingY(boolean large)
+    private LauncherPlan.Lines share(LauncherPanel panel, boolean large)
     {
-        final int y;
-        if (full)
-        {
-            y = top + (large ? LARGE_HEADING_Y : HEADING_Y);
-        }
-        else
-        {
-            y = top;
-        }
-        return y;
+        final int shown = panel.countRows();
+        final int places = panel.places() == LauncherPanel.SHOWN ? shown : panel.places();
+        final int title = getTitleBottom(panel, large);
+        final int actions = getActionsY(panel, large);
+        final int hint = actions - HINT_GAP - LINES;
+        final int highest = title + ROWS_GAP;
+        final int lowest = Math.max(highest, hint - ROWS_GAP - getRowsHeight(shown, large));
+        final int first = Math.clamp((title + actions - getRowsHeight(places, large)) / 2L, highest, lowest);
+        return new LauncherPlan.Lines(top + HEADING_Y,
+                                      hint,
+                                      large ? LARGE_PITCH : PITCH,
+                                      panel.getAll().size(),
+                                      new LauncherPlan.Groups(first, shown, actions, false));
     }
 
     /**
-     * Get the top of the first row of a panel.
+     * Place the lines of a panel in the small font: shared between the title, the rows and the actions when the box
+     * holds them, else one list from under the title, of as many rows as the box holds.
      * 
      * @param panel The panel.
-     * @param large {@code true} for the large font.
-     * @return The place, pixels of the frame.
+     * @return The lines.
      */
-    private int getFirstRowY(LauncherPanel panel, boolean large)
+    private LauncherPlan.Lines getSmallLines(LauncherPanel panel)
     {
-        final int y;
+        final LauncherPlan.Lines lines;
         if (!full)
         {
-            y = top + FALLBACK_ROWS_Y;
+            lines = getFallbackLines(panel);
         }
-        else if (panel.logo())
+        else if (holds(panel, false))
         {
-            y = top + LOGO_ROWS_Y;
+            lines = share(panel, false);
         }
         else
         {
-            y = top + (large ? LARGE_ROWS_Y : ROWS_Y);
+            final int first = getTitleBottom(panel, false) + ROWS_GAP;
+            final int hint = top + boxHeight - ACTIONS_BOTTOM - LINES;
+            final int rows = (hint - ROWS_GAP - first - LINES) / PITCH + 1;
+            lines = new LauncherPlan.Lines(top + HEADING_Y,
+                                           hint,
+                                           PITCH,
+                                           rows,
+                                           new LauncherPlan.Groups(first, rows, 0, true));
         }
-        return y;
+        return lines;
     }
 
     /**
-     * Get the lines from a row to the next.
+     * Place the lines of a panel in the fallback: the rows under the heading, then the actions after a row left empty,
+     * or one list which scrolls when they are more than {@value #FALLBACK_ROWS}.
      * 
-     * @param large {@code true} for the large font.
-     * @return The lines, pixels of the frame.
+     * @param panel The panel.
+     * @return The lines.
      */
-    private int getPitch(boolean large)
+    private LauncherPlan.Lines getFallbackLines(LauncherPanel panel)
     {
-        final int pitch;
-        if (!full)
+        final int first = top + FALLBACK_ROWS_Y;
+        final int shown = panel.countRows();
+        final boolean held = panel.getAll().size() < FALLBACK_ROWS;
+        final LauncherPlan.Groups groups;
+        if (held)
         {
-            pitch = FALLBACK_PITCH;
+            groups = new LauncherPlan.Groups(first, shown, first + (shown + 1) * FALLBACK_PITCH, false);
         }
         else
         {
-            pitch = large ? LARGE_PITCH : PITCH;
+            groups = new LauncherPlan.Groups(first, FALLBACK_ROWS, 0, true);
         }
-        return pitch;
+        return new LauncherPlan.Lines(top,
+                                      first + FALLBACK_ROWS * FALLBACK_PITCH + 2,
+                                      FALLBACK_PITCH,
+                                      held ? panel.getAll().size() : FALLBACK_ROWS,
+                                      groups);
     }
 
     /**
@@ -601,18 +491,5 @@ public final class LauncherLayout
          * @return The width, pixels.
          */
         int getWidth(String text, boolean large);
-    }
-
-    /**
-     * A line of an edge of the box, two pixels thick: a light one, and its shade under it or at its right.
-     * 
-     * @param x The left of the line, pixels of the frame.
-     * @param y The top of the line, pixels of the frame.
-     * @param length The length of the line, pixels.
-     * @param horizontal {@code true} for a line of the top or of the bottom, {@code false} for a line of a side.
-     */
-    public record Rule(int x, int y, int length, boolean horizontal)
-    {
-        // Record
     }
 }

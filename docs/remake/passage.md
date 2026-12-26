@@ -116,8 +116,11 @@ What slides, and what does not, is in [themes.md](themes.md), "Slide between two
 
 - The lists by line follow the place of the first map: the lines of its lists are moved by the offset of the seam, so that the
   colours of the first step are those of the step before.
-- The pictures of the theme left are kept with the renderer only when they differ from those of the next one, until the last step of
-  the slide; then they are released, one handle a step. `meet-1` and `meet-2` have the same: only their lists of colours stay.
+- The pictures of the theme left are kept with the renderer only when they differ from those of the next one, or when its ambience
+  goes away in the slide, until the last step of the slide; then they are released, one handle a step. `meet-1` and `meet-2` have the
+  same pictures, but `meet-1` has the leaves of 1-1: they go away with its colours.
+- The ambience of the next theme, if it is not the one of the theme left, is given to the renderer in the first steps after the
+  change, one piece a step.
 
 ## Each step
 

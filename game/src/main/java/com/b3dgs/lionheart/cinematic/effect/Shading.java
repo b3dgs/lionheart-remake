@@ -27,6 +27,8 @@ final class Shading
     static final double BYTE = 255.0;
     /** Middle of a pixel, and of a rounding. */
     static final double HALF = 0.5;
+    /** Factor of the smooth step. */
+    private static final double SMOOTH = 3.0;
     /** Opaque alpha. */
     private static final int OPAQUE = 0xFF000000;
     /** Shift of the red channel. */
@@ -77,6 +79,20 @@ final class Shading
     static double mix(double first, double second, double share)
     {
         return first + (second - first) * share;
+    }
+
+    /**
+     * Get what is left of a light that ends smoothly between two places, as {@code fade} of the shaders.
+     * 
+     * @param away How far the place is.
+     * @param from Where the light starts to fall.
+     * @param to Where it is dark, 1 further than {@code from} at least.
+     * @return The share of the light, from 1 to 0.
+     */
+    static double fade(double away, double from, double to)
+    {
+        final double left = clamp((to - away) / Math.max(to - from, 1.0));
+        return left * left * (SMOOTH - 2.0 * left);
     }
 
     /**

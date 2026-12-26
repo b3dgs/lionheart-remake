@@ -36,8 +36,6 @@ import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.fight.Fighter;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.Heroes;
-import com.b3dgs.lionheart.panel.PanelLayout;
-import com.b3dgs.lionheart.panel.PanelView;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.view.ActorSprites;
 import com.b3dgs.lionheart.view.HeroSprites;
@@ -49,6 +47,7 @@ import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.SpriteWater;
 import com.b3dgs.lionheart.view.StagePicture;
 import com.b3dgs.lionheart.view.WaterWobble;
+import com.b3dgs.lionheart.view.ambience.AmbienceDrawing;
 
 /**
  * The drawing of a {@link StagePlay}: the picture of the stage in the view of each player, the actors and the heroes
@@ -84,8 +83,6 @@ final class PlayDrawing implements AutoCloseable
     private final List<ViewRenderer> renderers = new ArrayList<>();
     /** The colours of the heroes in the water of each view, empty without water. */
     private final List<SpriteWater> waters = new ArrayList<>();
-    /** The layout of the panel of each view. */
-    private final List<PanelLayout> layouts = new ArrayList<>();
     /** The resources of the game. */
     private final Resources resources;
     /** The images of the scene. */
@@ -107,7 +104,7 @@ final class PlayDrawing implements AutoCloseable
     /** The body of the boss of the boss part. */
     private final BossDrawing boss;
     /** The panels. */
-    private final PanelView panel;
+    private final PlayPanels panels;
     /** Whether the hero of each player hangs, at the end of the last step. */
     private final boolean[] hanging;
     /** Whether the hero of each player caught or left a rope or a ledge in the last step. */
@@ -169,7 +166,7 @@ final class PlayDrawing implements AutoCloseable
         this.frameHeight = frameHeight;
         heroes = new HeroSprites(resources, cache, kept);
         boss = new BossDrawing(play, resources, cache, group);
-        panel = new PanelView(cache, resources);
+        panels = new PlayPanels(play, cache, resources);
         hanging = new boolean[play.getPlayerCount()];
         caught = new boolean[play.getPlayerCount()];
         restarts = new int[play.getPlayerCount()];
@@ -280,7 +277,6 @@ final class PlayDrawing implements AutoCloseable
             picture.render(buffer, frame, hook);
             view.endFrame();
         });
-        layouts.add(PanelLayout.of(Game.VIEW, view.getWidth()));
     }
 
     /**
@@ -361,7 +357,6 @@ final class PlayDrawing implements AutoCloseable
         pictures.clear();
         waters.clear();
         renderers.clear();
-        layouts.clear();
     }
 
     /**
@@ -569,7 +564,8 @@ final class PlayDrawing implements AutoCloseable
     /**
      * Move the effects of the pictures by one step, after a step of the play, and keep whether each hero caught or left
      * a rope or a ledge in it. When the map changes in place (a boss part without load) the pictures are made again
-     * with the counters of their layers kept ({@link LayerCounters#keepFrom(LayerCounters)}) and the switch of the sky.
+     * with the counters of their layers kept ({@link LayerCounters#keepFrom(LayerCounters)}), the switch of the sky and
+     * the ambience, if the theme has the same.
      * The colours of a view slide to the theme of the place of its hero, at once after his restart. The key I of this
      * step switches the alternation of the sky first.
      */
@@ -578,15 +574,18 @@ final class PlayDrawing implements AutoCloseable
         if (version != play.getStage().getVersion())
         {
             final List<LayerCounters> counters = new ArrayList<>();
+            final List<AmbienceDrawing> ambiences = new ArrayList<>();
             for (final StagePicture picture : pictures)
             {
                 counters.add(picture.getCounters());
+                ambiences.add(picture.takeAmbience());
             }
             closePictures();
             createPictures();
             for (int i = 0; i < counters.size() && i < pictures.size(); i++)
             {
                 pictures.get(i).getCounters().keepFrom(counters.get(i));
+                pictures.get(i).keepAmbience(ambiences.get(i));
             }
         }
         final int line = getHeroLine();
@@ -643,11 +642,7 @@ final class PlayDrawing implements AutoCloseable
         {
             renderMasks(frame, play.getView(player));
         }
-        for (int player = 0; player < pictures.size(); player++)
-        {
-            final Viewport viewport = play.getView(player).getView().getViewport();
-            panel.render(frame, play.getPanel(player), layouts.get(player), viewport.x(), viewport.y());
-        }
+        panels.render(frame);
     }
 
     /**
@@ -730,7 +725,7 @@ final class PlayDrawing implements AutoCloseable
     {
         closePictures();
         textures.release(mask);
-        panel.close();
+        panels.close();
         boss.close();
         heroes.close();
     }

@@ -400,16 +400,7 @@ final class LevelConverterTest
                     {
                         final int from = map.index(tx, map.height() - 1 - ty);
                         final int tile = layer.getTile(tx, ty);
-                        if (tx == 0 && map.tiles()[from] == 0 && Levels.fillsFirstColumn(stage.id()))
-                        {
-                            assertTrue(tile == 0 || tile == map.tiles()[map.index(1, map.height() - 1 - ty)]
-                                       || tile == map.tiles()[map.index(2, map.height() - 1 - ty)],
-                                       stage.id() + " filled " + ty);
-                        }
-                        else
-                        {
-                            assertEquals(map.tiles()[from], tile, stage.id() + " " + tx + "," + ty);
-                        }
+                        assertEquals(map.tiles()[from], tile, stage.id() + " " + tx + "," + ty);
                         final int marks = layer.hasMarks() ? layer.getMarks(tx, ty) : 0;
                         assertEquals(map.flags()[from],
                                      marks & ~(Marks.FLOOR_ALL | Marks.WALLS) | tileset.marks(map.tiles()[from]),

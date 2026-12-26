@@ -30,16 +30,16 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
- * The drawing of the launcher menu: a slim frame made of the ornaments of the larger frame picture, at their own
- * pixels, joined by thin lines ({@link LauncherLayout}), the logo of the main menu on the first panel, at its own
- * pixels as the main menu draws it in the frame in high resolution, and the texts of the panel: its rows in the large
- * font of the other menu screens when the box holds them, else in the small font of the loading pictures
- * ({@link LauncherPlan}), what it says of the row of the cursor in the small font. Everything is in the colours of the
- * palette of the frame picture, through the {@link MenuFade}: the lines in its gold with their shade in its dark brown,
- * the heading in its light gold, the row of the cursor in white, the other rows in grey, the values in light blue, what
- * the panel says of a row in its brown, a row that cannot be chosen in its dark brown. A value that left and right
- * change shows an arrow at each side on the row of the cursor; a volume is a bar. A small mark above or below the rows
- * tells that some are hidden. In the fallback, the frame of the play, the texts are drawn alone, in the small font.
+ * The drawing of the launcher menu: the frame picture around the texts, at its own pixels ({@link LauncherLayout}), the
+ * logo of the main menu on the first panel, at its own pixels as the main menu draws it in the frame in high
+ * resolution, and the texts of the panel: its rows and its actions in the large font of the other menu screens when
+ * the box holds them, else in the small font of the loading pictures ({@link LauncherPlan}), what it says of the row of
+ * the cursor in the small font. The texts are in the colours of the options screen of the original, through the
+ * {@link MenuFade}: the heading in its light gold, the row of the cursor in white, the other rows in grey, the values
+ * in light blue, what the panel says of a row in its brown, a row that cannot be chosen in its dark brown. A value that
+ * left and right change shows an arrow at each side on the row of the cursor; a volume is a bar. A small mark above or
+ * below the rows tells that some are hidden. In the fallback, the frame of the scenes, the texts are drawn alone, in
+ * the small font.
  * 
  * <p>
  * The colours are those of docs/remake/launcher.md, "Colours".
@@ -59,8 +59,6 @@ public final class LauncherScreen implements AutoCloseable
     public static final int BROWN = 0xBB7744;
     /** Colour 5 of the palette, dark brown: a row that cannot be chosen, the empty part of a bar. */
     public static final int DARK = 0x775533;
-    /** Colour 3 of the palette, gold: the lines of the frame. */
-    public static final int LINE = 0xFFBB66;
     /** Key of the small font, the one of the loading pictures. */
     private static final ResourceKey FONT = new ResourceKey("panel/fonts/font-loading.fnt");
     /** Key of the large font, the one of the other menu screens. */
@@ -209,7 +207,7 @@ public final class LauncherScreen implements AutoCloseable
                 text(commands,
                      hint,
                      layout.getCenterX() - getWidth(hint, false) / 2,
-                     layout.getHintY(),
+                     plan.getHintY(),
                      false,
                      OPAQUE | fade.getColor(BROWN));
             }
@@ -217,7 +215,7 @@ public final class LauncherScreen implements AutoCloseable
     }
 
     /**
-     * Draw the frame: the lines of its edges, its ornaments over them, and the logo of the first panel.
+     * Draw the frame picture, and the logo of the first panel.
      * 
      * @param commands The frame to draw in.
      * @param panel The panel shown.
@@ -225,33 +223,12 @@ public final class LauncherScreen implements AutoCloseable
      */
     private void renderPictures(CommandBuffer commands, LauncherPanel panel, MenuFade fade)
     {
-        shapes.layer(MenuScreen.LAYER_BACKGROUND);
-        for (final LauncherLayout.Rule rule : layout.getRules())
-        {
-            final int along = rule.horizontal() ? rule.length() : 1;
-            final int across = rule.horizontal() ? 1 : rule.length();
-            fill(commands, rule.x(), rule.y(), along, across, fade.getColor(LINE));
-            fill(commands,
-                 rule.x() + (rule.horizontal() ? 0 : 1),
-                 rule.y() + (rule.horizontal() ? 1 : 0),
-                 along,
-                 across,
-                 fade.getColor(DARK));
-        }
-        shapes.layer(MenuScreen.LAYER_TEXT);
-        frame.update(fade);
-        for (final LauncherOrnament ornament : LauncherOrnament.values())
-        {
-            frame.draw(commands,
-                       new MenuImage.Part(ornament.getPictureX(),
-                                          ornament.getPictureY(),
-                                          ornament.getWidth(),
-                                          ornament.getHeight()),
-                       (float) layout.getX(ornament),
-                       (float) layout.getY(ornament),
-                       1.0F,
-                       MenuScreen.LAYER_PICTURE);
-        }
+        frame.render(commands,
+                     fade,
+                     (float) layout.getBoxX(),
+                     (float) layout.getBoxY(),
+                     1.0F,
+                     MenuScreen.LAYER_PICTURE);
         if (layout.hasLogo(panel))
         {
             logo.render(commands,

@@ -210,15 +210,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         }
         else
         {
-            if (hero.step.ceiling && hero.speedY > 0.0)
-            {
-                hero.speedY = -CEILING_SPEED;
-                hero.jumpPower = 0.0;
-            }
-            if (hero.step.wall)
-            {
-                hero.speedX = 0.0;
-            }
+            crash(hero, transformable);
             ground.clearInvented();
             if (ropes.isHeld(id, hero))
             {
@@ -235,6 +227,25 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         }
         control.getFight().strike(hero, transformable);
         HeroPoses.show(hero);
+    }
+
+    /**
+     * Stop a hero at a ceiling, at a wall and at the limits of the cage of a boss part, which hold him as walls.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     */
+    private void crash(Hero hero, Transformable transformable)
+    {
+        if (hero.step.ceiling && hero.speedY > 0.0)
+        {
+            hero.speedY = -CEILING_SPEED;
+            hero.jumpPower = 0.0;
+        }
+        if (control.cage(transformable) || hero.step.wall)
+        {
+            hero.speedX = 0.0;
+        }
     }
 
     /**

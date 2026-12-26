@@ -45,9 +45,10 @@ From the sources: [README.md](../README.md), "Quick start" and "Android".
 |---|---|---|---|
 | Move, kneel, climb | Arrows | Pad | Pad on the left |
 | Jump | Space, or Up with the option "1 button" | A | Button |
-| Stroke | Left Control | X | Button |
+| Stroke | Control, left or right | X | Button |
 | Pause | P | Start | |
 | Back to the menu | Escape | Back | |
+| Zoom in, out, own size (one player, not in the "Original game") | Mouse wheel up, down, pressed | | |
 | Screenshot | F12 | | |
 
 The keys of the first player are set in the launcher menu (Options, Controls, Keys). The options are kept in `options.json` in the
@@ -63,6 +64,5 @@ checkpoint, the new picture of the hero shown at once, no flicker by default, th
 - No gamepad on the desktop yet (keyboard and mouse only); the gamepad works on Android (batch G34).
 - A saved story cannot be resumed after the game was left.
 - No route is recorded for Lionhard: its levels are those of Hard, which the tests play to their end with the strokes of Hard only.
-- The sword level is not shown in the panel (option without effect), the effects do not overlap, and the texts of the intro, of
-  the credits and of the info page of the options are in English only.
+- The effects do not overlap, and the texts of the intro, of the credits and of the info page of the options are in English only.
 - The decisions that wait for the owner are in [game.md](game.md), "Waiting for the owner", the smaller ones in its "Open points".

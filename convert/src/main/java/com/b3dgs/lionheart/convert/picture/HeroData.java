@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.convert.picture;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -206,14 +207,25 @@ final class HeroData
     {
         for (int level = 0; level < SWORDS.length; level++)
         {
-            final String[] colors = SWORDS[level].split(" ");
+            final int[] colors = getSwordColors(level + 1);
             writer.name("sword-" + (level + 1)).beginObject();
             for (int i = 0; i < TRAIL_COLORS; i++)
             {
-                writer.name(hex(palette[i + 1])).value(hex(expand(colors[i])));
+                writer.name(hex(palette[i + 1])).value(hex(colors[i]));
             }
             writer.endObject();
         }
+    }
+
+    /**
+     * Get the colours of a level of the sword.
+     * 
+     * @param level The level, from 1.
+     * @return Its three colours, the lightest first, {@code 0xRRGGBB}.
+     */
+    static int[] getSwordColors(int level)
+    {
+        return Arrays.stream(SWORDS[level - 1].split(" ")).mapToInt(HeroData::expand).toArray();
     }
 
     /**

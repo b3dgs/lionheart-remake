@@ -71,8 +71,8 @@ final class ThemeChoicesTest
         assertThrows(DefinitionException.class, () -> read(noon));
         final String strong = text.replace("0.5", "1.5");
         assertThrows(DefinitionException.class, () -> read(strong));
-        final String rain = text.replace("0.5,", "0.5, \"ambience\": \"rain\",");
-        assertThrows(DefinitionException.class, () -> read(rain));
+        final String hail = text.replace("0.5,", "0.5, \"ambience\": \"hail\",");
+        assertThrows(DefinitionException.class, () -> read(hail));
     }
 
     /**

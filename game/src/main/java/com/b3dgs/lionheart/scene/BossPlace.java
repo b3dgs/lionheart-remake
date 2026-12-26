@@ -107,7 +107,8 @@ final class BossPlace
 
     /**
      * Keep each hero in the cage, limits included: out of it, on the limit with no horizontal speed (bosses.md, "Start
-     * of the fight of boss 1").
+     * of the fight of boss 1"). From the next step on the limits stop him as walls, before his pose is chosen
+     * ({@link Heroes#setCage(double, double)}).
      * 
      * @param simulation The play.
      * @param heroes The heroes.
@@ -116,6 +117,7 @@ final class BossPlace
     {
         final double left = Scale.toMeters((double) cageLeft + StageLevel.HERO_MIDDLE);
         final double right = Scale.toMeters((double) cageRight + StageLevel.HERO_MIDDLE);
+        heroes.setCage(left, right);
         for (int player = 0; player < simulation.getPlayerCount(); player++)
         {
             final long id = simulation.getHero(player);

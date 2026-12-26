@@ -24,13 +24,14 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `input` | Actions and default bindings | engine only |
 | `strings` | Texts in six languages; `StringsTest` checks the keys, the placeholders, the characters of the font of each key and its width (72 pixels for `hud.*`, 250 for the menus, 320 for the stories) | core |
 | `sound` | `SoundService`, effects and music | core |
-| `theme` | Tiles, parallax, colour effects, tints and particles of a world | core |
+| `theme` | Tiles, parallax, colour effects, tints and ambience of a world | core |
 | `actor` | `Actor` trait, `ActorRegistry`, spawn and pickup systems, `ActorUnits` (whole pixels, hero looked at, creation of what an object makes) and the state of the play that several packages read: `WaterLine`, `ShotField`, `LevelHeight`, `HeroSight` (the `HeroLook` of the play), `Meals`, `ShotParams` | core |
 | `actor.<behaviour>` | The types of the table below, one registry each | core, actor, actor.boss; a boss, `climber` and `scroller` also `actor.part` (the parts they drive) |
 | `actor.catalog` | `ActorCatalog`: every registry, one owner per type | actor.* |
 | `hero` | Moves of the hero, from the actions of his player | core, input |
 | `fight` | Strokes, hits given and taken | core, input, hero, actor |
-| `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world, tints by group and particles of its theme | core, theme, actor, actor.boss (`BossBody`, `BossPart`), hero (all read only) |
+| `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world, tints by group of its theme | core, theme, view.ambience, actor, actor.boss (`BossBody`, `BossPart`), hero (all read only) |
+| `view.ambience` | Ambience of a theme over a view: `AmbienceDrawing`, an effect by kind (leaves, fog, rain, dust, wind, snow and embers), the `Air` that follows the camera, the gusts. Its random source is its own, the play never reads it | core, theme |
 | `panel` | Energy, lives, points, keys | core, strings, hero, view (`ViewMode`) |
 | `stage` | Readers of world, stage, story, difficulty; rules of a stage (checkpoints, exits, restart) | all of the above |
 | `save` | Options and saves through the engine storage | core, input, strings, view |
@@ -131,7 +132,7 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `stories/<story>/story.json`, `difficulties/<difficulty>.json` | Story and difficulty files (`stage`); a story may have another chain of stages for a version of the levels ([beginner.md](remake/beginner.md)) | By hand |
 | `stories/stories.json` | The story sets the launcher menu offers, in its order: a new story set is a folder of `stories/` and a line here | By hand |
 | `playtests/` | Editor playtest scripts | The searches of [levels.md](levels.md), "Finding a playtest" |
-| `menu/` | Pictures of the menu screens, from `original/programs/x_x_opt`, with `launcher-title.png`, the logo of the main menu alone for the launcher menu; `launcher-frame.png` of the launcher menu, from `original/unused` | `convert.menu` |
+| `menu/` | Pictures of the menu screens, from `original/programs/x_x_opt`, with `launcher-title.png`, the logo of the main menu alone for the launcher menu; `launcher-frame.png` of the launcher menu, built from the frame of `original/programs/x_3_ext/hall.png` | `convert.menu` |
 | `cinematics/intro/`, `cinematics/extro/` | Timelines of the intro and the extro, their pictures and the credits, from `original/programs/x_*_int`, `x_*_ext` | `convert.cinematic`; `intro.json` and `extro.json` by hand |
 | `cinematics/effects/` | Fragment shaders of the dynamic effects of the cinematics, read by a renderer on the GPU from the resources of the game | By hand, each with its CPU version in `cinematic.effect` |
 | `gallery/<converter>.json` | List of the files each converter wrote (`gallery.Contents`) | `convert`, each run |

@@ -210,7 +210,7 @@ final class LauncherPageTest
         step(page);
         input.click(plan.getCenterX(), plan.getRowY(3) + 3.0);
         step(page);
-        input.click(x, plan.getRowY(8));
+        input.click(x, plan.getRowY(3) + 60.0);
         step(page);
         input.click(5.0, 5.0);
         step(page);

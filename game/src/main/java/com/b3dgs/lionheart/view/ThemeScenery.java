@@ -27,12 +27,14 @@ import com.b3dgs.lionheart.theme.ThemeLayer;
 import com.b3dgs.lionheart.theme.ThemeLayers;
 import com.b3dgs.lionheart.theme.ThemeLight;
 import com.b3dgs.lionheart.theme.ThemeParts;
+import com.b3dgs.lionheart.view.ambience.AmbienceDrawing;
+import com.b3dgs.lionheart.view.ambience.AmbienceSetup;
 
 // CHECKSTYLE OFF: ClassDataAbstractionCoupling
 /**
  * What a theme draws in a {@link StagePicture}, apart from the tiles and the surface of the water, which are those of
  * the stage: the colours of each line ({@link Copper}) in the tints of the theme, the light, the layers, the 2.5D
- * ground and the particles. A picture has one, and a second one while its colours slide to or from another theme
+ * ground and the ambience. A picture has one, and a second one while its colours slide to or from another theme
  * ({@link ThemeSlide}).
  */
 final class ThemeScenery
@@ -62,8 +64,12 @@ final class ThemeScenery
     private final GroundDrawing ground;
     /** The drawing of the light, {@code null} if none. */
     private final LightDrawing light;
-    /** The particles, {@code null} if none. */
-    private final AmbienceDrawing ambience;
+    /** What the ambience is drawn from. */
+    private final AmbienceSetup air;
+    /** The ambience, {@code null} if none. */
+    private AmbienceDrawing ambience;
+    /** {@code true} while the ambience is the one of the stage left, shown whole during the slide of the colours. */
+    private boolean ambienceKept;
     /** Line palette of the sky. */
     private final int skyPalette;
     /** Line palette of the tiles. */
@@ -105,8 +111,8 @@ final class ThemeScenery
         copper = new Copper(parts,
                             setup.map().getWidth() * size,
                             setup.map().getHeight() * setup.map().getTileHeight(),
-                            view.getWidth(),
-                            view.getHeight(),
+                            view.getLargest().width(),
+                            view.getLargest().height(),
                             setup.heroLine());
         tints = new LineTints(parts.groups(), given);
         counters = new LayerCounters(parts.layers());
@@ -126,11 +132,22 @@ final class ThemeScenery
                                                                backgroundPalette,
                                                                options.groundContinued());
         light = parts.light() == null ? null : new LightDrawing(parts, given, view, copper, textures);
-        ambience = parts.ambience() == null ? null : new AmbienceDrawing(parts.ambience(), view, textures);
+        final int[] skyColours = given.getSkyTable();
+        air = new AmbienceSetup(textures,
+                                view.getLargestDrawn().width(),
+                                view.getLargestDrawn().height(),
+                                skyColours.length,
+                                setup.map(),
+                                line -> skyColours[line],
+                                StagePicture.LAYER_BACKGROUND,
+                                StagePicture.LAYER_TILES,
+                                StagePicture.LAYER_AMBIENCE);
+        ambience = parts.ambience() == null || !options.ambience() ? null
+                                                                   : new AmbienceDrawing(parts.ambience(), air);
     }
 
     /**
-     * Move the counters of the layers, the alternation of the sky and the particles by one step.
+     * Move the counters of the layers, the alternation of the sky and the ambience by one step.
      * 
      * @param surface The line of the top of the waves, pixels of the level from its bottom, y upwards;
      *            {@link Double#NEGATIVE_INFINITY} without water.
@@ -141,18 +158,22 @@ final class ThemeScenery
         alternation.step();
         if (ambience != null)
         {
-            ambience.step(surface);
+            ambience.step(view, surface);
         }
     }
 
     /**
-     * Set the part of the particles of the theme that is shown.
+     * Set the part of the ambience of the theme that is shown. One that goes on from the stage left stays whole.
      * 
-     * @param part The part of their density, from 0 to 1.
+     * @param part The part, from 0 to 1.
      */
     void setAmbience(double part)
     {
-        if (ambience != null)
+        if (part >= 1.0)
+        {
+            ambienceKept = false;
+        }
+        if (ambience != null && !ambienceKept)
         {
             ambience.setPart(part);
         }
@@ -333,16 +354,17 @@ final class ThemeScenery
     }
 
     /**
-     * Draw the particles, if any.
+     * Draw the ambience, if any, once the colours of the lines are written.
      * 
      * @param commands The buffer of the frame, with the viewport of the view.
      * @param alpha The part of the step drawn, from 0 to 1.
+     * @param frameLine The line of the frame of the first line of the view.
      */
-    void renderAmbience(CommandBuffer commands, double alpha)
+    void renderAmbience(CommandBuffer commands, double alpha, int frameLine)
     {
         if (ambience != null)
         {
-            ambience.render(commands, alpha);
+            ambience.render(commands, view, alpha, frameLine);
         }
     }
 
@@ -417,13 +439,58 @@ final class ThemeScenery
     }
 
     /**
-     * Tell if the theme has particles.
+     * Tell if the theme has an ambience.
      * 
      * @return {@code true} if it has.
      */
     boolean hasAmbience()
     {
         return ambience != null;
+    }
+
+    /**
+     * Take the ambience out of the scenery, to go on in another one.
+     * 
+     * @return The ambience, {@code null} if none.
+     */
+    AmbienceDrawing takeAmbience()
+    {
+        final AmbienceDrawing taken = ambience;
+        ambience = null;
+        return taken;
+    }
+
+    /**
+     * Go on with the ambience of the picture before if it is the one of the theme, in place of a new one.
+     * 
+     * @param before The ambience, {@code null} for none.
+     * @return {@code true} if it goes on here, {@code false} if it is left as it was.
+     */
+    boolean keepAmbience(AmbienceDrawing before)
+    {
+        if (before == null || ambience == null || !before.isSame(parts.ambience()))
+        {
+            return false;
+        }
+        ambience.close();
+        ambience = before;
+        ambience.enter(air);
+        return true;
+    }
+
+    /**
+     * Go on with the ambience of the stage left if it is the one of the theme, during the slide of the colours; else it
+     * stays there, to go away with them.
+     * 
+     * @param left The scenery of the stage left.
+     */
+    void keepAmbience(ThemeScenery left)
+    {
+        if (keepAmbience(left.ambience))
+        {
+            left.ambience = null;
+            ambienceKept = true;
+        }
     }
 
     /**
@@ -467,7 +534,8 @@ final class ThemeScenery
     }
 
     /**
-     * Take the releases of what the renderer was given, one handle each.
+     * Take the releases of what the renderer was given, one handle each, those of the pieces the ambience still has to
+     * give too: it can still be drawn until they are run.
      * 
      * @return The releases, to run on the runtime thread.
      */
@@ -476,7 +544,7 @@ final class ThemeScenery
         final List<Runnable> releases = given.takeReleases(textures);
         if (ambience != null)
         {
-            releases.add(ambience::close);
+            releases.addAll(ambience.getReleases());
         }
         return releases;
     }

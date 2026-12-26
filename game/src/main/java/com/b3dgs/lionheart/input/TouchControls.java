@@ -42,9 +42,9 @@ public final class TouchControls
     /** The layout. */
     private final TouchLayout layout;
     /** Width of the frame. */
-    private final int width;
+    private int width;
     /** Height of the frame. */
-    private final int height;
+    private int height;
 
     /**
      * Create the controls.
@@ -60,6 +60,18 @@ public final class TouchControls
         this.layout = layout;
         this.width = width;
         this.height = height;
+    }
+
+    /**
+     * Follow the size of the frame, changed by the zoom of the picture: the controls keep to its edges.
+     * 
+     * @param frameWidth The width of the logical frame.
+     * @param frameHeight The height of the logical frame.
+     */
+    public void resize(int frameWidth, int frameHeight)
+    {
+        width = frameWidth;
+        height = frameHeight;
     }
 
     /**

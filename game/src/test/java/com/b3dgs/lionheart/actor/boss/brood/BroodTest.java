@@ -185,12 +185,12 @@ final class BroodTest
 
     /**
      * Test the picture of the object of the boss: object 3 of the set, empty, in the trunk pose, so the hole between
-     * the left arms stays open; object 2, the piece of the body under the horn, in every other pose, the death
-     * included, drawn with the body behind the tiles (owner's recording of 1_e: hole open at frames 180 and 210, piece
-     * at frames 616, 1424, 1480 and 2470).
+     * the left arms stays open; object 2, the knob under the horn, every second step of every other pose, the death
+     * included (owner: it flickers in the original), drawn with the body behind the tiles (owner's recording of 1_e:
+     * hole open at frames 180 and 210, knob at frames 616, 1424, 1480 and 2470).
      */
     @Test
-    void testBodyPiece()
+    void testKnob()
     {
         final ActorFixture play = play(BOSS_VALUES);
         final long id = boss(play, 9276, 1238);
@@ -198,12 +198,22 @@ final class BroodTest
         final BroodBoss boss = play.behaviour(id, BroodBoss.class);
         final Set<Integer> attacks = new HashSet<>();
         final Set<Integer> parts = new HashSet<>();
+        int before = BroodBoss.NO_PIECE;
+        boolean free = false;
         for (int step = 0; step < 3000; step++)
         {
             play.step(1);
-            final int expected = boss.getShownPose() == BroodBoss.POSE_TRUNK ? BroodBoss.NO_PIECE
-                                                                                : BroodBoss.BODY_PIECE;
-            assertEquals(expected, actor.getAnimation().getPart(), "step " + step);
+            final int expected = actor.getAnimation().getPart();
+            if (boss.getShownPose() == BroodBoss.POSE_TRUNK)
+            {
+                assertEquals(BroodBoss.NO_PIECE, expected, "step " + step);
+            }
+            else if (free)
+            {
+                assertNotEquals(before, expected, "step " + step);
+            }
+            free = boss.getShownPose() != BroodBoss.POSE_TRUNK;
+            before = expected;
             parts.add(Integer.valueOf(expected));
             attacks.add(Integer.valueOf(boss.getAttack()));
             if (boss.getSegments() == BroodBoss.SEGMENTS)

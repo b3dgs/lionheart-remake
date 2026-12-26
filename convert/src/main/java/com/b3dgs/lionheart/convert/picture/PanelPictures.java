@@ -28,7 +28,8 @@ import com.b3dgs.lionheart.convert.Provenance;
 /**
  * The small graphics of the original ({@code original/sprites}) to the folder {@code panel/}: the pictures of the
  * panel (hearts of the energy, digits of the lives and of the crystals, the crystal, the amulet, the face of the
- * hero), and the other small ones (moon, disks of the loading, waves of the water). Each picture keeps its indexes;
+ * hero), the sword of the option of the remake ({@link SwordPicture}), and the other small ones (moon, disks of the
+ * loading, waves of the water). Each picture keeps its indexes;
  * one of several cells of the same size comes with a sheet file ({@code lionengine.sheet}) with the same name. A
  * sprite of the panel takes the colour registers of the panel (docs/reference/specs/hud-text.md, "The panel sprites"):
  * its index 0 is transparent, as for a hardware sprite, and index v has the colour of the register of its sprite plus
@@ -64,6 +65,10 @@ public final class PanelPictures
     private static final String SLASH = "/";
     /** Extension of the pictures. */
     private static final String PNG = ".png";
+    /** Extension of the sheets. */
+    private static final String JSON = ".json";
+    /** Folder of the small graphics in the original material. */
+    private static final String SPRITES = "sprites";
     /** Index of the field of the name. */
     private static final int NAME = 1;
     /** Index of the field of the width of a cell. */
@@ -96,7 +101,7 @@ public final class PanelPictures
         for (final String picture : PICTURES)
         {
             final String[] fields = picture.split(";");
-            final IndexedPicture read = IndexedPicture.read(original.resolve("sprites" + SLASH + fields[0] + PNG));
+            final IndexedPicture read = IndexedPicture.read(original.resolve(SPRITES + SLASH + fields[0] + PNG));
             final IndexedPicture source = sprite(read,
                                                  Integer.parseInt(fields[REGISTER]),
                                                  Integer.parseInt(fields[COLORS]));
@@ -107,11 +112,21 @@ public final class PanelPictures
             final int height = Integer.parseInt(fields[HEIGHT]);
             if (width > 0)
             {
-                final String sheet = fields[NAME] + ".json";
-                output.write(FOLDER + SLASH + sheet, sheet(file, source, width, height));
+                final String sheet = fields[NAME] + JSON;
+                output.write(FOLDER + SLASH + sheet, sheet(file, source, width, height, SPRITES));
                 names.add(sheet);
             }
         }
+        final IndexedPicture sword = SwordPicture.create(original);
+        output.write(FOLDER + SLASH + SwordPicture.NAME + PNG, sword.toPng());
+        names.add(SwordPicture.NAME + PNG);
+        output.write(FOLDER + SLASH + SwordPicture.NAME + JSON,
+                     sheet(SwordPicture.NAME + PNG,
+                           sword,
+                           SwordPicture.WIDTH,
+                           SwordPicture.HEIGHT,
+                           SwordPicture.SOURCE));
+        names.add(SwordPicture.NAME + JSON);
         output.write(FOLDER + SLASH + "provenance.json", Provenance.bytes(names, Provenance.Origin.ORIGINAL));
     }
 
@@ -155,9 +170,10 @@ public final class PanelPictures
      * @param source The picture.
      * @param width The width of a cell.
      * @param height The height of a cell.
+     * @param from The file or the folder of the original material it comes from.
      * @return The bytes.
      */
-    private static byte[] sheet(String image, IndexedPicture source, int width, int height)
+    private static byte[] sheet(String image, IndexedPicture source, int width, int height, String from)
     {
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
@@ -168,7 +184,7 @@ public final class PanelPictures
         writer.name("cellHeight").value(height);
         writer.name("columns").value(source.getWidth() / width);
         writer.name("rows").value(source.getHeight() / height);
-        writer.name("comment").value("Converted from original/sprites, never edited");
+        writer.name("comment").value("Converted from original/" + from + ", never edited");
         writer.endObject();
         return writer.toBytes();
     }

@@ -203,6 +203,7 @@ public final class Mount implements ActorBehaviour
             actor.getAnimation().advance();
         }
         follow(actors, id);
+        actor.setFrameOffset(0.0);
         move(actors, id, limit > y ? limit - y : getMove(up, down));
         tell(actors, flight);
     }

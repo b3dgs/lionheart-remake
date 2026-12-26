@@ -29,7 +29,9 @@ import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.graphics.PixelBuffer;
 import com.b3dgs.lionengine.graphics.PngEncoder;
+import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.platform.LogicalSize;
 import com.b3dgs.lionengine.platform.awt.AwtSurface;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.FrameSource;
@@ -39,6 +41,7 @@ import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -50,8 +53,10 @@ final class DrawnStage implements AutoCloseable
     /** Capacity of the buffer of the frame. */
     private static final int CAPACITY = 8192;
 
-    /** The size of the frame. */
-    private final ViewSize size;
+    /** The platform. */
+    private final HeadlessPlatform platform;
+    /** The zoom of the picture, at its own size until {@link #zoom(Action)}. */
+    private final PlayZoom zoom;
     /** The renderer. */
     private final AwtRenderBackend backend;
     /** The stage. */
@@ -82,11 +87,11 @@ final class DrawnStage implements AutoCloseable
     {
         super();
 
-        this.size = size;
-        final HeadlessPlatform platform = new HeadlessPlatform(size.width(),
-                                                               size.height(),
-                                                               Game.display(),
-                                                               new Log().getSink());
+        final List<PlayerView> views = PlayTouch.split(size, 1);
+        zoom = new PlayZoom(views, size, true);
+        final ViewSize largest = views.get(0).getLargest();
+        platform = new HeadlessPlatform(largest.width(), largest.height(), Game.display(), new Log().getSink());
+        platform.setLogicalSize(new LogicalSize(size.width(), size.height()));
         final Canvas canvas = new Canvas();
         platform.setCapability(AwtSurface.class, () -> canvas);
         backend = new AwtRenderBackend(platform);
@@ -101,7 +106,7 @@ final class DrawnStage implements AutoCloseable
         stage = new PlayStage(change.apply(services),
                               new StageStart(key, StageStart.NORMAL, 1.0, LevelProgress.NO_ORDER, false),
                               Actions.createPlayers(1),
-                              PlayTouch.split(size, 1),
+                              views,
                               size);
     }
 
@@ -152,6 +157,37 @@ final class DrawnStage implements AutoCloseable
     }
 
     /**
+     * Turn the wheel by a notch, or press it, and run the steps of the change of the size, none of the play.
+     * 
+     * @param action The action: {@link Actions#ZOOM_IN} for one.
+     */
+    void zoom(Action action)
+    {
+        final ActionFrame input = new ActionFrame(Actions.LIST);
+        input.setDigital(action, true, true, false);
+        zoom.step(getPlay(), input);
+        input.clear();
+        ViewSize last = null;
+        while (!zoom.getSize().equals(last))
+        {
+            last = zoom.getSize();
+            zoom.step(getPlay(), input);
+        }
+        zoom.fit(getPlay());
+        platform.setLogicalSize(new LogicalSize(zoom.getSize().width(), zoom.getSize().height()));
+    }
+
+    /**
+     * Get the size of the frame.
+     * 
+     * @return The size, pixels.
+     */
+    ViewSize getSize()
+    {
+        return zoom.getSize();
+    }
+
+    /**
      * Draw a frame.
      * 
      * @param alpha The part of a step elapsed since the last step.
@@ -159,7 +195,7 @@ final class DrawnStage implements AutoCloseable
      */
     int[] draw(double alpha)
     {
-        final CommandBuffer commands = new CommandBuffer(size.width(), size.height(), CAPACITY);
+        final CommandBuffer commands = new CommandBuffer(getSize().width(), getSize().height(), CAPACITY);
         stage.render(commands, alpha);
         return capture(commands);
     }
@@ -172,7 +208,7 @@ final class DrawnStage implements AutoCloseable
      */
     int[] drawWithoutHints(double alpha)
     {
-        final CommandBuffer commands = new CommandBuffer(size.width(), size.height(), CAPACITY);
+        final CommandBuffer commands = new CommandBuffer(getSize().width(), getSize().height(), CAPACITY);
         stage.getDrawing().render(commands, alpha);
         return capture(commands);
     }
@@ -186,7 +222,7 @@ final class DrawnStage implements AutoCloseable
     private int[] capture(CommandBuffer commands)
     {
         backend.present(commands);
-        final int[] pixels = new int[size.width() * size.height()];
+        final int[] pixels = new int[getSize().width() * getSize().height()];
         backend.capture(FrameSource.LOGICAL, pixels);
         return pixels;
     }
@@ -203,7 +239,7 @@ final class DrawnStage implements AutoCloseable
         final String folder = System.getProperty(StageFramesTest.FRAMES);
         if (folder != null)
         {
-            final PixelBuffer buffer = new PixelBuffer(size.width(), size.height());
+            final PixelBuffer buffer = new PixelBuffer(getSize().width(), getSize().height());
             buffer.setPixels(pixels);
             Files.createDirectories(Path.of(folder));
             try (OutputStream output = Files.newOutputStream(Path.of(folder, name)))

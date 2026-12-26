@@ -43,7 +43,7 @@ import com.b3dgs.lionheart.core.DataFiles;
  * @param contrast From 0 to 1: how far the colours of the base go to the light and to the shade of the hour.
  * @param limits {@code true} to stay inside the limits of the Amiga ({@link AmigaLimits}).
  * @param base The theme file whose layers, ground, water and lists are taken.
- * @param ambience The particles ({@link ThemeAmbiences}), {@value #NO_AMBIENCE} for those of the base, if any.
+ * @param ambience The ambience ({@link ThemeAmbiences}), {@value #NO_AMBIENCE} for none, whatever the base has.
  */
 public record ThemeChoices(Hour hour,
                            double warmth,

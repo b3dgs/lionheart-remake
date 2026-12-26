@@ -354,7 +354,8 @@ public record PlayServices(Resources resources,
      * Get the options of the pictures of the option "Original game" (requirements V4 and V5,
      * {@link MenuScenes#isOriginalGame()}): with it the 25 pictures per second of the flight, and the flicker of the
      * original on a display of 50 hertz or a multiple of it, never when the rate is not known or without menus; without
-     * it the mean of the alternating elements and the rate of the screen. The default ones without saves.
+     * it the mean of the alternating elements, the rate of the screen and the ambience if the player chose it. The
+     * default ones without saves.
      * 
      * @return The options of the pictures.
      */
@@ -364,9 +365,29 @@ public record PlayServices(Resources resources,
         {
             return PictureOptions.DEFAULT;
         }
-        final boolean original = menus == null ? saves.getOptions().originalGame() : menus.isOriginalGame();
+        final boolean original = isOriginalGame();
         final boolean flicker = original && menus != null && menus.getFeatures().flicker();
-        return PictureOptions.of(flicker, original);
+        return PictureOptions.of(flicker, original, saves.getOptions().ambience() && !original);
+    }
+
+    /**
+     * Tell if the game is the original one: the option "Original game", which the original display forces.
+     * 
+     * @return {@code true} for the original game.
+     */
+    private boolean isOriginalGame()
+    {
+        return menus == null ? saves.getOptions().originalGame() : menus.isOriginalGame();
+    }
+
+    /**
+     * Tell if the panel shows the level of the sword (requirement S1).
+     * 
+     * @return {@code true} if the player chose it, {@code false} without saves and in the original game.
+     */
+    public boolean swordLevel()
+    {
+        return saves != null && saves.getOptions().swordLevel() && !isOriginalGame();
     }
 
     /**

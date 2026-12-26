@@ -167,9 +167,9 @@ final class LauncherSceneTest
         assertEquals(MenuFade.State.SHOWN, scene.getFade().getState());
         assertEquals(List.of(MENU), asked, "applied: not asked again");
         final int entries = draw();
-        assertTrue(entries > 8 + 16 + 1, "8 ornaments, 8 lines of 2 pixels, the logo, the texts: " + entries);
-        assertEquals(9, count(MenuScreen.LAYER_PICTURE));
-        assertEquals(16, count(MenuScreen.LAYER_BACKGROUND));
+        assertTrue(entries > 2, "the frame picture, the logo, the texts: " + entries);
+        assertEquals(2, count(MenuScreen.LAYER_PICTURE), "the frame picture and the logo");
+        assertEquals(0, count(MenuScreen.LAYER_BACKGROUND));
     }
 
     /**
@@ -339,8 +339,7 @@ final class LauncherSceneTest
         steps(5);
         assertEquals(before + 1, asked.size(), "not asked once applied");
         draw();
-        assertEquals(9, count(MenuScreen.LAYER_PICTURE), "the eight ornaments and the logo");
-        assertEquals(16, count(MenuScreen.LAYER_BACKGROUND), "the eight lines and their shades");
+        assertEquals(2, count(MenuScreen.LAYER_PICTURE), "the frame picture and the logo");
     }
 
     /**

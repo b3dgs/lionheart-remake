@@ -351,6 +351,18 @@ public final class Actor
     }
 
     /**
+     * Set the offset of the frame of this step to the one of the frame shown (objects.md, "GetOffset"): the pictures of
+     * a direction, a turn or a jump are not all drawn at the same place of their cell. To call once the frame of the
+     * step is chosen.
+     * 
+     * @param up The height of the behaviour added to it, meters, y upwards.
+     */
+    public void setFrameOffset(double up)
+    {
+        setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY() + up);
+    }
+
+    /**
      * Get the line under which it is not drawn: the view draws only the lines of its picture above it, as the spike
      * above the line of its record and the alien with a tongue above the bottom of its area
      * (docs/reference/specs/objects-swamp-tower.md, "Type 17: spike" and "Type 24: alien with a tongue").

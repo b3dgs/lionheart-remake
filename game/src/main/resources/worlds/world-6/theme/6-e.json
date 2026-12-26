@@ -51,5 +51,12 @@
       "641"
     ]
   },
-  "flash": 2
+  "flash": 2,
+  "ambience": {
+    "kind": "wind",
+    "density": 0.03,
+    "color": "dff",
+    "wind": -7.0,
+    "gusts": 0.7
+  }
 }

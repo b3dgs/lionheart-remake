@@ -148,7 +148,7 @@ final class PassageLoad implements AutoCloseable
         final Resources resources = services.resources();
         final MemoryFiles kept = new MemoryFiles(resources);
         files = new Resources(kept);
-        final ViewSize drawn = play.getView(0).getDrawnSize();
+        final ViewSize drawn = play.getView(0).getLargestDrawn();
         final PassageOrigin origin = new PassageOrigin(play.getStage().getLevel(),
                                                        play.getStage().getDifficulty().levels(),
                                                        play.getStage().getParts().groups());

@@ -33,7 +33,8 @@ import com.b3dgs.lionengine.render.FilterParameter;
  * Parameters: {@code travel} (the way of the view, in distances of the screen), {@code ground} (how far under the
  * vanishing point the floor is at the distance of the screen, pixels), {@code screen} (the distance of the screen,
  * pixels), {@code lightX}, {@code lightY} (the light from the vanishing point, pixels), {@code lightReach} (where its
- * light ends, pixels).
+ * light ends, pixels), {@code side}, {@code wall} (from the middle of the hall, pixels at the distance of the screen:
+ * the pillars, past which the fog falls into the dark, and the walls, where there is none).
  * </p>
  */
 final class HazeCpu extends CpuEffect
@@ -62,6 +63,14 @@ final class HazeCpu extends CpuEffect
                                                         new FilterParameter("lightReach",
                                                                             1.0F,
                                                                             1.0F,
+                                                                            EffectFilter.FARTHEST),
+                                                        new FilterParameter("side",
+                                                                            EffectFilter.FARTHEST,
+                                                                            0.0F,
+                                                                            EffectFilter.FARTHEST),
+                                                        new FilterParameter("wall",
+                                                                            EffectFilter.FARTHEST,
+                                                                            0.0F,
                                                                             EffectFilter.FARTHEST));
     /** Index of the horizontal place of the light. */
     private static final int LIGHT_X = 3;
@@ -69,6 +78,10 @@ final class HazeCpu extends CpuEffect
     private static final int LIGHT_Y = 4;
     /** Index of the reach of the light. */
     private static final int LIGHT_REACH = 5;
+    /** Index of the pillars at the sides. */
+    private static final int SIDE = 6;
+    /** Index of the walls. */
+    private static final int WALL = 7;
     /** Width of a block, pixels. */
     private static final int BLOCK_WIDTH = 4;
     /** Height of a block, pixels: the clouds lie flat, so they change faster from a line to the next. */
@@ -160,7 +173,8 @@ final class HazeCpu extends CpuEffect
             final double z = (far + value(0)) / CLOUD + i * SHIFT_Z + sway;
             haze += Math.max(cloud(x, z) - CLEAR, 0.0);
         }
-        return haze * Shading.clamp((dy - HIDDEN) / RISE);
+        final double open = Shading.fade(Math.abs(dx) * value(1) / dy, value(SIDE), value(WALL));
+        return haze * Shading.clamp((dy - HIDDEN) / RISE) * open;
     }
 
     /**

@@ -82,6 +82,8 @@ public final class PlayScene implements Scene
     private final CurrentStage current;
     /** What follows the steps. */
     private final PlayFlow flow;
+    /** The zoom of the picture. */
+    private final PlayZoom zoom;
     /** The touch controls, {@code null} for none. */
     private PlayTouch touch;
     /** The run of the speedrun, {@code null} outside this mode. */
@@ -135,6 +137,7 @@ public final class PlayScene implements Scene
         debug = PlayDebug.create(services);
         current = new CurrentStage(services, this.players, size, original, debug, clock);
         flow = new PlayFlow(this.players, services, setup, current, clock);
+        zoom = new PlayZoom(current.getViews(), size, services.menus() != null && !original);
         for (int player = 0; player < players.size(); player++)
         {
             inputs.add(new ActionFrame(Actions.LIST));
@@ -308,10 +311,12 @@ public final class PlayScene implements Scene
     private void stepPlay(List<ActionFrame> actions)
     {
         final StagePlay play = current.getPlay();
+        zoom.step(play, actions.get(0));
         if (play.step(actions))
         {
             current.getStage().step();
         }
+        zoom.fit(play);
         if (!flow.isLeaving())
         {
             clock.step(play);
@@ -342,13 +347,28 @@ public final class PlayScene implements Scene
      * its size when the platform refuses it or there are no scenes of the menu to switch it.
      * 
      * @param wanted The size asked for.
+     * @return {@code true} if the frame has this size, or cannot be asked.
      */
-    private void resizeFrame(ViewSize wanted)
+    private boolean resizeFrame(ViewSize wanted)
     {
         final MenuScenes menus = services.menus();
-        if (menus != null)
+        return menus == null || menus.resizeFrame(wanted).equals(wanted);
+    }
+
+    /**
+     * Give the frame the size of the view of the play, zoomed or not; a size refused by the platform, a window smaller
+     * than the frame, is not asked again. The touch controls keep to the edges of the frame.
+     */
+    private void resizePlay()
+    {
+        if (!resizeFrame(zoom.getSize()))
         {
-            menus.resizeFrame(wanted);
+            zoom.refuse(current.getPlay());
+            resizeFrame(zoom.getSize());
+        }
+        if (touch != null)
+        {
+            touch.getControls().resize(zoom.getSize().width(), zoom.getSize().height());
         }
     }
 
@@ -430,7 +450,7 @@ public final class PlayScene implements Scene
         }
         else if (!flow.isCovered())
         {
-            resizeFrame(size);
+            resizePlay();
             // Nothing moves between two steps once the run is ended, nor behind the black between two stages.
             renderPlay(flow.isRunEnded() || current.isFading() ? 1.0 : alpha);
         }

@@ -307,6 +307,10 @@ final class LauncherModelTest
         model.toggleCinematicEffects();
         assertTrue(fixture.options().cinematicEffects());
         assertTrue(model.isCinematicEffectsShown());
+        assertTrue(model.isAmbienceShown(), "on at a first start");
+        model.toggleAmbience();
+        assertFalse(fixture.options().ambience());
+        assertFalse(model.isAmbienceShown());
 
         final LauncherFixture plain = new LauncherFixture();
         final LauncherModel fixed = plain.model(new LauncherModel.Features(filter -> false, false, false, "en"), false);
@@ -314,6 +318,9 @@ final class LauncherModelTest
         fixed.toggleOriginalGame();
         fixed.toggleCinematicEffects();
         assertFalse(plain.options().cinematicEffects(), "never on the original display");
+        fixed.toggleAmbience();
+        assertTrue(plain.options().ambience(), "not written");
+        assertFalse(fixed.isAmbienceShown(), "never on the original display");
         assertEquals(Options.DEFAULT_VIEW, plain.options().view(), "fixed by the display");
         assertFalse(plain.options().originalGame(), "not written");
         assertTrue(fixed.isOriginalGame(), "forced by the original display");
@@ -342,6 +349,9 @@ final class LauncherModelTest
         assertEquals(ViewMode.ORIGINAL, fixture.options().playedView());
         assertEquals("Original", played.getViewText());
         assertFalse(played.isCinematicEffectsShown(), "none in the original game");
+        assertFalse(played.isAmbienceShown(), "none in the original game");
+        played.toggleAmbience();
+        assertTrue(fixture.options().ambience(), "kept for the way back");
         played.changeView(1);
         played.toggleCinematicEffects();
         assertEquals(Options.DEFAULT_VIEW, fixture.options().view(), "set by the original game");
@@ -351,6 +361,7 @@ final class LauncherModelTest
         assertFalse(fixture.options().originalGame());
         assertEquals(Options.DEFAULT_VIEW, fixture.options().playedView(), "the view chosen again");
         assertTrue(played.isCinematicEffectsShown());
+        assertTrue(played.isAmbienceShown());
     }
 
     /**

@@ -1197,5 +1197,12 @@
         "offset": 22
       }
     ]
+  },
+  "ambience": {
+    "kind": "dust",
+    "density": 0.35,
+    "color": "eb8",
+    "wind": 1.6,
+    "gusts": 0.7
   }
 }

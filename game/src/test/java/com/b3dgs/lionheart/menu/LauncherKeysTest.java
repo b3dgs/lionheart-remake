@@ -46,7 +46,11 @@ final class LauncherKeysTest
         final Bindings defaults = Actions.createDefaultBindings();
 
         assertEquals("LEFT", LauncherKeys.getText(defaults, Actions.LEFT));
-        assertEquals("CONTROL LEFT", LauncherKeys.getText(defaults, Actions.ATTACK));
+        assertEquals("CONTROL", LauncherKeys.getText(defaults, Actions.ATTACK), "its two sides in one name");
+        assertEquals("CONTROL RIGHT",
+                     LauncherKeys.getText(LauncherKeys.bind(defaults, Actions.ATTACK, Key.CONTROL_RIGHT),
+                                          Actions.ATTACK),
+                     "one side alone keeps its name");
         assertEquals("ESCAPE", LauncherKeys.getText(defaults, Actions.BACK));
         assertEquals("PAGE DOWN", LauncherKeys.getName(Key.PAGE_DOWN));
         assertTrue(LauncherKeys.isKey(Key.A));

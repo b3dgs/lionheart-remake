@@ -192,6 +192,23 @@ final class OptionsFileTest
     }
 
     /**
+     * Test the ambience of the themes: on at a first start and in a file written before it, written and read again once
+     * off, never in the original game.
+     */
+    @Test
+    void testAmbience()
+    {
+        assertTrue(Options.DEFAULT.ambience());
+        assertTrue(read("{\"format\": \"lionheart.options\", \"version\": 1}").ambience());
+
+        final Options options = Options.DEFAULT.change().ambience(false).build();
+        final Options read = OptionsFile.decode(KEY, OptionsFile.write(options));
+        assertFalse(read.ambience());
+        assertArrayEquals(OptionsFile.write(options), OptionsFile.write(read));
+        assertTrue(read.change().ambience(true).build().ambience());
+    }
+
+    /**
      * Test that the mode of the game and the stage of the stage modes are written and read again, that a file without
      * them, written before the launcher menu, takes the story and the first stage, and that an empty mode is refused.
      */
@@ -264,6 +281,55 @@ final class OptionsFileTest
         }
         final Options again = OptionsFile.decode(KEY, OptionsFile.write(options));
         assertArrayEquals(OptionsFile.write(options), OptionsFile.write(again), "written with every action");
+    }
+
+    /**
+     * Read the bindings of a file older than the stroke on the right control key.
+     * 
+     * @param actions The members of its bindings.
+     * @return The bindings.
+     */
+    private static Bindings readOlder(String actions)
+    {
+        return read("{\"format\": \"lionheart.options\", \"version\": 1, \"bindings\": [{"
+                    + "\"format\": \"lionengine.bindings\", \"version\": 1, \"actions\": {"
+                    + actions
+                    + "}}]}").getBindings(0);
+    }
+
+    /**
+     * Test that the stroke and the control of the cheat mode of a file written before the right control key take it
+     * beside the left one, that a key chosen by the player is kept alone, and that the right control key he gave to an
+     * action stays to this action only.
+     */
+    @Test
+    void testRightControl()
+    {
+        final int[] both =
+        {
+            Key.CONTROL_LEFT, Key.CONTROL_RIGHT
+        };
+        final Bindings plain = readOlder("\"attack\": [\"KEY_CONTROL_LEFT\"], \"control\": [\"KEY_CONTROL_LEFT\"]");
+        assertArrayEquals(both, plain.getCodes(Actions.ATTACK));
+        assertArrayEquals(both, plain.getCodes(Actions.CONTROL));
+
+        final Bindings chosen = readOlder("\"attack\": [\"KEY_E\"], \"control\": [\"KEY_CONTROL_LEFT\"]");
+        assertArrayEquals(new int[]
+        {
+            Key.E
+        }, chosen.getCodes(Actions.ATTACK));
+        assertArrayEquals(both, chosen.getCodes(Actions.CONTROL));
+
+        final Bindings used = readOlder("\"jump\": [\"KEY_CONTROL_RIGHT\"], \"attack\": [\"KEY_CONTROL_LEFT\"], "
+                                        + "\"control\": [\"KEY_CONTROL_LEFT\"]");
+        assertArrayEquals(new int[]
+        {
+            Key.CONTROL_LEFT
+        }, used.getCodes(Actions.ATTACK), "the right key jumps");
+        assertArrayEquals(new int[]
+        {
+            Key.CONTROL_LEFT
+        }, used.getCodes(Actions.CONTROL));
     }
 
     /**

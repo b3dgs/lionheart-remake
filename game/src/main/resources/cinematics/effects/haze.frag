@@ -4,7 +4,8 @@
 // thin by that place, so its clouds come to the view and pass under it as the view travels, as the floor does. The
 // clouds drift aside with the time, lit by a light. The fog has one density for a block of 4 x 2 pixels, shown by the
 // number of the pixels around that are lit (an ordered dither of 4 x 4), as the shades of the pictures of the
-// original; it fills the dark, and fades over what the frame already lights.
+// original; it fills the dark, and fades over what the frame already lights. Past the pillars at the sides it falls into
+// the dark, to nothing at the walls.
 uniform sampler2D u_source;
 uniform vec2 u_outputSize;
 uniform float originX;
@@ -17,6 +18,8 @@ uniform float screen;
 uniform float lightX;
 uniform float lightY;
 uniform float lightReach;
+uniform float side;
+uniform float wall;
 varying vec2 v_texCoord;
 
 // Number of a place, from 0 to 1, without a sine: the same on every renderer, and on the CPU (Shading.hash).
@@ -46,6 +49,14 @@ float cloud(vec2 q)
     return mix(low, high, f.y);
 }
 
+// Share of a light left at a place of the floor from the middle of the hall: it ends smoothly from the pillars to the
+// walls.
+float fade(float away)
+{
+    float left = clamp((wall - away) / max(wall - side, 1.0), 0.0, 1.0);
+    return left * left * (3.0 - 2.0 * left);
+}
+
 void main()
 {
     vec3 color = texture2D(u_source, v_texCoord).rgb;
@@ -62,7 +73,7 @@ void main()
             float z = (far + travel) / 0.45 + sheet * 7.9 + sin(clock * 0.23 + sheet) * 0.25;
             haze += max(cloud(vec2(x, z)) - 0.42, 0.0);
         }
-        haze *= clamp((d.y - 5.0) / 26.0, 0.0, 1.0);
+        haze *= clamp((d.y - 5.0) / 26.0, 0.0, 1.0) * fade(abs(d.x) * ground / d.y);
         float near = clamp(1.0 - length(d - vec2(lightX, lightY)) / lightReach, 0.0, 1.0);
         float dark = clamp(1.0 - max(color.r, max(color.g, color.b)) * 2.5, 0.0, 1.0);
         float light = strength * haze * 0.2 * (0.5 + 0.5 * near) * dark;

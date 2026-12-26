@@ -1,7 +1,8 @@
 // Dust, an effect of the cinematics (cinematic.effect.DustCpu is the same arithmetic on the CPU): motes of one or
 // two pixels float just over the floor of a hall seen from a point, in a few sheets across the view at different
 // distances. Each sheet comes nearer as the view travels, its motes spreading from the vanishing point and sinking
-// out of the view as the floor does, then starts again far away; the motes drift and twinkle, lit by a light.
+// out of the view as the floor does, then starts again far away; the motes drift and twinkle, lit by a light. Past the
+// pillars at the sides they fall into the dark, to none at the walls.
 uniform sampler2D u_source;
 uniform vec2 u_outputSize;
 uniform float originX;
@@ -13,6 +14,8 @@ uniform float ground;
 uniform float lightX;
 uniform float lightY;
 uniform float lightReach;
+uniform float side;
+uniform float wall;
 varying vec2 v_texCoord;
 
 // Number of a place, from 0 to 1, without a sine: the same on every renderer, and on the CPU (Shading.hash).
@@ -22,6 +25,14 @@ float hash(vec2 p)
     float b = fract(p.y * 0.1031);
     float s = a * (b + 33.33) + b * (a + 33.33) + a * (a + 33.33);
     return fract((a + s + b + s) * (a + s));
+}
+
+// Share of a light left at a place of the floor from the middle of the hall: it ends smoothly from the pillars to the
+// walls.
+float fade(float away)
+{
+    float left = clamp((wall - away) / max(wall - side, 1.0), 0.0, 1.0);
+    return left * left * (3.0 - 2.0 * left);
 }
 
 void main()
@@ -44,11 +55,12 @@ void main()
         float height = ground - (cell.y + 0.2 + 0.6 * second) * 30.0;
         if (third >= 0.62 && height >= 0.0 && height <= 80.0 && max(abs(off.x), abs(off.y)) <= 0.5 + come * 0.75)
         {
-            float fade = min(come * 5.0, 1.0) * min((1.0 - come) * 4.0, 1.0);
-            sum += fade * (0.6 + 0.4 * sin(clock * (1.5 + first * 2.0) + second * 6.2832));
+            float way = min(come * 5.0, 1.0) * min((1.0 - come) * 4.0, 1.0);
+            sum += way * (0.6 + 0.4 * sin(clock * (1.5 + first * 2.0) + second * 6.2832));
         }
     }
     float near = clamp(1.0 - length(d - vec2(lightX, lightY)) / lightReach, 0.0, 1.0);
+    sum *= fade(abs(d.x) * ground / max(d.y, 1.0));
     color += strength * sum * (0.5 + 0.5 * near) * vec3(0.21, 0.18, 0.12);
     gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
 }

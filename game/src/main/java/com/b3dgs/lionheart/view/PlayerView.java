@@ -22,6 +22,7 @@ import com.b3dgs.lionengine.composition.view.View;
 import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.view.ambience.AmbienceView;
 
 /**
  * The view of one player: its own camera, of {@link Scale#PIXELS_PER_METER} pixels per meter, on its part of the
@@ -34,7 +35,7 @@ import com.b3dgs.lionheart.core.Scale;
  * when a stage is loaded (docs/reference/specs/camera-display.md, "State" and "Constants and tables"). A taller or
  * wider view keeps the same proportions of its width and of its height.
  */
-public final class PlayerView
+public final class PlayerView implements AmbienceView
 {
     /** Width of the picture of the original, in pixels (camera-display.md, "Size of the picture"). */
     public static final int ORIGINAL_WIDTH = 280;
@@ -55,6 +56,10 @@ public final class PlayerView
     private final int player;
     /** The camera of the view. */
     private final Camera camera;
+    /** The size of the view for the logic, whatever the zoom. */
+    private final ViewSize base;
+    /** The largest size the view may take ({@link #resize(ViewSize)}). */
+    private ViewSize largest;
     /** The view of the engine: the camera and its part of the frame. */
     private final View view;
     /** The reader of the camera at a part of the last step, sampled at each read ({@link #at(double)}). */
@@ -98,8 +103,56 @@ public final class PlayerView
         super();
 
         this.player = player;
+        base = new ViewSize(viewport.width(), viewport.height());
+        largest = base;
         camera = new Camera(viewport.width(), viewport.height(), Scale.toMeters(viewport.width()));
         view = new View(camera, viewport);
+    }
+
+    /**
+     * Set the largest size the view may take by the zoom of the picture (docs/remake/views.md, "Zoom"): what is given
+     * to the renderer for its picture holds it. Set it before the picture of the view is created.
+     * 
+     * @param size The size, pixels, its own size until set.
+     */
+    public void setLargest(ViewSize size)
+    {
+        largest = size;
+    }
+
+    /**
+     * Get the largest size the view may take.
+     * 
+     * @return The size, pixels.
+     */
+    public ViewSize getLargest()
+    {
+        return largest;
+    }
+
+    /**
+     * Change the size of the view, the frame being resized with it (docs/remake/views.md, "Zoom"): its camera shows
+     * more or less of the map around the same middle, until it is placed again.
+     * {@link #getBase()} does not change.
+     * 
+     * @param size The size, pixels, {@link #getLargest()} at most.
+     */
+    public void resize(ViewSize size)
+    {
+        final Viewport viewport = view.getViewport();
+        camera.setFrameSize(size.width(), size.height());
+        camera.setViewWidth(Scale.toMeters(size.width()));
+        view.setViewport(new Viewport(viewport.x(), viewport.y(), size.width(), size.height(), viewport.zoom()));
+    }
+
+    /**
+     * Get the size of the view for the logic: the one it was created with, whatever the zoom of the picture.
+     * 
+     * @return The size, pixels.
+     */
+    public ViewSize getBase()
+    {
+        return base;
     }
 
     /**
@@ -288,6 +341,7 @@ public final class PlayerView
      * @param alpha The part of a step elapsed since the last step, given by the loop.
      * @return The column, in pixels of the level from its left.
      */
+    @Override
     public int getPixelLeft(double alpha)
     {
         return (int) -Math.round(at(alpha).getOffsetX());
@@ -300,6 +354,7 @@ public final class PlayerView
      * @param alpha The part of a step elapsed since the last step, given by the loop.
      * @return The line, in pixels of the level from its bottom, y upwards.
      */
+    @Override
     public int getPixelTop(double alpha)
     {
         return (int) Math.round(at(alpha).getOffsetY());
@@ -382,6 +437,7 @@ public final class PlayerView
      * 
      * @return The columns, 0 for none.
      */
+    @Override
     public int getGuardLeft()
     {
         return guardLeft;
@@ -392,6 +448,7 @@ public final class PlayerView
      * 
      * @return The columns, 0 for none.
      */
+    @Override
     public int getGuardRight()
     {
         return guardRight;
@@ -408,13 +465,14 @@ public final class PlayerView
     }
 
     /**
-     * Get the size of the view with its guard columns.
+     * Get the largest size of the view ({@link #getLargest()}) with its guard columns: the one the textures of its
+     * picture are made for.
      * 
      * @return The size.
      */
-    public ViewSize getDrawnSize()
+    public ViewSize getLargestDrawn()
     {
-        return new ViewSize(getDrawnWidth(), getHeight());
+        return new ViewSize(largest.width() + guardLeft + guardRight, largest.height());
     }
 
     /**
@@ -497,6 +555,7 @@ public final class PlayerView
      * 
      * @return The width in pixels.
      */
+    @Override
     public int getWidth()
     {
         return camera.getFrameWidth();
@@ -511,7 +570,7 @@ public final class PlayerView
      */
     public boolean isOriginal()
     {
-        return getHeight() == ORIGINAL_HEIGHT;
+        return base.height() == ORIGINAL_HEIGHT;
     }
 
     /**
@@ -519,6 +578,7 @@ public final class PlayerView
      * 
      * @return The height in pixels.
      */
+    @Override
     public int getHeight()
     {
         return camera.getFrameHeight();

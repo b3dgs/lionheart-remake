@@ -21,26 +21,41 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * A panel of the launcher menu: its heading and its rows, in the order of the cursor. The first panel shows the logo
- * in place of its heading. A panel is a list: the screen places its rows and scrolls them when they are more than it
- * shows, so a new option is a new row ({@link LauncherPanels}).
+ * A panel of the launcher menu: its heading, its rows and its actions, in the order of the cursor. The rows are drawn
+ * in the middle of the box, the actions, which leave the panel or act on all of it, at its bottom
+ * ({@link LauncherLayout}). The first panel shows the logo in place of its heading. A panel is a list: the screen
+ * places its rows and scrolls them when they are more than it shows, so a new option is a new row
+ * ({@link LauncherPanels}).
  * 
  * @param heading The heading.
  * @param rows The rows, in the order of the cursor.
+ * @param actions The actions, under the rows, in the order of the cursor.
  * @param logo {@code true} if the logo is drawn in place of the heading where the frame has room for it.
+ * @param places Number of rows the middle is for, whatever the rows shown, so that a row that appears moves none of
+ *            the others; {@value #SHOWN} for the number of rows shown.
  */
-public record LauncherPanel(Supplier<String> heading, List<LauncherRow> rows, boolean logo)
+public record LauncherPanel(Supplier<String> heading,
+                            List<LauncherRow> rows,
+                            List<LauncherRow> actions,
+                            boolean logo,
+                            int places)
 {
+    /** Number of rows the middle is for when it is the number of rows shown. */
+    public static final int SHOWN = 0;
+
     /**
      * Keep the values.
      * 
      * @param heading The heading.
      * @param rows The rows, in the order of the cursor.
+     * @param actions The actions, under the rows, in the order of the cursor.
      * @param logo {@code true} if the logo is drawn in place of the heading.
+     * @param places Number of rows the middle is for, {@value #SHOWN} for the number of rows shown.
      */
     public LauncherPanel
     {
         rows = List.copyOf(rows);
+        actions = List.copyOf(actions);
     }
 
     /**
@@ -48,27 +63,53 @@ public record LauncherPanel(Supplier<String> heading, List<LauncherRow> rows, bo
      * 
      * @param heading The heading.
      * @param rows The rows, in the order of the cursor.
+     * @param actions The actions, under the rows, in the order of the cursor.
      */
-    public LauncherPanel(Supplier<String> heading, List<LauncherRow> rows)
+    public LauncherPanel(Supplier<String> heading, List<LauncherRow> rows, List<LauncherRow> actions)
     {
-        this(heading, rows, false);
+        this(heading, rows, actions, false, SHOWN);
     }
 
     /**
-     * Get the rows that are shown now.
+     * Create a panel under its heading, without actions.
      * 
-     * @return The rows that take a place, in the order of the cursor.
+     * @param heading The heading.
+     * @param rows The rows, in the order of the cursor.
+     */
+    public LauncherPanel(Supplier<String> heading, List<LauncherRow> rows)
+    {
+        this(heading, rows, List.of());
+    }
+
+    /**
+     * Get the rows and the actions, shown or not.
+     * 
+     * @return The rows, then the actions, in the order of the cursor.
+     */
+    public List<LauncherRow> getAll()
+    {
+        final List<LauncherRow> all = new ArrayList<>(rows);
+        all.addAll(actions);
+        return all;
+    }
+
+    /**
+     * Get the number of rows that are shown now, without the actions.
+     * 
+     * @return The number of rows.
+     */
+    public int countRows()
+    {
+        return (int) rows.stream().filter(LauncherRow::isShown).count();
+    }
+
+    /**
+     * Get the rows and the actions that are shown now.
+     * 
+     * @return The rows, then the actions, that take a place, in the order of the cursor.
      */
     public List<LauncherRow> getShown()
     {
-        final List<LauncherRow> shown = new ArrayList<>(rows.size());
-        for (final LauncherRow row : rows)
-        {
-            if (row.isShown())
-            {
-                shown.add(row);
-            }
-        }
-        return shown;
+        return getAll().stream().filter(LauncherRow::isShown).toList();
     }
 }

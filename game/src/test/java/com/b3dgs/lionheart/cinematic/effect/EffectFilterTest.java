@@ -237,8 +237,8 @@ final class EffectFilterTest
         assertArrayEquals(source, apply(cpu(EffectFilter.RAYS, 48, 32, 3, 0, 1, 0, 40, 20, 0), source));
         assertArrayEquals(source, apply(cpu(EffectFilter.FALL, 48, 4, 3, 0, 0.5F, 30, 50), source));
         assertArrayEquals(source, apply(cpu(EffectFilter.CANDLE, 48, 32, 3, 0, 8, 1), source));
-        assertArrayEquals(source, apply(cpu(EffectFilter.HAZE, 48, 10, 3, 0, 0.3F, 60, 80, 0, 0, 60), source));
-        assertArrayEquals(source, apply(cpu(EffectFilter.DUST, 48, 10, 3, 0, 0.3F, 60, 0, 0, 60), source));
+        assertArrayEquals(source, apply(cpu(EffectFilter.HAZE, 48, 10, 3, 0, 0.3F, 60, 80, 0, 0, 60, 4096, 4096), source));
+        assertArrayEquals(source, apply(cpu(EffectFilter.DUST, 48, 10, 3, 0, 0.3F, 60, 0, 0, 60, 4096, 4096), source));
         assertArrayEquals(source, apply(cpu(EffectFilter.WIND, 48, 32, 3, 0, 1, 0, 0.5F, 40), source));
     }
 
@@ -392,7 +392,7 @@ final class EffectFilterTest
             source[y * WIDTH + 30] = 0xFFFFFFFF;
             source[y * WIDTH + 31] = 0xFFFFFFFF;
         }
-        final CpuFilter filter = cpu(EffectFilter.HAZE, 48, 10, 1, 1, 0.4F, 60, 80, 0, 0, 200);
+        final CpuFilter filter = cpu(EffectFilter.HAZE, 48, 10, 1, 1, 0.4F, 60, 80, 0, 0, 200, 4096, 4096);
         final int[] first = apply(filter, source);
         final int fog = changed(source, first);
         assertTrue(fog > 200, () -> "Fog " + fog);
@@ -405,8 +405,53 @@ final class EffectFilterTest
                 assertTrue(source[y * WIDTH + x] == first[y * WIDTH + x] || y > 10, "Fog over the horizon");
             }
         }
-        assertTrue(changed(first, apply(cpu(EffectFilter.HAZE, 48, 10, 1, 1, 0.6F, 60, 80, 0, 0, 200), source)) > 100);
-        assertTrue(changed(first, apply(cpu(EffectFilter.HAZE, 48, 10, 9, 1, 0.4F, 60, 80, 0, 0, 200), source)) > 100);
+        assertTrue(changed(first, apply(cpu(EffectFilter.HAZE, 48, 10, 1, 1, 0.6F, 60, 80, 0, 0, 200, 4096, 4096), source)) > 100);
+        assertTrue(changed(first, apply(cpu(EffectFilter.HAZE, 48, 10, 9, 1, 0.4F, 60, 80, 0, 0, 200, 4096, 4096), source)) > 100);
+    }
+
+    /**
+     * Test the sides of the hall: the fog and the motes are those of an open hall between the pillars, none are left
+     * at the walls, and what is between falls from the ones to the others. The place of a wall comes nearer to the
+     * middle of the frame as it is farther, as the floor does.
+     */
+    @Test
+    void testSidesOfTheHall()
+    {
+        final int[] source = frame(BLACK);
+        final float side = 60;
+        final float wall = 120;
+        for (int i = 0; i < 40; i++)
+        {
+            final float travel = 0.4F + i * 0.3F;
+            final int[] open = apply(cpu(EffectFilter.HAZE, 48, 10, 1, 1, travel, 60, 80, 0, 0, 200, 4096, 4096), source);
+            final int[] haze = apply(cpu(EffectFilter.HAZE, 48, 10, 1, 1, travel, 60, 80, 0, 0, 200, side, wall), source);
+            final int[] free = apply(cpu(EffectFilter.DUST, 48, 10, 1, 1, travel, 150, 0, 0, 200, 4096, 4096), source);
+            final int[] dust = apply(cpu(EffectFilter.DUST, 48, 10, 1, 1, travel, 150, 0, 0, 200, side, wall), source);
+            for (int k = 0; k < source.length; k++)
+            {
+                final int y = k / WIDTH;
+                final double dx = Math.abs(k % WIDTH / 4 * 4 + 2 - 48);
+                final double dy = y / 2 * 2 + 1 - 10;
+                assertTrue(light(haze[k]) <= light(open[k]) && light(dust[k]) <= light(free[k]));
+                if (dy > 0 && dx * 60 / dy <= side)
+                {
+                    assertEquals(open[k], haze[k]);
+                }
+                if (dy > 0 && dx * 60 / dy >= wall)
+                {
+                    assertEquals(BLACK, haze[k]);
+                }
+                final double away = Math.abs(k % WIDTH + 0.5 - 48) * 150 / Math.max(y + 0.5 - 10, 1.0);
+                if (away <= side)
+                {
+                    assertEquals(free[k], dust[k]);
+                }
+                if (away >= wall)
+                {
+                    assertEquals(BLACK, dust[k]);
+                }
+            }
+        }
     }
 
     /**
@@ -418,7 +463,7 @@ final class EffectFilterTest
     void testDust()
     {
         final int[] source = frame(BLACK);
-        final CpuFilter filter = cpu(EffectFilter.DUST, 48, 10, 1, 1, 0.4F, 150, 0, 0, 200);
+        final CpuFilter filter = cpu(EffectFilter.DUST, 48, 10, 1, 1, 0.4F, 150, 0, 0, 200, 4096, 4096);
         final int[] first = apply(filter, source);
         final int motes = changed(source, first);
         assertTrue(motes > 10 && motes < WIDTH * HEIGHT / 20, () -> "Motes " + motes);
@@ -428,10 +473,10 @@ final class EffectFilterTest
             assertTrue(first[i] == BLACK || i / WIDTH >= 10 + (150 - 80) / 7 - 2, "Mote higher than the motes float");
         }
 
-        final int[] travelled = apply(cpu(EffectFilter.DUST, 48, 10, 1, 1, 0.9F, 150, 0, 0, 200), source);
+        final int[] travelled = apply(cpu(EffectFilter.DUST, 48, 10, 1, 1, 0.9F, 150, 0, 0, 200, 4096, 4096), source);
         assertTrue(changed(first, travelled) > 10);
 
-        final int[] unlit = apply(cpu(EffectFilter.DUST, 48, 10, 1, 1, 0.4F, 150, 0, 0, 1), source);
+        final int[] unlit = apply(cpu(EffectFilter.DUST, 48, 10, 1, 1, 0.4F, 150, 0, 0, 1, 4096, 4096), source);
         long lit = 0;
         long dark = 0;
         for (int i = 0; i < source.length; i++)

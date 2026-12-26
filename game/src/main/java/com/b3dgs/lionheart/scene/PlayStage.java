@@ -86,6 +86,7 @@ final class PlayStage implements AutoCloseable
             final Hero hero = play.getHeroes().get(play.getHero(player));
             hero.getAssist().setEnabled(services.assistedJump());
             hero.getStick().setJumpWithUp(services.jumpWithUp());
+            play.getPanel(player).setSwordVisible(services.swordLevel());
             views.get(player).setPictureOptions(services.pictureOptions());
         }
         drawing = new PlayDrawing(play,
@@ -94,10 +95,22 @@ final class PlayStage implements AutoCloseable
                                   group,
                                   sheets,
                                   services.textures(),
-                                  size.height());
+                                  getFrameHeight(views, size));
         hints = TrainingHints.of(play);
         hintDrawing = play.getStage().getFile().hints().isEmpty() ? null
                                                                   : new TrainingDrawing(play, hints, services, cache);
+    }
+
+    /**
+     * Get the greatest height of the frame: the one of the largest size of a view (docs/remake/views.md, "Zoom").
+     * 
+     * @param views The view of each player.
+     * @param size The size of the frame.
+     * @return The height, pixels.
+     */
+    static int getFrameHeight(List<PlayerView> views, ViewSize size)
+    {
+        return Math.max(size.height(), views.get(0).getLargest().height());
     }
 
     /**

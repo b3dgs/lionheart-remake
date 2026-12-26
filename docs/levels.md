@@ -246,16 +246,16 @@ those of the file, not of the first search described below:
 
 | Playtest | Steps | Playtest | Steps |
 |---|---|---|---|
-| 1-1 | 2815 | 4-1 | 12700 |
-| 1-1-pickups | 4135 | 5-1 | 2795 (the switch) |
-| 1-2 | 7335 | 5-e | 16060 |
-| 1-3 | 12015 (the switch) | 6-1 | 22239 (the switch) |
-| 1-e | 2277 | 6-e | 2932 |
-| 2-1 | 1366 | 7-1 | 3204 |
-| 2-2 | 4363 | 7-2 | 18089 |
-| 3-1 | 4706 | 8-1 | 4884 |
-| 3-2 | 5066 | u-1, u-2, u-e | 2243, 1439, 1075 |
-| 3-3 | 9116 | dusk, meet-1, training | 700, 900, 2568 |
+| 1-1 | 2840 | 4-1 | 14160 |
+| 1-1-pickups | 3922 | 5-1 | 2789 (the switch) |
+| 1-2 | 7952 | 5-e | 18315 |
+| 1-3 | 12151 (the switch) | 6-1 | 22095 (the switch) |
+| 1-e | 2277 | 6-e | 2860 |
+| 2-1 | 2433 | 7-1 | 3204 |
+| 2-2 | 4430 | 7-2 | 18089 |
+| 3-1 | 4985 | 8-1 | 4864 |
+| 3-2 | 5683 | u-1, u-2, u-e | 2243, 1439, 1075 |
+| 3-3 | 9514 | dusk, meet-1, training | 700, 900, 2568 |
 
 How each was searched, to search it again:
 
@@ -374,6 +374,9 @@ step.
   longer hold at each divergence.
 - A swing keeps its own phase from its creation: splice waits into the old route at the swings, or board and leave them at their
   phase (3-2, 3-3, 5-e). A duelist or a big spider is beaten by a beam scored by its hit points before the route goes on.
+- Try first the edits that keep the number of steps: a hold replaced shortly before the first hurt that the old trace does not have,
+  until the hero is back on the old trace within 0.3 m for some steps. The rest of the old keys then plays as recorded (1-3, 6-1 and
+  the airship). A swing missed is pumped again by kneeling while it goes down, then left at the angle and the way of the old trace.
 - Before a new route, check that the behaviour that broke the old one is the one of the original.
 
 What some stages need: 2-1, the dropping climbers of x 73 to 80 stay on the floor over the hero, so he walks under them. 3-2, wait on
@@ -416,7 +419,9 @@ scrolling (5-1, 5-e, 6-1, 6-e), which holds the hero by the edges of the view dr
 view"): search at the size `StagePlaytestTest` plays, 320 x 240. The view of the original mode plays otherwise, as before the
 window; `PlaytestViewsTest` checks it against the hashes of the traces measured with the code before the window (commit
 0102680): after a playtest changes, measure its hash again with that code and write it in the test. The hashes of the hard routes,
-whose levels that code cannot start, were measured with the code that recorded them.
+whose levels that code cannot start, were measured with the code that recorded them. Those of 1-3, 3-2, 3-3, 5-1, 5-e, 1-3 hard and
+3-3 hard are measured with the code where the boxes of the actors take the offsets of their frames and the shots of the ride end on
+its ground, two rules of the original that hold in its mode too.
 
 The playtests repaired for the window of the logic (2026-12-24) followed the trace of their old play at 320 x 240, recorded with
 the code before the window (the place, the feet and the hit points of each step), with a tool not committed, on
@@ -465,6 +470,9 @@ alike. The potions are taken where they lie on the way; the sword is left, since
 The other stages have no hard level, and their normal routes hold with three hearts, but in 7-2: hurt three times there, the
 normal route would lose a life, so 7-2 has a hard route in the same level (the normal route to step 15990, then the fight against the demon
 searched again).
+
+1-3, 3-2 and 3-3 were repaired since the boxes of the platforms (21) and of the duelists (41) take the offsets of their frames: a few
+holds replaced, the same steps, hits and expectations.
 
 They were found with tools not committed, on `RouteSearch.Run.fork`: a hard map is the normal one with changes, extended to the
 right (2-1 is moved 20 rows up), so the search is guided by the trace of the normal route, then by points placed by hand on the

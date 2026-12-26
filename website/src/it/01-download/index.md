@@ -60,7 +60,7 @@ Su Windows, usa `android/gradlew.bat`.
 |---|---|---|---|
 | Muoversi, inginocchiarsi, arrampicarsi | Frecce | Croce direzionale | Croce direzionale a sinistra |
 | Salto | Space, o Up con l'opzione "1 pulsante" | A | Pulsante |
-| Spada | Left Control | X | Pulsante |
+| Spada | Control sinistro o destro | X | Pulsante |
 | Pausa | P | Start | |
 | Tornare al menu | Escape | Back | |
 | Screenshot | F12 | | |

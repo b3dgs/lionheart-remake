@@ -154,11 +154,13 @@ final class PlayCheats
         }
         else if (kneeling)
         {
-            for (final ActionFrame input : inputs)
+            for (int player = 0; player < inputs.size(); player++)
             {
+                final ActionFrame input = inputs.get(player);
                 if (!end && input.isDown(Actions.CONTROL) && input.wasPressed(Actions.HELP))
                 {
                     toggle(play);
+                    takeFire(play, player, input.isDown(Actions.ATTACK));
                     switched = true;
                     end = true;
                 }
@@ -361,6 +363,7 @@ final class PlayCheats
         if (input.wasPressed(Actions.CONTROL))
         {
             flight.fly(play, player, !flight.isFlying(player));
+            takeFire(play, player, input.wasPressed(Actions.ATTACK));
         }
         if (input.wasPressed(Actions.HELP))
         {
@@ -371,6 +374,23 @@ final class PlayCheats
             }
         }
         readSwitches(play, player, input);
+    }
+
+    /**
+     * Take the press of {@link Actions#CONTROL} from {@link Actions#ATTACK}, both on the same keys by default: a switch
+     * of the mode or of the flight starts no stroke (owner), whatever the hero does until the key is released.
+     * 
+     * @param play The play.
+     * @param player The index of the player.
+     * @param attack {@code true} if the press of the switch is one of the stroke too.
+     */
+    private static void takeFire(StagePlay play, int player, boolean attack)
+    {
+        final Hero hero = getHero(play, player);
+        if (attack && hero != null)
+        {
+            hero.getStick().takeFire();
+        }
     }
 
     /**

@@ -41,6 +41,12 @@ public final class PanelLayout
     public static final int CRYSTAL_ICON_X = 57;
     /** Left of the tens of the crystals. */
     public static final int CRYSTAL_TENS_X = 73;
+    /** Left of the sword, after the crystals, a choice of the remake (requirement S1). */
+    public static final int SWORD_X = 90;
+    /** Top of the sword: a line over the panel, for the outline of a picture as high as the panel. */
+    public static final int SWORD_Y = TOP - 1;
+    /** Width of the sword with its outline. */
+    public static final int SWORD_WIDTH = 11;
     /** Left of the amulet, in the original view. */
     public static final int AMULET_X = 201;
     /** Left of the face, in the original view. */
@@ -68,9 +74,20 @@ public final class PanelLayout
      */
     public PanelLayout(int width)
     {
+        this(0, Math.max(0, width - BASE_WIDTH));
+    }
+
+    /**
+     * Create a layout.
+     * 
+     * @param columns The columns added to the place of the right group.
+     * @param shift The distance of the right group from its place in the original view before them.
+     */
+    private PanelLayout(int columns, int shift)
+    {
         super();
 
-        shift = Math.max(0, width - BASE_WIDTH);
+        this.shift = shift + columns;
     }
 
     /**
@@ -86,6 +103,18 @@ public final class PanelLayout
     {
         final int widest = Math.max(mode.getMinWidth(), mode.getMaxWidth());
         return new PanelLayout(Math.min(width, widest));
+    }
+
+    /**
+     * Get the layout of the same view made wider or narrower by the zoom of the picture (docs/remake/views.md,
+     * "Zoom"): the right group follows its right border.
+     * 
+     * @param columns The columns added to the view, negative for a narrower one.
+     * @return The layout.
+     */
+    public PanelLayout widen(int columns)
+    {
+        return new PanelLayout(columns, shift);
     }
 
     /**

@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -126,16 +127,17 @@ final class ThemeSlideTest
     /**
      * Test the slide after the passage, in the widest view and in the base one: the picture of the seam is the one of
      * two stages of the first theme, the one after a slide that of two stages of the second theme, the one in the
-     * middle their mean, pixel by pixel.
+     * middle their mean, pixel by pixel. The leaves of the first theme are left out: they fade over the mean.
      */
     @Test
     void testPassage()
     {
         for (final ViewSize size : List.of(PassagePlay.WIDE, new ViewSize(320, 240)))
         {
-            final List<PixelBuffer> slide = drawPassage(size, Game.createResources());
+            final List<PixelBuffer> slide = drawPassage(size, new ChangedFiles().withoutLeaves().toResources());
             final List<PixelBuffer> before = drawPassage(size,
-                                                         new ChangedFiles().with(ChangedFiles.MEET_2,
+                                                         new ChangedFiles().withoutLeaves()
+                                                                           .with(ChangedFiles.MEET_2,
                                                                                  ChangedFiles.DUSK,
                                                                                  ChangedFiles.SWAMP)
                                                                            .toResources());
@@ -151,8 +153,27 @@ final class ThemeSlideTest
     }
 
     /**
+     * Test the leaves in a passage: at the seam to a theme without them, the picture is the one of two stages of the
+     * first theme, whose leaves go on without a jump, and nothing of them is left after the slide.
+     */
+    @Test
+    void testLeaves()
+    {
+        final List<PixelBuffer> slide = drawPassage(PassagePlay.WIDE, Game.createResources());
+        final List<PixelBuffer> same = drawPassage(PassagePlay.WIDE,
+                                                   new ChangedFiles().with(ChangedFiles.MEET_2,
+                                                                           ChangedFiles.DUSK,
+                                                                           ChangedFiles.SWAMP)
+                                                                     .toResources());
+        final List<PixelBuffer> dry = drawPassage(PassagePlay.WIDE, new ChangedFiles().withoutLeaves().toResources());
+        assertArrayEquals(same.get(0).copyPixels(), slide.get(0).copyPixels());
+        assertFalse(Arrays.equals(dry.get(0).copyPixels(), slide.get(0).copyPixels()), "leaves at the seam");
+        assertArrayEquals(dry.get(2).copyPixels(), slide.get(2).copyPixels());
+    }
+
+    /**
      * Test a slide to a theme with another light and snow: what the stage left gave to the renderer is held until the
-     * end, then released one handle a step; the picture after it is that of two stages of the second theme but the
+     * end, then released one handle a step, and the snow is given one piece a step; the picture after it is that of two stages of the second theme but the
      * snow, which came later.
      */
     @Test
@@ -165,17 +186,20 @@ final class ThemeSlideTest
             final int first = test.getTextures().getAlive();
             test.cross(ROUTE);
             final int alive = test.getTextures().getAlive();
+            int given = 0;
             int released = 0;
             for (int i = 0; i < STEPS; i++)
             {
                 test.step();
                 test.draw(0.5);
-                assertEquals(0, test.getTextures().getGiven());
+                assertTrue(test.getTextures().getGiven() <= 1);
                 assertTrue(test.getTextures().getReleased() <= 1);
+                given += test.getTextures().getGiven();
                 released += test.getTextures().getReleased();
             }
             assertEquals(0.0, picture(test).getChange());
-            assertEquals(alive - released, test.getTextures().getAlive());
+            assertEquals(2, given, "the snow, one piece a step");
+            assertEquals(alive + given - released, test.getTextures().getAlive());
             assertTrue(test.getTextures().getAlive() > first, "the pictures of the first theme are still there");
             boolean more = true;
             for (int i = 0; i < STEPS && more; i++)
