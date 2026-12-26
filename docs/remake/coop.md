@@ -62,7 +62,7 @@ of one player has no member `others` and is not touched by the co-op.
 | `PlayTeam.UNDER` | 128 pixels | Most height of an exit or of the point of a boss over its ground |
 | `PennantView.STEPS` | 8 | Steps of each of the 4 pictures of the pennant |
 | `PennantView.OVER` | 58 pixels | Between the feet of a hero and his pennant |
-| `PanelLayout.STORY_WIDTH` | 132 pixels | Width of the panel of a player |
+| `PanelLayout.STORY_WIDTH` | 137 pixels | Width of the panel of a player |
 | `PlayDrawing.SEPARATION` | 2 pixels | Width of the black line between the views of a split screen |
 | `StageCamera.SIGHT_SIDE` | 40 pixels | Least distance from a hero to a side of his view in a split screen |
 
@@ -73,7 +73,7 @@ a wall or no ground there, else at the same place. On the flight his dragon is 6
 the map.
 
 **Panels.** One for each player at the top of the view, the first at the left, the second at the right border: the hearts, the face in the
-colours of the player, his tries, the crystals, the sword, the amulet when they have it. A third and a fourth panel would be under them.
+colours of the player, his tries, the crystals, the sword (with the option "Sword level"), the amulet when they have it, after the place of the sword. A third and a fourth panel would be under them.
 
 ## View
 

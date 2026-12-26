@@ -21,7 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -29,6 +31,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+
+import javax.imageio.ImageIO;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -41,6 +45,7 @@ import com.b3dgs.lionengine.graphics.PngEncoder;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.panel.Panel;
 import com.b3dgs.lionheart.panel.PanelLayout;
 import com.b3dgs.lionheart.panel.PieceKind;
 import com.b3dgs.lionheart.save.Saves;
@@ -262,52 +267,20 @@ final class OptionsPictureTest
     }
 
     /**
-     * Count the pixels of a colour where the panel has the sword.
+     * Test the sword of the panel: with the option, the cell of each level of the picture of the panel of the original,
+     * between the crystals and the amulet, from the pickup on; without it or in the original game, the panel of the
+     * original.
      * 
-     * @param pixels The pixels of the view.
-     * @param rgb The colour, {@code 0xRRGGBB}.
-     * @return The number of pixels.
-     */
-    private static int count(int[] pixels, int rgb)
-    {
-        int count = 0;
-        for (int y = 0; y < 18; y++)
-        {
-            for (int x = PanelLayout.SWORD_X; x < PanelLayout.SWORD_X + PanelLayout.SWORD_WIDTH; x++)
-            {
-                if ((pixels[y * SIZE.width() + x] & 0xFFFFFF) == rgb)
-                {
-                    count++;
-                }
-            }
-        }
-        return count;
-    }
-
-    /**
-     * Test the sword of the panel: with the option, in the three colours of the trail of each level, over its black
-     * outline, from the pickup on; without it or in the original game, the panel of the original.
-     * 
-     * @throws IOException If a picture cannot be written.
+     * @throws IOException If a picture cannot be read or written.
      */
     @Test
     void testSwordLevel() throws IOException
     {
-        final int[][] colors =
+        final BufferedImage cells;
+        try (InputStream input = OptionsPictureTest.class.getResourceAsStream("/panel/sword.png"))
         {
-            {
-                0x99AA99, 0x778877, 0x666666
-            },
-            {
-                0x44BB66, 0x229900, 0x006600
-            },
-            {
-                0xDDCC00, 0x998800, 0x776600
-            },
-            {
-                0xFFDD00, 0xFF6600, 0xFF3300
-            }
-        };
+            cells = ImageIO.read(input);
+        }
         try (DrawnStage plain = load("1-1", "\"swordLevel\": false", 60);
              DrawnStage original = load("1-1", "\"swordLevel\": true, \"originalGame\": true", 60);
              DrawnStage shown = load("1-1", "\"swordLevel\": true", 60))
@@ -322,22 +295,27 @@ final class OptionsPictureTest
                                 .noneMatch(piece -> piece.kind() == PieceKind.SWORD));
             }
             final int[] none = plain.draw(1.0);
-            for (int level = 1; level <= colors.length; level++)
+            for (int level = 1; level <= Panel.SWORDS; level++)
             {
                 shown.getPlay().getSimulation().getStock(0).setSword(level);
                 shown.getPlay().getPanel(0).refresh();
                 final int[] pixels = shown.draw(1.0);
                 write(pixels, "sword-" + level + ".png");
-                for (final int rgb : colors[level - 1])
-                {
-                    assertTrue(count(pixels, rgb) >= 9, "level " + level + " " + Integer.toHexString(rgb));
-                }
                 for (int i = 0; i < pixels.length; i++)
                 {
-                    final int x = i % SIZE.width();
-                    final boolean sword = i / SIZE.width() < 18 && x >= PanelLayout.SWORD_X
-                                          && x < PanelLayout.SWORD_X + PanelLayout.SWORD_WIDTH;
-                    assertTrue(sword || pixels[i] == none[i], "nothing else changes " + i);
+                    final int x = i % SIZE.width() - layout.getSwordX();
+                    final int y = i / SIZE.width() - PanelLayout.SWORD_Y;
+                    final boolean inside = x >= 0 && x < PanelLayout.SWORD_SIZE
+                                           && y >= 0 && y < PanelLayout.SWORD_SIZE;
+                    final int argb = inside ? cells.getRGB((level - 1) * PanelLayout.SWORD_SIZE + x, y) : 0;
+                    if (argb >>> 24 == 0)
+                    {
+                        assertEquals(none[i], pixels[i], "nothing else changes " + i);
+                    }
+                    else
+                    {
+                        assertEquals(argb & 0xFFFFFF, pixels[i] & 0xFFFFFF, "level " + level + " at " + x + " " + y);
+                    }
                 }
             }
         }

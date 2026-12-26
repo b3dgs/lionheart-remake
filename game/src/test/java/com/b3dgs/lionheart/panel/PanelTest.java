@@ -214,8 +214,8 @@ final class PanelTest
     }
 
     /**
-     * Test the sword of the option of the remake: hidden by default, its level at once when a sword is picked up, right
-     * of the crystals.
+     * Test the sword of the option of the remake: hidden by default, the cell of its level at once when a sword is picked
+     * up.
      */
     @Test
     void testSword()
@@ -226,18 +226,57 @@ final class PanelTest
         assertTrue(of(panel.getPieces(layout), PieceKind.SWORD).isEmpty());
 
         panel.setSwordVisible(true);
-        assertEquals(List.of(new Piece(PieceKind.SWORD, 1, "", 90, 0)), of(panel.getPieces(layout), PieceKind.SWORD));
-        assertTrue(PanelLayout.SWORD_X > PanelLayout.CRYSTAL_TENS_X + 2 * PanelLayout.DIGIT_WIDTH, "after the digits");
+        assertEquals(List.of(new Piece(PieceKind.SWORD, 1, "", 213, 1)), of(panel.getPieces(layout), PieceKind.SWORD));
 
-        stock.setSword(3);
         final Simulation simulation = new Simulation(Simulation.DEFAULT_SEED, Actions.createPlayers(1));
         simulation.getEvents().addListener(panel);
         simulation.getWorld().addSystem(step -> simulation.getEvents().pickup(0, 3L, 54), Slots.PICKUPS);
-        assertEquals(1, of(panel.getPieces(layout), PieceKind.SWORD).get(0).value());
-        simulation.step(Scale.STEP_SECONDS);
-        assertEquals(3, of(panel.getPieces(layout), PieceKind.SWORD).get(0).value());
+        for (int level = 2; level <= Panel.SWORDS; level++)
+        {
+            stock.setSword(level);
+            assertEquals(level - 1, of(panel.getPieces(layout), PieceKind.SWORD).get(0).value());
+            simulation.step(Scale.STEP_SECONDS);
+            assertEquals(level, of(panel.getPieces(layout), PieceKind.SWORD).get(0).value());
+        }
         panel.setSwordVisible(false);
         assertTrue(of(panel.getPieces(layout), PieceKind.SWORD).isEmpty());
+    }
+
+    /**
+     * Test the place of the sword, between the number of the crystals and the amulet in every view, clear of both
+     * whatever the number; after the number in a shared view of an arena, and before the amulet moved right in one of a
+     * story.
+     */
+    @Test
+    void testSwordPlace()
+    {
+        final int number = PanelLayout.CRYSTAL_TENS_X + 2 * PanelLayout.DIGIT_WIDTH;
+        assertEquals(143, PanelLayout.of(ViewMode.ORIGINAL, 280).getSwordX());
+        assertEquals(162, PanelLayout.of(ViewMode.BASE, 320).getSwordX());
+        assertEquals(213, PanelLayout.of(ViewMode.WIDE, 426).getSwordX());
+        for (int width = 213; width <= 640; width++)
+        {
+            final PanelLayout layout = new PanelLayout(320).widen(width - 320);
+            assertTrue(layout.getSwordX() > number, "after the number " + width);
+            assertTrue(layout.getSwordX() + PanelLayout.SWORD_SIZE < layout.getAmuletX(), "before the amulet " + width);
+        }
+        final Stock stock = Stock.createNewGame();
+        stock.setCrystals(Panel.MAX_NUMBER);
+        final Panel panel = new Panel(stock, STRINGS);
+        panel.setSwordVisible(true);
+        for (final Piece piece : of(panel.getPieces(new PanelLayout(280)), PieceKind.CRYSTAL_DIGIT))
+        {
+            assertTrue(piece.x() + PanelLayout.DIGIT_WIDTH <= new PanelLayout(280).getSwordX());
+        }
+
+        final PanelLayout arena = PanelLayout.ofShared(280, 0);
+        assertEquals(number + 1, arena.getSwordX());
+        assertTrue(arena.getSwordX() + PanelLayout.SWORD_SIZE < PanelLayout.SHARED_WIDTH);
+        final PanelLayout story = PanelLayout.ofStory(280, 1);
+        assertTrue(story.getSwordX() > story.getCrystalTensX() + 2 * PanelLayout.DIGIT_WIDTH - 1);
+        assertEquals(story.getSwordX() + PanelLayout.SWORD_SIZE + 1, story.getAmuletX());
+        assertTrue(story.getAmuletX() + PanelLayout.SWORD_SIZE < PanelLayout.STORY_WIDTH + 1);
+        assertTrue(2 * PanelLayout.STORY_WIDTH <= 280, "two panels apart");
     }
 
     /**

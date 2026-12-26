@@ -113,7 +113,7 @@ public final class Panel implements Consumer<Event>
     }
 
     /**
-     * Put the sword in the panel, in the colours of its level, or leave the panel as the original has it.
+     * Put the sword of its level in the panel, or leave the panel as the original has it.
      * 
      * @param visible {@code true} to show the sword.
      */

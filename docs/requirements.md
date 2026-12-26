@@ -102,7 +102,7 @@ network ([remake/network.md](remake/network.md)) with `lionengine-multiplayer`.
 
 | Id | Requirement | From |
 |---|---|---|
-| S1 | Original panel at the borders of the view. Option to show the sword level: the picture of the sword pickup beside the crystals, in the colours of the trail of the level | R26. Owner, 2026-12-25 |
+| S1 | Original panel at the borders of the view. Option to show the sword level: the sword of the level of the player, 1 to 4, as the picture of the panel of the original draws it, between the number of the crystals and the amulet | R26. Owner, 2026-12-25, 2026-12-26 |
 | S2 | Original look of menu, continue and loading pictures. New pages in the same style | R27, R28 |
 | S3 | Intro and extro on the same music points, skipped with one press. Credits at 1 line per 4 steps, the pace of the A500, the slowest one | R29. Owner, 2026-12-21 |
 | S4 | English, French, German, Spanish, Portuguese, Italian. A language is one file. A test checks that each text is complete and **fits its place** | R30 |

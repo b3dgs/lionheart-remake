@@ -37,8 +37,8 @@ public final class ClockView implements AutoCloseable
 {
     /** Layer of the band, under the panel and over the world. */
     public static final int LAYER = PanelView.LAYER - 2;
-    /** Pixels from the top of the view to the band, as the panel. */
-    public static final int TOP = PanelLayout.TOP;
+    /** Pixels from the top of the view to the band: under the sword, whose place is in the middle of the top. */
+    public static final int TOP = PanelLayout.SWORD_Y + PanelLayout.SWORD_SIZE;
     /** Width of the place of a digit, the widest of the font. */
     public static final int DIGIT_WIDTH = 8;
     /** Pixels between the sides of the band and the time. */

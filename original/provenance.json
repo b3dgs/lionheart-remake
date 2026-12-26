@@ -51,7 +51,14 @@
       "tools": "Desert.java, in the repository of the owner"
     },
     {
-      "files": "original/unused/**",
+      "files": "original/unused/score.bmp",
+      "author": "Thalion Software GmbH, 1993",
+      "source": "Picture of the panel of Lionheart for Amiga, with four swords and their levels that the game never shows, given by the owner of this repository on 2026-12-26",
+      "license": "All rights reserved by their holders. Published by decision of the repository owner",
+      "tools": "Given as it is, 320 x 256 of 16 colours; read by convert.picture.SwordPicture"
+    },
+    {
+      "files": "original/unused/options.png, original/unused/options_test.png",
       "author": "Thalion Software GmbH, 1993",
       "source": "Elements of the options screen of Lionheart for Amiga that the game does not use, given by the owner of this repository; options_test.png is the larger frame assembled from them",
       "license": "All rights reserved by their holders. Published by decision of the repository owner",

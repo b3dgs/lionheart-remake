@@ -45,7 +45,7 @@ one of another format or of a newer version, gives its backup, else no time yet,
 | Constant | Value | Meaning |
 |---|---|---|
 | `Speedrun.DELAY` | 25 | Steps after the end of the stage where a button does not leave yet: half a second |
-| `ClockView.TOP` | 1 | From the top of the view to the band, as the panel |
+| `ClockView.TOP` | 17 | From the top of the view to the band: under the sword of the panel (requirement S1) |
 | `ClockView.DIGIT_WIDTH` | 8 | Place of each digit, the widest one of the font, so the clock does not move while it runs |
 | `ClockView.PADDING_X`, `PADDING_Y` | 4, 1 | Around the time in the band |
 | `ClockView.LINES` | 11 | Lines of the letters: the band has 13 |
@@ -58,7 +58,8 @@ steps are 0:12.84. The font is `panel/fonts/font-loading.fnt`, white, with ":" a
 ## Screens
 
 **Clock** (`panel.ClockView`, drawn by `scene.SpeedrunDrawing` after the panel and under the touch controls). In the middle of the top of the
-view, between the crystals and the amulet of the panel:
+view, between the crystals and the amulet of the panel and under the place of the sword (columns 143 to 158 of 280, 162 to 177 of 320, 213 to 228
+of 426, lines 1 to 16), whether the panel shows it or not:
 
 | View | Crystals end at | Band of a time under 10 minutes (60 wide) | Amulet starts at |
 |---|---|---|---|

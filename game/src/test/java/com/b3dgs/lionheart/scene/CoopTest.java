@@ -332,7 +332,7 @@ final class CoopTest
         assertTrue(first.getLivesX() + 2 * PanelLayout.DIGIT_WIDTH <= first.getCrystalX());
         assertTrue(first.getCrystalX() + 16 <= first.getCrystalTensX());
         assertTrue(first.getCrystalTensX() + 2 * PanelLayout.DIGIT_WIDTH <= first.getSwordX());
-        assertTrue(first.getSwordX() + PanelLayout.SWORD_WIDTH <= first.getAmuletX());
+        assertTrue(first.getSwordX() + PanelLayout.SWORD_SIZE <= first.getAmuletX());
         assertTrue(first.getAmuletX() + 16 <= PanelLayout.STORY_WIDTH);
         assertEquals(PanelLayout.SHARED_HEIGHT, PanelLayout.ofStory(PlayerView.ORIGINAL_WIDTH, 2).getTop());
     }
