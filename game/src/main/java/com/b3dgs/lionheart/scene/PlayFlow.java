@@ -24,6 +24,7 @@ import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.core.Stock;
+import com.b3dgs.lionheart.network.SessionEnd;
 import com.b3dgs.lionheart.stage.DifficultyFile;
 import com.b3dgs.lionheart.stage.Passage;
 import com.b3dgs.lionheart.stage.StageFile;
@@ -61,6 +62,8 @@ final class PlayFlow
     private Runnable told;
     /** The run of a mode whose time counts, {@code null} outside them. */
     private ModeRun modeRun;
+    /** The network of the player who hosts, {@code null} for a game on this machine only. */
+    private HostLink link;
 
     /**
      * Create the flow.
@@ -99,6 +102,7 @@ final class PlayFlow
         }
         else
         {
+            announce(startAlone(), null);
             current.load(startAlone(), null);
         }
     }
@@ -118,6 +122,16 @@ final class PlayFlow
         }
         alone = start;
         told = listener;
+    }
+
+    /**
+     * Make the play the one of the host of a network game.
+     * 
+     * @param network The network of the host.
+     */
+    void setLink(HostLink network)
+    {
+        link = network;
     }
 
     /**
@@ -198,6 +212,7 @@ final class PlayFlow
         current.getPlay().getMusic().awaitJingle();
         if (modeRun.step(inputs))
         {
+            tell(SessionEnd.FINISHED);
             leave(told);
         }
     }
@@ -323,7 +338,7 @@ final class PlayFlow
         }
         else if (services.menus() != null)
         {
-            leave(services.menus()::toTitle);
+            leave(link == null ? services.menus()::toTitle : services.menus()::toLauncher);
         }
         else if (services.quit() != null)
         {
@@ -396,6 +411,7 @@ final class PlayFlow
         if (ended && services.menus() != null)
         {
             final MenuScenes menus = services.menus();
+            tell(amulet ? SessionEnd.FINISHED_AMULET : SessionEnd.FINISHED);
             leave(run.getStory().ending() ? () -> menus.end(amulet) : menus::toLauncher);
         }
         else
@@ -523,11 +539,52 @@ final class PlayFlow
             asking = true;
             covered = true;
             current.silence();
-            menus.askContinue(run.getContinues(), yes -> answerContinue(menus, yes.booleanValue()));
+            menus.askContinue(run.getContinues(),
+                              yes -> answerContinue(menus, yes.booleanValue()),
+                              this::keepLink);
         }
         else
         {
             answerContinue(menus, false);
+        }
+    }
+
+    /**
+     * Keep the guest of a network game while the question is shown.
+     */
+    private void keepLink()
+    {
+        if (link != null)
+        {
+            link.ask(current.getPlay());
+        }
+    }
+
+    /**
+     * Tell the guest of a network game why it ends; the menu that follows leads to the launcher menu.
+     * 
+     * @param end The reason.
+     */
+    private void tell(SessionEnd end)
+    {
+        if (link != null)
+        {
+            link.end(end);
+            services.menus().returnToLauncher();
+        }
+    }
+
+    /**
+     * Tell the guest of a network game the stage about to be loaded.
+     * 
+     * @param start How it starts.
+     * @param passage How it follows the last one, {@code null} for a loading picture.
+     */
+    private void announce(StageStart start, Passage passage)
+    {
+        if (link != null)
+        {
+            link.announce(start, passage);
         }
     }
 
@@ -557,6 +614,7 @@ final class PlayFlow
         }
         else
         {
+            tell(SessionEnd.GAME_OVER);
             menus.gameOver();
         }
     }
@@ -577,14 +635,14 @@ final class PlayFlow
     private void loadStory(Passage passage)
     {
         final DifficultyFile difficulty = run.getDifficulty();
-        current.load(new StageStart(run.getStage().stage(),
-                            difficulty.levels(),
-                            difficulty.strength(),
-                            run.getCheckpoint(),
-                            true,
-                            setup.story(),
-                            run.isAtReturn()),
-             run,
-             passage);
+        final StageStart start = new StageStart(run.getStage().stage(),
+                                                difficulty.levels(),
+                                                difficulty.strength(),
+                                                run.getCheckpoint(),
+                                                link == null,
+                                                setup.story(),
+                                                run.isAtReturn());
+        announce(start, passage);
+        current.load(start, run, passage);
     }
 }

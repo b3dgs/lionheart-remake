@@ -49,6 +49,8 @@ public final class DragonFight
     private int flash;
     /** The colours of the flash, the registers from 0, 12-bit words {@code 0xRGB}, empty for none. */
     private int[] colours = NONE;
+    /** The colours of the host of a network game, {@code null} in a play of this machine. */
+    private int[] shown;
     /** The lantern, {@link World#NO_OBJECT} before it appears. */
     private long lantern = World.NO_OBJECT;
 
@@ -218,6 +220,16 @@ public final class DragonFight
     }
 
     /**
+     * Show the colours that the host of a network game writes, in a play that is never stepped.
+     *
+     * @param written The colours, as {@link #getFlashColours(Actors)} gives them.
+     */
+    public void show(int[] written)
+    {
+        shown = written.clone();
+    }
+
+    /**
      * Get the colours written to the registers of the map in this step. A lantern removed writes none.
      *
      * @param actors The actors of the play.
@@ -226,6 +238,10 @@ public final class DragonFight
      */
     public int[] getFlashColours(Actors actors)
     {
+        if (shown != null)
+        {
+            return shown.clone();
+        }
         return isFlashColors() && actors.exists(lantern) ? colours.clone() : NONE;
     }
 }

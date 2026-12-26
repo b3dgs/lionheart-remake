@@ -71,7 +71,7 @@ final class PlayPanels implements AutoCloseable
         widths = new int[play.getPlayerCount()];
         for (int player = 0; player < widths.length; player++)
         {
-            final PlayerView view = play.getView(player);
+            final PlayerView view = play.getPanelView(player);
             layouts.add(getLayout(view, player));
             widths[player] = view.getWidth();
         }
@@ -89,7 +89,7 @@ final class PlayPanels implements AutoCloseable
     {
         if (play.getPlayerCount() > 1)
         {
-            final int place = play.isViewShared() ? player : 0;
+            final int place = play.isViewShared() || play.getDrawnCount() < play.getViewCount() ? player : 0;
             return play.getArena() == null
                 ? PanelLayout.ofStory(view.getWidth(), place)
                 : PanelLayout.ofShared(view.getWidth(), place);
@@ -107,7 +107,7 @@ final class PlayPanels implements AutoCloseable
     {
         for (int player = 0; player < widths.length; player++)
         {
-            final PlayerView view = play.getView(player);
+            final PlayerView view = play.getPanelView(player);
             if (widths[player] != view.getWidth())
             {
                 layouts.set(player, getLayout(view, player));

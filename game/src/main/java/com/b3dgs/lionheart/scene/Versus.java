@@ -63,6 +63,23 @@ final class Versus extends ModeRun
                           model.getOptions().difficulty());
     }
 
+    /**
+     * Create the run of the guest of a network game.
+     * 
+     * @param services The services of the launcher.
+     * @param game What is played.
+     * @return The run.
+     */
+    static Versus of(PlayServices services, NetworkGame game)
+    {
+        final String story = StorySaves.getStoryName(game.story());
+        return new Versus(services.saves(),
+                          services.strings(),
+                          story,
+                          story,
+                          StorySaves.getDifficultyName(game.difficulty()));
+    }
+
     @Override
     BestTimes keep(BestTimes times, BestTime time)
     {

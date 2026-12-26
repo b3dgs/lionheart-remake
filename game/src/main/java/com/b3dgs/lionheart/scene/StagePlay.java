@@ -134,6 +134,8 @@ public final class StagePlay implements AutoCloseable
     private final boolean ride;
     /** {@code true} if the hero flies on his dragon in the stage (hero.md, "Flight, world 6"). */
     private final boolean flight;
+    /** What is drawn on this machine. */
+    private final PlayShown shown;
     /** Steps left without the game. */
     private int wait;
     /** Steps of the game left drawn black. */
@@ -165,6 +167,7 @@ public final class StagePlay implements AutoCloseable
             throw new IllegalArgumentException("One view per player, or one: " + views.size() + FOR + players.size());
         }
         this.views = List.copyOf(views);
+        shown = PlayShown.create(players.size());
         stage = new StageLevel(resources, group, BossSwitch.getPlayed(resources, start), start.levels());
         simulation = new Simulation(Simulation.DEFAULT_SEED, Actions.createPlayers(players.size()));
         simulation.getEvents().addListener(log);
@@ -306,6 +309,18 @@ public final class StagePlay implements AutoCloseable
             return feet;
         }
         return HeroPlace.findFeet(actors.getGround(), x, feet, heroes.getRideGround());
+    }
+
+    /**
+     * Keep the play as it is in a step where the host of a network game waits for the guest: only the prompts are
+     * stepped, so that he may still pause or quit.
+     * 
+     * @param inputs The actions of each player in this step.
+     */
+    void hold(List<ActionFrame> inputs)
+    {
+        stepPrompts(inputs);
+        stepped = false;
     }
 
     /**
@@ -584,7 +599,7 @@ public final class StagePlay implements AutoCloseable
      */
     public boolean isBlack()
     {
-        return wait > 0 || black > 0 || cheats.isBlack();
+        return shown.isMirror() ? shown.isBlack() : wait > 0 || black > 0 || cheats.isBlack();
     }
 
     /**
@@ -941,7 +956,102 @@ public final class StagePlay implements AutoCloseable
      */
     public boolean isStepped()
     {
-        return stepped;
+        return shown.isMirror() ? shown.isStepped() : stepped;
+    }
+
+    /**
+     * Get what is drawn on this machine.
+     * 
+     * @return The state.
+     */
+    PlayShown getShown()
+    {
+        return shown;
+    }
+
+    /**
+     * Get what the drawing reads of a hero.
+     * 
+     * @param player The index of the player.
+     * @return The look, read now.
+     */
+    HeroLook getLook(int player)
+    {
+        return shown.getLook(this, player);
+    }
+
+    /**
+     * Get the number of views drawn on this machine.
+     * 
+     * @return The number.
+     */
+    int getDrawnCount()
+    {
+        return isOwnDrawn() ? 1 : views.size();
+    }
+
+    /**
+     * Tell if one view of several is drawn on this machine.
+     * 
+     * @return {@code true} if so.
+     */
+    private boolean isOwnDrawn()
+    {
+        return shown.getOwn() != PlayShown.EVERY && isApart();
+    }
+
+    /**
+     * Get the index of a view drawn on this machine.
+     * 
+     * @param drawn The place among the views drawn.
+     * @return The index of the view.
+     */
+    int getDrawnIndex(int drawn)
+    {
+        return isOwnDrawn() ? shown.getOwn() : drawn;
+    }
+
+    /**
+     * Get a view drawn on this machine.
+     * 
+     * @param drawn The place among the views drawn.
+     * @return The view.
+     */
+    PlayerView getDrawnView(int drawn)
+    {
+        return views.get(getDrawnIndex(drawn));
+    }
+
+    /**
+     * Get the view where the panel of a player is drawn.
+     * 
+     * @param player The index of the player.
+     * @return His view, or the only one drawn.
+     */
+    PlayerView getPanelView(int player)
+    {
+        return isOwnDrawn() ? views.get(shown.getOwn()) : getView(player);
+    }
+
+    /**
+     * Get the camera of a view.
+     * 
+     * @param view The index of the view.
+     * @return The camera.
+     */
+    StageCamera getViewCamera(int view)
+    {
+        return cameras.get(view);
+    }
+
+    /**
+     * Get the cameras.
+     * 
+     * @return The cameras.
+     */
+    PlayCameras getCameras()
+    {
+        return cameras;
     }
 
     /**

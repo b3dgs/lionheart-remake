@@ -75,12 +75,33 @@ final class PlayStage implements AutoCloseable
      */
     PlayStage(PlayServices services, StageStart start, List<Player> players, List<PlayerView> views, ViewSize size)
     {
+        this(services, start, players, views, size, PlayShown.EVERY);
+    }
+
+    /**
+     * Load a stage and draw one of its views only.
+     * 
+     * @param services The services of the launcher.
+     * @param start How the stage starts.
+     * @param players The players.
+     * @param views The view of each player, or one that all of them share.
+     * @param size The size of the frame.
+     * @param own The only view drawn, {@link PlayShown#EVERY} for all of them.
+     */
+    PlayStage(PlayServices services,
+              StageStart start,
+              List<Player> players,
+              List<PlayerView> views,
+              ViewSize size,
+              int own)
+    {
         super();
 
         cache = new ImageCache(services.resources(), services.textures());
         group = new SheetGroup(cache);
         sheets = new SheetGroup(cache);
         play = new StagePlay(services.resources(), sheets, start, players, views, services.strings());
+        play.getShown().setOwn(own);
         for (int player = 0; player < play.getPlayerCount(); player++)
         {
             final Hero hero = play.getHeroes().get(play.getHero(player));

@@ -23,6 +23,7 @@ import com.b3dgs.lionengine.graphics.Sprite;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.boss.weakpoint.BeamBody;
 import com.b3dgs.lionheart.actor.boss.weakpoint.HeadBeam;
 
 /**
@@ -104,7 +105,7 @@ final class WideBeam
                        int map,
                        int palette)
     {
-        if (!(behaviour instanceof final HeadBeam beam) || sheet.getCellWidth(cell) != WIDTH)
+        if (!(behaviour instanceof final BeamBody beam) || sheet.getCellWidth(cell) != WIDTH)
         {
             return;
         }

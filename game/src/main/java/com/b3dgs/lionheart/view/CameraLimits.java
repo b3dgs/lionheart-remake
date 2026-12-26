@@ -339,4 +339,28 @@ final class CameraLimits
     {
         return mapHeight;
     }
+
+    /**
+     * Get the left limit of a view wider than the original.
+     * 
+     * @return The limit, in pixels.
+     */
+    int getViewLimit()
+    {
+        return viewLimit;
+    }
+
+    /**
+     * Show the limits of another camera.
+     * 
+     * @param left The left limit, in pixels.
+     * @param view The left limit of a wider view, in pixels.
+     * @param shift The most a wider view is shifted, in pixels.
+     */
+    void show(int left, int view, int shift)
+    {
+        leftLimit = left;
+        viewLimit = view;
+        mostShift = shift;
+    }
 }

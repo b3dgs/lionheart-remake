@@ -16,7 +16,6 @@
  */
 package com.b3dgs.lionheart.scene;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.b3dgs.lionengine.input.ActionFrame;
@@ -44,6 +43,8 @@ final class CurrentStage
     private final ViewSize size;
     /** {@code true} for the original display. */
     private final boolean original;
+    /** How the views share the screens. */
+    private final ScreenPlan plan;
     /** The views of the players. */
     private final List<PlayerView> views;
     /** The debug view, {@code null} when it is not asked. */
@@ -76,7 +77,7 @@ final class CurrentStage
      * @param players The players, by index.
      * @param size The size of the frame.
      * @param original {@code true} for the original display.
-     * @param shared {@code true} for one view that shows all the heroes, {@code false} for a view per player.
+     * @param plan How the views share the screens.
      * @param debug The debug view, {@code null} for none.
      * @param clock The time of the play.
      */
@@ -84,7 +85,7 @@ final class CurrentStage
                  List<Player> players,
                  ViewSize size,
                  boolean original,
-                 boolean shared,
+                 ScreenPlan plan,
                  PlayDebug debug,
                  SpeedrunClock clock)
     {
@@ -94,26 +95,10 @@ final class CurrentStage
         this.players = players;
         this.size = size;
         this.original = original;
+        this.plan = plan;
         this.debug = debug;
         this.clock = clock;
-        final int count = shared ? 1 : players.size();
-        views = original ? splitOriginal(count) : PlayTouch.split(size, count);
-    }
-
-    /**
-     * Create the views of the original display, at the place of a stage with two playfields until a stage is loaded.
-     * 
-     * @param players The number of players.
-     * @return The views, by player.
-     */
-    private static List<PlayerView> splitOriginal(int players)
-    {
-        final List<PlayerView> views = new ArrayList<>(players);
-        for (int player = 0; player < players; player++)
-        {
-            views.add(new PlayerView(player, OriginalScreen.getViewport(OriginalScreen.getLeftTwo(), player, players)));
-        }
-        return views;
+        views = plan.createViews(size, players.size(), original);
     }
 
     /**
@@ -130,7 +115,7 @@ final class CurrentStage
                                                                    : OriginalScreen.getLeftOne();
         for (int player = 0; player < views.size(); player++)
         {
-            views.get(player).getView().setViewport(OriginalScreen.getViewport(left, player, views.size()));
+            views.get(player).getView().setViewport(plan.getOriginal(left, player, views.size()));
         }
     }
 
@@ -232,6 +217,16 @@ final class CurrentStage
     boolean isLoading()
     {
         return loading != null;
+    }
+
+    /**
+     * Tell if the stage loaded may be shown to the guest of a network game.
+     * 
+     * @return {@code true} without a loading picture, or once the player let the stage start.
+     */
+    boolean isReleased()
+    {
+        return loading == null || loading.isReleased();
     }
 
     /**
@@ -421,7 +416,7 @@ final class CurrentStage
      */
     private void loadStage(StageStart start, StoryRun game)
     {
-        stage = new PlayStage(services, start, players, views, size);
+        stage = new PlayStage(services, start, players, views, size, plan.getOwn());
         play = stage.getPlay();
         keepCheats();
         placeOriginal();

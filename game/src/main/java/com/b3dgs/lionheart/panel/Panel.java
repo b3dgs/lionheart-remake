@@ -191,6 +191,21 @@ public final class Panel implements Consumer<Event>
     }
 
     /**
+     * Copy what the panel shows, for the panel of another machine, which refreshes from it.
+     * 
+     * @param shown The stock written.
+     */
+    public void copyTo(Stock shown)
+    {
+        shown.setHearts(shownHearts);
+        shown.setHitPoints(shownHitPoints);
+        shown.setCrystals(shownCrystals);
+        shown.setLives(shownLives);
+        shown.setSword(shownSword);
+        shown.setAmulet(shownAmulet);
+    }
+
+    /**
      * Get the prompt.
      * 
      * @return The prompt.

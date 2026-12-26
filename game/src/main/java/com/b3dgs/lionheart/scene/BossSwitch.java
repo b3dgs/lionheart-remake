@@ -124,6 +124,12 @@ final class BossSwitch
     static final String WHOLE_FIGHT = "wholeFight";
     /** No hero line of the boss part: the one of the stage. */
     static final int NO_LINE = -1;
+    /** Way a fight starts: the boss part of another file. */
+    private static final int PART = 1;
+    /** Way a fight starts: a point of the stage. */
+    private static final int IN_PLACE = 2;
+    /** Way a fight starts: the whole stage. */
+    private static final int WHOLE = 3;
 
     /**
      * Get the stage a play loads: the stage of the start, or the stage a boss part played alone comes from
@@ -439,6 +445,55 @@ final class BossSwitch
         final boolean taken = caged;
         caged = false;
         return taken;
+    }
+
+    /**
+     * Get how the boss part started, for the guest of a network game.
+     * 
+     * @return The way, 0 before it starts.
+     */
+    int getStarted()
+    {
+        final int started;
+        if (!switched)
+        {
+            started = 0;
+        }
+        else if (bossPart != null)
+        {
+            started = PART;
+        }
+        else
+        {
+            started = inPlace ? IN_PLACE : WHOLE;
+        }
+        return started;
+    }
+
+    /**
+     * Start the boss part as the host of a network game did, in a play that is never stepped. Its actors are those the
+     * host shows, none of this play.
+     * 
+     * @param started The way ({@link #getStarted()}).
+     */
+    void showStarted(int started)
+    {
+        if (started == getStarted())
+        {
+            return;
+        }
+        if (started == PART && bossPart != null)
+        {
+            startPart();
+        }
+        else if (started == IN_PLACE && inPlace)
+        {
+            startInPlace();
+        }
+        else if (started == WHOLE && wholeFight)
+        {
+            startWholeFight();
+        }
     }
 
     /**

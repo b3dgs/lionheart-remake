@@ -31,7 +31,7 @@ public final class ShownBoss
     public static final int MOST_WRITTEN = 16;
 
     /** Highest value of a colour. */
-    private static final int RGB = 0xFFFFFF;
+    public static final int RGB = 0xFFFFFF;
     /** Pictures at most of a body drawn from the map. */
     private static final int PICTURES = 65_535;
 

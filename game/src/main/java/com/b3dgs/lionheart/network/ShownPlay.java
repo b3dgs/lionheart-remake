@@ -40,8 +40,8 @@ public final class ShownPlay
 
     /** Flag: the picture is black. */
     public static final int BLACK = 1;
-    /** Flag: the clock of a mode is shown. */
-    public static final int TIMED = 1 << 1;
+    /** Flag: the play moved in the last step. */
+    public static final int STEPPED = 1 << 1;
 
     /** Sounds kept, so that a lost message loses none. */
     public static final int SOUNDS = 12;
@@ -59,7 +59,7 @@ public final class ShownPlay
     /** What the play does: {@link #RUNS} to {@link #TOLD}. */
     public static final ShownField STATE = PLAY.field(RUNS, TOLD);
     /** The flags. */
-    public static final ShownField FLAGS = PLAY.field(0, BLACK | TIMED);
+    public static final ShownField FLAGS = PLAY.field(0, BLACK | STEPPED);
     /** How the boss part started, 0 before. */
     public static final ShownField SWITCHED = PLAY.field(0, SWITCHES);
     /** The player who won, -1 for nobody. */
@@ -100,6 +100,28 @@ public final class ShownPlay
             sounds.add(HEARD.field(0, MOST_SOUND));
         }
         return List.copyOf(sounds);
+    }
+
+    /**
+     * Get the number sent for a shift of the note of a sound.
+     * 
+     * @param shift The notes.
+     * @return The number, {@link #NOTES} or more.
+     */
+    public static int toHeard(int shift)
+    {
+        return NOTES + NOTES / 2 + Math.clamp(shift, -NOTES / 2, NOTES / 2);
+    }
+
+    /**
+     * Get the shift of the note of a number sent.
+     * 
+     * @param number The number, {@link #NOTES} or more.
+     * @return The notes.
+     */
+    public static int toShift(int number)
+    {
+        return number - NOTES - NOTES / 2;
     }
 
     /**

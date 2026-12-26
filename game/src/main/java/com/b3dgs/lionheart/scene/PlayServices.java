@@ -456,6 +456,6 @@ public record PlayServices(Resources resources,
                             PlaySetup setup)
     {
         final boolean split = players.size() > 1 && saves != null && saves.getOptions().splitScreen();
-        return new PlayScene(frame, size, players, this, setup, original, !split);
+        return new PlayScene(frame, size, players, this, setup, original, split ? ScreenPlan.SPLIT : ScreenPlan.SHARED);
     }
 }

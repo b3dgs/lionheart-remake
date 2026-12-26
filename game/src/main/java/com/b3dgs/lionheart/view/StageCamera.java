@@ -130,6 +130,8 @@ public final class StageCamera
      * and tables").
      */
     public static final int FLIGHT_SPEED = 1 << 15;
+    /** Numbers that place a view ({@link #copyTo(int[])}). */
+    public static final int STATE = 10;
     /**
      * Step of the camera of the flight without forced scrolling: 2 by picture (camera-display.md, "Camera, horizontal",
      * B).
@@ -951,5 +953,51 @@ public final class StageCamera
     public int getMapHeight()
     {
         return limits.getMapHeight();
+    }
+
+    /**
+     * Copy what places a view, for the camera of another machine ({@link #show(int[])}).
+     * 
+     * @param state The numbers written, {@link #STATE} long.
+     */
+    public void copyTo(int[] state)
+    {
+        int index = 0;
+        for (final int value : new int[]
+        {
+            screenX, screenY, heroColumn, heroLine, heroCenter, earthquake.getOffsetX(), earthquake.getOffsetY(),
+            limits.getLeftLimit(), limits.getViewLimit(), limits.getMostShift()
+        })
+        {
+            state[index] = value;
+            index++;
+        }
+    }
+
+    /**
+     * Show the camera of another machine, which places the view of this one whatever its size.
+     * 
+     * @param state The numbers of {@link #copyTo(int[])}.
+     */
+    public void show(int[] state)
+    {
+        int index = 0;
+        screenX = state[index++];
+        screenY = state[index++];
+        heroColumn = state[index++];
+        heroLine = state[index++];
+        heroCenter = state[index++];
+        earthquake.show(state[index++], state[index++]);
+        limits.show(state[index++], state[index++], state[index]);
+    }
+
+    /**
+     * Get the column of the hero.
+     * 
+     * @return The column of its middle, in pixels from the left of the map.
+     */
+    public int getHeroColumn()
+    {
+        return heroColumn;
     }
 }

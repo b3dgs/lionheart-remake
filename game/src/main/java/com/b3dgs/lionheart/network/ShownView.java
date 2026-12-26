@@ -50,7 +50,7 @@ public final class ShownView
         final List<ShownField> state = new ArrayList<>(NUMBERS);
         for (int i = 0; i < NUMBERS; i++)
         {
-            state.add(CAMERA.field(-ShownMap.FARTHEST, ShownMap.FARTHEST));
+            state.add(CAMERA.place(ShownMap.FARTHEST));
         }
         return List.copyOf(state);
     }

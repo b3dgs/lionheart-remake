@@ -140,6 +140,16 @@ final class SharedFocus
     }
 
     /**
+     * Show the place of the host of a network game, in a play that is never stepped.
+     * 
+     * @param shownX The column, as {@link #getX()} gives it.
+     */
+    void show(int shownX)
+    {
+        x = shownX;
+    }
+
+    /**
      * Get the hero kept in the picture.
      * 
      * @return The index of his player, {@link #NOBODY} while all are in it.

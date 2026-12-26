@@ -328,7 +328,7 @@ final class StringsTest
                         problems.addAll(fit(table, key, large, false, launcherLargeWidth(key), 1));
                     }
                 }
-                else if (key.startsWith("training."))
+                else if (key.startsWith("training.") || key.startsWith("network."))
                 {
                     problems.addAll(fit(table, key, loading, false, HintView.getLineWidth(320), 2));
                 }

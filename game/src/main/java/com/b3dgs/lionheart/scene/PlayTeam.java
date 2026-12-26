@@ -73,6 +73,8 @@ final class PlayTeam
     private boolean gathering;
     /** Heroes each free in the stage, out of the play until they are put at the place of the boss part. */
     private final boolean[] joining;
+    /** The players who left the network game. */
+    private final boolean[] departed;
 
     /**
      * Create the rules.
@@ -91,6 +93,7 @@ final class PlayTeam
         waiting = new int[players];
         starts = new int[players];
         joining = new boolean[players];
+        departed = new boolean[players];
     }
 
     /**
@@ -124,7 +127,7 @@ final class PlayTeam
      */
     boolean isOut(int player)
     {
-        return !play.isIn(player) && play.getStock(player).getLives() < 0;
+        return !play.isIn(player) && (departed[player] || play.getStock(player).getLives() < 0);
     }
 
     /**
@@ -169,6 +172,37 @@ final class PlayTeam
     int getStarts(int view)
     {
         return starts[view];
+    }
+
+    /**
+     * Show the starts of a view of the host of a network game.
+     * 
+     * @param view The index of the view.
+     * @param count The starts.
+     */
+    void showStarts(int view, int count)
+    {
+        starts[view] = count;
+    }
+
+    /**
+     * Take the hero of a player who left the network game out of the play for good, as one without a try left; his
+     * stock stays as it is. In a duel he dies, which ends it.
+     * 
+     * @param player The index of the player.
+     */
+    void depart(int player)
+    {
+        departed[player] = true;
+        joining[player] = false;
+        if (play.getArena() != null)
+        {
+            play.getFights().kill(player);
+        }
+        else if (play.isIn(player))
+        {
+            leave(player);
+        }
     }
 
     /**
@@ -668,7 +702,7 @@ final class PlayTeam
         Arrays.fill(joining, false);
         for (int player = 0; player < restarts.length; player++)
         {
-            if (play.getStock(player).getLives() >= 0)
+            if (play.getStock(player).getLives() >= 0 && !departed[player])
             {
                 play.getSimulation().setHero(player, play.getHero(player));
                 putAtStart(player);

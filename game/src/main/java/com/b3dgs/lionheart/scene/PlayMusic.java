@@ -38,6 +38,10 @@ final class PlayMusic
     private Track music;
     /** The sounds, {@code null} until set. */
     private Sounds sounds;
+    /** The song played last, {@code null} once stopped. */
+    private Track played;
+    /** The songs started and stopped, whether sounds are set or not. */
+    private int changes;
     /** The steps of the jingle left to its first end, 0 for none. */
     private int jingle;
 
@@ -53,6 +57,7 @@ final class PlayMusic
 
         this.events = events;
         this.music = music;
+        played = music;
     }
 
     /**
@@ -125,6 +130,8 @@ final class PlayMusic
             {
                 music = song;
             }
+            played = song;
+            changes++;
             if (sounds != null)
             {
                 sounds.play(song);
@@ -172,6 +179,8 @@ final class PlayMusic
     void play()
     {
         jingle = 0;
+        played = music;
+        changes++;
         if (sounds != null)
         {
             sounds.play(music);
@@ -184,9 +193,59 @@ final class PlayMusic
     void stop()
     {
         jingle = 0;
+        played = null;
+        changes++;
         if (sounds != null)
         {
             sounds.stop();
+        }
+    }
+
+    /**
+     * Get the song played last.
+     * 
+     * @return The song, {@code null} without music.
+     */
+    Track getPlayed()
+    {
+        return played;
+    }
+
+    /**
+     * Get the number of times a song was started or stopped after the first one.
+     * 
+     * @return The number.
+     */
+    int getChanges()
+    {
+        return changes;
+    }
+
+    /**
+     * Step the sounds of a play that only shows the one of the host of a network game, and play its song.
+     * 
+     * @param song The song, {@code null} for none.
+     * @param change The changes of the host ({@link #getChanges()}): the song is started when they are not those of
+     *            this play.
+     */
+    void show(Track song, int change)
+    {
+        if (change != changes)
+        {
+            changes = change;
+            played = song;
+            if (sounds != null && song == null)
+            {
+                sounds.stop();
+            }
+            else if (sounds != null)
+            {
+                sounds.play(song);
+            }
+        }
+        if (sounds != null)
+        {
+            sounds.step();
         }
     }
 }

@@ -94,4 +94,14 @@ final class SpeedrunClock
     {
         return steps;
     }
+
+    /**
+     * Show the time of the host of a network game.
+     * 
+     * @param shown The steps counted.
+     */
+    void show(long shown)
+    {
+        steps = shown;
+    }
 }

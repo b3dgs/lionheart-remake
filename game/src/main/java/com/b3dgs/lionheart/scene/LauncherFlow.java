@@ -205,7 +205,7 @@ final class LauncherFlow
                                              prepare(),
                                              new PlaySetup(start.stage(), null, null),
                                              original,
-                                             true);
+                                             ScreenPlan.SHARED);
         if (model.getMode().isTimed())
         {
             play.against(Speedrun.of(menus.getServices(), model));

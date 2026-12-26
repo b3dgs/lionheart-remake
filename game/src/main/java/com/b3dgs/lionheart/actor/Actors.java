@@ -523,6 +523,42 @@ public final class Actors
     }
 
     /**
+     * Create an actor that only shows what the host of a network game decides (docs/remake/network.md, "Mirror"): it is
+     * shown at once, its behaviour is not started and the play it belongs to is never stepped.
+     * 
+     * @param kind The kind.
+     * @param behaviour The behaviour, for what the drawing reads of it.
+     * @param shownSequence The number of its creation, for the order of drawing.
+     * @param front {@code true} to draw it among the objects in front.
+     * @return The object, alive at the next flush.
+     */
+    public long show(ActorKind kind, ActorBehaviour behaviour, long shownSequence, boolean front)
+    {
+        final long id = world.create();
+        final Actor actor = actorStorage.add(id);
+        final Transformable transformable = transformables.add(id);
+        transformable.setSize(kind.getSheet().cellWidth(), kind.getSheet().cellHeight());
+        actor.prepare(kind, behaviour, Placed.at(kind.getType(), 0.0, 0.0, 0), 0, shownSequence, front);
+        if (count == order.length)
+        {
+            order = Arrays.copyOf(order, order.length * 2);
+        }
+        order[count] = id;
+        count++;
+        return id;
+    }
+
+    /**
+     * Set the passes over the actors, those of the host of a network game.
+     * 
+     * @param shownSteps The count.
+     */
+    public void showSteps(long shownSteps)
+    {
+        steps = shownSteps;
+    }
+
+    /**
      * Start an actor again in place, from its record (objects.md, "Attached records", 5): a new behaviour, its
      * position back to the record.
      * 
@@ -851,7 +887,7 @@ public final class Actors
     /**
      * Forget the actors removed by the last flush.
      */
-    void compact()
+    public void compact()
     {
         int kept = 0;
         for (int i = 0; i < count; i++)
@@ -869,7 +905,7 @@ public final class Actors
     /**
      * Remove every actor, at the next flush: a restart of the stage.
      */
-    void removeAll()
+    public void removeAll()
     {
         for (int i = 0; i < count; i++)
         {

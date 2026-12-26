@@ -23,7 +23,6 @@ import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.input.SharedKeyboard;
 import com.b3dgs.lionheart.input.TouchControls;
@@ -60,7 +59,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  * the original, owner 2026-12-24); so the play gets its frame back after the continue shown over it.
  * </p>
  */
-public final class PlayScene implements Scene
+public final class PlayScene implements LoadScene
 {
     /** The time of the stage of a stage mode that is not ended. */
     public static final long NOT_ENDED = -1L;
@@ -89,6 +88,8 @@ public final class PlayScene implements Scene
     private PlayTouch touch;
     /** The run of a mode whose time counts, {@code null} outside them. */
     private ModeRun modeRun;
+    /** The network of the player who hosts, {@code null} for a game on this machine only. */
+    private HostLink link;
 
     /**
      * Create the scene.
@@ -125,7 +126,7 @@ public final class PlayScene implements Scene
                      PlaySetup setup,
                      boolean original)
     {
-        this(frame, size, players, services, setup, original, false);
+        this(frame, size, players, services, setup, original, ScreenPlan.SPLIT);
     }
 
     /**
@@ -137,8 +138,7 @@ public final class PlayScene implements Scene
      * @param services The services of the launcher.
      * @param setup What is played.
      * @param original {@code true} for the original display.
-     * @param shared {@code true} for one view that shows all the heroes (docs/remake/versus.md, "View"),
-     *            {@code false} for a view per player.
+     * @param plan How the views share the screens.
      * @throws IllegalArgumentException If there is no player.
      */
     PlayScene(CommandBuffer frame,
@@ -147,7 +147,7 @@ public final class PlayScene implements Scene
               PlayServices services,
               PlaySetup setup,
               boolean original,
-              boolean shared)
+              ScreenPlan plan)
     {
         super();
 
@@ -160,7 +160,7 @@ public final class PlayScene implements Scene
         this.players = List.copyOf(players);
         this.services = services;
         debug = PlayDebug.create(services);
-        current = new CurrentStage(services, this.players, size, original, shared, debug, clock);
+        current = new CurrentStage(services, this.players, size, original, plan, debug, clock);
         flow = new PlayFlow(this.players, services, setup, current, clock);
         zoom = new PlayZoom(current.getViews(), size, services.menus() != null && !original && players.size() == 1);
         for (int player = 0; player < players.size(); player++)
@@ -195,7 +195,8 @@ public final class PlayScene implements Scene
      * 
      * @return {@code true} if a stage was loaded since the last call.
      */
-    boolean takeLoaded()
+    @Override
+    public boolean takeLoaded()
     {
         return current.takeLoaded();
     }
@@ -282,6 +283,31 @@ public final class PlayScene implements Scene
     }
 
     /**
+     * Make the scene the one of the player who hosts a network game: the last player is the guest, whose buttons come
+     * from the session.
+     * 
+     * @param network The network, whose session has the guest in it; the scene ends it when it is left.
+     * @return This scene.
+     */
+    PlayScene host(HostLink network)
+    {
+        link = network;
+        link.setClock(clock);
+        flow.setLink(link);
+        return this;
+    }
+
+    /**
+     * Get the network of the player who hosts.
+     * 
+     * @return The network, {@code null} for a game on this machine only.
+     */
+    HostLink getLink()
+    {
+        return link;
+    }
+
+    /**
      * Get the run of the stage mode.
      * 
      * @return The run, {@code null} for a mode without.
@@ -336,6 +362,10 @@ public final class PlayScene implements Scene
         {
             stepPlay(actions);
         }
+        if (link != null)
+        {
+            link.idle(current.getPlay(), current.isReleased(), flow.isRunEnded());
+        }
     }
 
     /**
@@ -347,7 +377,7 @@ public final class PlayScene implements Scene
     {
         final StagePlay play = current.getPlay();
         zoom.step(play, actions.get(0));
-        if (play.step(actions))
+        if (link == null ? play.step(actions) : link.step(play, actions))
         {
             current.getStage().step();
         }
@@ -416,6 +446,10 @@ public final class PlayScene implements Scene
         {
             touch = new PlayTouch(services.touch(), size, services.textures());
         }
+        if (link != null)
+        {
+            link.open();
+        }
         flow.enter();
     }
 
@@ -423,7 +457,9 @@ public final class PlayScene implements Scene
     public void update(double stepSeconds)
     {
         flow.update();
-        for (int player = 0; player < players.size(); player++)
+        // The buttons of a guest come from the network.
+        final int here = link == null ? players.size() : 1;
+        for (int player = 0; player < here; player++)
         {
             final InputState state = players.get(player).getState();
             final ActionFrame input = inputs.get(player);
@@ -469,9 +505,13 @@ public final class PlayScene implements Scene
         }
         if (debug != null)
         {
-            debug.render(frame, stage, current.getViews(), alpha);
+            debug.render(frame, stage, alpha);
         }
         current.renderFade(frame);
+        if (link != null)
+        {
+            link.render(frame);
+        }
     }
 
     @Override
@@ -493,6 +533,10 @@ public final class PlayScene implements Scene
     @Override
     public void exit()
     {
+        if (link != null)
+        {
+            link.close();
+        }
         current.silence();
         current.closeSounds();
         if (touch != null)

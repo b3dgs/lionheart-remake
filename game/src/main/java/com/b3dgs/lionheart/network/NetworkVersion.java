@@ -22,6 +22,7 @@ import java.util.Set;
 import com.b3dgs.lionengine.network.ContentHash;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionheart.sound.MusicTable;
 import com.b3dgs.lionheart.stage.StageDifficulty;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.StoryChain;
@@ -54,6 +55,7 @@ public final class NetworkVersion
         NetworkSchema.addTo(hash);
         final Set<ResourceKey> files = new LinkedHashSet<>();
         files.add(StoryIndex.KEY);
+        files.add(MusicTable.FILE);
         for (final ResourceKey story : NetworkStories.load(resources))
         {
             addStory(resources, story, files);

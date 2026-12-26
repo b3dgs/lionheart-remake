@@ -332,6 +332,29 @@ final class PlayCameras implements GameSystem
     }
 
     /**
+     * Show the cameras of the host of a network game, in a play that is never stepped: each view is placed from the
+     * numbers of its camera ({@link StageCamera#show(int[])}).
+     * 
+     * @param view The index of the view.
+     * @param state The numbers.
+     * @param cut {@code true} when the view does not move from its last place.
+     */
+    void show(int view, int[] state, boolean cut)
+    {
+        final StageCamera camera = cameras.get(view);
+        final PlayerView shown = play.getDrawnView(play.getDrawnCount() == 1 ? 0 : view);
+        shown.getCamera().capture();
+        camera.show(state);
+        focus.show(camera.getHeroColumn() - StageLevel.HERO_MIDDLE << FRACTION);
+        camera.place(shown, play.getStage().getMargin());
+        if (cut)
+        {
+            shown.getCamera().capture();
+        }
+        placeWindow(view);
+    }
+
+    /**
      * Carry the hero of a view, or each of those who share it, with the forced scrolling. Heroes who scroll together
      * are carried as the place they follow, each held in the picture.
      * 

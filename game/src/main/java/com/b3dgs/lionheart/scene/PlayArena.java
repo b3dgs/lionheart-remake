@@ -264,6 +264,16 @@ final class PlayArena implements GameSystem
     }
 
     /**
+     * Show the winner of the host of a network game, in a play that is never stepped.
+     * 
+     * @param player The index of the player, {@link #NOBODY} for none.
+     */
+    void showWinner(int player)
+    {
+        winner = player;
+    }
+
+    /**
      * Get the waves.
      * 
      * @return The waves, {@code null} without.

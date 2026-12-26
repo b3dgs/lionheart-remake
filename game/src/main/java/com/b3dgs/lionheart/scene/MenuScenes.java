@@ -84,6 +84,8 @@ public final class MenuScenes
     private final List<Player> players;
     /** {@code true} for the original display. */
     private final boolean original;
+    /** {@code true} if what follows leads back to the launcher menu instead of the title: after a network game. */
+    private boolean returning;
     /** The launcher's layout of the touch controls, {@code null} for none. */
     private final TouchLayout touch;
     /** What the platform offers. */
@@ -390,11 +392,21 @@ public final class MenuScenes
     }
 
     /**
+     * Make the menu that follows, a game over or an ending, lead back to the launcher menu instead of the title, which
+     * plays the story of this machine.
+     */
+    void returnToLauncher()
+    {
+        returning = true;
+    }
+
+    /**
      * Go to the launcher menu, or to the main menu when the game has none.
      */
     public void toLauncher()
     {
         stopTunes();
+        returning = false;
         switcher.accept(launcher != null ? launcher.get() : title());
     }
 
@@ -415,6 +427,11 @@ public final class MenuScenes
      */
     public Scene title()
     {
+        if (returning && launcher != null)
+        {
+            returning = false;
+            return launcher.get();
+        }
         if (model == null)
         {
             model = createModel();
@@ -490,12 +507,28 @@ public final class MenuScenes
      */
     public void askContinue(int credits, Consumer<Boolean> answer)
     {
+        askContinue(credits, answer, () ->
+        {
+            // Nothing else runs.
+        });
+    }
+
+    /**
+     * Show the question of the continue over the play, which stays as it is, while something else is kept.
+     * 
+     * @param credits The continues left.
+     * @param answer Told the answer.
+     * @param kept Run in each step of the question: the session of a network game.
+     * @throws IllegalStateException If the overlays are not set.
+     */
+    void askContinue(int credits, Consumer<Boolean> answer, Runnable kept)
+    {
         if (pusher == null)
         {
             throw new IllegalStateException("The continue needs the overlays");
         }
         ensureModel();
-        pusher.accept(MenuScene.continueScene(createContext(), model, credits, answer));
+        pusher.accept(MenuScene.continueScene(createContext(), model, credits, answer).withStep(kept));
     }
 
     /**
