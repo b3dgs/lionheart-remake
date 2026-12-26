@@ -70,7 +70,7 @@ final class GuestScene implements LoadScene
     /** The songs, by number. */
     private final List<Track> tracks;
     /** The question of the quit. */
-    private PlayPrompts prompts = new PlayPrompts();
+    private final PlayPrompts prompts = new PlayPrompts();
     /** The stages, {@code null} before the first order. */
     private CurrentStage current;
     /** The order of the stage. */
@@ -253,7 +253,7 @@ final class GuestScene implements LoadScene
             copy(asked, Actions.ATTACK);
             copy(asked, Actions.JUMP);
         }
-        prompts.update(List.of(asked));
+        prompts.update(asked);
         sent.clear();
         if (!open && prompts.getPrompt() == Prompt.NONE)
         {
@@ -332,7 +332,7 @@ final class GuestScene implements LoadScene
         final StagePlay play = current.getPlay();
         if (play != null && play != last && mirror == null)
         {
-            mirror = new PlayMirror(play, session.open(order), tracks, clock);
+            mirror = new PlayMirror(current.getStage(), session.open(order), tracks, clock);
         }
         if (mirror != null && !current.isLoading() && session.isShown())
         {
@@ -341,13 +341,25 @@ final class GuestScene implements LoadScene
     }
 
     /**
-     * Show the present step of the host.
+     * Show the present step of the host. What he sent is applied here and nowhere else: a value that this stage cannot
+     * show, whatever it is, ends the session and never the game.
      * 
      * @param play The play.
      */
     private void stepMirror(StagePlay play)
     {
-        if (mirror.step(current.getSounds().getEffects(), prompts.getPrompt() == Prompt.QUIT))
+        final boolean moved;
+        try
+        {
+            moved = mirror.step(current.getSounds().getEffects(), prompts.getPrompt() == Prompt.QUIT);
+        }
+        catch (final IllegalStateException | IllegalArgumentException | IndexOutOfBoundsException exception)
+        {
+            mirror = null;
+            session.refuse(exception);
+            return;
+        }
+        if (moved)
         {
             current.getStage().step();
         }

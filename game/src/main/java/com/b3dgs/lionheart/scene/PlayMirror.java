@@ -40,8 +40,8 @@ import com.b3dgs.lionheart.view.StageCamera;
 /**
  * Shows the play of the host in the play of the guest of a network game (docs/remake/network.md, "Mirror"). That play
  * is loaded as any other and never stepped: its actors, its heroes, its camera, its cells and its panels are set from
- * what {@link PlayWriter} wrote, then the drawing of every other mode draws it. A value out of the play, which only a
- * false host sends, is ignored.
+ * what {@link PlayWriter} wrote, then the drawing of every other mode draws it. A value out of the stage, which only a
+ * false host sends, is refused ({@link MirrorCheck}).
  */
 final class PlayMirror
 {
@@ -55,6 +55,8 @@ final class PlayMirror
     private final SpeedrunClock clock;
     /** The view of the guest. */
     private final int view;
+    /** The checks of what is received. */
+    private final MirrorCheck check;
     /** The numbers of the kinds. */
     private final PlayKinds kinds = new PlayKinds();
     /** The actors. */
@@ -71,23 +73,24 @@ final class PlayMirror
     /**
      * Make a play the mirror of the one of the host.
      * 
-     * @param play The play, just loaded.
+     * @param stage The stage, just loaded.
      * @param world The world received.
      * @param tracks The songs, by number.
      * @param clock The time of the play.
      */
-    PlayMirror(StagePlay play, ShownWorld world, List<Track> tracks, SpeedrunClock clock)
+    PlayMirror(PlayStage stage, ShownWorld world, List<Track> tracks, SpeedrunClock clock)
     {
         super();
 
-        this.play = play;
+        play = stage.getPlay();
+        check = new MirrorCheck(stage, world, tracks.size());
         this.world = world;
         this.tracks = tracks;
         this.clock = clock;
-        view = play.getViewCount() - 1;
+        view = play.getViews().getViewCount() - 1;
         play.getShown().setMirror();
         kinds.add(play);
-        actors = new ActorMirror(play, world, kinds);
+        actors = new ActorMirror(play, world, kinds, check);
         actors.clear();
     }
 
@@ -107,6 +110,7 @@ final class PlayMirror
      * @param sounds The sounds, {@code null} without them.
      * @param quit {@code true} while the guest is asked if he quits.
      * @return {@code true} if the play of the host moved.
+     * @throws IllegalStateException If the host sent what this stage does not have.
      */
     boolean step(SoundService sounds, boolean quit)
     {
@@ -117,6 +121,8 @@ final class PlayMirror
         }
         doing = shown.get(ShownPlay.STATE);
         showStarted(shown.get(ShownPlay.SWITCHED));
+        check.checkPlay(shown);
+        check.checkHeroes();
         showPlay(shown);
         showPrompt(quit);
         showHeroes();
@@ -153,11 +159,10 @@ final class PlayMirror
             .show(shown.has(ShownPlay.FLAGS, ShownPlay.BLACK), shown.has(ShownPlay.FLAGS, ShownPlay.STEPPED));
         if (play.getArena() != null)
         {
-            final int winner = shown.get(ShownPlay.WINNER);
-            play.getArena().showWinner(winner < play.getPlayerCount() ? winner : PlayArena.NOBODY);
+            play.getArena().showWinner(shown.get(ShownPlay.WINNER));
         }
         final int song = shown.get(ShownPlay.MUSIC);
-        play.getMusic().show(song >= 0 && song < tracks.size() ? tracks.get(song) : null,
+        play.getMusic().show(song >= 0 ? tracks.get(song) : null,
                              shown.get(ShownPlay.MUSIC_CHANGES));
         showTimes();
         showWritten();
@@ -223,12 +228,9 @@ final class PlayMirror
             final long object = world.getObject(ShownHero.LOOK, i);
             final Shown shown = world.get(object, ShownHero.LOOK);
             final int player = shown.get(ShownHero.PLAYER);
-            if (player < play.getPlayerCount())
-            {
-                showLook(player, shown);
-                showPlace(player, world.get(object, ShownHero.PLACE), shown.has(ShownHero.FLAGS, ShownHero.IN));
-                showPanel(player, world.get(object, ShownHero.PANEL));
-            }
+            showLook(player, shown);
+            showPlace(player, world.get(object, ShownHero.PLACE), shown.has(ShownHero.FLAGS, ShownHero.IN));
+            showPanel(player, world.get(object, ShownHero.PANEL));
         }
     }
 
@@ -311,11 +313,12 @@ final class PlayMirror
         {
             state[i] = shown.get(ShownView.STATE.get(i));
         }
+        MirrorCheck.checkCamera(shown, view, play.getViews().getViewCamera(view), state);
         final int count = shown.get(ShownView.STARTS);
         final boolean far = Math.abs(state[0] - oldX) > ActorMirror.LEAP
                             || Math.abs(state[1] - oldY) > ActorMirror.LEAP;
         play.getTeam().showStarts(view, count);
-        play.getCameras().show(view, state, count != starts || far);
+        play.getViews().getCameras().show(view, state, count != starts || far);
         starts = count;
     }
 
@@ -336,7 +339,7 @@ final class PlayMirror
     }
 
     /**
-     * Show a cell of the map, unless it is out of the map or of its tiles.
+     * Show a cell of the map.
      * 
      * @param stage The stage.
      * @param shown The cell received.
@@ -347,8 +350,8 @@ final class PlayMirror
         final int column = shown.get(ShownMap.CELL_COLUMN);
         final int row = shown.get(ShownMap.CELL_ROW);
         final int tile = shown.get(ShownMap.CELL_TILE);
-        final boolean inside = column < map.getWidth() && row < map.getHeight();
-        if (inside && tile < map.getTileset().getTileCount() && stage.getCells().getTile(column, row) != tile)
+        MirrorCheck.checkCell(map, shown);
+        if (stage.getCells().getTile(column, row) != tile)
         {
             stage.getCells().setTile(column, row, tile, true);
         }

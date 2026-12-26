@@ -303,13 +303,13 @@ final class LauncherPanelsTest
         assertTrue(fixture.options().swordLevel());
         assertEquals("On", sword.getValue());
 
-        model.toggleOriginalGame();
+        model.getPicture().toggleOriginalGame();
         assertEquals("Off", sword.getValue(), "never in the original game");
         assertFalse(sword.isEnabled());
         assertEquals("Set by Original game", sword.getHint());
-        model.toggleSwordLevel();
+        model.getPicture().toggleSwordLevel();
         assertTrue(fixture.options().swordLevel(), "the choice is kept");
-        model.toggleOriginalGame();
+        model.getPicture().toggleOriginalGame();
         assertEquals("On", sword.getValue());
         sword.activate();
         assertFalse(fixture.options().swordLevel());
@@ -553,7 +553,7 @@ final class LauncherPanelsTest
                     translated.changeMode(modes);
                     if (modes == 0)
                     {
-                        translated.toggleOriginalGame();
+                        translated.getPicture().toggleOriginalGame();
                     }
                     final LauncherPage page = new LauncherPage(LauncherPanels.first(translated));
                     final List<BiFunction<LauncherModel, LauncherNavigator, LauncherPanel>> panels =

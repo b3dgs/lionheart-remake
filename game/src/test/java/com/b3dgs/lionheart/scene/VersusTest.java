@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.scene;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -39,6 +40,7 @@ import com.b3dgs.lionheart.menu.LauncherScene;
 import com.b3dgs.lionheart.panel.PanelLayout;
 import com.b3dgs.lionheart.panel.Piece;
 import com.b3dgs.lionheart.panel.PieceKind;
+import com.b3dgs.lionheart.panel.Prompt;
 import com.b3dgs.lionheart.save.BestTimes;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -140,8 +142,8 @@ final class VersusTest
     {
         final StagePlay play = start();
         assertEquals(2, play.getPlayerCount());
-        assertEquals(1, play.getViewCount());
-        assertTrue(play.isViewShared());
+        assertEquals(1, play.getViews().getViewCount());
+        assertTrue(play.getViews().isViewShared());
         for (int player = 0; player < 2; player++)
         {
             assertEquals(HEARTS, play.getStock(player).getHearts());
@@ -324,6 +326,37 @@ final class VersusTest
         assertTrue(play.isGameOver());
         final String text = walk.getEnd();
         assertTrue(text.startsWith("Draw\nTime 0:0"), text);
+        walk.close();
+    }
+
+    /**
+     * Test the pause and the question of the quit: they are the first player's, no button of the second one answers.
+     */
+    @Test
+    void testPrompts()
+    {
+        final StagePlay play = start();
+        for (final Action asked : List.of(Actions.BACK, Actions.PAUSE))
+        {
+            hold(1, List.of(asked), NONE);
+            final Prompt shown = play.getPrompt();
+            assertNotEquals(Prompt.NONE, shown);
+            for (final Action pressed : List.of(Actions.ATTACK, Actions.JUMP, Actions.PAUSE, Actions.BACK))
+            {
+                hold(1, NONE, List.of(pressed));
+                hold(1, NONE, NONE);
+                assertEquals(shown, play.getPrompt(), pressed.name());
+                assertFalse(play.isQuitWanted(), pressed.name());
+            }
+            hold(1, List.of(asked), NONE);
+            assertEquals(Prompt.NONE, play.getPrompt());
+            hold(1, NONE, List.of(asked));
+            assertEquals(Prompt.NONE, play.getPrompt(), "never asked by the second player");
+            hold(1, NONE, NONE);
+        }
+        hold(1, List.of(Actions.BACK), NONE);
+        hold(1, List.of(Actions.ATTACK), NONE);
+        assertTrue(play.isQuitWanted());
         walk.close();
     }
 

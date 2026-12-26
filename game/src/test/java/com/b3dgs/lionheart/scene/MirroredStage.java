@@ -81,6 +81,8 @@ final class MirroredStage implements AutoCloseable
     private final PlayStage played;
     /** The stage of the guest. */
     private final PlayStage shown;
+    /** What the host sends. */
+    private final ShownWorld sent;
     /** The writer of the host. */
     private final PlayWriter writer;
     /** The mirror of the guest. */
@@ -127,7 +129,7 @@ final class MirroredStage implements AutoCloseable
             tick(null);
         }
         final StageOrder order = new StageOrder(host.getNextEpoch(), kind, 0, 0, 0, -1, false, 0);
-        final ShownWorld sent = host.open(order);
+        sent = host.open(order);
         final ScreenPlan plan = kind == GameKind.COOP ? ScreenPlan.GUEST : ScreenPlan.SHARED;
         played = create(start, plan);
         shown = create(start, plan);
@@ -137,7 +139,7 @@ final class MirroredStage implements AutoCloseable
         {
             tick(null);
         }
-        mirror = new PlayMirror(shown.getPlay(), guest.open(guest.takeOrder()), tracks, SpeedrunClock.create());
+        mirror = new PlayMirror(shown, guest.open(guest.takeOrder()), tracks, SpeedrunClock.create());
         for (int i = 0; i < JOIN && !(guest.isShown() && host.isGuestReady()); i++)
         {
             tick(null);
@@ -228,6 +230,24 @@ final class MirroredStage implements AutoCloseable
         for (int i = 0; i < steps; i++)
         {
             tick(() -> writer.write(ShownPlay.WAITS));
+        }
+    }
+
+    /**
+     * Send false values in place of those of the host, whose play waits, until the guest shows them.
+     * 
+     * @param steps The steps.
+     * @param falsify Writes them over the right ones.
+     */
+    void falsify(int steps, Consumer<ShownWorld> falsify)
+    {
+        for (int i = 0; i < steps; i++)
+        {
+            tick(() ->
+            {
+                writer.write(ShownPlay.WAITS);
+                falsify.accept(sent);
+            });
         }
     }
 

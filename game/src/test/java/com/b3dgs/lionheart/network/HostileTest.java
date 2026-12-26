@@ -23,12 +23,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
-import java.util.Random;
 import java.util.function.Consumer;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.ecs.TraitStorage;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.multiplayer.ReplicatedTrait;
@@ -67,7 +67,7 @@ final class HostileTest
     /** The network. */
     private final TestNetwork network = new TestNetwork();
     /** The random numbers, the same at each run. */
-    private final Random random = new Random(42L);
+    private final RandomSource random = new RandomSource(42L);
     /** The host. */
     private HostSession host;
 
@@ -106,7 +106,10 @@ final class HostileTest
         {
             final NetWriter writer = new NetWriter(LARGEST);
             final byte[] data = new byte[random.nextInt(LARGEST + 1)];
-            random.nextBytes(data);
+            for (int j = 0; j < data.length; j++)
+            {
+                data[j] = (byte) random.nextInt(256);
+            }
             if (data.length > 0)
             {
                 // The first byte of a packet of the engine is a type: most of the types are tried.
@@ -184,7 +187,8 @@ final class HostileTest
                                                                    access.platform(),
                                                                    access.addresses(),
                                                                    access.broadcasts(),
-                                                                   access.permission()),
+                                                                   access.permission(),
+                                                                   access.log()),
                                                  VERSION);
         search.update();
         assertNotNull(question[0]);
@@ -217,7 +221,8 @@ final class HostileTest
                                                                           NetworkSchema.GAME,
                                                                           VERSION),
                                                          NetworkSchema.STAGE,
-                                                         beat);
+                                                         beat,
+                                                         NetworkSchema.HERE);
             final NetworkClient evil = new NetworkClient(config, network.open(0), network.access().clock());
             evil.connect();
             for (int i = 0; i < 100; i++)
@@ -284,7 +289,42 @@ final class HostileTest
                                                  NetworkSchema.GAME,
                                                  VERSION).withStepRate(Scale.RATE).withSnapshotInterval(1),
                                 stage,
-                                NetworkSchema.BEAT);
+                                NetworkSchema.BEAT,
+                                NetworkSchema.HERE);
+    }
+
+    /**
+     * Test a host who shows more and more objects: the guest leaves him before they fill his memory.
+     */
+    @Test
+    void testManyObjects()
+    {
+        final ReplicationSchema schema = NetworkSchema.create();
+        final NetworkServer evil = new NetworkServer(configure(schema, NetworkSchema.STAGE),
+                                                     network.open(UdpTransport.DEFAULT_PORT),
+                                                     network.access().clock());
+        final ServerWorld server = new ServerWorld(new World(), evil, schema);
+        final TraitStorage<Shown> cells = server.register(ShownMap.CELL.getTrait());
+        final GuestSession guest = new GuestSession(network.access(), HOST, VERSION);
+        final ShownWorld shown = guest.open(SessionTest.order(0));
+        int most = 0;
+        for (int i = 0; i < 1000 && guest.getEnd() == null; i++)
+        {
+            network.step();
+            for (int cell = 0; cell < 20; cell++)
+            {
+                cells.add(server.create(ShownMap.OBJECT, 0));
+            }
+            server.update(Scale.STEP_SECONDS);
+            guest.update(null);
+            most = Math.max(most, shown.count());
+        }
+        assertEquals(SessionEnd.BROKEN, guest.getEnd());
+        assertTrue(most > GuestSession.MOST_OBJECTS / 2, "refused too early");
+        assertTrue(most < GuestSession.MOST_OBJECTS * 2);
+        guest.close();
+        server.close();
+        evil.close();
     }
 
     /**
@@ -297,7 +337,7 @@ final class HostileTest
         {
             final ReplicationSchemaBuilder builder = new ReplicationSchemaBuilder();
             final List<ReplicatedTrait<Shown>> traits = NetworkSchema.KINDS.stream()
-                                                                           .map(kind -> kind.getTrait())
+                                                                           .map(ShownKind::getTrait)
                                                                            .map(this::falsify)
                                                                            .toList();
             traits.forEach(builder::addTrait);
@@ -364,7 +404,7 @@ final class HostileTest
         final int count = random.nextInt(24);
         for (int i = 0; i < count && writer.getRemaining() > Integer.BYTES + 1; i++)
         {
-            writer.writeVarInt(random.nextBoolean() ? random.nextInt() : random.nextInt(4));
+            writer.writeVarInt(random.nextBoolean() ? (int) random.nextLong() : random.nextInt(4));
         }
     }
 

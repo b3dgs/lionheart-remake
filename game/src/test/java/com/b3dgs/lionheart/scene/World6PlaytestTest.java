@@ -412,7 +412,7 @@ final class World6PlaytestTest
                 }
             });
             assertTrue(play.isEnded(), "the stage ends");
-            assertTrue(play.isBossVictory(), "the metal dragon beaten");
+            assertTrue(play.getBossSwitch().isEnded(), "the metal dragon beaten");
             assertFalse(play.isGameOver());
             assertEquals(0, play.getRestarts(0));
             assertTrue(seen[0] >= 0, "switched to the map of the metal dragon");

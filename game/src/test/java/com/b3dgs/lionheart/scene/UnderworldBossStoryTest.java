@@ -124,7 +124,7 @@ final class UnderworldBossStoryTest
             final int[] poses = new int[1];
             walk.awaitNext(() -> poses[0] += Heroes.isHappy(play.getHeroes().get(play.getHero(0))) ? 1 : 0);
             assertTrue(poses[0] >= 240, "the pose of 5 s: " + poses[0]);
-            assertTrue(play.isBossVictory());
+            assertTrue(play.getBossSwitch().isEnded());
             walk.until(() -> walk.getActive() instanceof LauncherScene, "the launcher menu");
         }
     }

@@ -29,6 +29,7 @@ import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionheart.core.DataFolder;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.TouchLayout;
+import com.b3dgs.lionheart.network.NetworkPermission;
 
 /**
  * What a launcher gives the game at its start, besides its platform and its renderer.
@@ -55,7 +56,7 @@ import com.b3dgs.lionheart.input.TouchLayout;
  * @param log The log of the game, over the sink of the launcher.
  * @param dataFolder The data folder of the player, read before the files of the package
  *            ({@link Game#openDataFolder}), {@code null} for none.
- * @param localNetwork Asks the player to let the game reach the local network, called when he hosts or joins a game and
+ * @param localNetwork The permission of the player to reach the local network, asked when he hosts or joins a game and
  *            never before, {@code null} on a system which does not ask.
  */
 public record Launch(Function<Inbox, List<InputDevice>> devices,
@@ -70,7 +71,7 @@ public record Launch(Function<Inbox, List<InputDevice>> devices,
                      int refreshRate,
                      Log log,
                      DataFolder dataFolder,
-                     Runnable localNetwork)
+                     NetworkPermission localNetwork)
 {
     /**
      * Create the launch of a launcher without a data folder of the player.
@@ -140,10 +141,10 @@ public record Launch(Function<Inbox, List<InputDevice>> devices,
     /**
      * Get the same launch on a system which asks the player for the local network.
      * 
-     * @param permission Asks the player, {@code null} on a system which does not ask.
+     * @param permission The permission of the player, {@code null} on a system which does not ask.
      * @return The launch.
      */
-    public Launch withLocalNetwork(Runnable permission)
+    public Launch withLocalNetwork(NetworkPermission permission)
     {
         return new Launch(devices,
                           audio,

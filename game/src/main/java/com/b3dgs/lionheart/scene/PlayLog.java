@@ -25,7 +25,7 @@ import com.b3dgs.lionheart.core.EventKind;
  * What a playtest reads of the events of a play: the effects asked in the last step, by number, and the pickups taken
  * since the start. A listener of the events of the simulation, the same the sound service reads.
  */
-final class PlayLog implements Consumer<Event>
+public final class PlayLog implements Consumer<Event>
 {
     /** The effects asked in the last step, by number. */
     private final boolean[] heard = new boolean[StagePlay.EFFECTS];
@@ -57,7 +57,7 @@ final class PlayLog implements Consumer<Event>
      * @param effect The number of the effect.
      * @return {@code true} if it was asked.
      */
-    boolean isHeard(int effect)
+    public boolean isHeard(int effect)
     {
         return effect >= 0 && effect < heard.length && heard[effect];
     }
@@ -67,7 +67,7 @@ final class PlayLog implements Consumer<Event>
      * 
      * @return The count.
      */
-    int getPickups()
+    public int getPickups()
     {
         return pickups;
     }

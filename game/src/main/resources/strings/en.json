@@ -54,6 +54,7 @@
     "launcher.hint.coop": "Two players on one screen",
     "launcher.hint.coop-split": "Two players, half of the screen each",
     "launcher.hint.end-broken": "Closed: a wrong message came",
+    "launcher.hint.end-denied": "Allow the local network in the settings",
     "launcher.hint.end-full": "This game is full",
     "launcher.hint.end-left": "The other player left the game",
     "launcher.hint.end-lost": "The other player is lost",

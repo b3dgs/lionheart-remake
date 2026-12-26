@@ -20,10 +20,26 @@ import com.b3dgs.lionheart.core.Scale;
 
 /**
  * Wait for a machine that is not heard any more: nothing for a second, then the seconds left before the session gives
- * it up ({@link NetworkSchema#TIMEOUT}).
+ * it up ({@link NetworkSchema#TIMEOUT}), or the time of a load while it loads a stage ({@link NetworkSchema#LOADING}).
+ * The steps of this machine are counted: the time its own load takes, during which it hears nothing, is not in them.
  */
 final class Silence
 {
+    /** Steps without news of the other machine after which the play waits for it. */
+    static final int SHORT = Scale.RATE;
+
+    /**
+     * Tell if a machine is given up.
+     * 
+     * @param steps The steps since the last news.
+     * @param loading <code>true</code> while it may load a stage.
+     * @return <code>true</code> once the silence is too long.
+     */
+    static boolean isOver(int steps, boolean loading)
+    {
+        return steps * Scale.STEP_SECONDS > (loading ? NetworkSchema.LOADING : NetworkSchema.TIMEOUT);
+    }
+
     /**
      * Get the seconds left.
      * 
@@ -32,7 +48,7 @@ final class Silence
      */
     static int getWait(int steps)
     {
-        if (steps <= HostSession.SILENCE)
+        if (steps <= SHORT)
         {
             return 0;
         }

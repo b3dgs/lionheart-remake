@@ -28,11 +28,11 @@ import com.b3dgs.lionheart.network.ShownBoss;
  */
 class MirrorBehaviour implements ActorBehaviour, BossBody
 {
-    /** The colours of the body. */
-    private final int[] colours = new int[COLOURS];
+    /** The body of the body. */
+    private final int[] body = new int[COLOURS];
     /** The picture of the body. */
     private int picture = NO_PICTURE;
-    /** {@code true} if the colours are used. */
+    /** {@code true} if the body are used. */
     private boolean coloured;
 
     /**
@@ -52,9 +52,9 @@ class MirrorBehaviour implements ActorBehaviour, BossBody
     {
         picture = shown.get(ShownBoss.PICTURE);
         coloured = shown.get(ShownBoss.COLOURED) != 0;
-        for (int i = 0; i < colours.length; i++)
+        for (int i = 0; i < body.length; i++)
         {
-            colours[i] = shown.get(ShownBoss.BODY_COLOURS.get(i));
+            body[i] = shown.get(ShownBoss.BODY_COLOURS.get(i));
         }
     }
 
@@ -85,6 +85,6 @@ class MirrorBehaviour implements ActorBehaviour, BossBody
     @Override
     public final void getColours(int[] values)
     {
-        System.arraycopy(colours, 0, values, 0, colours.length);
+        System.arraycopy(body, 0, values, 0, body.length);
     }
 }

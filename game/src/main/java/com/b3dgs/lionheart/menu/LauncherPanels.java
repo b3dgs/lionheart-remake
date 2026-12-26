@@ -219,9 +219,9 @@ public final class LauncherPanels
         rows.add(row(model, "launcher.language").value(model::getLanguageText).onChange(model::changeLanguage));
         final LauncherRow sword = toggle(model,
                                          "launcher.sword-level",
-                                         model::isSwordLevelShown,
-                                         model::toggleSwordLevel);
-        rows.add(sword.enabledWhen(model::isViewChosen).hint(set(model, "launcher.hint.sword-level")));
+                                         model.getPicture()::isSwordLevelShown,
+                                         model.getPicture()::toggleSwordLevel);
+        rows.add(sword.enabledWhen(model.getPicture()::isViewChosen).hint(set(model, "launcher.hint.sword-level")));
         rows.add(LauncherRow.space());
         rows.add(link(model, navigator, DISPLAY, LauncherPanels::display));
         rows.add(link(model, navigator, SOUND, LauncherPanels::sound));
@@ -243,29 +243,33 @@ public final class LauncherPanels
     public static LauncherPanel display(LauncherModel model, LauncherNavigator navigator)
     {
         final BooleanSupplier display = () -> model.getFeatures().view();
-        final BooleanSupplier chosen = model::isViewChosen;
+        final BooleanSupplier chosen = model.getPicture()::isViewChosen;
         final List<LauncherRow> rows = new ArrayList<>();
         final LauncherRow original = toggle(model,
                                             "launcher.original-game",
-                                            model::isOriginalGame,
-                                            model::toggleOriginalGame);
+                                            model.getPicture()::isOriginalGame,
+                                            model.getPicture()::toggleOriginalGame);
         rows.add(original.enabledWhen(display)
                          .hint(pick(model, display, "launcher.hint.original-game", VIEW_FIXED)));
-        rows.add(row(model, "launcher.view").value(model::getViewText)
-                                            .onChange(model::changeView)
+        rows.add(row(model, "launcher.view").value(model.getPicture()::getViewText)
+                                            .onChange(model.getPicture()::changeView)
                                             .enabledWhen(chosen)
                                             .hint(set(model, "launcher.hint.view")));
-        rows.add(row(model, "launcher.filter").value(model::getFilterText).onChange(model::changeFilter));
-        rows.add(toggle(model, "launcher.scaling", () -> model.getOptions().wholeScaling(), model::toggleScaling));
+        rows.add(row(model, "launcher.filter").value(model.getPicture()::getFilterText)
+                                              .onChange(model.getPicture()::changeFilter));
+        rows.add(toggle(model,
+                        "launcher.scaling",
+                        () -> model.getOptions().wholeScaling(),
+                        model.getPicture()::toggleScaling));
         final LauncherRow effects = toggle(model,
                                            "launcher.cinematic-effects",
-                                           model::isCinematicEffectsShown,
-                                           model::toggleCinematicEffects);
+                                           model.getPicture()::isCinematicEffectsShown,
+                                           model.getPicture()::toggleCinematicEffects);
         rows.add(effects.enabledWhen(chosen).hint(set(model, "launcher.hint.cinematic-effects")));
         final LauncherRow ambience = toggle(model,
                                             "launcher.ambience",
-                                            model::isAmbienceShown,
-                                            model::toggleAmbience);
+                                            model.getPicture()::isAmbienceShown,
+                                            model.getPicture()::toggleAmbience);
         rows.add(ambience.enabledWhen(chosen).hint(set(model, "launcher.hint.ambience")));
         return new LauncherPanel(() -> model.text(DISPLAY), rows, List.of(done(model, navigator)));
     }
@@ -287,7 +291,7 @@ public final class LauncherPanels
             {
                 key = VIEW_FIXED;
             }
-            else if (model.isOriginalGame())
+            else if (model.getPicture().isOriginalGame())
             {
                 key = SET_BY_ORIGINAL;
             }

@@ -71,7 +71,7 @@ final class StageCells implements Cells, TileShapes
     /** The cells whose tile was changed, by index. */
     private final BitSet changed = new BitSet();
     /** The indexes of the cells changed, in the order of their first change. */
-    private int[] changes = new int[0];
+    private int[] changedCells = new int[0];
     /** The number of cells changed. */
     private int changeCount;
     /** The solid or platform cells found before the cells without ground are taken out. */
@@ -653,11 +653,11 @@ final class StageCells implements Cells, TileShapes
         if (!changed.get(index))
         {
             changed.set(index);
-            if (changeCount == changes.length)
+            if (changeCount == changedCells.length)
             {
-                changes = Arrays.copyOf(changes, Math.max(CHANGES, changeCount * 2));
+                changedCells = Arrays.copyOf(changedCells, Math.max(CHANGES, changeCount * 2));
             }
-            changes[changeCount] = index;
+            changedCells[changeCount] = index;
             changeCount++;
         }
     }
@@ -680,7 +680,7 @@ final class StageCells implements Cells, TileShapes
      */
     int getChange(int index)
     {
-        return changes[index];
+        return changedCells[index];
     }
 
     @Override

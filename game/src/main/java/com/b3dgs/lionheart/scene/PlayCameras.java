@@ -35,7 +35,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  * player of this index, or the only one, which all the players share. A camera follows the hero of its view, or the
  * middle of the heroes who share it, who never go farther from each other than {@link #SPAN}. Each view of its own
  * follows its hero up and down, and from a side to the other too but on the ride and the flight, whose heroes scroll
- * together ({@link StagePlay#isTogether()}): their cameras then have the same column at every step, that of a shared
+ * together ({@link PlayViews#isTogether()}): their cameras then have the same column at every step, that of a shared
  * view. The cameras do their start at the hero,
  * the forced scrolling of the ride and of the flight, and their step after the stage rules, at
  * {@link StagePlay#CAMERA_SLOT}, which places the view of each player and, in the base and the wide views, his window
@@ -108,7 +108,7 @@ final class PlayCameras implements GameSystem
         final StageLevel stage = play.getStage();
         final StageCamera camera = new StageCamera(stage.getWidthPixels(), stage.getHeightPixels());
         cameras.add(camera);
-        camera.setApart(play.isApart());
+        camera.setApart(play.getViews().isApart());
         focus = new SharedFocus(play);
         final Camera window = new Camera(StageCamera.WINDOW.width(),
                                          StageCamera.WINDOW.height(),
@@ -196,7 +196,7 @@ final class PlayCameras implements GameSystem
     void start(int player)
     {
         final StageCamera camera = cameras.get(player);
-        if (play.isTogether())
+        if (play.getViews().isTogether())
         {
             focus.start();
         }
@@ -215,7 +215,7 @@ final class PlayCameras implements GameSystem
     {
         for (int other = 0; other < cameras.size(); other++)
         {
-            if (other == view || play.isTogether())
+            if (other == view || play.getViews().isTogether())
             {
                 start(other);
             }
@@ -229,9 +229,9 @@ final class PlayCameras implements GameSystem
      */
     private void look(int view)
     {
-        if (play.isApart())
+        if (play.getViews().isApart())
         {
-            cameras.get(view).lookAt(HeroPlace.getX(play.getPlace(play.getWatched(view))) >> FRACTION);
+            cameras.get(view).lookAt(HeroPlace.getX(play.getPlace(play.getViews().getWatched(view))) >> FRACTION);
         }
     }
 
@@ -258,7 +258,7 @@ final class PlayCameras implements GameSystem
     private void placeWindow(int player)
     {
         final PlayerView view = play.getView(player);
-        if (view.isOriginal() && !play.isApart())
+        if (view.isOriginal() && !play.getViews().isApart())
         {
             play.getSimulation().setWindow(player, view.getCamera());
         }
@@ -286,7 +286,7 @@ final class PlayCameras implements GameSystem
     {
         final boolean snap = play.getBossSwitch().takeSnap();
         final StageLevel stage = play.getStage();
-        if (play.isTogether())
+        if (play.getViews().isTogether())
         {
             focus.step();
         }
@@ -314,7 +314,7 @@ final class PlayCameras implements GameSystem
             placeWindow(player);
             setWindow(player);
         }
-        if (play.isTogether())
+        if (play.getViews().isTogether())
         {
             focus.watch();
         }
@@ -342,7 +342,7 @@ final class PlayCameras implements GameSystem
     void show(int view, int[] state, boolean cut)
     {
         final StageCamera camera = cameras.get(view);
-        final PlayerView shown = play.getDrawnView(play.getDrawnCount() == 1 ? 0 : view);
+        final PlayerView shown = play.getViews().getDrawnView(play.getViews().getDrawnCount() == 1 ? 0 : view);
         shown.getCamera().capture();
         camera.show(state);
         focus.show(camera.getHeroColumn() - StageLevel.HERO_MIDDLE << FRACTION);
@@ -364,14 +364,14 @@ final class PlayCameras implements GameSystem
      */
     private void carry(int view, StageCamera camera, int motion)
     {
-        if (!play.isTogether())
+        if (!play.getViews().isTogether())
         {
             carry(view, play.isIn(view) ? motion : 0);
             return;
         }
         for (int player = 0; player < play.getPlayerCount(); player++)
         {
-            if (play.isIn(player) && play.getViewIndex(player) == view)
+            if (play.isIn(player) && play.getViews().getViewIndex(player) == view)
             {
                 final int x = HeroPlace.getX(play.getPlace(player));
                 carry(player, camera.hold(x) - x);
@@ -403,7 +403,8 @@ final class PlayCameras implements GameSystem
      */
     private int getClimbOffset(int view)
     {
-        return play.isViewShared() ? 0 : ClimbOffset.get(play.getHeroes().get(play.getHero(play.getWatched(view))));
+        final PlayViews views = play.getViews();
+        return views.isViewShared() ? 0 : ClimbOffset.get(play.getHeroes().get(play.getHero(views.getWatched(view))));
     }
 
     /**
@@ -414,7 +415,8 @@ final class PlayCameras implements GameSystem
      */
     private int getFocusX(int view)
     {
-        return play.isTogether() ? focus.getX() : HeroPlace.getX(play.getPlace(play.getWatched(view)));
+        final PlayViews views = play.getViews();
+        return views.isTogether() ? focus.getX() : HeroPlace.getX(play.getPlace(views.getWatched(view)));
     }
 
     /**
@@ -425,7 +427,8 @@ final class PlayCameras implements GameSystem
      */
     private int getFocusY(int view)
     {
-        return play.isViewShared() ? focus.getY() : getHeroY(play.getPlace(play.getWatched(view)));
+        final PlayViews views = play.getViews();
+        return views.isViewShared() ? focus.getY() : getHeroY(play.getPlace(views.getWatched(view)));
     }
 
     /**
@@ -439,7 +442,7 @@ final class PlayCameras implements GameSystem
         boolean window = false;
         for (int player = 0; player < play.getPlayerCount(); player++)
         {
-            window |= play.isWatched(view, player) && play.getActors().isWindow(player);
+            window |= play.getViews().isWatched(view, player) && play.getActors().isWindow(player);
         }
         return window;
     }
@@ -455,7 +458,7 @@ final class PlayCameras implements GameSystem
         boolean rest = true;
         for (int player = 0; player < play.getPlayerCount(); player++)
         {
-            rest &= !play.isFollowed(view, player)
+            rest &= !play.getViews().isFollowed(view, player)
                     || Math.abs(play.getHeroes().get(play.getHero(player)).getSpeedX()) <= 0.0;
         }
         return rest;

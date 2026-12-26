@@ -123,9 +123,9 @@ final class PlayDebug
         final StageLevel level = stage.getPlay().getStage();
         final PlayDrawing drawing = stage.getDrawing();
         view.setLevel(level.getLevel(), level.getMap(), level.getParts());
-        for (int drawn = 0; drawn < stage.getPlay().getDrawnCount(); drawn++)
+        for (int drawn = 0; drawn < stage.getPlay().getViews().getDrawnCount(); drawn++)
         {
-            final PlayerView shown = stage.getPlay().getDrawnView(drawn);
+            final PlayerView shown = stage.getPlay().getViews().getDrawnView(drawn);
             view.render(frame, shown, drawing.getPicture(drawn).getCopper(), drawing.getShown(shown, alpha));
         }
     }

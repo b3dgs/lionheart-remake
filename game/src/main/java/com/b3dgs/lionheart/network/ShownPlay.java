@@ -85,7 +85,7 @@ public final class ShownPlay
     /** Sounds since the start of the stage. */
     public static final ShownField HEARD_COUNT = HEARD.field(0, Integer.MAX_VALUE);
     /** The last sounds: the sound {@code n} at the place {@code n} modulo {@link #SOUNDS}. */
-    public static final List<ShownField> LAST_SOUNDS = createSounds();
+    public static final List<ShownField> LAST_SOUNDS = List.copyOf(createSounds());
 
     /**
      * Declare the sounds.
@@ -99,7 +99,7 @@ public final class ShownPlay
         {
             sounds.add(HEARD.field(0, MOST_SOUND));
         }
-        return List.copyOf(sounds);
+        return sounds;
     }
 
     /**

@@ -301,8 +301,10 @@ final class HeroSystem implements GameSystem
                 {
                     final double other = transformables.get(i).getPreviousX();
                     final double room = hero.air ? span + jumpRoom : span;
-                    left = Math.max(left, Math.min(start, other - room));
-                    right = Math.min(right, Math.max(start, other + room));
+                    final double back = Math.min(start, other - room);
+                    final double front = Math.max(start, other + room);
+                    left = Math.max(left, back);
+                    right = Math.min(right, front);
                 }
             }
         }

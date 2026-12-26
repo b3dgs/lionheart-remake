@@ -25,7 +25,7 @@ public final class ShownMap
     public static final String OBJECT = "lionheart:cell";
 
     /** Farthest place of a thing from the corner of a map, in pixels. */
-    static final int FARTHEST = 1 << 20;
+    static final int FARTHEST = 1 << 16;
     /** Versions of the map at most: each boss part with a map of its own is one more. */
     static final int VERSIONS = 15;
     /** Largest side of a map, in cells. */

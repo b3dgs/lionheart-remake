@@ -54,6 +54,7 @@
     "launcher.hint.coop": "Dois jogadores num só ecrã",
     "launcher.hint.coop-split": "Dois jogadores, meio ecrã para cada um",
     "launcher.hint.end-broken": "Fechado: veio uma mensagem errada",
+    "launcher.hint.end-denied": "Permita a rede local nas definições",
     "launcher.hint.end-full": "Este jogo está completo",
     "launcher.hint.end-left": "O outro jogador saiu do jogo",
     "launcher.hint.end-lost": "O outro jogador já não responde",

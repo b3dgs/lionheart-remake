@@ -86,10 +86,13 @@ final class PlayKinds
      */
     private void add(ActorKind kind)
     {
-        if (kind != null && !numbers.containsKey(kind))
+        if (kind != null)
         {
-            numbers.put(kind, Integer.valueOf(kinds.size()));
-            kinds.add(kind);
+            numbers.computeIfAbsent(kind, added ->
+            {
+                kinds.add(added);
+                return Integer.valueOf(kinds.size() - 1);
+            });
         }
     }
 

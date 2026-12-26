@@ -74,18 +74,37 @@ public final class DragonFight
     }
 
     /**
-     * Tell what the hero of a player does, after his step.
+     * Tell that the hero of a player neither stands on the ground of the map nor hangs, after his step.
      *
      * @param player The index of the player.
-     * @param grounded {@code true} if he stands on the ground of the map ({@code ground >= 0}), not on an object, not
-     *            in the air, not hanging.
-     * @param onRope {@code true} if he hangs on a rope or a ledge ({@code HANGING_ON_ROPE}).
      */
-    public void setHero(int player, boolean grounded, boolean onRope)
+    public void setLoose(int player)
     {
-        final int bit = 1 << player;
-        this.grounded = grounded ? this.grounded | bit : this.grounded & ~bit;
-        this.onRope = onRope ? this.onRope | bit : this.onRope & ~bit;
+        grounded &= ~(1 << player);
+        onRope &= ~(1 << player);
+    }
+
+    /**
+     * Tell that the hero of a player stands on the ground of the map ({@code ground >= 0}), not on an object, not in
+     * the air, not hanging.
+     *
+     * @param player The index of the player.
+     */
+    public void setGrounded(int player)
+    {
+        setLoose(player);
+        grounded |= 1 << player;
+    }
+
+    /**
+     * Tell that the hero of a player hangs on a rope or a ledge ({@code HANGING_ON_ROPE}).
+     *
+     * @param player The index of the player.
+     */
+    public void setOnRope(int player)
+    {
+        setLoose(player);
+        onRope |= 1 << player;
     }
 
     /**

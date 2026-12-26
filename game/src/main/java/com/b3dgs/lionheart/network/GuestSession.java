@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.network;
 
+import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.multiplayer.ClientWorld;
@@ -37,8 +39,8 @@ import com.b3dgs.lionheart.input.Actions;
  */
 public final class GuestSession implements AutoCloseable
 {
-    /** Steps between two beats. */
-    static final int BEAT_STEPS = 10;
+    /** The most objects a host shows at once: far over those of a stage (docs/remake/network.md, "Trust"). */
+    static final int MOST_OBJECTS = 2048;
 
     /** The client of the engine. */
     private final NetworkClient client;
@@ -56,9 +58,13 @@ public final class GuestSession implements AutoCloseable
     private GuestBeat beat = GuestBeat.NONE;
     /** Steps since the last beat. */
     private int beatSteps;
+    /** <code>true</code> from the order of a stage to its first state. */
+    private boolean loading;
+    /** The log. */
+    private final Log log;
     /** Tick of the last state received. */
     private int tick;
-    /** Steps since it was received. */
+    /** Steps since the last news of the host: its states in a stage, else its beats. */
     private int silent;
     /** <code>true</code> once in the game. */
     private boolean joined;
@@ -76,13 +82,38 @@ public final class GuestSession implements AutoCloseable
     public GuestSession(NetworkAccess access, NetAddress address, int version)
     {
         super();
+        log = access.log();
         schema = NetworkSchema.create();
         client = new NetworkClient(NetworkSchema.getClient(schema, address, version),
                                    access.opener().apply(UdpTransport.EPHEMERAL_PORT),
                                    access.clock());
         client.addConnectionListener(new Connection());
-        client.addMessageListener(NetworkSchema.STAGE, (sender, wanted) -> order = wanted);
+        client.addMessageListener(NetworkSchema.STAGE, (sender, wanted) -> take(wanted));
+        client.addMessageListener(NetworkSchema.HERE, (sender, news) -> hear());
         client.connect();
+    }
+
+    /**
+     * Keep the order of a stage: the host loads it too, and says nothing meanwhile.
+     * 
+     * @param wanted The order.
+     */
+    private void take(StageOrder wanted)
+    {
+        order = wanted;
+        loading = true;
+        silent = 0;
+    }
+
+    /**
+     * Take news of the host, which count outside a stage only: in it, one that sends no state is silent.
+     */
+    private void hear()
+    {
+        if (world == null)
+        {
+            silent = 0;
+        }
     }
 
     /**
@@ -112,7 +143,7 @@ public final class GuestSession implements AutoCloseable
             input.advance(buttons);
         }
         beatSteps++;
-        if (client.getState() == ConnectionState.CONNECTED && beatSteps >= BEAT_STEPS)
+        if (client.getState() == ConnectionState.CONNECTED && beatSteps >= NetworkSchema.BEAT_STEPS)
         {
             beatSteps = 0;
             client.send(NetworkSchema.BEAT, beat);
@@ -126,11 +157,17 @@ public final class GuestSession implements AutoCloseable
         {
             updateWorld();
         }
+        if (end == null && Silence.isOver(silent, loading))
+        {
+            end = joined ? SessionEnd.LOST : SessionEnd.NO_ANSWER;
+            client.disconnect();
+        }
     }
 
     /**
      * Receive the states of the host. The engine throws when a state is refused by its wire form
-     * ({@link ShownCodec}), and its world cannot be read any more: the guest leaves the stage and the host.
+     * ({@link ShownCodec}), and its world cannot be read any more: the guest leaves the stage and the host. He leaves
+     * them too when the host shows more objects than a stage has, which would fill his memory.
      */
     private void updateWorld()
     {
@@ -140,14 +177,18 @@ public final class GuestSession implements AutoCloseable
         }
         catch (final IllegalStateException exception)
         {
-            leaveStage();
-            refuse();
+            refuse(exception);
             return;
         }
-        if (world.getSnapshotTick() != tick)
+        if (shown.count() > MOST_OBJECTS)
+        {
+            refuse(new IllegalStateException("Too many objects: " + shown.count()));
+        }
+        else if (world.getSnapshotTick() != tick)
         {
             tick = world.getSnapshotTick();
             silent = 0;
+            loading &= order != null || !isShown();
         }
     }
 
@@ -189,7 +230,7 @@ public final class GuestSession implements AutoCloseable
         tick = ClientWorld.NO_SNAPSHOT;
         silent = 0;
         beat = new GuestBeat(loaded.epoch(), beat.jumpWithUp(), beat.assistedJump());
-        beatSteps = BEAT_STEPS;
+        beatSteps = NetworkSchema.BEAT_STEPS;
         return shown;
     }
 
@@ -219,11 +260,11 @@ public final class GuestSession implements AutoCloseable
     /**
      * Get the seconds left to a silent host before it is given up.
      * 
-     * @return The seconds, 0 while states arrive.
+     * @return The seconds, 0 while states arrive and while a stage is loaded, by this machine or by the host.
      */
     public int getWait()
     {
-        return world == null || end != null ? 0 : Silence.getWait(silent);
+        return world == null || loading || end != null ? 0 : Silence.getWait(silent);
     }
 
     /**
@@ -267,11 +308,27 @@ public final class GuestSession implements AutoCloseable
     }
 
     /**
+     * Leave a host whose state cannot be shown, and the stage with it.
+     * 
+     * @param cause What is wrong with it.
+     */
+    public void refuse(RuntimeException cause)
+    {
+        log.log(LogLevel.WARNING, "The host of the network game is left", cause);
+        leaveStage();
+        refuse();
+    }
+
+    /**
      * Leave a host whose message makes no sense.
      */
     public void refuse()
     {
         client.disconnect(DisconnectReason.PROTOCOL_ERROR);
+        if (end == null)
+        {
+            end = SessionEnd.BROKEN;
+        }
     }
 
     @Override

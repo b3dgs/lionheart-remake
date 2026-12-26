@@ -170,14 +170,14 @@ final class PlayDrawing implements AutoCloseable
         panels = new PlayPanels(play, cache, resources);
         hanging = new boolean[play.getPlayerCount()];
         caught = new boolean[play.getPlayerCount()];
-        starts = new int[play.getViewCount()];
+        starts = new int[play.getViews().getViewCount()];
         for (int player = 0; player < hanging.length; player++)
         {
             hanging[player] = play.getLook(player).hanging;
         }
-        for (int drawn = 0; drawn < play.getDrawnCount(); drawn++)
+        for (int drawn = 0; drawn < play.getViews().getDrawnCount(); drawn++)
         {
-            setGuard(play.getDrawnView(drawn), drawn, play.getDrawnCount());
+            setGuard(play.getViews().getDrawnView(drawn), drawn, play.getViews().getDrawnCount());
         }
         mask = textures.create(1, 1, new int[]
         {
@@ -197,6 +197,16 @@ final class PlayDrawing implements AutoCloseable
     static void setGuard(PlayerView view, int player, int players)
     {
         view.setGuard(player == 0 ? GUARD : 0, player == players - 1 ? GUARD : 0);
+    }
+
+    /**
+     * Get the drawing of the boss.
+     * 
+     * @return The drawing.
+     */
+    BossDrawing getBoss()
+    {
+        return boss;
     }
 
     /**
@@ -225,10 +235,10 @@ final class PlayDrawing implements AutoCloseable
                                   textures,
                                   setup,
                                   tileset);
-        for (int drawn = 0; drawn < play.getDrawnCount(); drawn++)
+        for (int drawn = 0; drawn < play.getViews().getDrawnCount(); drawn++)
         {
-            final int player = play.getDrawnIndex(drawn);
-            final PlayerView view = play.getDrawnView(drawn);
+            final int player = play.getViews().getDrawnIndex(drawn);
+            final PlayerView view = play.getViews().getDrawnView(drawn);
             final StagePicture picture = new StagePicture(setup,
                                                           view,
                                                           play.getCamera(player),
@@ -241,7 +251,7 @@ final class PlayDrawing implements AutoCloseable
                                       ? null
                                       : createWater(stage.getParts().water().fade());
             add(view, picture, water);
-            picture.followHero(play.getShownX(player));
+            picture.followHero(play.getViews().getShownX(player));
             picture.settle();
         }
     }
@@ -542,7 +552,7 @@ final class PlayDrawing implements AutoCloseable
      * for the same steps: the original runs two steps of the hero per picture there, so {@code pushed} falls by 2
      * between two pictures and the multiples of 4 may never be shown (hero-fight.md, "Not established"); the recording
      * of 6_1 of the owner shows its hits without a blink (frames 4778 to 4840 and 8868 to 8994). A hero hit on his
-     * dragon ({@link Hero#isHurtFlying()}) blinks whatever the rule, by pictures of the flight of two steps: hidden
+     * dragon ({@code HeroSteed.isHurtFlying}) blinks whatever the rule, by pictures of the flight of two steps: hidden
      * when {@code pushed / 2} is a multiple of {@value #BLINK}, so the option of 25 pictures shows it too (owner,
      * 2026-12-24, a departure from the recording; docs/game.md, "World 6 and the boss maps").
      *
@@ -558,7 +568,7 @@ final class PlayDrawing implements AutoCloseable
         {
             hidden = false;
         }
-        else if (hero.isHurtFlying())
+        else if (hero.getSteed().isHurtFlying())
         {
             hidden = (pushed >> 1) % BLINK == 0;
         }
@@ -600,10 +610,10 @@ final class PlayDrawing implements AutoCloseable
         final boolean toggled = play.getCheats().isSkySwitched() != skySwitched;
         for (int drawn = 0; drawn < pictures.size(); drawn++)
         {
-            final int player = play.getDrawnIndex(drawn);
+            final int player = play.getViews().getDrawnIndex(drawn);
             final StagePicture picture = pictures.get(drawn);
             picture.setHeroLine(line);
-            picture.followHero(play.getShownX(player));
+            picture.followHero(play.getViews().getShownX(player));
             if (toggled)
             {
                 picture.toggleAlternation();
@@ -644,12 +654,12 @@ final class PlayDrawing implements AutoCloseable
         for (int player = 0; player < pictures.size(); player++)
         {
             pictures.get(player).setWritten(written);
-            final PlayerView view = play.getDrawnView(player);
+            final PlayerView view = play.getViews().getDrawnView(player);
             view.getView().render(frame, getShown(view, alpha), renderers.get(player));
         }
         for (int player = 0; player < pictures.size(); player++)
         {
-            renderMasks(frame, play.getDrawnView(player));
+            renderMasks(frame, play.getViews().getDrawnView(player));
             renderSeparation(frame, player);
         }
         panels.render(frame);
@@ -685,8 +695,8 @@ final class PlayDrawing implements AutoCloseable
     {
         if (player > 0)
         {
-            final Viewport before = play.getDrawnView(player - 1).getView().getViewport();
-            final Viewport view = play.getDrawnView(player).getView().getViewport();
+            final Viewport before = play.getViews().getDrawnView(player - 1).getView().getViewport();
+            final Viewport view = play.getViews().getDrawnView(player).getView().getViewport();
             final int end = before.x() + before.width();
             final int width = Math.max(SEPARATION, view.x() - end);
             renderMask(frame, (end + view.x() - width) / 2, view.y(), width, view.height());

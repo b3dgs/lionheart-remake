@@ -19,7 +19,6 @@ package com.b3dgs.lionheart.menu;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -37,8 +36,6 @@ import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.stage.StoryFile;
 import com.b3dgs.lionheart.stage.StoryIndex;
 import com.b3dgs.lionheart.strings.Strings;
-import com.b3dgs.lionheart.view.Filters;
-import com.b3dgs.lionheart.view.ViewMode;
 
 /**
  * What the panels of the launcher menu read and change: the options of the player, each by its own change, the texts
@@ -53,10 +50,6 @@ public final class LauncherModel
     private static final String KEY = "launcher.";
     /** Prefix of the key of the name of a language. */
     private static final String LANGUAGE_KEY = KEY + "language.";
-    /** Prefix of the key of the name of a view. */
-    private static final String VIEW_KEY = KEY + "view.";
-    /** Prefix of the key of the name of a filter. */
-    private static final String FILTER_KEY = KEY + "filter.";
     /** Key of what the menu says of the best time of a stage. */
     private static final String BEST_KEY = "speedrun.best";
     /** Key of what the menu says of a stage without a best time. */
@@ -88,6 +81,8 @@ public final class LauncherModel
     private StringTable strings;
     /** The network game. */
     private final LauncherNetwork network;
+    /** The options of the picture. */
+    private final LauncherPicture picture = new LauncherPicture(this);
 
     /**
      * Create the model.
@@ -195,6 +190,17 @@ public final class LauncherModel
     public MenuSound getSound()
     {
         return sound;
+    }
+
+    /**
+     * Check if there is a text.
+     * 
+     * @param key The key of the text.
+     * @return {@code true} if the strings have it.
+     */
+    boolean hasText(String key)
+    {
+        return strings.has(key);
     }
 
     /**
@@ -447,6 +453,16 @@ public final class LauncherModel
     }
 
     /**
+     * Get the options of the picture.
+     * 
+     * @return The options.
+     */
+    public LauncherPicture getPicture()
+    {
+        return picture;
+    }
+
+    /**
      * Get the controls of the players: the joystick, the assisted jump, the touch controls and the keys.
      * 
      * @return The controls, to read and to change.
@@ -491,182 +507,6 @@ public final class LauncherModel
         change(options -> options.language(language));
         strings = Strings.load(resources, getOptions().getLanguage(features.language()));
         requests.language().accept(strings);
-    }
-
-    /**
-     * Get the name of the view played as the player reads it: the view of the original in the original game
-     * ({@link #isOriginalGame()}), else the view chosen.
-     * 
-     * @return The text.
-     */
-    public String getViewText()
-    {
-        final ViewMode view = isOriginalGame() ? ViewMode.ORIGINAL : getOptions().view();
-        return text(VIEW_KEY + view.name().toLowerCase(Locale.ROOT));
-    }
-
-    /**
-     * Tell if the player chooses the view, the dynamic effects of the cinematics and the ambience: not on the original
-     * display, which fixes them, nor with the option "Original game", which sets them.
-     * 
-     * @return {@code true} if the rows of the view and of the effects change something.
-     */
-    public boolean isViewChosen()
-    {
-        return features.view() && !getOptions().originalGame();
-    }
-
-    /**
-     * Change the view: the next one of {@link Options#VIEWS} or the one before, as a ring. The frame takes its size
-     * when the game starts. Nothing changes when the display fixes the view or the option "Original game" sets it.
-     * 
-     * @param direction -1 or +1.
-     */
-    public void changeView(int direction)
-    {
-        if (isViewChosen())
-        {
-            final ViewMode view = LauncherValues.next(Options.VIEWS, getOptions().view(), direction);
-            change(options -> options.view(view));
-        }
-    }
-
-    /**
-     * Tell if the option "Original game" is on: chosen, or forced by the original display.
-     * 
-     * @return {@code true} for the original game.
-     */
-    public boolean isOriginalGame()
-    {
-        return !features.view() || getOptions().originalGame();
-    }
-
-    /**
-     * Switch the option "Original game" (docs/remake/views.md, "Decisions"): the view of the original, its rules, its
-     * flicker and its flight, or the remake in the view chosen. The frame takes its size when the game starts. Nothing
-     * changes on the original display, which forces it.
-     */
-    public void toggleOriginalGame()
-    {
-        if (features.view())
-        {
-            final boolean original = !getOptions().originalGame();
-            change(options -> options.originalGame(original));
-        }
-    }
-
-    /**
-     * Tell if the dynamic effects of the cinematics are shown: chosen, never in the original game.
-     * 
-     * @return {@code true} if they are shown.
-     */
-    public boolean isCinematicEffectsShown()
-    {
-        return !isOriginalGame() && getOptions().cinematicEffects();
-    }
-
-    /**
-     * Tell if the ambience of the worlds is shown (requirement S10): chosen, never in the original game.
-     * 
-     * @return {@code true} if it is shown.
-     */
-    public boolean isAmbienceShown()
-    {
-        return !isOriginalGame() && getOptions().ambience();
-    }
-
-    /**
-     * Switch the ambience of the worlds (requirement S10), which the original game never shows: nothing changes on the
-     * original display nor with the option "Original game".
-     */
-    public void toggleAmbience()
-    {
-        if (isViewChosen())
-        {
-            final boolean shown = !getOptions().ambience();
-            change(options -> options.ambience(shown));
-        }
-    }
-
-    /**
-     * Tell if the panel of the play shows the level of the sword (requirement S1): chosen, never in the original game.
-     * 
-     * @return {@code true} if it is shown.
-     */
-    public boolean isSwordLevelShown()
-    {
-        return !isOriginalGame() && getOptions().swordLevel();
-    }
-
-    /**
-     * Switch the level of the sword in the panel of the play (requirement S1), which the original game never shows:
-     * nothing changes on the original display nor with the option "Original game".
-     */
-    public void toggleSwordLevel()
-    {
-        if (isViewChosen())
-        {
-            final boolean shown = !getOptions().swordLevel();
-            change(options -> options.swordLevel(shown));
-        }
-    }
-
-    /**
-     * Get the filters offered: none, then those the renderer supports.
-     * 
-     * @return The ids of the filters.
-     */
-    public List<String> getFilters()
-    {
-        return Filters.offered(features.supported()).stream().map(OutputFilter::id).toList();
-    }
-
-    /**
-     * Get the name of the filter chosen as the player reads it.
-     * 
-     * @return The text of its key when the strings have it, else the name of its id in capitals.
-     */
-    public String getFilterText()
-    {
-        final String id = getOptions().filter();
-        final String name = id.substring(id.lastIndexOf(':') + 1);
-        final String key = FILTER_KEY + name;
-        return strings.has(key) ? text(key) : name.toUpperCase(Locale.ROOT);
-    }
-
-    /**
-     * Change the filter: the next one offered or the one before, as a ring. The display follows at once.
-     * 
-     * @param direction -1 or +1.
-     */
-    public void changeFilter(int direction)
-    {
-        final String filter = LauncherValues.next(getFilters(), getOptions().filter(), direction);
-        change(options -> options.filter(filter));
-        requests.display().accept(getOptions());
-    }
-
-    /**
-     * Switch the scaling by whole multiples. The display follows at once.
-     */
-    public void toggleScaling()
-    {
-        final boolean whole = !getOptions().wholeScaling();
-        change(options -> options.wholeScaling(whole));
-        requests.display().accept(getOptions());
-    }
-
-    /**
-     * Switch the dynamic effects of the cinematics (requirement S8), which the original game never shows: nothing
-     * changes on the original display nor with the option "Original game".
-     */
-    public void toggleCinematicEffects()
-    {
-        if (isViewChosen())
-        {
-            final boolean effects = !getOptions().cinematicEffects();
-            change(options -> options.cinematicEffects(effects));
-        }
     }
 
     /**

@@ -80,7 +80,7 @@ public final class PanelLayout
     /** Left of the panel in the view. */
     private final int left;
     /** Lines between the top of the view and the place of the panel of a view of one player. */
-    private final int top;
+    private final int firstLine;
     /** The columns of its pieces. */
     private final Places places;
 
@@ -119,7 +119,7 @@ public final class PanelLayout
 
         this.shift = shift;
         this.left = left;
-        this.top = top;
+        firstLine = top;
         this.places = places;
     }
 
@@ -222,7 +222,7 @@ public final class PanelLayout
      */
     public int getTop()
     {
-        return top;
+        return firstLine;
     }
 
     /**

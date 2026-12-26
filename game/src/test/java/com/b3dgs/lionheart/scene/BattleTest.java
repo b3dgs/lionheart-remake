@@ -127,7 +127,7 @@ final class BattleTest
             return true;
         });
         assertTrue(play.getPlay().isEnded());
-        assertTrue(play.getPlay().isBossVictory());
+        assertTrue(play.getPlay().getBossSwitch().isEnded());
         assertEquals(0, play.getPlay().getRestarts(0));
         assertEquals(0, waiting[0], "nothing comes any more");
         assertEquals(END, play.getPlay().getArena().getWaves().getSteps());

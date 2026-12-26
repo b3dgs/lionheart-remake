@@ -28,7 +28,7 @@ import com.b3dgs.lionheart.view.StageCamera;
 
 /**
  * The ride of world 5 and the flight of world 6, for each rider: one mount and one dragon for each, and one forced
- * scrolling for all, in one view or in views of their own ({@link StagePlay#isTogether()}), on while one of them asks
+ * scrolling for all, in one view or in views of their own ({@link PlayViews#isTogether()}), on while one of them asks
  * for it.
  */
 final class PlayMounts
@@ -71,7 +71,7 @@ final class PlayMounts
             for (int player = 0; player < play.getPlayerCount(); player++)
             {
                 final Hero hero = getHero(player);
-                if (play.isFollowed(view, player) && !hero.isInAir())
+                if (play.getViews().isFollowed(view, player) && !hero.isInAir())
                 {
                     grounded = true;
                     riding |= hero.isRiding();
@@ -116,7 +116,7 @@ final class PlayMounts
         final StageCamera camera = play.getCamera(0);
         final int margin = play.getStage().getMargin();
         actors.getGround().setScreenX(Scale.toMeters(camera.getScreenX()));
-        if (!play.getView(0).isOriginal() || play.isApart())
+        if (!play.getView(0).isOriginal() || play.getViews().isApart())
         {
             final int left = camera.getWindowLeft(margin);
             final int right = left + StageCamera.WINDOW.width();
@@ -140,7 +140,7 @@ final class PlayMounts
      * 
      * <p>
      * The metal dragon is told whether the hero stands on the ground of the map and whether he hangs on a rope
-     * ({@link DragonFight#setHero(int, boolean, boolean)}).
+     * ({@link DragonFight#setGrounded(int)}, {@link DragonFight#setOnRope(int)}).
      */
     void stepRiders()
     {
@@ -155,9 +155,32 @@ final class PlayMounts
             {
                 final Hero hero = getHero(player);
                 stepRider(player, hero);
-                final boolean standing = !hero.isInAir() && hero.getGround() >= 0 && !hero.isFlying();
-                fight.setHero(player, standing && !hero.isHanging() && !hero.isOnRope(), hero.isHanging());
+                tell(fight, player, hero);
             }
+        }
+    }
+
+    /**
+     * Tell the metal dragon where a hero is.
+     * 
+     * @param fight What the metal dragon knows.
+     * @param player The index of the player.
+     * @param hero His hero.
+     */
+    private static void tell(DragonFight fight, int player, Hero hero)
+    {
+        final boolean standing = !hero.isInAir() && hero.getGround() >= 0 && !hero.isFlying();
+        if (hero.isHanging())
+        {
+            fight.setOnRope(player);
+        }
+        else if (standing && !hero.isOnRope())
+        {
+            fight.setGrounded(player);
+        }
+        else
+        {
+            fight.setLoose(player);
         }
     }
 
@@ -178,7 +201,7 @@ final class PlayMounts
         int drops = 0;
         for (int player = 0; player < play.getPlayerCount(); player++)
         {
-            if (play.isWatched(view, player) && getHero(player).isFlying())
+            if (play.getViews().isWatched(view, player) && getHero(player).isFlying())
             {
                 flying++;
                 drops += Flight.get(actors).getRider(player).getDrop();
@@ -209,7 +232,7 @@ final class PlayMounts
         final double y = play.getPlace(player).getY();
         boolean up = steed.isFlyingUp();
         boolean down = steed.isFlyingDown();
-        for (int other = 0; other < play.getPlayerCount() && play.isViewShared(); other++)
+        for (int other = 0; other < play.getPlayerCount() && play.getViews().isViewShared(); other++)
         {
             if (other != player && play.isIn(other) && getHero(other).isFlying())
             {
@@ -241,7 +264,7 @@ final class PlayMounts
         for (int player = 0; player < play.getPlayerCount(); player++)
         {
             final Hero hero = getHero(player);
-            if (play.isFollowed(view, player) && !hero.isInAir())
+            if (play.getViews().isFollowed(view, player) && !hero.isInAir())
             {
                 grounded = true;
                 forced |= hero.isFlying() ? camera.getForce() != 0

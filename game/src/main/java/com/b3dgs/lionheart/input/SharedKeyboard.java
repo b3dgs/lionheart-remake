@@ -150,9 +150,9 @@ public final class SharedKeyboard
     {
         final boolean down = frame.isDown(action);
         final boolean held = down && !frame.wasPressed(action);
-        frame.setDigital(action,
-                         down || keyboard.isDown(seat),
-                         frame.wasPressed(action) || keyboard.wasPressed(seat) && !held,
-                         !keyboard.isDown(seat) && frame.wasReleased(action) || keyboard.wasReleased(seat) && !down);
+        final boolean pressed = frame.wasPressed(action) || keyboard.wasPressed(seat) && !held;
+        final boolean releasedLast = frame.wasReleased(action) && !keyboard.isDown(seat);
+        final boolean seatReleasedLast = keyboard.wasReleased(seat) && !down;
+        frame.setDigital(action, down || keyboard.isDown(seat), pressed, releasedLast || seatReleasedLast);
     }
 }

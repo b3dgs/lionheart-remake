@@ -49,55 +49,70 @@ final class GameModeTest
     }
 
     /**
-     * Test what the game can play: the story, the speedrun as a stage mode, the training as a stage mode with a stage
-     * of its own, the random mode with a stage of its own made from a seed, the battle with an arena of its own; the
-     * other modes are listed and cannot be started.
+     * Test the stage modes, and those with a stage of their own: the training, the random mode and the arenas.
      */
     @Test
-    void testFlows()
+    void testStages()
     {
         assertFalse(GameMode.STORY.isStage());
         assertTrue(GameMode.SPEEDRUN.isStage());
         assertFalse(GameMode.SPEEDRUN.hasOwnStage());
+        assertTrue(GameMode.TRAINING.isStage());
+        assertTrue(GameMode.TRAINING.hasOwnStage());
+        assertTrue(GameMode.RANDOM.isStage());
+        assertTrue(GameMode.RANDOM.hasOwnStage());
+        assertFalse(GameMode.STORY.hasOwnStage());
+        assertTrue(GameMode.BATTLE.isStage());
+        assertTrue(GameMode.BATTLE.hasOwnStage());
+        assertTrue(GameMode.VERSUS.isStage());
+        assertTrue(GameMode.VERSUS.hasOwnStage());
+        assertFalse(GameMode.COOP.isStage());
+        assertFalse(GameMode.NETWORK.isStage());
+    }
+
+    /**
+     * Test what is asked before the start and what is measured: the time of a run, the time held, the seed, the
+     * difficulty.
+     */
+    @Test
+    void testRules()
+    {
         assertTrue(GameMode.SPEEDRUN.isTimed());
         assertFalse(GameMode.TRAINING.isTimed());
         assertFalse(GameMode.RANDOM.isTimed());
         assertFalse(GameMode.STORY.isTimed());
-        assertTrue(GameMode.TRAINING.isStage());
-        assertTrue(GameMode.TRAINING.hasOwnStage());
         assertFalse(GameMode.TRAINING.hasSeed());
-        assertTrue(GameMode.RANDOM.isStage());
-        assertTrue(GameMode.RANDOM.hasOwnStage());
         assertTrue(GameMode.RANDOM.hasSeed());
-        assertFalse(GameMode.STORY.hasOwnStage());
-        assertTrue(GameMode.BATTLE.isStage());
-        assertTrue(GameMode.BATTLE.hasOwnStage());
         assertTrue(GameMode.BATTLE.isHeld());
         assertFalse(GameMode.BATTLE.isTimed());
         assertFalse(GameMode.BATTLE.hasSeed());
         assertFalse(GameMode.SPEEDRUN.isHeld());
         assertFalse(GameMode.TRAINING.isHeld());
-        assertTrue(GameMode.VERSUS.isStage());
-        assertTrue(GameMode.VERSUS.hasOwnStage());
-        assertTrue(GameMode.VERSUS.isDuel());
         assertFalse(GameMode.VERSUS.isHeld());
         assertFalse(GameMode.VERSUS.isTimed());
         assertFalse(GameMode.VERSUS.hasDifficulty());
+        assertTrue(GameMode.BATTLE.hasDifficulty());
+        assertTrue(GameMode.COOP.hasDifficulty());
+    }
+
+    /**
+     * Test the players: the co-op, the duel and the network are for two.
+     */
+    @Test
+    void testPlayers()
+    {
+        assertTrue(GameMode.VERSUS.isDuel());
         assertEquals(2, GameMode.VERSUS.getPlayers());
         assertFalse(GameMode.BATTLE.isDuel());
-        assertTrue(GameMode.BATTLE.hasDifficulty());
         assertEquals(1, GameMode.BATTLE.getPlayers());
         assertTrue(GameMode.COOP.isCoop());
-        assertFalse(GameMode.COOP.isStage());
         assertFalse(GameMode.COOP.isDuel());
-        assertTrue(GameMode.COOP.hasDifficulty());
         assertEquals(2, GameMode.COOP.getPlayers());
         assertFalse(GameMode.STORY.isCoop());
         assertEquals(1, GameMode.STORY.getPlayers());
         assertTrue(GameMode.NETWORK.isNetwork());
         assertFalse(GameMode.STORY.isNetwork());
         assertFalse(GameMode.COOP.isNetwork());
-        assertFalse(GameMode.NETWORK.isStage());
     }
 
     /**

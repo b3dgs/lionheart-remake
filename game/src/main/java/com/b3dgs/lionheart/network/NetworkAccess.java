@@ -21,6 +21,7 @@ import java.util.function.IntFunction;
 import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.Clock;
+import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.network.Transport;
 import com.b3dgs.lionengine.network.UdpTransport;
 import com.b3dgs.lionengine.platform.Platform;
@@ -35,31 +36,31 @@ import com.b3dgs.lionengine.platform.Platform;
  * @param platform The platform.
  * @param addresses The addresses of this machine on its local network.
  * @param broadcasts The addresses that reach every machine of each of these networks.
- * @param permission Asks the player for the local network where the system wants it, before the first use.
+ * @param permission The permission of the player, asked before each use where the system wants it.
+ * @param log The log, told why a host is left.
  */
 public record NetworkAccess(IntFunction<Transport> opener, Supplier<Transport> searcher, Clock clock, Platform platform,
-                            Supplier<List<String>> addresses, Supplier<List<String>> broadcasts, Runnable permission)
+                            Supplier<List<String>> addresses, Supplier<List<String>> broadcasts,
+                            NetworkPermission permission, Log log)
 {
     /**
      * Get the way to the network over UDP.
      * 
      * @param platform The platform.
      * @param clock The clock.
-     * @param permission Asks the player for the local network, <code>null</code> when the system does not want it.
+     * @param permission The permission of the player, <code>null</code> when the system does not want it.
+     * @param log The log.
      * @return The way to the network.
      */
-    public static NetworkAccess of(Platform platform, Clock clock, Runnable permission)
+    public static NetworkAccess of(Platform platform, Clock clock, NetworkPermission permission, Log log)
     {
-        final Runnable none = () ->
-        {
-            // Nothing to ask.
-        };
         return new NetworkAccess(UdpTransport::open,
                                  UdpTransport::openBroadcast,
                                  clock,
                                  platform,
-                                 OwnAddresses::find,
-                                 OwnAddresses::findBroadcasts,
-                                 permission == null ? none : permission);
+                                 () -> OwnAddresses.find(log),
+                                 () -> OwnAddresses.findBroadcasts(log),
+                                 permission == null ? NetworkPermission.FREE : permission,
+                                 log);
     }
 }

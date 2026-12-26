@@ -53,13 +53,13 @@ final class WavesTest
     /**
      * Create an object of a wave.
      * 
-     * @param record Its number.
+     * @param number Its number.
      * @param type Its type, the number of its kind.
      * @return The object.
      */
-    private static Placed at(int record, int type)
+    private static Placed at(int number, int type)
     {
-        return ActorFixture.placed(record, type, record, 8.0, 0, 0);
+        return ActorFixture.placed(number, type, number, 8.0, 0, 0);
     }
 
     /**

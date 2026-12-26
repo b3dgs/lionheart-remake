@@ -150,7 +150,7 @@ final class NetworkMenuTest
         await(() -> guest.getPlay() != null && host.getPlay() != null);
         assertEquals(NetworkGame.VIEW, host.getSize());
         assertEquals(NetworkGame.VIEW, guest.getSize());
-        assertEquals(1, guest.getPlay().getViewCount());
+        assertEquals(1, guest.getPlay().getViews().getViewCount());
         step(100);
         tap(host, Actions.BACK, Actions.ATTACK);
         await(host::isHome);
@@ -182,7 +182,7 @@ final class NetworkMenuTest
         final LauncherScene scene = (LauncherScene) host.getScene();
         scene.getModel().start();
         await(() -> host.getScene() instanceof PlayScene);
-        await(() -> ((PlayScene) host.getScene()).isLoading());
+        await(((PlayScene) host.getScene())::isLoading);
         step(100);
         tap(host, Actions.JUMP);
         await(() -> host.getPlay() != null);

@@ -79,7 +79,10 @@ final class LauncherStart
         launcher.setDataFolder(launch.dataFolder());
         if (!launch.original())
         {
-            final NetworkAccess access = NetworkAccess.of(display.platform(), launch.clock(), launch.localNetwork());
+            final NetworkAccess access = NetworkAccess.of(display.platform(),
+                                                          launch.clock(),
+                                                          launch.localNetwork(),
+                                                          launch.log());
             launcher.setNetwork(new NetworkStart(menus, frame, players.get(0), access));
         }
         menus.setLauncher(launcher::create);

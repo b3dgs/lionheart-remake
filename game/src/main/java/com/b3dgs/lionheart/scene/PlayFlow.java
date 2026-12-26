@@ -391,15 +391,15 @@ final class PlayFlow
             return;
         }
         run.take(getStocks());
-        final StoryLink link;
-        if (current.getPlay().isBossVictory())
+        final StoryLink followed;
+        if (current.getPlay().getBossSwitch().isEnded())
         {
-            link = run.followBossVictory();
+            followed = run.followBossVictory();
         }
         else
         {
-            link = run.chooseLink(exit.level(), this::getLevelOf);
-            run.follow(link);
+            followed = run.chooseLink(exit.level(), this::getLevelOf);
+            run.follow(followed);
         }
         final boolean ended = run.isEnded();
         final boolean amulet = run.hasAmulet();
@@ -416,7 +416,7 @@ final class PlayFlow
         }
         else
         {
-            loadStory(ended ? null : link.passage());
+            loadStory(ended ? null : followed.passage());
         }
     }
 

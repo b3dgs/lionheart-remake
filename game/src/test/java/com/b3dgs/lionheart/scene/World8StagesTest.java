@@ -194,7 +194,7 @@ final class World8StagesTest
                 pose++;
                 hurting |= play.getStock(0).getHitPoints() < hitPoints;
             }
-            assertTrue(play.isBossVictory(), "ended by the amulet");
+            assertTrue(play.getBossSwitch().isEnded(), "ended by the amulet");
             assertNull(play.getExit());
             assertTrue(pose >= 350, () -> "the pose of 350 steps once the hero stands");
             assertFalse(hurting, "nothing hurts the hero after the amulet");
@@ -248,7 +248,7 @@ final class World8StagesTest
                 assertEquals(x, place.getX(), EXACT, () -> "no move at step " + step);
                 assertEquals(y, place.getY(), EXACT, () -> "no jump at step " + step);
             }
-            assertTrue(play.isBossVictory(), "ended by the amulet");
+            assertTrue(play.getBossSwitch().isEnded(), "ended by the amulet");
             assertEquals(AMULET_POSE, pose, "the steps of the pose");
             assertFalse(Heroes.isHappy(hero), "the control given back at the end of the pose");
             run.take(play.getStock(0));

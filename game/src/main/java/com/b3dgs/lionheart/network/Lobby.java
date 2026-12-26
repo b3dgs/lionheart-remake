@@ -17,11 +17,18 @@
 package com.b3dgs.lionheart.network;
 
 import java.util.List;
+import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 
+import com.b3dgs.lionengine.AsyncHandle;
+import com.b3dgs.lionengine.AsyncLoading;
+import com.b3dgs.lionengine.AsyncState;
+import com.b3dgs.lionengine.Inbox;
+import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.network.NetAddress;
 import com.b3dgs.lionengine.network.NetworkException;
 import com.b3dgs.lionengine.network.UdpTransport;
+import com.b3dgs.lionheart.network.NetworkPermission.Answer;
 
 /**
  * What the launcher does with the network before a game: host one, search those of the local network, join one. Nothing
@@ -34,8 +41,14 @@ public final class Lobby implements AutoCloseable
     private final NetworkAccess access;
     /** Computes the version of the game, once. */
     private final IntSupplier computer;
+    /** The end of its computation, delivered in a step. */
+    private final Inbox inbox = new LobbyInbox();
     /** The version, <code>null</code> before the first use. */
-    private Integer version;
+    private AsyncHandle<Integer> version;
+    /** What to open once the version is known and the player let the network be used, <code>null</code> for nothing. */
+    private IntConsumer awaited;
+    /** The kind of the hosted game. */
+    private GameKind kind = GameKind.COOP;
     /** The hosted game. */
     private HostSession host;
     /** The search. */
@@ -49,7 +62,8 @@ public final class Lobby implements AutoCloseable
      * Create a closed lobby.
      * 
      * @param access The way to the network.
-     * @param computer Computes the version of the game ({@link NetworkVersion}), called once at the first use.
+     * @param computer Computes the version of the game ({@link NetworkVersion}), called once at the first use
+     *            by a worker of the platform, so that the menu goes on.
      */
     public Lobby(NetworkAccess access, IntSupplier computer)
     {
@@ -59,38 +73,91 @@ public final class Lobby implements AutoCloseable
     }
 
     /**
-     * Prepare the network for the first use: the version of the game, and the question to the player where the system
-     * wants one.
+     * Open something as soon as possible: the version of the game is computed at the first use, and the player is asked
+     * for the network where the system wants it.
      * 
-     * @return The version.
+     * @param opener Opens it, given the version.
      */
-    private int prepare()
+    private void prepare(IntConsumer opener)
     {
         leave();
         end = null;
-        access.permission().run();
+        awaited = opener;
         if (version == null)
         {
-            version = Integer.valueOf(computer.getAsInt());
+            version = AsyncLoading.submit(access.platform().getWorkerPool(),
+                                          inbox,
+                                          computer::getAsInt,
+                                          computed -> computed);
         }
-        return version.intValue();
+        access.permission().ask();
+        open();
+    }
+
+    /**
+     * Open what is awaited once nothing lacks for it. A failure is told by {@link #getEnd()}.
+     */
+    private void open()
+    {
+        inbox.deliverAll();
+        final Answer answer = access.permission().getAnswer();
+        if (awaited == null || answer == Answer.AWAITED)
+        {
+            return;
+        }
+        if (answer == Answer.REFUSED)
+        {
+            awaited = null;
+            end = SessionEnd.DENIED;
+        }
+        else if (version.getState() != AsyncState.PENDING)
+        {
+            final IntConsumer opener = awaited;
+            awaited = null;
+            try
+            {
+                opener.accept(version.get().intValue());
+            }
+            catch (final NetworkException exception)
+            {
+                access.log().log(LogLevel.WARNING, "The network cannot be used", exception);
+                end = SessionEnd.UNAVAILABLE;
+            }
+        }
+    }
+
+    /**
+     * Check if something is about to open.
+     * 
+     * @return <code>true</code> while the version is computed or the player asked for the network.
+     */
+    public boolean isPreparing()
+    {
+        return awaited != null;
     }
 
     /**
      * Host a game. A failure is told by {@link #getEnd()}.
      * 
-     * @param kind The kind of game.
+     * @param played The kind of game.
      */
-    public void host(GameKind kind)
+    public void host(GameKind played)
     {
-        final int played = prepare();
-        try
+        kind = played;
+        prepare(number -> host = new HostSession(access, kind, number));
+    }
+
+    /**
+     * Change the kind of the game hosted.
+     * 
+     * @param played The kind of game.
+     */
+    public void setKind(GameKind played)
+    {
+        kind = played;
+        if (host != null)
         {
-            host = new HostSession(access, kind, played);
-        }
-        catch (final NetworkException exception)
-        {
-            end = SessionEnd.UNAVAILABLE;
+            host.setKind(played);
         }
     }
 
@@ -99,19 +166,13 @@ public final class Lobby implements AutoCloseable
      */
     public void search()
     {
-        if (search != null)
+        if (search == null)
+        {
+            prepare(number -> search = new GameSearch(access, number));
+        }
+        else
         {
             search.restart();
-            return;
-        }
-        final int played = prepare();
-        try
-        {
-            search = new GameSearch(access, played);
-        }
-        catch (final NetworkException exception)
-        {
-            end = SessionEnd.UNAVAILABLE;
         }
     }
 
@@ -122,22 +183,17 @@ public final class Lobby implements AutoCloseable
      */
     public void join(String address)
     {
-        final int played = prepare();
-        try
-        {
-            guest = new GuestSession(access, NetAddress.parse(address, UdpTransport.DEFAULT_PORT), played);
-        }
-        catch (final NetworkException exception)
-        {
-            end = SessionEnd.UNAVAILABLE;
-        }
+        prepare(number -> guest = new GuestSession(access,
+                                                   NetAddress.parse(address, UdpTransport.DEFAULT_PORT),
+                                                   number));
     }
 
     /**
-     * Keep what is open alive. To call at each step.
+     * Open what waited and keep what is open alive. To call at each step.
      */
     public void update()
     {
+        open();
         if (host != null)
         {
             host.update(null);
@@ -243,10 +299,11 @@ public final class Lobby implements AutoCloseable
     }
 
     /**
-     * Close what is open: nothing listens nor sends any more.
+     * Close what is open or about to: nothing listens nor sends any more.
      */
     public void leave()
     {
+        awaited = null;
         if (host != null)
         {
             host.close();

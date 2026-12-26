@@ -52,22 +52,22 @@ public record HeroColors(List<ColorMapping> clothes, List<ColorMapping> faces)
     /** Key of the file. */
     public static final ResourceKey FILE = new ResourceKey("hero/colors.json");
     /** Name of the member of the clothes. */
-    private static final String CLOTHES = "clothes";
+    private static final String CLOTHES_MEMBER = "clothes";
     /** Name of the member of the face. */
-    private static final String FACE = "face";
+    private static final String FACE_MEMBER = "face";
 
     /** Members of a player. */
     private static final Schema PLAYER = new Schema();
     /** Name of the colours of a player. */
     private static final Parameter<String> NAME = PLAYER.text("name").description("Name of the colour.").required();
     /** Clothes of a player. */
-    private static final Parameter<List<Integer>> PLAYER_CLOTHES = PLAYER.color(CLOTHES)
+    private static final Parameter<List<Integer>> PLAYER_CLOTHES = PLAYER.color(CLOTHES_MEMBER)
                                                                          .description("Colours of his clothes, in the "
                                                                                       + "order of those of the sheet.")
                                                                          .list()
                                                                          .required();
     /** Face of a player. */
-    private static final Parameter<List<Integer>> PLAYER_FACE = PLAYER.color(FACE)
+    private static final Parameter<List<Integer>> PLAYER_FACE = PLAYER.color(FACE_MEMBER)
                                                                       .description("Colours of the outline and the "
                                                                                    + "clothes of his face, in the "
                                                                                    + "order of those of the picture.")
@@ -76,13 +76,13 @@ public record HeroColors(List<ColorMapping> clothes, List<ColorMapping> faces)
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** Clothes in the sheets. */
-    private static final Parameter<List<Integer>> SHEET_CLOTHES = SCHEMA.color(CLOTHES)
+    private static final Parameter<List<Integer>> SHEET_CLOTHES = SCHEMA.color(CLOTHES_MEMBER)
                                                                         .description("Colours of the clothes in the "
                                                                                      + "sheets of the hero.")
                                                                         .list()
                                                                         .required();
     /** Clothes in the face. */
-    private static final Parameter<List<Integer>> SHEET_FACE = SCHEMA.color(FACE)
+    private static final Parameter<List<Integer>> SHEET_FACE = SCHEMA.color(FACE_MEMBER)
                                                                      .description("Colours of the outline and of the "
                                                                                   + "clothes in the face of the panel.")
                                                                      .list()

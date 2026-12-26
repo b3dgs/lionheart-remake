@@ -222,7 +222,7 @@ final class SpeedrunTest
     {
         final PlayScene play = walk.start(GameMode.SPEEDRUN, STORY, "7-2", NORMAL);
         final int steps = walk.replay("7-2", step -> true);
-        assertTrue(play.getPlay().isBossVictory());
+        assertTrue(play.getPlay().getBossSwitch().isEnded());
         assertEquals(steps, play.getResult());
         assertEquals(steps, getWritten(STORY, "7-2", NORMAL));
         walk.leave();

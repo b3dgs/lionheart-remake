@@ -54,6 +54,7 @@
     "launcher.hint.coop": "Zwei Spieler auf einem Bildschirm",
     "launcher.hint.coop-split": "Zwei Spieler, je ein halber Bildschirm",
     "launcher.hint.end-broken": "Beendet: falsche Nachricht erhalten",
+    "launcher.hint.end-denied": "Lokales Netz bitte erst erlauben",
     "launcher.hint.end-full": "Dieses Spiel ist voll",
     "launcher.hint.end-left": "Der andere Spieler ist gegangen",
     "launcher.hint.end-lost": "Der andere Spieler antwortet nicht mehr",

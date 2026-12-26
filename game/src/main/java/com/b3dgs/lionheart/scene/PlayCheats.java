@@ -31,14 +31,14 @@ import com.b3dgs.lionheart.panel.Prompt;
  * per play of the game, kept from a stage to the next.
  *
  * <p>
- * It is switched on and off in a pause that started while a hero kneeled: {@link Actions#CONTROL} held, then
- * {@link Actions#HELP}; the pause ends, and the screen shakes 16 steps, the picture moving in the first 11 (checked on
- * the recording {@code cheats.mp4}). Releasing {@link Actions#CONTROL} first ends the pause. Once on, no life is lost
- * and its keys work: the stages (the screen black and the music stopped while the key is held, the stage loaded at its
- * release by the scene, the stock kept; the story names the stages, {@code StoryFile.cheats}), the keys of no stage
- * (the screen black for 10 steps, the music off until the next load), the pose of 100 steps then the extro, the test
- * sound, the flight by the mouse, the jump on a second button, the earthquake, the death without a life lost, the music
- * off and on from its beginning, and the single step.
+ * It belongs to the first player. It is switched on and off in a pause that started while his hero kneeled: {@link
+ * Actions#CONTROL} held, then {@link Actions#HELP}; the pause ends, and the screen shakes 16 steps, the picture moving
+ * in the first 11 (checked on the recording {@code cheats.mp4}). Releasing {@link Actions#CONTROL} first ends the
+ * pause. Once on, no life is lost and its keys work: the stages (the screen black and the music stopped while the key
+ * is held, the stage loaded at its release by the scene, the stock kept; the story names the stages, {@code
+ * StoryFile.cheats}), the keys of no stage (the screen black for 10 steps, the music off until the next load), the
+ * pose of 100 steps then the extro, the test sound, the flight by the mouse, the jump on a second button, the
+ * earthquake, the death without a life lost, the music off and on from its beginning, and the single step.
  *
  * <p>
  * The key of the alternating sky ({@link Actions#SKY}, the key I) works without the mode too, until the next load.
@@ -113,10 +113,11 @@ final class PlayCheats
      * the keys held, the switch of the sky, the pose and the black screen end. The lives are kept while the mode is on.
      *
      * @param play The play of the stage.
+     * @param named The ids of the stages the keys of the mode jump to, from the story played, in the order of the keys.
      */
-    void start(StagePlay play)
+    void start(StagePlay play, List<String> named)
     {
-        stages = play.getCheatStages();
+        stages = named;
         flight.land();
         held = NONE;
         jump = NONE;
@@ -131,16 +132,27 @@ final class PlayCheats
     }
 
     /**
-     * Read the pause: remember if a hero kneeled when it started; in such a pause, {@link Actions#CONTROL} held and
-     * {@link Actions#HELP} switch the mode, and {@link Actions#CONTROL} released first ends the pause.
+     * Get the stages the keys of the mode jump to.
+     * 
+     * @return The ids of the stages in the story played, in the order of the keys.
+     */
+    List<String> getStages()
+    {
+        return stages;
+    }
+
+    /**
+     * Read the pause of the first player: remember if his hero kneeled when it started; in such a pause,
+     * {@link Actions#CONTROL} held and {@link Actions#HELP} switch the mode, and {@link Actions#CONTROL} released first
+     * ends the pause.
      *
      * @param play The play.
-     * @param inputs The actions of each player in this step.
+     * @param input The actions of the first player in this step.
      * @param before The prompt before this step.
      * @param now The prompt after the actions of this step.
      * @return {@code true} if the pause must end.
      */
-    boolean pause(StagePlay play, List<ActionFrame> inputs, Prompt before, Prompt now)
+    boolean pause(StagePlay play, ActionFrame input, Prompt before, Prompt now)
     {
         boolean end = false;
         if (now != Prompt.PAUSE)
@@ -153,40 +165,31 @@ final class PlayCheats
         }
         else if (kneeling)
         {
-            for (int player = 0; player < inputs.size(); player++)
+            if (input.isDown(Actions.CONTROL) && input.wasPressed(Actions.HELP))
             {
-                final ActionFrame input = inputs.get(player);
-                if (!end && input.isDown(Actions.CONTROL) && input.wasPressed(Actions.HELP))
-                {
-                    toggle(play);
-                    takeFire(play, player, input.isDown(Actions.ATTACK));
-                    switched = true;
-                    end = true;
-                }
-                else if (input.wasReleased(Actions.CONTROL))
-                {
-                    end = true;
-                }
+                toggle(play);
+                takeFire(play, 0, input.isDown(Actions.ATTACK));
+                switched = true;
+                end = true;
+            }
+            else if (input.wasReleased(Actions.CONTROL))
+            {
+                end = true;
             }
         }
         return end;
     }
 
     /**
-     * Tell whether a hero kneels.
+     * Tell whether the hero of the first player kneels.
      *
      * @param play The play.
-     * @return {@code true} if one kneels.
+     * @return {@code true} if he kneels.
      */
     private static boolean isKneeling(StagePlay play)
     {
-        boolean kneels = false;
-        for (int player = 0; player < play.getPlayerCount(); player++)
-        {
-            final Hero hero = getHero(play, player);
-            kneels |= hero != null && hero.isKneeling();
-        }
-        return kneels;
+        final Hero hero = getHero(play, 0);
+        return hero != null && hero.isKneeling();
     }
 
     /**
@@ -335,7 +338,7 @@ final class PlayCheats
         {
             blackout = false;
             musicOff = true;
-            play.blacken();
+            play.getWaits().blacken();
             held = NONE;
         }
         else if (!down)

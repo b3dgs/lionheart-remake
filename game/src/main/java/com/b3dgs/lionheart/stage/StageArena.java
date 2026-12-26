@@ -42,28 +42,28 @@ public record StageArena(int hearts, ResourceKey waves, ResourceKey supply, bool
     /** Members. */
     private static final Schema SCHEMA = new Schema();
     /** Hearts. */
-    private static final Parameter<Integer> HEARTS = SCHEMA.integer("hearts")
+    private static final Parameter<Integer> HEART_COUNT = SCHEMA.integer("hearts")
                                                            .description("Hearts of each hero, all full, no life.")
                                                            .min(Integer.valueOf(1))
                                                            .max(Integer.valueOf(MOST_HEARTS))
                                                            .required();
     /** Waves. */
-    private static final Parameter<String> WAVES = SCHEMA.resourceKey("waves")
+    private static final Parameter<String> WAVES_FILE = SCHEMA.resourceKey("waves")
                                                          .description("File of the waves, none without.")
                                                          .minLength(1)
                                                          .optional();
     /** Supply. */
-    private static final Parameter<String> SUPPLY = SCHEMA.resourceKey("supply")
+    private static final Parameter<String> SUPPLY_FILE = SCHEMA.resourceKey("supply")
                                                           .description("File of the supply, none without.")
                                                           .minLength(1)
                                                           .optional();
     /** Duel. */
-    private static final Parameter<Boolean> DUEL = SCHEMA.bool("duel")
+    private static final Parameter<Boolean> DUEL_RULE = SCHEMA.bool("duel")
                                                          .description("The strokes of the heroes hurt the others, the "
                                                                       + "last one alive wins.")
                                                          .defaultValue(Boolean.FALSE);
     /** Starts. */
-    private static final Parameter<List<Double>> STARTS = SCHEMA.real("starts")
+    private static final Parameter<List<Double>> START_COLUMNS = SCHEMA.real("starts")
                                                                 .description("Middle of each hero at the start, by "
                                                                              + "player, meters.")
                                                                 .list()
@@ -106,11 +106,11 @@ public record StageArena(int hearts, ResourceKey waves, ResourceKey supply, bool
      */
     static StageArena read(Configuration configuration)
     {
-        return new StageArena(HEARTS.readInt(configuration),
-                              readKey(WAVES, configuration),
-                              readKey(SUPPLY, configuration),
-                              DUEL.readBoolean(configuration),
-                              STARTS.read(configuration));
+        return new StageArena(HEART_COUNT.readInt(configuration),
+                              readKey(WAVES_FILE, configuration),
+                              readKey(SUPPLY_FILE, configuration),
+                              DUEL_RULE.readBoolean(configuration),
+                              START_COLUMNS.read(configuration));
     }
 
     /**

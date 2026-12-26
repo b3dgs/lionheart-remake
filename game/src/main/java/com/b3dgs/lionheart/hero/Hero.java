@@ -329,7 +329,7 @@ public final class Hero
 
     /**
      * Start the invulnerability of a hit: from 135, the first 11 steps are without control (hero.md, "9. Pushed"). It
-     * keeps whether he flew on his dragon at the hit ({@link #isHurtFlying()}).
+     * keeps whether he flew on his dragon at the hit ({@link HeroSteed#isHurtFlying()}).
      * 
      * @param steps The steps of invulnerability.
      */
@@ -337,17 +337,6 @@ public final class Hero
     {
         hurt.pushed = steps;
         hurt.flying = counters.flying;
-    }
-
-    /**
-     * Tell whether his last hit came while he flew on his dragon: he then blinks while he is invincible, thrown off
-     * his saddle and back on it, whatever the rule of the stage (owner).
-     * 
-     * @return {@code true} if hit on his dragon.
-     */
-    public boolean isHurtFlying()
-    {
-        return hurt.flying;
     }
 
     /**

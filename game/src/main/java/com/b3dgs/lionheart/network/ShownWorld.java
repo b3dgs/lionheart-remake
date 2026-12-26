@@ -122,6 +122,16 @@ public final class ShownWorld
     }
 
     /**
+     * Get the number of objects.
+     * 
+     * @return The number, of every type.
+     */
+    int count()
+    {
+        return world.getObjectCount();
+    }
+
+    /**
      * Get the number of objects of a kind.
      * 
      * @param kind The kind.

@@ -44,6 +44,8 @@ final class ActorMirror
     private final StagePlay play;
     /** The world received. */
     private final ShownWorld world;
+    /** The checks of what is received. */
+    private final MirrorCheck check;
     /** The numbers of the kinds. */
     private final PlayKinds kinds;
     /** The actor of each object received. */
@@ -57,14 +59,16 @@ final class ActorMirror
      * @param play The play.
      * @param world The world received.
      * @param kinds The numbers of the kinds, kept by the mirror of the play.
+     * @param check The checks of what is received.
      */
-    ActorMirror(StagePlay play, ShownWorld world, PlayKinds kinds)
+    ActorMirror(StagePlay play, ShownWorld world, PlayKinds kinds, MirrorCheck check)
     {
         super();
 
         this.play = play;
         this.world = world;
         this.kinds = kinds;
+        this.check = check;
     }
 
     /**
@@ -89,13 +93,14 @@ final class ActorMirror
     static void move(Transformable place, double x, double y, boolean cut)
     {
         final double most = Scale.toMeters(LEAP);
-        final boolean far = Math.abs(x - place.getX()) > most || Math.abs(y - place.getY()) > most;
-        place.setPreviousPosition(cut || far ? x : place.getX(), cut || far ? y : place.getY());
+        final boolean jump = cut || Math.abs(x - place.getX()) > most || Math.abs(y - place.getY()) > most;
+        place.setPreviousPosition(jump ? x : place.getX(), jump ? y : place.getY());
         place.setPosition(x, y);
     }
 
     /**
-     * Show the actors, and remove those that the host sends no more.
+     * Show the actors, and remove those that the host sends no more. One of a kind that this play does not know waits:
+     * the actors of a boss part may be received before its start.
      */
     void show()
     {
@@ -176,6 +181,7 @@ final class ActorMirror
             final Shown body = world.get(object, ShownBoss.COLOURS);
             if (body != null)
             {
+                check.checkBoss(kind, body);
                 mirrored.behaviour.show(body);
             }
         }

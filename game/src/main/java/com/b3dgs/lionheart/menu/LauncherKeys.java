@@ -36,7 +36,7 @@ import com.b3dgs.lionheart.input.SharedKeyboard;
 public final class LauncherKeys
 {
     /** The actions whose keys the first player chooses, in the order of the panel. */
-    public static final List<Action> ACTIONS = PlayerBindings.getActions(0);
+    public static final List<Action> ACTIONS = List.copyOf(PlayerBindings.getActions(0));
     /** What is shown for an action without key. */
     public static final String NONE = "-";
     /** Between two keys of an action. */

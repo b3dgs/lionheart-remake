@@ -39,12 +39,8 @@ import com.b3dgs.lionheart.input.PlayerBindings;
  */
 public final class HostSession implements AutoCloseable
 {
-    /** Steps without news of the guest after which the play waits for it. */
-    static final int SILENCE = Scale.RATE;
     /** Nobody has joined. */
     private static final int NOBODY = -1;
-    /** The steps a guest has to load a stage, 60 seconds: one who only pretends would hold the host without end. */
-    static final int LOADING = Scale.RATE * 60;
 
     /** The host of the engine: the server, and the player of this machine as its first client. */
     private final Host host;
@@ -56,10 +52,12 @@ public final class HostSession implements AutoCloseable
     private boolean left;
     /** Last news of the guest. */
     private GuestBeat beat = GuestBeat.NONE;
-    /** Steps since the last news. */
+    /** Steps since the last news, or since the guest was told a stage he has not loaded: his news are not enough. */
     private int silent;
-    /** The steps since the guest was told a stage he has not loaded. */
-    private int loading;
+    /** <code>true</code> once the guest has loaded the current stage. */
+    private boolean ready;
+    /** Steps since the last beat. */
+    private int beatSteps;
     /** Number of the current stage. */
     private int epoch = NOBODY;
     /** What is shown of the current stage. */
@@ -101,7 +99,11 @@ public final class HostSession implements AutoCloseable
         if (sender == guest)
         {
             beat = news;
-            silent = 0;
+            ready |= news.loaded() == epoch;
+            if (!isLoading())
+            {
+                silent = 0;
+            }
         }
     }
 
@@ -136,7 +138,8 @@ public final class HostSession implements AutoCloseable
         final NetworkServer server = host.getServer();
         server.setJoinable(false);
         epoch = order.epoch();
-        loading = 0;
+        ready = false;
+        silent = 0;
         shown = new ShownWorld();
         final int own = host.getPlayerId();
         host.attach(shown.getWorld(), schema, new World(), schema);
@@ -171,13 +174,41 @@ public final class HostSession implements AutoCloseable
     {
         task = step;
         silent++;
-        loading = shown == null || isGuestReady() ? 0 : loading + 1;
-        if (isGuestHere() && loading > LOADING)
+        if (isGuestHere())
         {
-            host.getServer().kick(guest, SessionEnd.LEFT.name());
+            follow();
         }
         host.update(Scale.STEP_SECONDS);
         task = null;
+    }
+
+    /**
+     * Tell the guest that the host is there, and give him up when he is silent for too long or does not load his stage:
+     * one who only keeps his connection would hold the play without end.
+     */
+    private void follow()
+    {
+        final NetworkServer server = host.getServer();
+        beatSteps++;
+        if (Silence.isOver(silent, isLoading()))
+        {
+            server.kick(guest, SessionEnd.LEFT.name());
+        }
+        else if (beatSteps >= NetworkSchema.BEAT_STEPS)
+        {
+            beatSteps = 0;
+            server.send(guest, NetworkSchema.HERE, new HostBeat(epoch));
+        }
+    }
+
+    /**
+     * Check if the guest has a stage to load.
+     * 
+     * @return <code>true</code> from the order of the stage to the first news of it.
+     */
+    private boolean isLoading()
+    {
+        return shown != null && !ready;
     }
 
     /**
@@ -225,7 +256,7 @@ public final class HostSession implements AutoCloseable
      */
     public boolean isGuestReady()
     {
-        return isGuestHere() && beat.loaded() == epoch;
+        return isGuestHere() && shown != null && ready;
     }
 
     /**
@@ -241,11 +272,11 @@ public final class HostSession implements AutoCloseable
     /**
      * Get the seconds left to a silent guest before it is given up.
      * 
-     * @return The seconds, 0 while news arrive.
+     * @return The seconds, 0 while news arrive and while he loads a stage.
      */
     public int getWait()
     {
-        return isGuestHere() ? Silence.getWait(silent) : 0;
+        return isGuestReady() ? Silence.getWait(silent) : 0;
     }
 
     /**
@@ -299,6 +330,7 @@ public final class HostSession implements AutoCloseable
                 guest = player.getId();
                 left = false;
                 beat = GuestBeat.NONE;
+                ready = false;
                 silent = 0;
             }
         }

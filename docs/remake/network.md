@@ -33,11 +33,13 @@ Engine: the modules `network` (transport UDP, connection, discovery) and `multip
 |---|---|---|
 | `UdpTransport.DEFAULT_PORT` | 19880 | UDP port of the host, the one of the engine; the guest takes a free one |
 | `NetworkSchema.PLAYERS` | 2 | Players of a game |
-| `NetworkSchema.TIMEOUT` | 10 s | Silence after which a player is lost |
-| `HostSession.SILENCE` | 50 steps | Silence after which the wait is told and the play waits |
-| `HostSession.LOADING` | 3,000 steps | Time a guest has to load a stage |
-| `HostLink.TOLD` | 200 steps | Time a departure is told |
-| `GuestSession.BEAT_STEPS` | 10 steps | Between two beats of the guest |
+| `NetworkSchema.TIMEOUT` | 10 s | Silence after which a player is lost, a load left out |
+| `NetworkSchema.LOADING` | 60 s | Time a machine has to load a stage, the longest silence that the engine allows a connection |
+| `Silence.SHORT` | 50 steps | Silence after which the wait is told and the play waits |
+| `HostLink.TEXT_STEPS` | 200 steps | Time a departure is told |
+| `NetworkSchema.BEAT_STEPS` | 10 steps | Between two beats of a machine |
+| `GuestSession.MOST_OBJECTS` | 2,048 | Objects a host may show at once; 41 at most in the stages of the tests |
+| `MirrorCheck.MOST_COLOURS` | 256 | Sets of colours a host may give to the bosses of a stage; the first boss has 4 |
 | `GameSearch.MOST` | 4 | Games listed |
 | `ActorWriter.MARGIN` | 96 pixels | Around the view of the guest, where the actors are sent |
 | `ActorMirror.LEAP` | 48 pixels | Move in one step drawn as a jump, not as a slide |
@@ -48,7 +50,9 @@ Engine: the modules `network` (transport UDP, connection, discovery) and `multip
 
 A guest is refused unless both games are the same: `network.NetworkVersion` makes one number from the form of the state sent (kinds, fields,
 bounds) and the content of the files that the play reads: stories, difficulties, stages, levels, maps, themes, musics. A file of the data
-folder of the player ([modding.md](../modding.md)) which changes one of them makes another version. The number of the release is not in it. The
+folder of the player ([modding.md](../modding.md)) which changes one of them makes another version. The number of the release is not in it. A
+worker of the platform computes it once, when the player first hosts, searches or joins: about 0.2 s, longer on a phone. The menu goes on
+and shows meanwhile what it shows of a search or a question without an answer yet. The
 search shows a game of another version as "Other version", and the refusal of a connection tells the same.
 
 ## Launcher menu
@@ -83,7 +87,8 @@ Under the rows, the reason of the last end:
 | `LEFT` | The other player left the game | He quit, or closed his panel |
 | `LOST` | The other player is lost | Silence of 10 s in the game |
 | `UNAVAILABLE` | The network cannot be used | The port or the socket is refused by the system |
-| `BROKEN` | Closed: a wrong message came | What the host sent is out of its bounds or its order |
+| `DENIED` | Allow the local network in the settings | The player refused the permission of the system |
+| `BROKEN` | Closed: a wrong message came | What the host sent is out of its bounds, of its order or of the stage |
 | `FINISHED`, `FINISHED_AMULET`, `GAME_OVER` | None | Told by the end of the duel, the ending or the game over |
 
 ## View
@@ -121,7 +126,8 @@ To the guest, 50 snapshots per second, the changes only, all numbers whole and b
 By reliable messages: the order of a stage (`StageOrder`: its number, the mode, then the story, the difficulty, the stage and the checkpoint
 as places in the lists of the game, the amulet, the kind of passage). Never a name or a path.
 
-To the host: the buttons of the play, and 5 times per second a beat (`GuestBeat`): the last stage loaded and his two options of the jump.
+To the host: the buttons of the play, and 5 times per second a beat (`GuestBeat`): the last stage loaded and his two options of the jump. To
+the guest, as often, a beat too (`HostBeat`), which says that the host is there when no stage is shown.
 
 | Measured, two heroes who run and fight | To the guest | From the guest |
 |---|---|---|
@@ -138,8 +144,7 @@ To the host: the buttons of the play, and 5 times per second a beat (`GuestBeat`
 | 2-1 | 0.097 ms | 0.119 ms | 0.020 ms |
 | 6-1 | 0.065 ms | 0.086 ms | 0.023 ms |
 
-A step has 20 ms. The number of the version takes about 0.2 s, once, when a panel opens the first session; the
-menu stands still meanwhile, longer on a phone.
+A step has 20 ms.
 
 ## Mirror
 
@@ -166,7 +171,8 @@ round trip. On a local network it is hardly seen.
 
 | What happens | On the screen of the host | On the one of the guest |
 |---|---|---|
-| The guest loads the stage | Waiting for player 2; the play waits | His loading picture |
+| The guest loads the stage | Waiting for player 2; the play waits, 60 s at most | His loading picture |
+| The host loads the stage | His loading picture | His loading picture, 60 s at most, without a word of a silence |
 | No message of the other for 1 s | Player 2 does not answer: 9 s, down to 1; the play waits | The same of player 1 |
 | He answers again | The play goes on | The same |
 | 10 s without a message | Player 2 left the game, 4 s; the host plays on alone | The launcher menu, with the reason |
@@ -175,6 +181,11 @@ round trip. On a local network it is hardly seen.
 | The host pauses, or is asked to quit | Pause | Pause |
 
 While the play waits, neither the actors nor the clock run.
+
+A load blocks its machine, which neither reads nor sends until its end. Each machine counts the silence of the other one in its own steps, so its
+own load is not in it, and gives him up by its own count: 10 s in the play, between two stages and before the first one, 60 s from the order of a
+stage to the first news of it. News that say nothing of the play do not count: a guest without his beat, or a host without the states of the
+stage, is silent whatever else he sends.
 
 Alone, the host goes on with the rules of the mode: in the co-op the hero of player 2 leaves the stage and never comes back, his stock waits
 in the save; in the versus the host wins. A guest cannot join again: the host starts another game, from the save in the co-op.
@@ -200,8 +211,12 @@ Nothing received is trusted, on both sides:
 
 - The engine checks sizes, order and duplicates of the datagrams, and answers nothing larger than the question to an address not verified yet.
 - Each number has its bounds, checked before it is kept; a value out of them ends the session, never the host.
-- The guest sends buttons, a stage number and two switches, no more. The host counts him lost when he is silent for 10 s, or when he does not load a
-  stage in 60 s.
+- The guest checks what is in these bounds against the stage he loaded (`scene.MirrorCheck`): the start of the boss part, the winner, the
+  music, the players, the view, the limits of the camera, the picture and the colours of a boss, the cells of the map and their tiles. A value
+  that his stage does not have ends the session. A picture that a sheet does not have is not drawn, a sound that does not exist is not played.
+- He takes 2,048 objects at once. Whatever else fails while a state is put in the stage ends the session too, never the game.
+- The guest sends buttons, a stage number and two switches, no more. The host counts him lost when his beat is silent for 10 s, or when he does
+  not load a stage in 60 s, even if his connection lives.
 - The host names nothing: a story, a stage and a sound are places in the lists of the game. No text received is drawn, no file is named or written.
 - The name of a player is a constant; the name of a game found is only compared with the two that exist.
 
@@ -215,7 +230,8 @@ The messages are not encrypted and the host is not proved: play with someone you
 | `CHANGE_WIFI_MULTICAST_STATE` | The Wi-Fi drops the broadcast of a search without the lock that the host takes. Given at the installation |
 | `ACCESS_LOCAL_NETWORK` | Android 17 and above: the local network. Asked to the player when he hosts or joins, never before |
 
-A refusal of the last one leaves the game without an answer. No permission for the storage, the place or the state of the network.
+What the player asked (host, search, join) waits for his answer and starts with it. A refusal is told in the panel ("Allow the local network in
+the settings"), and the next try asks again. No permission for the storage, the place or the state of the network.
 
 ## Edge cases
 
@@ -228,8 +244,9 @@ A refusal of the last one leaves the game without an answer. No permission for t
 
 | Test | Rules |
 |---|---|
-| `network.SessionTest`, `network.LobbyTest` | Join, buttons, delay, loss, silence, departure, another version, full, nothing opened before; one test over UDP on the loopback |
-| `network.HostileTest`, `network.ShownTest` | Random, cut, huge and false messages against the host and the guest; no answer larger than the question; bounds |
+| `network.SessionTest`, `network.LobbyTest` | Join, buttons, delay, loss, departure, another version, full; silence in the play, between two stages, in a load, with a connection that lives; the version off the menu, the permission answered later; one test over UDP on the loopback |
+| `network.HostileTest`, `network.ShownTest` | Random, cut, huge and false messages against the host and the guest; too many objects; no answer larger than the question; bounds |
+| `scene.FalseHostTest` | Well formed values at the limits of every field, and mixed, in four stages and the arena: refused or drawn; those that the stage does not have refused, the cells of the map too |
 | `network.NetworkVersionTest` | Same files, same number; a changed file, another one |
 | `scene.PlayMirrorTest` | 22 stages of every story set, a duel and the bosses, played at random: same pictures; delay and loss; less than 40 kB/s |
 | `scene.NetworkGameTest` | Two machines: stages, continue, game over, ending, duel, pause, quits, silence, save of the host only |
@@ -244,6 +261,7 @@ A refusal of the last one leaves the game without an answer. No permission for t
 | Pause asked by the guest | Nothing: the host pauses |
 | View of 426 x 240 for both | Yes, with borders on a screen of 4:3 |
 | Desktop with Android | Allowed, same version. A desktop host accepts the game of the Android emulator, which shows the duel and is then too slow to answer; not played with a phone |
+| Load of a stage longer than 60 s (a very slow phone) | The game ends: the engine loads on the loop, and gives no longer time to a connection |
 | The port cannot be changed | 19880 |
 | The code of a game, a password | None |
 | Texts `network.*` and `launcher.*` in fr, es, de, pt, it | Machine translations, to be reviewed by the owner |

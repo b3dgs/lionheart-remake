@@ -345,8 +345,8 @@ final class PlayCheatsTest
         assertFalse(step());
         assertEquals(2, play.getCheats().takeJump());
         assertEquals(PlayCheats.NONE, play.getCheats().takeJump());
-        assertEquals("1-2", play.getCheatStages().get(2));
-        assertEquals("8-1", play.getCheatStages().get(Actions.STAGE_COUNT - 1));
+        assertEquals("1-2", play.getCheats().getStages().get(2));
+        assertEquals("8-1", play.getCheats().getStages().get(Actions.STAGE_COUNT - 1));
 
         play.setCheats(play.getCheats());
         assertFalse(play.isBlack());
@@ -401,10 +401,10 @@ final class PlayCheatsTest
         assertEquals(2, play.getCheats().getSound());
         down[Actions.SOUND_TEST.id()] = true;
         step();
-        assertTrue(play.isHeard(2));
+        assertTrue(play.getLog().isHeard(2));
         down[Actions.SOUND_TEST.id()] = false;
         step();
-        assertFalse(play.isHeard(2));
+        assertFalse(play.getLog().isHeard(2));
     }
 
     /**
@@ -697,7 +697,7 @@ final class PlayCheatsTest
             stage.step(1);
             assertTrue(play.getCheats().isSkySwitched(), "not read during the pause");
 
-            play.getCheats().start(play);
+            play.getCheats().start(play, play.getCheats().getStages());
             assertFalse(play.getCheats().isSkySwitched(), "a load sets it again");
         }
     }

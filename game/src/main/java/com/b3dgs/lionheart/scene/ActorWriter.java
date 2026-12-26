@@ -212,7 +212,7 @@ final class ActorWriter
      */
     private boolean isNear(Actor actor, Transformable place)
     {
-        final PlayerView seen = play.getView(play.getViewCount() - 1);
+        final PlayerView seen = play.getView(play.getViews().getViewCount() - 1);
         final double left = seen.getScreenX(place, 1.0) + Scale.toPixels(actor.getOffsetX());
         final double top = seen.getScreenY(place, 1.0) - Scale.toPixels(actor.getOffsetY());
         final double width = Scale.toPixels(actor.getKind().getSheet().cellWidth());

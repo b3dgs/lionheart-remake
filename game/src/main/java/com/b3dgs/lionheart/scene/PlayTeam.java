@@ -291,9 +291,9 @@ final class PlayTeam
         play.getSimulation().setHero(player, World.NO_OBJECT);
         Meals.get(play.getActors()).release(player);
         waiting[player] = 0;
-        for (int view = 0; view < play.getViewCount() && !play.isTogether(); view++)
+        for (int view = 0; view < play.getViews().getViewCount() && !play.getViews().isTogether(); view++)
         {
-            if (!play.isIn(view) && play.isIn(play.getWatched(view)))
+            if (!play.isIn(view) && play.isIn(play.getViews().getWatched(view)))
             {
                 cut(view);
             }
@@ -339,7 +339,7 @@ final class PlayTeam
      */
     private boolean isBeside()
     {
-        return play.isTogether() || WaterLine.get(play.getActors()).isRising();
+        return play.getViews().isTogether() || WaterLine.get(play.getActors()).isRising();
     }
 
     /**
@@ -365,7 +365,7 @@ final class PlayTeam
      */
     private void stepLost()
     {
-        final int lost = play.isTogether() ? cameras.getFocus().findLost() : SharedFocus.NOBODY;
+        final int lost = play.getViews().isTogether() ? cameras.getFocus().findLost() : SharedFocus.NOBODY;
         if (lost >= 0)
         {
             final int companion = findSteady(lost);
@@ -384,7 +384,7 @@ final class PlayTeam
     private void stepGathering()
     {
         final boolean caged = play.getBossSwitch().takeCaged();
-        if (!play.isTogether())
+        if (!play.getViews().isTogether())
         {
             if (caged)
             {
@@ -575,7 +575,7 @@ final class PlayTeam
         }
         hero.setRight(beside.isRight());
         hero.setPushed(SAFE);
-        if (play.isTogether())
+        if (play.getViews().isTogether())
         {
             cameras.getFocus().glide();
         }
@@ -662,9 +662,9 @@ final class PlayTeam
     private void putAtStart(int player)
     {
         final BossSwitch boss = play.getBossSwitch();
-        final double x = boss.hasOwnMap() ? play.getStage().getStartX() : play.getRestartX();
+        final double x = boss.hasOwnMap() ? play.getStage().getStartX() : play.getStarts().getRestartX();
         final double line = boss.hasOwnMap() ? boss.getRestartFeet() : play.getProgress().getRestartY();
-        put(player, x, play.getStartFeet(x, line));
+        put(player, x, play.getStarts().getStartFeet(x, line));
     }
 
     /**
@@ -718,7 +718,7 @@ final class PlayTeam
         actors.getSpawn().restart(every);
         boss.restart();
         play.getRules().restart();
-        for (int view = 0; view < play.getViewCount(); view++)
+        for (int view = 0; view < play.getViews().getViewCount(); view++)
         {
             cameras.startRide(view);
             cameras.start(view);
@@ -733,7 +733,7 @@ final class PlayTeam
                 restarts[player]++;
             }
         }
-        play.waitRestart();
+        play.getWaits().restart(play.getView(0));
     }
 
     /**

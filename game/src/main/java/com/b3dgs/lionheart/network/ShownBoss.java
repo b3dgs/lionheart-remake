@@ -42,14 +42,14 @@ public final class ShownBoss
     /** 1 when the colours are those of this step. */
     public static final ShownField COLOURED = COLOURS.field(0, 1);
     /** The colours of the body. */
-    public static final List<ShownField> BODY_COLOURS = create(COLOURS, BODY);
+    public static final List<ShownField> BODY_COLOURS = List.copyOf(create(COLOURS, BODY));
 
     /** The written colours. */
     public static final ShownKind WRITTEN = new ShownKind("lionheart:boss-written");
     /** Number of them in this step. */
     public static final ShownField WRITTEN_COUNT = WRITTEN.field(0, MOST_WRITTEN);
     /** The written colours, 0 after the last one. */
-    public static final List<ShownField> WRITTEN_COLOURS = create(WRITTEN, MOST_WRITTEN);
+    public static final List<ShownField> WRITTEN_COLOURS = List.copyOf(create(WRITTEN, MOST_WRITTEN));
 
     /**
      * Declare colours.
@@ -65,7 +65,7 @@ public final class ShownBoss
         {
             colours.add(kind.field(0, RGB));
         }
-        return List.copyOf(colours);
+        return colours;
     }
 
     /**

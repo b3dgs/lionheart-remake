@@ -51,24 +51,24 @@ public record SupplyFile(int every, double left, double right, Placed object)
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** Time between two objects. */
-    private static final Parameter<Double> EVERY = SCHEMA.real("every")
+    private static final Parameter<Double> EVERY_SECONDS = SCHEMA.real("every")
                                                          .description("Time without the object before it comes, "
                                                                       + "seconds.")
                                                          .min(Double.valueOf(1.0))
                                                          .required();
     /** Left side. */
-    private static final Parameter<Double> LEFT = SCHEMA.real("left")
+    private static final Parameter<Double> LEFT_SIDE = SCHEMA.real("left")
                                                         .description("Least left of the object, meters.")
                                                         .min(Double.valueOf(0.0))
                                                         .required();
     /** Right side. */
-    private static final Parameter<Double> RIGHT = SCHEMA.real("right")
+    private static final Parameter<Double> RIGHT_SIDE = SCHEMA.real("right")
                                                          .description("Greatest left of the object, meters, over the "
                                                                       + "least one.")
                                                          .min(Double.valueOf(0.0))
                                                          .required();
     /** Object. */
-    private static final Parameter<Configuration> OBJECT = SCHEMA.object("object", PlacementFile.getRecordSchema())
+    private static final Parameter<Configuration> RECORD = SCHEMA.object("object", PlacementFile.getRecordSchema())
                                                                  .description("Record of the object, its left drawn.")
                                                                  .required();
 
@@ -112,16 +112,16 @@ public record SupplyFile(int every, double left, double right, Placed object)
     public static SupplyFile read(JsonValue root)
     {
         final Configuration configuration = DataFiles.open(root, FORMAT, VERSION);
-        final double left = LEFT.readDouble(configuration);
-        final double right = RIGHT.readDouble(configuration);
+        final double left = LEFT_SIDE.readDouble(configuration);
+        final double right = RIGHT_SIDE.readDouble(configuration);
         if (right <= left)
         {
-            throw configuration.createError(RIGHT.getName(), "Not over the left side");
+            throw configuration.createError(RIGHT_SIDE.getName(), "Not over the left side");
         }
-        final SupplyFile file = new SupplyFile((int) Scale.toSteps(EVERY.readDouble(configuration)),
+        final SupplyFile file = new SupplyFile((int) Scale.toSteps(EVERY_SECONDS.readDouble(configuration)),
                                                left,
                                                right,
-                                               PlacementFile.readRecord(OBJECT.read(configuration)));
+                                               PlacementFile.readRecord(RECORD.read(configuration)));
         configuration.checkAllRead();
         return file;
     }

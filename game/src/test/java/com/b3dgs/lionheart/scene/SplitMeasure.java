@@ -97,7 +97,7 @@ public final class SplitMeasure
             final StagePlay play = stage.getPlay();
             if (views > 1 && "1-1".equals(id))
             {
-                play.place(1, SplitScreenTest.FAR, play.getStartFeet(SplitScreenTest.FAR, SplitScreenTest.FAR_FEET));
+                play.place(1, SplitScreenTest.FAR, play.getStarts().getStartFeet(SplitScreenTest.FAR, SplitScreenTest.FAR_FEET));
             }
             for (int step = 0; step < STEPS; step++)
             {

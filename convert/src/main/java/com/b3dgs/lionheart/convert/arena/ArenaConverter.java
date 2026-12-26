@@ -78,6 +78,10 @@ public final class ArenaConverter implements Converter
     private static final String SPRITES = FOLDER + "sprites/";
     /** Name of the level file. */
     private static final String LEVEL = "level.json";
+    /** Name of the member of the format of a file. */
+    private static final String FORMAT = "format";
+    /** Name of the member of its version. */
+    private static final String VERSION = "version";
     /** Name of the placement file. */
     private static final String PLACEMENT = "placement.json";
     /** Name of the file of the waves. */
@@ -210,8 +214,8 @@ public final class ArenaConverter implements Converter
         }, START);
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
-        writer.name("format").value("lionheart.waves");
-        writer.name("version").value(1);
+        writer.name(FORMAT).value("lionheart.waves");
+        writer.name(VERSION).value(1);
         writer.name("end").value((old.waves().get(old.waves().size() - 1).delay() + LAST) / SECOND);
         writer.name("most").value(MOST);
         writer.name("waves").beginArray();
@@ -223,7 +227,7 @@ public final class ArenaConverter implements Converter
             for (final OldWaves.Entity entity : wave.entities())
             {
                 final Placement placement = records.get(entity);
-                Levels.writeRecord(writer, placement, getType(placement.enemy(), types), HEIGHT * TILE);
+                Levels.writeRecord(writer, placement, getType(placement.enemy(), types), (double) HEIGHT * TILE);
             }
             writer.endArray();
             writer.endObject();
@@ -260,8 +264,8 @@ public final class ArenaConverter implements Converter
     {
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
-        writer.name("format").value("lionheart.stage");
-        writer.name("version").value(1);
+        writer.name(FORMAT).value("lionheart.stage");
+        writer.name(VERSION).value(1);
         writer.name("theme").value("worlds/world-1/theme/1-1.json");
         writer.name("level").value(LEVELS + LEVEL);
         writer.name("difficulties").beginArray();
@@ -339,7 +343,7 @@ public final class ArenaConverter implements Converter
         writeBox(writer, 0);
         writer.name("baseLine").value(EGG_LINE);
         writer.name("values").beginObject();
-        writer.name("ground").value((GROUND_ROW - 1) * TILE);
+        writer.name("ground").value((GROUND_ROW - 1L) * TILE);
         writer.name("hatchlingEnemy").value(WaveRecords.HATCHLING);
         writer.name("hatchDelay").value(HATCH_DELAY);
         writer.name("hatchRise").value(HATCH_RISE);
@@ -358,12 +362,12 @@ public final class ArenaConverter implements Converter
         final JsonWriter writer = startType(HATCHLING_TYPE, "hatchling");
         writer.name("hits").value(HATCHLING_HITS);
         writeBox(writer, TILE);
-        writer.name("baseLine").value(2 * TILE);
+        writer.name("baseLine").value(2L * TILE);
         writer.name("values").beginObject();
-        writer.name("ground").value((GROUND_ROW - 2) * TILE);
+        writer.name("ground").value((GROUND_ROW - 2L) * TILE);
         writer.name("limits").beginArray();
-        writer.value(FLOOR[0] * TILE);
-        writer.value((FLOOR[1] - 1) * TILE);
+        writer.value((long) FLOOR[0] * TILE);
+        writer.value((FLOOR[1] - 1L) * TILE);
         writer.endArray();
         writer.name("turns").value(1);
         writer.endObject();
@@ -382,8 +386,8 @@ public final class ArenaConverter implements Converter
     {
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
-        writer.name("format").value("lionheart.actor");
-        writer.name("version").value(1);
+        writer.name(FORMAT).value("lionheart.actor");
+        writer.name(VERSION).value(1);
         writer.name("type").value(type);
         writer.name("sheet").value("worlds/world-1/sprites/" + sheet + ".json");
         return writer;

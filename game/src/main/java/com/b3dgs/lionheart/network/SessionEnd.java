@@ -43,6 +43,8 @@ public enum SessionEnd
     NO_ANSWER,
     /** The network cannot be used: the port is taken, or the system refuses it. */
     UNAVAILABLE,
+    /** The player does not let the game reach the local network. */
+    DENIED,
     /** The other machine sent what the game does not understand. */
     BROKEN;
 
@@ -71,24 +73,13 @@ public enum SessionEnd
      */
     static SessionEnd of(DisconnectReason reason, String text, boolean joined)
     {
-        final SessionEnd end;
-        if (reason == DisconnectReason.KICKED)
+        return switch (reason)
         {
-            end = ofText(text);
-        }
-        else if (reason == DisconnectReason.TIMEOUT)
-        {
-            end = joined ? LOST : NO_ANSWER;
-        }
-        else if (reason == DisconnectReason.PROTOCOL_ERROR || reason == DisconnectReason.OVERFLOW)
-        {
-            end = BROKEN;
-        }
-        else
-        {
-            end = LEFT;
-        }
-        return end;
+            case KICKED -> ofText(text);
+            case TIMEOUT -> joined ? LOST : NO_ANSWER;
+            case PROTOCOL_ERROR, OVERFLOW -> BROKEN;
+            default -> LEFT;
+        };
     }
 
     /**

@@ -31,6 +31,7 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionheart.network.GameKind;
 import com.b3dgs.lionheart.network.Lobby;
+import com.b3dgs.lionheart.network.NetworkPermission;
 import com.b3dgs.lionheart.network.SessionEnd;
 import com.b3dgs.lionheart.network.TestNetwork;
 import com.b3dgs.lionheart.save.Progress;
@@ -175,6 +176,7 @@ final class LauncherNetworkTest
     void testHost()
     {
         confirm("Host a game");
+        step(1);
         assertEquals(1, wire.getOpened());
         assertEquals(1, wire.getAsked());
         assertEquals("Co-op", row("Game mode").getValue());
@@ -342,11 +344,36 @@ final class LauncherNetworkTest
     {
         wire.refuse();
         confirm("Host a game");
+        step(1);
         assertEquals("The network cannot be used", row("Start game").getHint());
         row("Game mode").change(1);
         back();
         confirm("Join a game");
         assertEquals("The network cannot be used", row("Search again").getHint());
         assertEquals("None found", row("Search again").getValue());
+    }
+
+    /**
+     * Test the player who answers the system about the local network after the panel is open, then who refuses.
+     */
+    @Test
+    void testPermission()
+    {
+        wire.setAnswer(NetworkPermission.Answer.AWAITED);
+        confirm("Join a game");
+        step(500);
+        assertEquals("Searching", row("Search again").getValue());
+        assertEquals(0, wire.getOpened());
+        wire.setAnswer(NetworkPermission.Answer.REFUSED);
+        step(1);
+        assertEquals("None found", row("Search again").getValue());
+        assertEquals("Allow the local network in the settings", row("Search again").getHint());
+        wire.setAnswer(NetworkPermission.Answer.GRANTED);
+        confirm("Search again");
+        assertEquals("Searching", row("Search again").getValue());
+        assertEquals(1, wire.getOpened());
+        wire.setAnswer(NetworkPermission.Answer.AWAITED);
+        network.join("192.168.1.17");
+        assertEquals("Asked", network.getHostText());
     }
 }

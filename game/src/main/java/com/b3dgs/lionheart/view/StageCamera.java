@@ -132,6 +132,26 @@ public final class StageCamera
     public static final int FLIGHT_SPEED = 1 << 15;
     /** Numbers that place a view ({@link #copyTo(int[])}). */
     public static final int STATE = 10;
+    /** Index of the horizontal camera in these numbers. */
+    private static final int SCREEN_X = 0;
+    /** Index of the vertical camera. */
+    private static final int SCREEN_Y = 1;
+    /** Index of the column of the hero. */
+    private static final int HERO_COLUMN = 2;
+    /** Index of the line of the hero. */
+    private static final int HERO_LINE = 3;
+    /** Index of the wanted distance of the hero. */
+    private static final int CENTER = 4;
+    /** Index of the horizontal move of the earthquake. */
+    private static final int QUAKE_X = 5;
+    /** Index of the vertical move of the earthquake. */
+    private static final int QUAKE_Y = 6;
+    /** Index of the left limit. */
+    public static final int LEFT_LIMIT = 7;
+    /** Index of the left limit of a wider view. */
+    public static final int VIEW_LIMIT = 8;
+    /** Index of the most columns shown left of the picture of the original. */
+    private static final int MOST_SHIFT = 9;
     /**
      * Step of the camera of the flight without forced scrolling: 2 by picture (camera-display.md, "Camera, horizontal",
      * B).
@@ -962,33 +982,44 @@ public final class StageCamera
      */
     public void copyTo(int[] state)
     {
-        int index = 0;
-        for (final int value : new int[]
-        {
-            screenX, screenY, heroColumn, heroLine, heroCenter, earthquake.getOffsetX(), earthquake.getOffsetY(),
-            limits.getLeftLimit(), limits.getViewLimit(), limits.getMostShift()
-        })
-        {
-            state[index] = value;
-            index++;
-        }
+        state[SCREEN_X] = screenX;
+        state[SCREEN_Y] = screenY;
+        state[HERO_COLUMN] = heroColumn;
+        state[HERO_LINE] = heroLine;
+        state[CENTER] = heroCenter;
+        state[QUAKE_X] = earthquake.getOffsetX();
+        state[QUAKE_Y] = earthquake.getOffsetY();
+        state[LEFT_LIMIT] = limits.getLeftLimit();
+        state[VIEW_LIMIT] = limits.getViewLimit();
+        state[MOST_SHIFT] = limits.getMostShift();
+    }
+
+    /**
+     * Check if this camera can show the one of another machine: its limits are inside the map. The other numbers place
+     * a view that is kept in these limits.
+     * 
+     * @param state The numbers of {@link #copyTo(int[])}.
+     * @return {@code true} if so.
+     */
+    public boolean accepts(int[] state)
+    {
+        return limits.accepts(state[LEFT_LIMIT], state[VIEW_LIMIT], state[MOST_SHIFT]);
     }
 
     /**
      * Show the camera of another machine, which places the view of this one whatever its size.
      * 
-     * @param state The numbers of {@link #copyTo(int[])}.
+     * @param state The numbers of {@link #copyTo(int[])}, accepted by {@link #accepts(int[])}.
      */
     public void show(int[] state)
     {
-        int index = 0;
-        screenX = state[index++];
-        screenY = state[index++];
-        heroColumn = state[index++];
-        heroLine = state[index++];
-        heroCenter = state[index++];
-        earthquake.show(state[index++], state[index++]);
-        limits.show(state[index++], state[index++], state[index]);
+        screenX = state[SCREEN_X];
+        screenY = state[SCREEN_Y];
+        heroColumn = state[HERO_COLUMN];
+        heroLine = state[HERO_LINE];
+        heroCenter = state[CENTER];
+        earthquake.show(state[QUAKE_X], state[QUAKE_Y]);
+        limits.show(state[LEFT_LIMIT], state[VIEW_LIMIT], state[MOST_SHIFT]);
     }
 
     /**

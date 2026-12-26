@@ -50,7 +50,7 @@ public final class LauncherNetwork
     /** The saves. */
     private final Saves saves;
     /** The numbers of the address to join. */
-    private final int[] numbers = FIRST.clone();
+    private final int[] address = FIRST.clone();
     /** The sessions, {@code null} without a network. */
     private Lobby lobby;
     /** What the host plays. */
@@ -148,7 +148,7 @@ public final class LauncherNetwork
         final String[] parts = own.isEmpty() ? new String[0] : own.get(0).split("\\.");
         for (int i = 0; i < NUMBERS; i++)
         {
-            numbers[i] = parts.length == NUMBERS ? Integer.parseInt(parts[i]) : FIRST[i];
+            address[i] = parts.length == NUMBERS ? Integer.parseInt(parts[i]) : FIRST[i];
         }
     }
 
@@ -208,10 +208,7 @@ public final class LauncherNetwork
     void changeKind()
     {
         kind = isCoop() ? GameKind.VERSUS : GameKind.COOP;
-        if (lobby.getHost() != null)
-        {
-            lobby.getHost().setKind(kind);
-        }
+        lobby.setKind(kind);
         model.getSound().ping();
     }
 
@@ -355,7 +352,7 @@ public final class LauncherNetwork
     String getSearchText()
     {
         final String text;
-        if (lobby.getSearch() != null && lobby.getSearch().isSearching())
+        if (lobby.isPreparing() || lobby.getSearch() != null && lobby.getSearch().isSearching())
         {
             text = model.text("launcher.found.searching");
         }
@@ -374,7 +371,7 @@ public final class LauncherNetwork
      */
     int getNumber(int index)
     {
-        return numbers[index];
+        return address[index];
     }
 
     /**
@@ -385,7 +382,7 @@ public final class LauncherNetwork
      */
     void addNumber(int index, int change)
     {
-        numbers[index] = Math.floorMod(numbers[index] + change, VALUES);
+        address[index] = Math.floorMod(address[index] + change, VALUES);
         model.getSound().ping();
     }
 
@@ -400,13 +397,13 @@ public final class LauncherNetwork
         final int typed;
         if (digit == MenuInput.ERASE)
         {
-            typed = numbers[index] / BASE;
+            typed = address[index] / BASE;
         }
         else
         {
-            typed = numbers[index] * BASE + digit;
+            typed = address[index] * BASE + digit;
         }
-        numbers[index] = typed < VALUES ? typed : digit;
+        address[index] = typed < VALUES ? typed : digit;
         model.getSound().ping();
     }
 
@@ -419,10 +416,10 @@ public final class LauncherNetwork
     {
         return String.format(Locale.ROOT,
                              "%d.%d.%d.%d",
-                             Integer.valueOf(numbers[0]),
-                             Integer.valueOf(numbers[1]),
-                             Integer.valueOf(numbers[2]),
-                             Integer.valueOf(numbers[NUMBERS - 1]));
+                             Integer.valueOf(address[0]),
+                             Integer.valueOf(address[1]),
+                             Integer.valueOf(address[2]),
+                             Integer.valueOf(address[NUMBERS - 1]));
     }
 
     /**
@@ -443,16 +440,16 @@ public final class LauncherNetwork
     String getHostText()
     {
         final GuestSession guest = lobby.getGuest();
-        final String key;
-        if (guest == null)
+        final String state;
+        if (guest == null && !lobby.isPreparing())
         {
-            key = "launcher.player-1.none";
+            state = "none";
         }
         else
         {
-            key = guest.isJoined() ? "launcher.player-1.here" : "launcher.player-1.asked";
+            state = guest != null && guest.isJoined() ? "here" : "asked";
         }
-        return model.text(key);
+        return model.text("launcher.player-1." + state);
     }
 
     /**

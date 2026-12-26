@@ -38,7 +38,7 @@ public final class ShownView
     /** Starts of the stage in this view, which cut the picture. */
     public static final ShownField STARTS = CAMERA.field(0, Integer.MAX_VALUE);
     /** The numbers, in the order of the camera. */
-    public static final List<ShownField> STATE = createState();
+    public static final List<ShownField> STATE = List.copyOf(createState());
 
     /**
      * Declare the numbers.
@@ -52,7 +52,7 @@ public final class ShownView
         {
             state.add(CAMERA.place(ShownMap.FARTHEST));
         }
-        return List.copyOf(state);
+        return state;
     }
 
     /**

@@ -336,7 +336,7 @@ final class CurrentStage
         leave();
         loads.start();
         loadStage(start, game);
-        play.showAtOnce();
+        play.getWaits().showAtOnce();
         play.getMusic().setSounds(sounds);
     }
 

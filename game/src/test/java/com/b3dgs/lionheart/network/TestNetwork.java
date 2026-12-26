@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.network;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.network.ConditionedTransport;
 import com.b3dgs.lionengine.network.LoopbackNetwork;
 import com.b3dgs.lionengine.network.NetAddress;
@@ -56,6 +57,10 @@ public final class TestNetwork
     private int sent;
     /** Times the permission was asked. */
     private int asked;
+    /** The answer of the player to the permission. */
+    private NetworkPermission.Answer answer = NetworkPermission.Answer.GRANTED;
+    /** The platform, whose workers work in the steps. */
+    private final HeadlessPlatform platform = new HeadlessPlatform(320, 240);
     /** <code>true</code> to refuse the ports. */
     private boolean refused;
 
@@ -77,10 +82,34 @@ public final class TestNetwork
         return new NetworkAccess(this::open,
                                  () -> open(UdpTransport.EPHEMERAL_PORT),
                                  () -> time,
-                                 new HeadlessPlatform(320, 240),
+                                 platform,
                                  () -> List.of(OWN),
                                  List::of,
-                                 () -> asked++);
+                                 new NetworkPermission()
+                                 {
+                                     @Override
+                                     public void ask()
+                                     {
+                                         asked++;
+                                     }
+
+                                     @Override
+                                     public Answer getAnswer()
+                                     {
+                                         return answer;
+                                     }
+                                 },
+                                 new Log());
+    }
+
+    /**
+     * Set the answer of the player to the permission.
+     * 
+     * @param answer The answer.
+     */
+    public void setAnswer(NetworkPermission.Answer answer)
+    {
+        this.answer = answer;
     }
 
     /**
@@ -119,10 +148,11 @@ public final class TestNetwork
     }
 
     /**
-     * Move the clock by a step.
+     * Move the clock by a step, the work given to the workers done.
      */
     public void step()
     {
+        platform.getWorkerPool().runAll();
         time += STEP;
     }
 

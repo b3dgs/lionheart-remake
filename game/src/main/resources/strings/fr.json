@@ -54,6 +54,7 @@
     "launcher.hint.coop": "Deux joueurs sur un écran",
     "launcher.hint.coop-split": "Deux joueurs, un demi-écran chacun",
     "launcher.hint.end-broken": "Fermé : un message était faux",
+    "launcher.hint.end-denied": "Autorisez le réseau local (réglages)",
     "launcher.hint.end-full": "Cette partie est complète",
     "launcher.hint.end-left": "L'autre joueur a quitté la partie",
     "launcher.hint.end-lost": "L'autre joueur ne répond plus",

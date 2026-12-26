@@ -44,7 +44,7 @@ final class HostLink implements AutoCloseable
     /** Index of the player of the guest. */
     static final int GUEST = 1;
     /** Steps the text of the departure is shown. */
-    static final int TOLD = 200;
+    static final int TEXT_STEPS = 200;
 
     /** The buttons of the host that count: those of the play, the pause and the quit, none of the cheat mode. */
     private static final List<Action> MENU = List.of(Actions.PAUSE, Actions.BACK);
@@ -126,6 +126,8 @@ final class HostLink implements AutoCloseable
         if (session != null)
         {
             world = session.open(game.order(services.resources(), session.getNextEpoch(), start, passage));
+            // Sent now: the load may block this machine from here on.
+            session.update(null);
         }
     }
 
@@ -144,7 +146,7 @@ final class HostLink implements AutoCloseable
         {
             leaveSession();
             alone = true;
-            told = TOLD;
+            told = TEXT_STEPS;
         }
         follow(played);
         final boolean[] moved = new boolean[1];

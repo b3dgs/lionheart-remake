@@ -38,6 +38,7 @@ import com.b3dgs.lionengine.input.GamepadButton;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.Player;
+import com.b3dgs.lionheart.save.Options;
 
 /**
  * Tests of the keyboard that several players share: {@link SharedKeyboard} and {@link PlayerBindings}.
@@ -245,5 +246,31 @@ final class SharedKeyboardTest
         {
             Key.C
         }, second.getCodes(Actions.RIGHT));
+    }
+
+    /**
+     * Test options whose first player has all the keys bound to nothing: the game starts, and an action of the second
+     * player that finds none is without key.
+     */
+    @Test
+    void testNoSpareKey()
+    {
+        final int[] letters =
+        {
+            Key.Q, Key.R, Key.J, Key.N, Key.U, Key.O, Key.Y, Key.Z, Key.X, Key.C, Key.A, Key.V, Key.G, Key.W, Key.D,
+            Key.S, Key.E, Key.F
+        };
+        final BindingsBuilder all = new BindingsBuilder(Actions.createDefaultBindings());
+        for (final int letter : letters)
+        {
+            all.bind(Actions.JUMP, letter);
+        }
+        final Options options = Options.DEFAULT.change().bindings(List.of(all.build())).build();
+
+        final Bindings second = options.getBindingsOf(SharedKeyboard.PLAYERS).get(1);
+        assertEquals(0, PlayerBindings.getKeys(second, Actions.LEFT).length);
+        assertTrue(PlayerBindings.getKeys(options.getBindingsOf(1).get(0), Actions.JUMP).length > letters.length);
+        SharedKeyboard.bind(players, options.getBindingsOf(SharedKeyboard.PLAYERS));
+        assertFalse(read(1).isDown(Actions.LEFT));
     }
 }

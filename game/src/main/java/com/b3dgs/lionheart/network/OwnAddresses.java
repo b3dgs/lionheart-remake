@@ -27,6 +27,9 @@ import java.util.Enumeration;
 import java.util.List;
 import java.util.function.Consumer;
 
+import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LogLevel;
+
 /**
  * Addresses of this machine on its local networks, which the host gives to the other player. Read from the system:
  * nothing is sent.
@@ -36,13 +39,14 @@ final class OwnAddresses
     /**
      * Find the addresses.
      * 
+     * @param log The log.
      * @return The IPv4 addresses, those of a private network first, empty without any.
      */
-    static List<String> find()
+    static List<String> find(Log log)
     {
         final List<String> own = new ArrayList<>();
         final List<String> others = new ArrayList<>();
-        forEach(card -> add(card, own, others));
+        forEach(log, card -> add(card, own, others));
         own.addAll(others);
         return own;
     }
@@ -51,12 +55,13 @@ final class OwnAddresses
      * Find the addresses that reach every machine of a private network of this one: a search over the general broadcast
      * address goes out through one interface only.
      * 
+     * @param log The log.
      * @return The IPv4 broadcast addresses, empty without any.
      */
-    static List<String> findBroadcasts()
+    static List<String> findBroadcasts(Log log)
     {
         final List<String> found = new ArrayList<>();
-        forEach(card ->
+        forEach(log, card ->
         {
             for (final InterfaceAddress address : card.getInterfaceAddresses())
             {
@@ -72,9 +77,10 @@ final class OwnAddresses
     /**
      * Visit the interfaces that run, except the one of the machine to itself.
      * 
+     * @param log The log.
      * @param visitor The visitor, not called when the system does not tell its interfaces.
      */
-    private static void forEach(Consumer<NetworkInterface> visitor)
+    private static void forEach(Log log, Consumer<NetworkInterface> visitor)
     {
         try
         {
@@ -90,7 +96,7 @@ final class OwnAddresses
         }
         catch (final SocketException exception)
         {
-            // The system does not tell its interfaces: no address to show, and the general broadcast only.
+            log.log(LogLevel.WARNING, "No address to show, and the general broadcast only", exception);
         }
     }
 

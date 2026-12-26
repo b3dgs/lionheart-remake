@@ -351,6 +351,34 @@ final class CameraLimits
     }
 
     /**
+     * Check if the limits of another camera are limits of this map.
+     * 
+     * @param left The left limit, in pixels.
+     * @param view The left limit of a wider view, in pixels.
+     * @param shift The most a wider view is shifted, in pixels.
+     * @return {@code true} if a view can be placed between them.
+     */
+    boolean accepts(int left, int view, int shift)
+    {
+        return isIn(left, 0, Math.max(0, getRightLimit()))
+               && isIn(view, -WIDEST_SHIFT, left)
+               && isIn(shift, 0, WIDEST_SHIFT);
+    }
+
+    /**
+     * Check if a value is in a range.
+     * 
+     * @param value The value.
+     * @param low The lowest one.
+     * @param high The highest one.
+     * @return {@code true} if it is.
+     */
+    private static boolean isIn(int value, int low, int high)
+    {
+        return value >= low && value <= high;
+    }
+
+    /**
      * Show the limits of another camera.
      * 
      * @param left The left limit, in pixels.

@@ -109,7 +109,7 @@ final class PlayWriter
         this.world = world;
         this.tracks = tracks;
         this.clock = clock;
-        view = play.getViewCount() - 1;
+        view = play.getViews().getViewCount() - 1;
         kinds.add(play);
         actors = new ActorWriter(play, world, kinds);
         final long object = world.create(ShownPlay.OBJECT);
@@ -230,7 +230,7 @@ final class PlayWriter
      */
     private void writeCamera()
     {
-        play.getViewCamera(view).copyTo(state);
+        play.getViews().getViewCamera(view).copyTo(state);
         camera.set(ShownView.STARTS, play.getTeam().getStarts(view));
         for (int i = 0; i < state.length; i++)
         {

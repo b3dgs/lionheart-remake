@@ -48,6 +48,7 @@ import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.panel.PanelLayout;
 import com.b3dgs.lionheart.panel.Piece;
 import com.b3dgs.lionheart.panel.PieceKind;
+import com.b3dgs.lionheart.panel.Prompt;
 import com.b3dgs.lionheart.save.Progress;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.PlayerView;
@@ -206,16 +207,16 @@ final class CoopTest
     }
 
     /**
-     * Get the object of each record of the stage.
+     * Get the object of each index of the stage.
      * 
      * @return The objects, those not alive as none.
      */
     private List<Long> objects()
     {
         final List<Long> objects = new ArrayList<>();
-        for (int record = 0; record < play.getStage().getObjects().records().size(); record++)
+        for (int index = 0; index < play.getStage().getObjects().records().size(); index++)
         {
-            final long id = play.getActors().getSpawn().getObject(record);
+            final long id = play.getActors().getSpawn().getObject(index);
             final boolean alive = id != World.NO_OBJECT && play.getSimulation().getWorld().isAlive(id);
             objects.add(Long.valueOf(alive ? id : World.NO_OBJECT));
         }
@@ -231,13 +232,13 @@ final class CoopTest
     private static void assertKept(List<Long> before, List<Long> after)
     {
         int kept = 0;
-        for (int record = 0; record < before.size(); record++)
+        for (int index = 0; index < before.size(); index++)
         {
-            final long first = before.get(record).longValue();
-            final long second = after.get(record).longValue();
+            final long first = before.get(index).longValue();
+            final long second = after.get(index).longValue();
             if (first != World.NO_OBJECT && second != World.NO_OBJECT)
             {
-                assertEquals(first, second, "Record " + record);
+                assertEquals(first, second, "Record " + index);
                 kept++;
             }
         }
@@ -295,7 +296,7 @@ final class CoopTest
     void testStart(String id)
     {
         start(id, 1);
-        assertEquals(1, play.getViewCount());
+        assertEquals(1, play.getViews().getViewCount());
         assertEquals(2, play.getPlayerCount());
         assertNotEquals(play.getStock(0), play.getStock(1));
         assertTrue(Math.abs(distance()) <= 1.0, () -> "Distance " + distance());
@@ -337,6 +338,42 @@ final class CoopTest
     }
 
     /**
+     * Test the pause and the question of the quit: they are the first player's, no button of the second one answers.
+     * 
+     * @param views The views, one that the players share, or one for each.
+     */
+    @ParameterizedTest
+    @ValueSource(ints =
+    {
+        1, 2
+    })
+    void testPrompts(int views)
+    {
+        start("1-1", views);
+        for (final Action asked : List.of(Actions.BACK, Actions.PAUSE))
+        {
+            hold(1, List.of(asked), NONE);
+            final Prompt shown = play.getPrompt();
+            assertNotEquals(Prompt.NONE, shown);
+            for (final Action pressed : List.of(Actions.ATTACK, Actions.JUMP, Actions.PAUSE, Actions.BACK))
+            {
+                hold(1, NONE, List.of(pressed));
+                hold(1, NONE, NONE);
+                assertEquals(shown, play.getPrompt(), pressed.name());
+                assertFalse(play.isQuitWanted(), pressed.name());
+            }
+            hold(1, List.of(asked), NONE);
+            assertEquals(Prompt.NONE, play.getPrompt());
+            hold(1, NONE, List.of(asked));
+            assertEquals(Prompt.NONE, play.getPrompt(), "never asked by the second player");
+            hold(1, NONE, NONE);
+        }
+        hold(1, List.of(Actions.BACK), NONE);
+        hold(1, List.of(Actions.ATTACK), NONE);
+        assertTrue(play.isQuitWanted());
+    }
+
+    /**
      * Test the death of one hero in a view they share and in views of their own: it does nothing to the other nor to
      * the actors; he comes back beside him, or at the start in his own view, with his hit points and a try less.
      * 
@@ -353,7 +390,7 @@ final class CoopTest
         hold(WALK / 2, List.of(Actions.RIGHT), List.of(Actions.RIGHT));
         hold(50, NONE, NONE);
         final double x = play.getPlace(0).getX();
-        final double origin = play.getRestartX();
+        final double origin = play.getStarts().getRestartX();
         assertTrue(x - origin > 2.0);
         play.getStock(1).setHitPoints(1);
         final int lives = play.getStock(1).getLives();
@@ -429,7 +466,7 @@ final class CoopTest
         await(() -> play.getRestarts(1) == 1);
         assertEquals(1, play.getRestarts(0));
         assertEquals(1, play.getTeam().getStarts(0));
-        assertEquals(play.getRestartX(), play.getPlace(0).getX());
+        assertEquals(play.getStarts().getRestartX(), play.getPlace(0).getX());
         assertEquals(x, play.getPlace(1).getX());
     }
 
@@ -603,7 +640,7 @@ final class CoopTest
         start("1-3", 1);
         final StagePlay boss = play;
         final double x = Scale.toMeters(boss.getStage().getWidthPixels()) - 30.0;
-        boss.place(0, x, boss.getStartFeet(x, 20.0));
+        boss.place(0, x, boss.getStarts().getStartFeet(x, 20.0));
         boss.getBossSwitch().startPart();
         hold(3, NONE, NONE);
         assertTrue(boss.getBossSwitch().isSwitched());
@@ -671,7 +708,7 @@ final class CoopTest
         final SpeedrunWalk walk = new SpeedrunWalk(SIZE, false, 2);
         walk.setExactJump();
         walk.startCoop("lionheart", "normal", true);
-        assertTrue(walk.getPlay().getPlay().isViewShared());
+        assertTrue(walk.getPlay().getPlay().getViews().isViewShared());
         assertEquals(2, walk.getPlay().getPlay().getPlayerCount());
         final StagePlay stage = walk.getPlay().getPlay();
         final Stock second = stage.getStock(1);

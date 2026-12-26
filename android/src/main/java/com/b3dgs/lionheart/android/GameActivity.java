@@ -18,13 +18,10 @@ package com.b3dgs.lionheart.android;
 
 import java.io.File;
 
-import android.Manifest;
 import android.app.Activity;
 import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageManager;
 import android.graphics.Rect;
 import android.media.AudioManager;
-import android.os.Build;
 import android.os.Bundle;
 
 import com.b3dgs.lionengine.Log;
@@ -61,9 +58,8 @@ public final class GameActivity extends Activity
     /** Boolean extra of the intent of the debug view, read by a debuggable build only. */
     public static final String DEBUG = "debug";
 
-    /** The first Android which asks the player for the local network. */
-    private static final int LOCAL_NETWORK_SDK = 37;
-
+    /** The permission of the player to reach the local network. */
+    private final LocalNetwork localNetwork = new LocalNetwork(this);
     /** The game, {@code null} until started. */
     private GameRun game;
 
@@ -103,7 +99,7 @@ public final class GameActivity extends Activity
                                          null,
                                          Devices.getRefreshRate(this),
                                          log).withDataFolder(data)
-                                              .withLocalNetwork(this::askLocalNetwork);
+                                              .withLocalNetwork(localNetwork);
         game = Game.start(platform, new GlRenderBackend(platform, Game.createPlayerResources(data)), launch);
     }
 
@@ -121,21 +117,11 @@ public final class GameActivity extends Activity
         }
     }
 
-    /**
-     * Ask the player for the local network, where a network game is found and played. Called from the loop when he
-     * hosts or joins a game, never before; a refusal leaves the game without an answer, as a network that is down.
-     */
-    private void askLocalNetwork()
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults)
     {
-        if (Build.VERSION.SDK_INT >= LOCAL_NETWORK_SDK
-            && checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) != PackageManager.PERMISSION_GRANTED)
-        {
-            final String[] wanted =
-            {
-                Manifest.permission.ACCESS_LOCAL_NETWORK
-            };
-            runOnUiThread(() -> requestPermissions(wanted, 0));
-        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        localNetwork.answer();
     }
 
     /**

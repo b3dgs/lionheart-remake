@@ -43,8 +43,15 @@ final class NetworkSchema
     static final String GUEST = "player-2";
     /** Players of a game. */
     static final int PLAYERS = 2;
-    /** Seconds without news after which the other machine is given up. */
+    /** Seconds without news after which the other machine is given up, a load of a stage left out. */
     static final double TIMEOUT = 10.0;
+    /**
+     * Seconds a machine has to load a stage, during which it neither reads nor sends: the longest silence that the
+     * engine allows, which is the one of the connection.
+     */
+    static final double LOADING = 60.0;
+    /** Steps between two beats of a machine. */
+    static final int BEAT_STEPS = 10;
     /** Steps between two states sent. */
     static final int INTERVAL = 1;
 
@@ -71,11 +78,15 @@ final class NetworkSchema
     /** Stage to load, from the host. */
     static final MessageType<StageOrder> STAGE = new MessageType<>("lionheart:stage",
                                                                    Delivery.RELIABLE,
-                                                                   new StageOrder.Codec());
+                                                                   new StageOrderCodec());
     /** News of the guest. */
     static final MessageType<GuestBeat> BEAT = new MessageType<>("lionheart:beat",
                                                                  Delivery.UNRELIABLE,
                                                                  new GuestBeat.Codec());
+    /** News of the host. */
+    static final MessageType<HostBeat> HERE = new MessageType<>("lionheart:here",
+                                                                Delivery.UNRELIABLE,
+                                                                new HostBeat.Codec());
 
     /**
      * Create the schema of a world.
@@ -106,11 +117,12 @@ final class NetworkSchema
         return schema.configure(new ServerConfig(kind.getServerName(),
                                                  GAME,
                                                  version).withMaxPlayers(PLAYERS)
-                                                         .withTimeout(TIMEOUT)
+                                                         .withTimeout(LOADING)
                                                          .withStepRate(Scale.RATE)
                                                          .withSnapshotInterval(INTERVAL),
                                 STAGE,
-                                BEAT);
+                                BEAT,
+                                HERE);
     }
 
     /**
@@ -123,7 +135,10 @@ final class NetworkSchema
      */
     static ClientConfig getClient(ReplicationSchema schema, NetAddress address, int version)
     {
-        return schema.configure(new ClientConfig(address, GUEST, GAME, version).withTimeout(TIMEOUT), STAGE, BEAT);
+        return schema.configure(new ClientConfig(address, GUEST, GAME, version).withTimeout(LOADING),
+                                STAGE,
+                                BEAT,
+                                HERE);
     }
 
     /**

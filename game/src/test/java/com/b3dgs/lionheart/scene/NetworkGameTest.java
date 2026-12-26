@@ -20,7 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -123,6 +125,16 @@ final class NetworkGameTest
     }
 
     /**
+     * Tell if the guest joined the game opened in the menu of the host.
+     * 
+     * @return {@code true} if so.
+     */
+    private boolean isGuestHere()
+    {
+        return host.getLobby().getHost() != null && host.getLobby().getHost().isGuestHere();
+    }
+
+    /**
      * Press a button of a machine for some steps.
      * 
      * @param machine The machine.
@@ -156,7 +168,7 @@ final class NetworkGameTest
     {
         host.getLobby().host(game.kind());
         guest.getLobby().join("100::");
-        await(() -> host.getLobby().getHost().isGuestHere());
+        await(this::isGuestHere);
         host.show(host.getNetwork().host(host.getLobby().takeHost(), game, fresh));
         await(() -> guest.getLobby().getGuest().hasOrder());
         guest.show(guest.getNetwork().join(guest.getLobby().takeGuest()));
@@ -224,6 +236,16 @@ final class NetworkGameTest
         step(5);
         assertEquals(Prompt.NONE, guest.getPlay().getPanel(1).getPrompt());
 
+        tap(host, Actions.BACK);
+        tap(guest, Actions.JUMP);
+        assertEquals(Prompt.QUIT, played.getPrompt(), "the quit of the host is his own question");
+        tap(guest, Actions.ATTACK);
+        assertFalse(host.isHome());
+        assertFalse(guest.isHome());
+        tap(host, Actions.JUMP);
+        step(5);
+        assertEquals(Prompt.NONE, played.getPrompt());
+
         tap(guest, Actions.BACK);
         assertEquals(Prompt.QUIT, guest.getPlay().getPanel(1).getPrompt());
         tap(guest, Actions.JUMP);
@@ -238,7 +260,7 @@ final class NetworkGameTest
         assertEquals("Player 2 left the game", link.getText());
         assertFalse(played.isIn(1));
         host.hold(Actions.RIGHT, true);
-        step(HostLink.TOLD);
+        step(HostLink.TEXT_STEPS);
         assertNull(link.getText());
         assertTrue(played.getPlace(0).getX() > first + 4.0);
         assertEquals(1, network.getOpened() + 1);
@@ -294,6 +316,34 @@ final class NetworkGameTest
     }
 
     /**
+     * Test the host who sends what the stage does not have: the guest goes back to his menu, told why.
+     */
+    @Test
+    void testFalseHost()
+    {
+        start(COOP);
+        host.getPlay().getCamera(1).setLeftLimit(60_000);
+        await(guest::isHome);
+        assertEquals(SessionEnd.BROKEN, guest.getLobby().getEnd());
+        step(5);
+        assertFalse(host.isHome(), "the host plays on");
+    }
+
+    /**
+     * Run steps of the guest alone, the machine of the host being busy.
+     * 
+     * @param steps The steps.
+     */
+    private void stepGuest(int steps)
+    {
+        for (int i = 0; i < steps; i++)
+        {
+            network.step();
+            guest.update();
+        }
+    }
+
+    /**
      * Test the stages that follow in the co-op, each announced to the guest, then a continue and the game over.
      */
     @Test
@@ -310,10 +360,13 @@ final class NetworkGameTest
             final StagePlay shown = guest.getPlay();
             before.getStock(1).setCrystals(12);
             leaveStage(before);
+            await(() -> guest.getPlay() != shown);
+            stepGuest(600);
+            assertFalse(guest.isHome(), "the host loads for longer than a silence may last");
             await(() -> scene.getPlay() != before);
             play();
             assertEquals(stage, scene.getRun().getStage().id());
-            assertTrue(guest.getPlay() != shown);
+            assertNotSame(shown, guest.getPlay());
             assertEquals(12, guest.getPlay().getStock(1).getCrystals());
             assertEquals(host.getPlay().getStage().getFile().theme(), guest.getPlay().getStage().getFile().theme());
         }
@@ -323,7 +376,7 @@ final class NetworkGameTest
         assertInstanceOf(GuestScene.class, guest.getScene(), "the guest awaits the answer");
         tap(host, Actions.JUMP);
         await(() -> host.getScene() == scene || host.isHome());
-        assertTrue(host.getScene() == scene);
+        assertSame(scene, host.getScene());
         step(100);
         assertEquals(5, scene.getRun().getContinues());
         assertTrue(guest.getPlay().isIn(0));
@@ -349,7 +402,7 @@ final class NetworkGameTest
     void testVersus()
     {
         start(DUEL);
-        assertEquals(1, guest.getPlay().getViewCount());
+        assertEquals(1, guest.getPlay().getViews().getViewCount());
         host.getPlay().getFights().kill(0);
         await(() -> guest.getPlay().getArena().getWinner() == 1);
         awaitEnd();
@@ -371,7 +424,7 @@ final class NetworkGameTest
     {
         host.getLobby().host(GameKind.VERSUS);
         guest.getLobby().join("100::");
-        await(() -> host.getLobby().getHost().isGuestHere());
+        await(this::isGuestHere);
         host.show(host.getNetwork().host(host.getLobby().takeHost(), DUEL, true));
         for (int i = 0; i < 300; i++)
         {

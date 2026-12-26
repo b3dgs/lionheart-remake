@@ -21,7 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Random;
 import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
@@ -29,6 +28,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.network.NetworkConditions;
@@ -214,7 +214,7 @@ final class PlayMirrorTest
         try (MirroredStage stage = new MirroredStage(new TestNetwork(), start, kind))
         {
             stage.step(1, prepare);
-            final Random random = new Random(7L);
+            final RandomSource random = new RandomSource(7L);
             for (int picture = 0; picture < PICTURES; picture++)
             {
                 for (int turn = 0; turn < 6; turn++)

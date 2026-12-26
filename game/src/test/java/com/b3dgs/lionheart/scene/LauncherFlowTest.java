@@ -601,8 +601,8 @@ final class LauncherFlowTest
         create(null);
         final List<String> applied = new ArrayList<>();
         flow.setDisplay(changed -> applied.add(changed.filter() + " " + changed.wholeScaling()));
-        flow.getModel().changeFilter(1);
-        flow.getModel().toggleScaling();
+        flow.getModel().getPicture().changeFilter(1);
+        flow.getModel().getPicture().toggleScaling();
         assertEquals(List.of("lionengine:bilinear false", "lionengine:bilinear true"), applied);
 
         final HeadlessPlatform platform = new HeadlessPlatform(320, 240, window, new Log().getSink());

@@ -74,17 +74,17 @@ public record WaveFile(int end, int most, List<Wave> waves)
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** End of the fight. */
-    private static final Parameter<Double> END = SCHEMA.real("end")
+    private static final Parameter<Double> END_TIME = SCHEMA.real("end")
                                                        .description("Time of the victory, seconds.")
                                                        .min(Double.valueOf(1.0))
                                                        .required();
     /** Most live enemies of one type. */
-    private static final Parameter<Integer> MOST = SCHEMA.integer("most")
+    private static final Parameter<Integer> MOST_LIVE = SCHEMA.integer("most")
                                                          .description("Most live enemies of one type, the next wait.")
                                                          .min(Integer.valueOf(1))
                                                          .required();
     /** Waves. */
-    private static final Parameter<List<Configuration>> WAVES = SCHEMA.object(MEMBER, WAVE)
+    private static final Parameter<List<Configuration>> WAVE_LIST = SCHEMA.object(MEMBER, WAVE)
                                                                       .description("Waves, by time.")
                                                                       .list()
                                                                       .required();
@@ -142,10 +142,10 @@ public record WaveFile(int end, int most, List<Wave> waves)
     public static WaveFile read(JsonValue root)
     {
         final Configuration configuration = DataFiles.open(root, FORMAT, VERSION);
-        final int end = (int) Scale.toSteps(END.readDouble(configuration));
+        final int end = (int) Scale.toSteps(END_TIME.readDouble(configuration));
         final List<Wave> waves = new ArrayList<>();
         int last = 0;
-        for (final Configuration wave : WAVES.read(configuration))
+        for (final Configuration wave : WAVE_LIST.read(configuration))
         {
             final int step = (int) Scale.toSteps(TIME.readDouble(wave));
             if (step < last || step > end)
@@ -157,7 +157,7 @@ public record WaveFile(int end, int most, List<Wave> waves)
             wave.checkAllRead();
             waves.add(new Wave(step, objects));
         }
-        final WaveFile file = new WaveFile(end, MOST.readInt(configuration), waves);
+        final WaveFile file = new WaveFile(end, MOST_LIVE.readInt(configuration), waves);
         configuration.checkAllRead();
         return file;
     }

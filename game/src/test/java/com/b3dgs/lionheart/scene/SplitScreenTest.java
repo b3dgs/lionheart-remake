@@ -111,8 +111,8 @@ final class SplitScreenTest
                              Actions.createPlayers(2),
                              PlayTouch.split(size, 2),
                              Strings.load(RESOURCES, Strings.REFERENCE));
-        assertTrue(play.isApart());
-        assertFalse(play.isViewShared());
+        assertTrue(play.getViews().isApart());
+        assertFalse(play.getViews().isViewShared());
     }
 
     /**
@@ -296,7 +296,7 @@ final class SplitScreenTest
         hold(5, NONE, NONE);
         assertTrue(distance() <= 1.0, "Side by side at the start");
         final double x = FAR;
-        play.place(1, x, play.getStartFeet(x, FAR_FEET));
+        play.place(1, x, play.getStarts().getStartFeet(x, FAR_FEET));
         hold(1, NONE, NONE);
         final double middle = (x + play.getPlace(0).getX()) / 2.0;
         assertTrue(countNear(play.getPlace(0).getX()) > 0, "Actors of the first view");
@@ -359,7 +359,7 @@ final class SplitScreenTest
     {
         start("1-1");
         final double x = FAR;
-        play.place(0, x, play.getStartFeet(x, FAR_FEET));
+        play.place(0, x, play.getStarts().getStartFeet(x, FAR_FEET));
         hold(5, NONE, NONE);
         final int lives = play.getStock(1).getLives();
         play.getFights().kill(1);
@@ -369,7 +369,7 @@ final class SplitScreenTest
         assertEquals(1, play.getTeam().getStarts(1));
         assertEquals(0, play.getTeam().getStarts(0));
         assertEquals(PlayTeam.RETURN - 1, await(() -> play.isIn(1)));
-        assertEquals(play.getRestartX(), play.getPlace(1).getX(), 0.5);
+        assertEquals(play.getStarts().getRestartX(), play.getPlace(1).getX(), 0.5);
         assertTrue(isSeen(1, 1));
         assertTrue(play.getPlace(0).getX() > x - 5.0);
         assertEquals(lives - 1, play.getStock(1).getLives());
@@ -392,7 +392,7 @@ final class SplitScreenTest
         final WaterLine water = WaterLine.get(play.getActors());
         await(water::isRising);
         final double x = play.getPlace(0).getX() + 6.0;
-        play.place(0, x, play.getStartFeet(x, feet(0) + 1.0));
+        play.place(0, x, play.getStarts().getStartFeet(x, feet(0) + 1.0));
         await(() -> hero(0).isStanding());
         play.getFights().kill(1);
         await(() -> !play.isIn(1));
@@ -457,7 +457,7 @@ final class SplitScreenTest
     {
         start("1-3");
         final double x = Scale.toMeters(play.getStage().getWidthPixels()) - 30.0;
-        play.place(0, x, play.getStartFeet(x, 20.0) + 6.0);
+        play.place(0, x, play.getStarts().getStartFeet(x, 20.0) + 6.0);
         play.getBossSwitch().startPart();
         hold(1, NONE, NONE);
         assertFalse(play.isIn(1));
@@ -548,7 +548,7 @@ final class SplitScreenTest
             assertFalse(play.isGameOver());
             for (int player = 0; player < 2; player++)
             {
-                final int watched = play.getWatched(player);
+                final int watched = play.getViews().getWatched(player);
                 assertTrue(!play.isIn(watched) || !hero(watched).isLiving() || isSeen(player, watched),
                            "Player " + player + " at " + step);
             }
@@ -633,8 +633,8 @@ final class SplitScreenTest
             final SpeedrunWalk walk = new SpeedrunWalk(BASE, false, 2);
             walk.setSplitScreen(split);
             walk.startCoop("lionheart", "normal", true);
-            assertEquals(split, walk.getPlay().getPlay().isApart());
-            assertEquals(split ? 2 : 1, walk.getPlay().getPlay().getViewCount());
+            assertEquals(split, walk.getPlay().getPlay().getViews().isApart());
+            assertEquals(split ? 2 : 1, walk.getPlay().getPlay().getViews().getViewCount());
             assertEquals(2, walk.getPlay().getPlay().getPlayerCount());
             walk.close();
         }

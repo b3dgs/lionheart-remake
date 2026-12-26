@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.input;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.stream.IntStream;
 
 import com.b3dgs.lionengine.input.Action;
@@ -134,7 +135,8 @@ public final class PlayerBindings
     }
 
     /**
-     * Give an action without key a key bound to nothing.
+     * Give an action without key a key bound to nothing. Without any such key left the action stays without key: the
+     * player gives it one in the menu.
      * 
      * @param others The bindings of the other players, by index.
      * @param own The bindings of the player.
@@ -143,11 +145,10 @@ public final class PlayerBindings
      */
     private static Bindings bindSpare(List<Bindings> others, Bindings own, Action action)
     {
-        final int spare = IntStream.of(SPARE)
-                                   .filter(key -> !isPlayed(others, key) && own.getActions(key).isEmpty())
-                                   .findFirst()
-                                   .orElseThrow();
-        return new BindingsBuilder(own).bind(action, spare).build();
+        final OptionalInt spare = IntStream.of(SPARE)
+                                           .filter(key -> !isPlayed(others, key) && own.getActions(key).isEmpty())
+                                           .findFirst();
+        return spare.isEmpty() ? own : new BindingsBuilder(own).bind(action, spare.getAsInt()).build();
     }
 
     /**
@@ -198,13 +199,11 @@ public final class PlayerBindings
         {
             if (other != player)
             {
-                final Bindings bindings = players.get(other);
-                for (final Action lost : bindings.getActions(key))
+                final List<Action> played = getActions(other);
+                final List<Action> lost = players.get(other).getActions(key).stream().filter(played::contains).toList();
+                for (final Action taken : lost)
                 {
-                    if (getActions(other).contains(lost))
-                    {
-                        given.set(other, exchange(given, other, lost, key, replaced));
-                    }
+                    given.set(other, exchange(given, other, taken, key, replaced));
                 }
             }
         }

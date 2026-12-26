@@ -16,10 +16,6 @@
  */
 package com.b3dgs.lionheart.network;
 
-import com.b3dgs.lionengine.network.MessageCodec;
-import com.b3dgs.lionengine.network.NetReader;
-import com.b3dgs.lionengine.network.NetWriter;
-
 /**
  * Stage the host tells the guest to load, by numbers in the files that both have: no name and no path travels.
  * 
@@ -35,72 +31,4 @@ import com.b3dgs.lionengine.network.NetWriter;
 public record StageOrder(int epoch, GameKind kind, int story, int difficulty, int stage, int checkpoint, boolean amulet,
                          int passage)
 {
-    /** Stages at most in a session. */
-    private static final int EPOCHS = 1 << 20;
-    /** Stories, difficulties and stages at most. */
-    private static final int MOST = 255;
-    /** Highest order of a checkpoint. */
-    private static final int CHECKPOINTS = 65_535;
-    /** Passages at most. */
-    private static final int PASSAGES = 15;
-
-    /**
-     * Wire form of the order: every number in its range, else the message is refused.
-     */
-    static final class Codec implements MessageCodec<StageOrder>
-    {
-        /**
-         * Create the wire form.
-         */
-        Codec()
-        {
-            super();
-        }
-
-        @Override
-        public void write(NetWriter writer, StageOrder order)
-        {
-            writer.writeVarInt(order.epoch());
-            writer.writeVarInt(order.kind().ordinal());
-            writer.writeVarInt(order.story());
-            writer.writeVarInt(order.difficulty());
-            writer.writeVarInt(order.stage());
-            writer.writeVarInt(order.checkpoint() + 1);
-            writer.writeBoolean(order.amulet());
-            writer.writeVarInt(order.passage());
-        }
-
-        @Override
-        public StageOrder read(NetReader reader)
-        {
-            final int epoch = readNumber(reader, EPOCHS);
-            final int kind = readNumber(reader, GameKind.values().length - 1);
-            final int story = readNumber(reader, MOST);
-            final int difficulty = readNumber(reader, MOST);
-            final int stage = readNumber(reader, MOST);
-            final int checkpoint = readNumber(reader, CHECKPOINTS) - 1;
-            final boolean amulet = reader.readBoolean();
-            final int passage = readNumber(reader, PASSAGES);
-            final GameKind game = GameKind.values()[kind];
-            return new StageOrder(epoch, game, story, difficulty, stage, checkpoint, amulet, passage);
-        }
-
-        /**
-         * Read a number.
-         * 
-         * @param reader The reader, which fails on a number out of the range.
-         * @param most The highest number.
-         * @return The number, 0 when refused.
-         */
-        private static int readNumber(NetReader reader, int most)
-        {
-            final int value = reader.readVarInt();
-            if (value < 0 || value > most)
-            {
-                reader.fail();
-                return 0;
-            }
-            return value;
-        }
-    }
 }
