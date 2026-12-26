@@ -21,6 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+import java.util.stream.IntStream;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -57,21 +60,27 @@ final class ThemeAmbienceTest
     @EnumSource(ThemeAmbience.Kind.class)
     void testKinds(ThemeAmbience.Kind kind)
     {
-        final String members = "\"kind\": \"" + kind.getName() + "\", \"density\": 0.3, \"color\": \"fa4\"";
+        final String members = "\"kind\": \"" + kind.getName() + "\", \"density\": 0.3, \"registers\": [2, 1]";
 
-        assertEquals(new ThemeAmbience(kind, 0.3, 0xFFAA44, 0.0), read(members));
-        assertEquals(new ThemeAmbience(kind, 0.3, 0xFFAA44, -1.5), read(members + ", \"wind\": -1.5"));
-        assertEquals(new ThemeAmbience(kind, 0.3, 0xFFAA44, 0.0, 0.5), read(members + ", \"gusts\": 0.5"));
+        assertEquals(new ThemeAmbience(kind, 0.3, List.of(2, 1), 0.0), read(members));
+        assertEquals(new ThemeAmbience(kind, 0.3, List.of(2, 1), -1.5), read(members + ", \"wind\": -1.5"));
+        assertEquals(new ThemeAmbience(kind, 0.3, List.of(2, 1), 0.0, 0.5), read(members + ", \"gusts\": 0.5"));
     }
 
     /**
-     * Test the leaves without colour: those of the sky.
+     * Test the registers of the tones: those of the theme spread over the tones of the drawing, the last one for a
+     * drawing of one tone.
      */
     @Test
-    void testLeaves()
+    void testRegister()
     {
-        assertEquals(new ThemeAmbience(ThemeAmbience.Kind.LEAVES, 0.3, ThemeAmbience.SKY, 0.0),
-                     read("\"kind\": \"leaves\", \"density\": 0.3"));
+        final ThemeAmbience ambience = read("\"kind\": \"leaves\", \"density\": 0.3, \"registers\": [7, 3, 1]");
+        assertEquals(1, ambience.getRegister(0, 1));
+        assertEquals(7, ambience.getRegister(0, 2));
+        assertEquals(1, ambience.getRegister(1, 2));
+        assertEquals(List.of(7, 3, 1), IntStream.range(0, 3).mapToObj(tone -> ambience.getRegister(tone, 3)).toList());
+        assertEquals(List.of(7, 7, 3, 3, 1, 1),
+                     IntStream.range(0, 6).mapToObj(tone -> ambience.getRegister(tone, 6)).toList());
     }
 
     /**
@@ -82,9 +91,9 @@ final class ThemeAmbienceTest
     {
         final ThemeParts parts = ThemeExample.change("\"tints\": {",
                                                      "\"ambience\": {\"kind\": \"snow\", \"density\": 1,"
-                                                                     + " \"color\": \"fff\"}, \"tints\": {");
+                                                                     + " \"registers\": [1]}, \"tints\": {");
 
-        assertEquals(new ThemeAmbience(ThemeAmbience.Kind.SNOW, 1.0, 0xFFFFFF, 0.0), parts.ambience());
+        assertEquals(new ThemeAmbience(ThemeAmbience.Kind.SNOW, 1.0, List.of(1), 0.0), parts.ambience());
         assertNull(ThemeExample.load().ambience());
     }
 
@@ -96,16 +105,22 @@ final class ThemeAmbienceTest
     @ParameterizedTest
     @ValueSource(strings =
     {
-        "\"kind\": \"hail\", \"density\": 0.3, \"color\": \"fff\"", "\"kind\": 1, \"density\": 0.3, \"color\": \"fff\"",
-        "\"density\": 0.3, \"color\": \"fff\"", "\"kind\": \"snow\", \"color\": \"fff\"",
-        "\"kind\": \"snow\", \"density\": 0, \"color\": \"fff\"",
-        "\"kind\": \"snow\", \"density\": 1.1, \"color\": \"fff\"",
-        "\"kind\": \"snow\", \"density\": \"0.3\", \"color\": \"fff\"", "\"kind\": \"snow\", \"density\": 0.3",
-        "\"kind\": \"snow\", \"density\": 0.3, \"color\": \"white\"",
-        "\"kind\": \"snow\", \"density\": 0.3, \"color\": \"fff\", \"wind\": 10.5",
-        "\"kind\": \"snow\", \"density\": 0.3, \"color\": \"fff\", \"winds\": 1",
-        "\"kind\": \"snow\", \"density\": 0.3, \"color\": \"fff\", \"gusts\": 1.1",
-        "\"kind\": \"snow\", \"density\": 0.3, \"color\": \"fff\", \"gusts\": -0.1"
+        "\"kind\": \"hail\", \"density\": 0.3, \"registers\": [1]", "\"kind\": 1, \"density\": 0.3, \"registers\": [1]",
+        "\"density\": 0.3, \"registers\": [1]", "\"kind\": \"snow\", \"registers\": [1]",
+        "\"kind\": \"snow\", \"density\": 0, \"registers\": [1]",
+        "\"kind\": \"snow\", \"density\": 4.1, \"registers\": [1]",
+        "\"kind\": \"snow\", \"density\": \"0.3\", \"registers\": [1]", "\"kind\": \"snow\", \"density\": 0.3",
+        "\"kind\": \"snow\", \"density\": 0.3, \"registers\": [64]",
+        "\"kind\": \"snow\", \"density\": 0.3, \"registers\": [0]",
+        "\"kind\": \"snow\", \"density\": 0.3, \"registers\": []",
+        "\"kind\": \"snow\", \"density\": 0.3, \"registers\": [\"1\"]",
+        "\"kind\": \"snow\", \"density\": 0.3, \"registers\": 1",
+        "\"kind\": \"snow\", \"density\": 0.3, \"registers\": [1, 1, 1, 1, 1, 1, 1, 1, 1]",
+        "\"kind\": \"snow\", \"density\": 0.3, \"registers\": [1], \"color\": \"fff\"",
+        "\"kind\": \"snow\", \"density\": 0.3, \"registers\": [1], \"wind\": 10.5",
+        "\"kind\": \"snow\", \"density\": 0.3, \"registers\": [1], \"winds\": 1",
+        "\"kind\": \"snow\", \"density\": 0.3, \"registers\": [1], \"gusts\": 1.1",
+        "\"kind\": \"snow\", \"density\": 0.3, \"registers\": [1], \"gusts\": -0.1"
     })
     void testRefusals(String members)
     {

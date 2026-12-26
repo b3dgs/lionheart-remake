@@ -21,50 +21,79 @@ import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * The picture of the banks of a fog, which goes on from an edge to the opposite one: random values on a grid, joined
- * smoothly, then finer and weaker ones over them.
+ * The opacity of the clouds of a fog that lies on the ground: the thickest near it, thinner and thinner upwards and to
+ * both sides, and clear before each edge. Random values on a grid, joined smoothly, then finer and weaker ones, give it
+ * its shape. No detail is small: a pixel is about as thick as the ones beside it, so a cloud that moves by a pixel
+ * changes the picture by next to nothing.
  */
 final class FogBanks
 {
+    /** Number of clouds. */
+    static final int COUNT = 3;
+    /** Width of a cloud, pixels. */
+    static final int WIDTH = 224;
+    /** Height of a cloud, pixels. */
+    static final int HEIGHT = 80;
+    /** Lines from the top of a cloud to the ground it lies on. */
+    static final int GROUND = 66;
+    /** Line where a cloud is the thickest. */
+    private static final double THICKEST = 54.0;
+    /** Columns of the first grid. */
+    private static final int COLUMNS = 4;
+    /** Lines of the first grid. */
+    private static final int LINES = 2;
     /** Number of grids, each one twice as fine and half as strong as the one before. */
-    private static final int GRIDS = 4;
-    /** Sum of the values where the fog starts. */
-    private static final double CLEAR = 0.36;
-    /** Sum of the values where it is the thickest. */
-    private static final double THICK = 0.78;
+    private static final int GRIDS = 3;
+    /** Part of the shape that comes from the random values. */
+    private static final double ROUGH = 0.75;
+    /** Mean of the grids where a cloud is the thinnest. */
+    private static final double THIN = 0.25;
+    /** Mean of the grids where it is the thickest. */
+    private static final double THICK = 0.7;
     /** Opaque. */
     private static final int OPAQUE = 0xFF;
-    /** Shift of the opacity of a pixel. */
-    private static final int ALPHA = 24;
-    /** White, without its opacity. */
-    private static final int WHITE = 0xFFFFFF;
 
     /**
-     * Create the picture: white, the fog in its opacity.
+     * Create the opacity of the pixels of a cloud.
      * 
-     * @param width The width, pixels.
-     * @param height The height, pixels.
-     * @param columns The columns of the first grid.
-     * @param lines The lines of the first grid.
      * @param random The source of the values.
-     * @return The pixels, ARGB.
+     * @return The opacity of each pixel by line, from 0 to 255 in a byte.
      */
-    static int[] create(int width, int height, int columns, int lines, RandomSource random)
+    static byte[] create(RandomSource random)
     {
-        final double[] sums = new double[width * height];
+        final double[] sums = new double[WIDTH * HEIGHT];
         double weight = 1.0 / 2.0;
+        double whole = 0.0;
         for (int grid = 0; grid < GRIDS; grid++)
         {
-            add(sums, width, columns << grid, lines << grid, weight, random);
+            add(sums, WIDTH, COLUMNS << grid, LINES << grid, weight, random);
+            whole += weight;
             weight /= 2.0;
         }
-        final int[] pixels = new int[sums.length];
+        final byte[] pixels = new byte[sums.length];
         for (int i = 0; i < pixels.length; i++)
         {
-            final double part = Easing.SMOOTHSTEP.apply(Math.clamp((sums[i] - CLEAR) / (THICK - CLEAR), 0.0, 1.0));
-            pixels[i] = (int) Math.round(OPAQUE * part) << ALPHA | WHITE;
+            final double part = Math.clamp((sums[i] / whole - THIN) / (THICK - THIN), 0.0, 1.0);
+            final double rough = 1.0 - ROUGH + ROUGH * Easing.SMOOTHSTEP.apply(part);
+            final double thick = getThickness(i % WIDTH, i / WIDTH) * rough;
+            pixels[i] = (byte) Math.round(OPAQUE * Math.min(1.0, thick));
         }
         return pixels;
+    }
+
+    /**
+     * Get the opacity of a pixel of a cloud without its random values.
+     * 
+     * @param column The column.
+     * @param line The line.
+     * @return The opacity, 1 in the middle of its thickest line, 0 at the edges.
+     */
+    private static double getThickness(int column, int line)
+    {
+        final double aside = Math.abs(column + 0.5 - WIDTH / 2.0) / (WIDTH / 2.0);
+        final double below = line + 0.5 - THICKEST;
+        final double away = Math.abs(below) / (below < 0.0 ? THICKEST : HEIGHT - THICKEST);
+        return Easing.SMOOTHSTEP.apply(1.0 - aside) * Easing.SMOOTHSTEP.apply(1.0 - away);
     }
 
     /**

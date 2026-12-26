@@ -16,8 +16,6 @@
  */
 package com.b3dgs.lionheart.view.ambience;
 
-import java.util.function.IntUnaryOperator;
-
 import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionheart.core.Scale;
 
@@ -40,8 +38,8 @@ final class Air
 
     /** The tiles of the stage. */
     private TileMap map;
-    /** The colour of the sky by line of the frame. */
-    private IntUnaryOperator sky;
+    /** The ceilings of the stage. */
+    private Ceilings ceilings;
     /** The middle of the view in the air at the end of the step. */
     private double x;
     /** The middle of the view in the air at the end of the step, y downwards. */
@@ -64,8 +62,8 @@ final class Air
     private int guardRight;
     /** The part of the step drawn. */
     private double alpha = 1.0;
-    /** The line of the frame of the first line of the view. */
-    private int frameLine;
+    /** The line palette of the tiles of the view. */
+    private int palette;
     /** The surface of the water in the air at the depth of the level, y downwards. */
     private double surface = Double.POSITIVE_INFINITY;
     /** The speed of the wind, pixels by step, positive to the right. */
@@ -74,6 +72,8 @@ final class Air
     private double strength = 1.0;
     /** The part of the ambience shown while another theme comes or goes, from 0 to 1. */
     private double part = 1.0;
+    /** The number of times that the level changed under the air. */
+    private int cuts;
     /** {@code true} once the view was placed. */
     private boolean placed;
 
@@ -90,14 +90,15 @@ final class Air
     }
 
     /**
-     * Go on over the tiles and under the sky of another stage.
+     * Go on over the tiles of another stage.
      * 
      * @param setup What the ambience is drawn from there.
      */
     void enter(AmbienceSetup setup)
     {
         map = setup.map();
-        sky = setup.sky();
+        ceilings = setup.ceilings();
+        cuts++;
     }
 
     /**
@@ -123,6 +124,10 @@ final class Air
             x += nextX - levelX;
             y += nextY - levelY;
         }
+        else
+        {
+            cuts++;
+        }
         levelX = nextX;
         levelY = nextY;
         surface = y - levelY - water + SURFACE_LINE;
@@ -135,13 +140,13 @@ final class Air
      * 
      * @param view The view.
      * @param time The part of the step drawn, from 0 to 1.
-     * @param line The line of the frame of the first line of the view.
+     * @param tiles The line palette of the tiles of the view.
      */
-    void show(AmbienceView view, double time, int line)
+    void show(AmbienceView view, double time, int tiles)
     {
         resize(view);
         alpha = time;
-        frameLine = line;
+        palette = tiles;
         final double backX = view.getPixelLeft(time) + width / 2.0 - levelX;
         final double backY = height / 2.0 - view.getPixelTop(time) - levelY;
         final boolean near = isNear(backX, backY);
@@ -207,14 +212,24 @@ final class Air
     }
 
     /**
-     * Get the colour of the sky.
+     * Get the ceilings of the stage.
      * 
-     * @param line The line of the frame.
-     * @return The colour, {@code 0xRRGGBB}, as drawn in the frame.
+     * @return The ceilings, none in a theme without drops.
      */
-    int getSky(int line)
+    Ceilings getCeilings()
     {
-        return sky.applyAsInt(line);
+        return ceilings;
+    }
+
+    /**
+     * Get the number of times that the level changed under the air: a jump of the camera or another map. A place
+     * that was in the open before may be in a wall or under the water since.
+     * 
+     * @return The number, only to be compared with the one of another step.
+     */
+    int getCuts()
+    {
+        return cuts;
     }
 
     /**
@@ -257,6 +272,28 @@ final class Air
     double getLevelY(double line)
     {
         return y - levelY - line;
+    }
+
+    /**
+     * Get the place in the view, at the end of the step, of a column of the air at the depth of the level.
+     * 
+     * @param column The column of the air.
+     * @return 0 in the middle of the view, -1 at its left, 1 at its right, more outside.
+     */
+    double getSideX(double column)
+    {
+        return (column - x) * 2.0 / width;
+    }
+
+    /**
+     * Get the place in the view, at the end of the step, of a line of the air at the depth of the level.
+     * 
+     * @param line The line of the air, y downwards.
+     * @return 0 in the middle of the view, -1 at its bottom, 1 at its top, more outside.
+     */
+    double getSideY(double line)
+    {
+        return (y - line) * 2.0 / height;
     }
 
     /**
@@ -324,13 +361,14 @@ final class Air
     }
 
     /**
-     * Get the line of the frame of the first line of the view.
+     * Get the line palette of the tiles of the view: the colours of the registers by line of the screen, those of the
+     * tiles beside what is drawn.
      * 
-     * @return The line.
+     * @return The handle, for {@link TilePictures}.
      */
-    int getFrameLine()
+    int getPalette()
     {
-        return frameLine;
+        return palette;
     }
 
     /**

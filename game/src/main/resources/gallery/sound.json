@@ -75,6 +75,7 @@
     "sounds/2-x/sample-16.wav",
     "sounds/2-x/sample-17.wav",
     "sounds/3-x/provenance.json",
+    "sounds/3-x/sample-04.wav",
     "sounds/3-x/sample-05-note-40.wav",
     "sounds/3-x/sample-05.wav",
     "sounds/3-x/sample-06.wav",
@@ -200,6 +201,8 @@
     "sounds/options-ping/provenance.json",
     "sounds/options-ping/sample-00.wav",
     "sounds/provenance.json",
-    "sounds/sounds.json"
+    "sounds/sounds.json",
+    "sounds/underworld/provenance.json",
+    "sounds/underworld/synthetic-note-75.wav"
   ]
 }

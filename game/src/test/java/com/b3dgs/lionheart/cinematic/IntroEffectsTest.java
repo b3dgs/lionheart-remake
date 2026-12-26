@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -35,7 +36,7 @@ import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
 /**
  * Test the dynamic effects of the remake over the intro: off, the shots are those of the original; on, the same
  * pictures with the rays over the landscape, the dust of the gate that opens, the candle, the haze and the dust in
- * the hall, the wind behind the ride, each as strong as the screen is lit.
+ * the hall, the wind and the dust it raises behind the ride, each as strong as the screen is lit.
  */
 final class IntroEffectsTest
 {
@@ -313,9 +314,9 @@ final class IntroEffectsTest
     }
 
     /**
-     * Test the wind: none while the dragon waits; at the first beat of its wings, a gust from under them, behind the
-     * picture of the ride, that rises in 15 percent of its 44 passes then falls; a second one at the second beat, at
-     * 60 percent; none after it.
+     * Test the wind: none while the dragon waits; as it pushes on its legs, a light gust from under its wings, behind
+     * the picture of the ride, at 40 percent, that rises in 15 percent of its 36 passes then falls; at the strong beat
+     * of its wings, a second one, the strongest, at 100 percent over 58 passes; none after it.
      */
     @Test
     void testWind()
@@ -324,11 +325,11 @@ final class IntroEffectsTest
         Intro.until(player, 5344 + 10);
         assertTrue(player.getShot().getEffects().isEmpty());
 
-        Intro.until(player, 5344 + 1 + 18 + 11);
+        Intro.until(player, 5344 + 1 + 22 + 9);
         final Shot shot = player.getShot();
         final Draw ride = (Draw) shot.getItems().get(indexOf(shot, "ride"));
         final Effect wind = effect(shot, EffectFilter.WIND);
-        assertEquals(1.0F - 11.0F / 44, wind.strength(), DELTA);
+        assertEquals(0.4 * (1.0 - 9.0 / 36), wind.strength(), DELTA);
         assertEquals(ride.x() + 70.0F, wind.x(), DELTA);
         assertEquals(ride.y() + 96.0F, wind.y(), DELTA);
         assertEquals((float) Math.cos(Math.toRadians(195)), wind.value("dirX"), DELTA);
@@ -337,13 +338,51 @@ final class IntroEffectsTest
         assertEquals(150.0F, wind.value("reach"), DELTA);
         assertEquals(shot.getItems().size() - 2, shot.getItems().indexOf(wind));
 
-        Intro.until(player, 5344 + 1 + 18 + 44);
+        Intro.until(player, 5344 + 1 + 22 + 36);
+        assertNull(effect(player.getShot(), EffectFilter.WIND));
+
+        Intro.until(player, 5344 + 1 + 76 + 29);
+        assertEquals(1.0 - 29.0 / 58, effect(player.getShot(), EffectFilter.WIND).strength(), DELTA);
+
+        Intro.until(player, 5344 + 1 + 76 + 58);
+        assertNull(effect(player.getShot(), EffectFilter.WIND));
+    }
+
+    /**
+     * Test the dust the gusts raise: from the start of each one, over the ground of the castle and behind the wind and
+     * the ride, at a place of the castle that does not follow the ride, as many grains as the gust is strong, longer
+     * than the gust blows, then none.
+     */
+    @Test
+    void testBlown()
+    {
+        final CinematicPlayer player = Intro.effects(1L);
+        Intro.until(player, 5344 + 1 + 21);
         assertTrue(player.getShot().getEffects().isEmpty());
 
-        Intro.until(player, 5344 + 1 + 70 + 20);
-        assertEquals(0.6F * (1.0F - 20.0F / 40), effect(player.getShot(), EffectFilter.WIND).strength(), DELTA);
+        Intro.until(player, 5344 + 1 + 22 + 10);
+        final Shot shot = player.getShot();
+        final Effect blown = effect(shot, EffectFilter.BLOWN);
+        assertEquals(205.0 - 80, blown.x(), DELTA);
+        assertEquals(132.0, blown.y(), DELTA);
+        assertEquals(1.0, blown.strength(), DELTA);
+        assertEquals(10 / 50.0, blown.value("age"), DELTA);
+        assertEquals(54 / 50.0, blown.value("lasts"), DELTA);
+        assertEquals(0.4, blown.value("amount"), DELTA);
+        assertEquals(40.0, blown.value("width"), DELTA);
+        assertEquals(List.of(blown, effect(shot, EffectFilter.WIND)), shot.getEffects());
+        assertEquals(indexOf(shot, "castle") + 1, shot.getItems().indexOf(blown));
 
-        Intro.until(player, 5344 + 1 + 70 + 40);
+        Intro.until(player, 5344 + 1 + 22 + 53);
+        assertEquals(blown.x(), effect(player.getShot(), EffectFilter.BLOWN).x(), DELTA);
+        Intro.until(player, 5344 + 1 + 76);
+        final Effect second = effect(player.getShot(), EffectFilter.BLOWN);
+        assertEquals(245.0 - 80, second.x(), DELTA);
+        assertEquals(0.0, second.value("age"), DELTA);
+        assertEquals(1.0, second.value("amount"), DELTA);
+        assertEquals(55.0, second.value("width"), DELTA);
+
+        Intro.until(player, 5344 + 1 + 76 + 80);
         assertTrue(player.getShot().getEffects().isEmpty());
     }
 

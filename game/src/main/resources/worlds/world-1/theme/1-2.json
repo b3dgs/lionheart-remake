@@ -2239,7 +2239,15 @@
   },
   "ambience": {
     "kind": "leaves",
-    "density": 0.12,
+    "density": 0.006,
+    "registers": [
+      7,
+      6,
+      4,
+      3,
+      2,
+      1
+    ],
     "wind": 0.8,
     "gusts": 0.5
   }

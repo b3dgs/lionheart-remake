@@ -22,32 +22,44 @@ import java.util.Optional;
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 import com.b3dgs.lionheart.theme.ThemeAmbience.Kind;
-import com.b3dgs.lionheart.theme.ThemeColor;
 
 /**
  * The ambience of a stage as the member {@code ambience} of its theme (docs/remake/themes.md, "Ambience"), an addition
  * of the remake by world: leaves in the swamp, fog in the spider cave, rain on the ancient town, dust over the lava,
- * breaths of wind around the dragonfly. The other worlds have none.
+ * breaths of wind around the dragonfly, sand over the desert, drops of water in Underworld, wisps in the secret stage.
+ * The other worlds have none. Its colours are registers of the palette of the tiles.
  */
 public final class Ambience
 {
-    /** Leaves in the colours of the sky at their height, carried by gusts. */
-    private static final ThemeAmbience SWAMP = new ThemeAmbience(Kind.LEAVES, 0.12, ThemeAmbience.SKY, 0.8, 0.5);
-    /** Fog of the colour of the stones. */
-    private static final ThemeAmbience CAVE = new ThemeAmbience(Kind.FOG, 0.3, 0x99BBAA, 0.0, 0.3);
-    /** Rain by showers. */
-    private static final ThemeAmbience TOWN = new ThemeAmbience(Kind.RAIN, 0.8, 0xCCDDFF, -4.0, 0.6);
-    /** Warm dust. */
-    private static final ThemeAmbience LAVA = new ThemeAmbience(Kind.DUST, 0.35, 0xEEBB88, 1.6, 0.7);
+    /** Leaves in the tones of the foliage, black edge first, few at once, carried by gusts. */
+    private static final ThemeAmbience SWAMP = new ThemeAmbience(Kind.LEAVES,
+                                                                 0.006,
+                                                                 List.of(7, 6, 4, 3, 2, 1),
+                                                                 0.8,
+                                                                 0.5);
+    /** Banks of fog in the light tone of the stones. */
+    private static final ThemeAmbience CAVE = new ThemeAmbience(Kind.FOG, 0.4, List.of(2), 0.0, 0.3);
+    /** Rain by showers, with storms, in the two light tones of the stones. */
+    private static final ThemeAmbience TOWN = new ThemeAmbience(Kind.RAIN, 0.6, List.of(2, 1), -4.0, 0.6);
+    /** Puffs of dust over the lava: dark stone, the orange and the yellow of its light on the stones. */
+    private static final ThemeAmbience LAVA = new ThemeAmbience(Kind.DUST, 1.5, List.of(6, 2, 1), 1.6, 0.5);
     /** Breaths against the flight. */
-    private static final ThemeAmbience DRAGONFLY = new ThemeAmbience(Kind.WIND, 0.03, 0xDDFFFF, -7.0, 0.7);
-    /** The ambience of each world, from world 1, none for the worlds after the last one. */
+    private static final ThemeAmbience DRAGONFLY = new ThemeAmbience(Kind.WIND, 0.03, List.of(1), -7.0, 0.7);
+    /** Sand of the desert, a shadow and two lights of its stones, against the way of the stages. */
+    private static final ThemeAmbience DESERT = new ThemeAmbience(Kind.SAND, 4.0, List.of(4, 2, 1), -4.0, 0.5);
+    /** Drops of water from the ceilings of Underworld, no wind there. */
+    private static final ThemeAmbience UNDERWORLD = new ThemeAmbience(Kind.DROPS, 0.015, List.of(5, 28, 30, 22), 0.0);
+    /** Wisps of the secret stage: the green of the plants, the blue of the roots, the light on both. */
+    private static final ThemeAmbience SECRET = new ThemeAmbience(Kind.WISPS, 0.0075, List.of(12, 2, 1), 0.0);
+    /** The ambience of each world of the original, from world 1, none for the worlds after the last one. */
     private static final List<Optional<ThemeAmbience>> WORLDS = List.of(Optional.of(SWAMP),
                                                                         Optional.of(CAVE),
                                                                         Optional.of(TOWN),
                                                                         Optional.of(LAVA),
                                                                         Optional.empty(),
-                                                                        Optional.of(DRAGONFLY));
+                                                                        Optional.of(DRAGONFLY),
+                                                                        Optional.empty(),
+                                                                        Optional.of(SECRET));
 
     /**
      * Write the ambience of a world, nothing for a world without one.
@@ -64,6 +76,26 @@ public final class Ambience
     }
 
     /**
+     * Write the ambience of the desert, the same at dawn, by day and at dusk.
+     * 
+     * @param writer The writer, in the root of the theme.
+     */
+    public static void writeDesert(JsonWriter writer)
+    {
+        write(writer, DESERT);
+    }
+
+    /**
+     * Write the ambience of Underworld, the same in each of its stages.
+     * 
+     * @param writer The writer, in the root of the theme.
+     */
+    public static void writeUnderworld(JsonWriter writer)
+    {
+        write(writer, UNDERWORLD);
+    }
+
+    /**
      * Write an ambience.
      * 
      * @param writer The writer.
@@ -74,10 +106,12 @@ public final class Ambience
         writer.name("ambience").beginObject();
         writer.name("kind").value(ambience.kind().getName());
         writer.name("density").value(ambience.density());
-        if (ambience.color() != ThemeAmbience.SKY)
+        writer.name("registers").beginArray();
+        for (final Integer register : ambience.registers())
         {
-            writer.name("color").value(ThemeColor.name(ambience.color()));
+            writer.value(register.intValue());
         }
+        writer.endArray();
         writer.name("wind").value(ambience.wind());
         writer.name("gusts").value(ambience.gusts());
         writer.endObject();

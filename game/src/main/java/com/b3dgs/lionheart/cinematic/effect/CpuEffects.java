@@ -35,6 +35,10 @@ final class CpuEffects
     static final String DUST = "dust";
     /** Name of the wind. */
     static final String WIND = "wind";
+    /** Name of the dust blown from the ground. */
+    static final String BLOWN = "blown";
+    /** Name of the breaths of wind. */
+    static final String BREEZE = "breeze";
 
     /**
      * Create the CPU version of an effect, each parameter at its default value.
@@ -52,7 +56,7 @@ final class CpuEffects
             case FALL -> new FallCpu();
             case HAZE -> new HazeCpu();
             case DUST -> new DustCpu();
-            case WIND -> new WindCpu();
+            case WIND, BLOWN, BREEZE -> AirEffects.create(name);
             default -> throw new IllegalArgumentException("No effect " + name);
         };
     }

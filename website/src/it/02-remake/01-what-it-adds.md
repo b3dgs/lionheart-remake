@@ -1,9 +1,9 @@
 ---
 title: Che cosa aggiunge il remake
-description: Il menu del launcher e gli effetti dinamici dell'intro, dove l'originale non fa nulla.
+description: Il menu del launcher gli effetti dinamici dei filmati e l'atmosfera dei mondi, dove l'originale non fa nulla.
 ---
 
-<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/third-cave.md, docs/remake/battle.md, docs/remake/versus.md, docs/remake/coop.md, docs/remake/network.md -->
+<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/themes.md, docs/remake/third-cave.md, docs/remake/battle.md, docs/remake/versus.md, docs/remake/coop.md, docs/remake/network.md -->
 
 # Che cosa aggiunge il remake
 
@@ -34,9 +34,9 @@ Disattiva, scegli la vista 4:3 o larga, e si mostra la media di ciò che si alte
 Su una stessa macchina i due giocatori condividono la tastiera o hanno un gamepad ciascuno; i tasti di ciascuno sono nelle opzioni. Il gioco in rete
 non usa alcun server nostro e non apre nulla prima che tu ospiti una partita o ti unisca a essa.
 
-## Effetti dinamici nell'intro
+## Effetti dinamici nei filmati
 
-Un'opzione, disattivata in modo predefinito, aggiunge all'intro luce in movimento, polvere, nebbia e vento. Le immagini,
+Un'opzione, disattivata in modo predefinito, aggiunge all'intro e al volo dell'extro luce in movimento, polvere, nebbia e vento. Le immagini,
 i testi, i colori e i tempi restano quelli dell'originale. L'opzione "Gioco originale" e la visualizzazione originale
 non li mostrano mai.
 
@@ -48,6 +48,24 @@ non li mostrano mai.
 | Foschia | Una nebbia bassa sul pavimento |
 | Polvere | Granelli appena sopra il pavimento |
 | Vento | Scie d'aria dietro il drago in volo |
+| Decollo | Polvere e terra sollevate dietro il drago e portate verso sinistra |
+| Pianura | Folate di vento sul volo dell'extro |
+
+## Atmosfera dei mondi
+
+Un'opzione, attivata in modo predefinito, aggiunge ai mondi effetti lenti e casuali, nei colori delle loro tile. Nessuno
+copre un personaggio o cambia il gioco. L'opzione "Gioco originale" e la visualizzazione originale non li mostrano mai.
+
+| Mondo | Che cosa vedi |
+|---|---|
+| Palude | Qualche foglia cade dagli alberi |
+| Grotta dei ragni | Banchi di nebbia qua e là sul terreno |
+| Città antica | Acquazzoni, a volte con fulmini, brevi bagliori e tuoni |
+| Lava | Sbuffi di polvere sopra la lava |
+| Deserto | Sabbia a filo del terreno, con folate di vento |
+| Libellula | Folate di vento |
+| Underworld | Gocce d'acqua cadono dai soffitti, e si sentono |
+| Livello segreto | Alcuni fuochi fatui vagano tra gli alberi |
 
 ## Una terza grotta dei ragni
 

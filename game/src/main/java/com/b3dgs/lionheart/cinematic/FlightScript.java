@@ -27,8 +27,8 @@ package com.b3dgs.lionheart.cinematic;
  * </p>
  * 
  * <p>
- * Effects of the remake: {@code wind} and its {@code gusts}, over the castle and behind the ride
- * ({@link SceneEffects}).
+ * Effects of the remake: the dust {@code blown} from the ground, then the {@code wind}, both by the same
+ * {@code gusts}, over the castle and behind the ride ({@link SceneEffects}).
  * </p>
  */
 final class FlightScript implements Script
@@ -149,6 +149,7 @@ final class FlightScript implements Script
         final int view = CastleScript.addCastle(shot, context, context.scene().value(FLIGHT, VIEW));
         if (!ended)
         {
+            SceneEffects.addBlown(shot, context, view, run);
             SceneEffects.addWind(shot, context, getX() - view, getY(), run);
             shot.add(Draw.of(context.picture(1), picture, getX() - view, getY()));
         }

@@ -81,6 +81,16 @@ final class LineColors
     }
 
     /**
+     * Get how lit the lines are: the light of the colours shown over that of the colours of the lines.
+     * 
+     * @return The level, from 0 for black to 1.
+     */
+    double getLevel()
+    {
+        return SceneEffects.level(colors, target);
+    }
+
+    /**
      * Get the colours shown, kept by the shot until it is drawn.
      * 
      * @return The colours, 12 bits each, not a copy.

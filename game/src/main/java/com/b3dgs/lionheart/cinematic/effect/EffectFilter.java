@@ -78,6 +78,10 @@ public final class EffectFilter implements CustomFilter
     public static final EffectFilter DUST = new EffectFilter(CpuEffects.DUST, DustCpu.EXTRAS);
     /** The wind of a beat of wings. */
     public static final EffectFilter WIND = new EffectFilter(CpuEffects.WIND, WindCpu.EXTRAS);
+    /** The dust a beat of wings raises from the ground. */
+    public static final EffectFilter BLOWN = new EffectFilter(CpuEffects.BLOWN, BlownCpu.EXTRAS);
+    /** The breaths of wind of a flight. */
+    public static final EffectFilter BREEZE = new EffectFilter(CpuEffects.BREEZE, BreezeCpu.EXTRAS);
 
     /** Namespace of the filters of the game. */
     private static final String NAMESPACE = "lionheart:";
@@ -98,7 +102,9 @@ public final class EffectFilter implements CustomFilter
                                                           CANDLE,
                                                           HAZE,
                                                           DUST,
-                                                          WIND);
+                                                          WIND,
+                                                          BLOWN,
+                                                          BREEZE);
     /** The rays, one effect for each light a frame can show. */
     private static final List<EffectFilter> LIGHTS = List.of(RAYS,
                                                              RAYS_2,

@@ -16,8 +16,11 @@
  */
 package com.b3dgs.lionheart.theme;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
+import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonValue;
 
@@ -26,25 +29,27 @@ import com.b3dgs.lionengine.JsonValue;
  * panel. It is in the picture only: nothing of the play reads it. The music is a rule of the stage, not of its theme.
  * 
  * <pre>
- * "ambience": {"kind": "snow", "density": 0.3, "color": "fff", "wind": -0.5}
- * "ambience": {"kind": "leaves", "density": 0.05, "wind": 0.8, "gusts": 0.6}
+ * "ambience": {"kind": "snow", "density": 0.3, "registers": [2, 1], "wind": -0.5}
+ * "ambience": {"kind": "leaves", "density": 0.006, "registers": [7, 6, 4, 3, 2, 1], "wind": 0.8}
  * </pre>
  * 
  * @param kind The kind.
  * @param density The particles by square meter, a square meter being a tile, above 0 to {@value #MAX_DENSITY}.
- *            For a fog, its opacity where it is the thickest.
- * @param color The colour, {@code 0xRRGGBB}, {@link #SKY} for leaves without one.
+ *            For leaves, how many are in the view on average; for a rain, those of the strongest one; for a dust or a
+ *            sand, the grains just over their floor in each of two depths, where they are the thickest; for drops, the
+ *            places that drip at once; for wisps, those that live at once where all is open air; for a fog, the
+ *            opacity of a cloud where it is the thickest.
+ * @param registers The registers of the palette of the tiles that it is drawn with, from the darkest tone to the
+ *            lightest: what it draws has the colours of the tiles on its lines, whatever changes them.
  * @param wind The speed of the air, meters per second, positive to the right, at most {@value #MAX_WIND} on both sides,
  *            0 by default.
  * @param gusts The part of the wind and of the particles that comes and goes, slowly and at random, from 0, a steady
  *            ambience, the default, to 1, calms without any.
  */
-public record ThemeAmbience(Kind kind, double density, int color, double wind, double gusts)
+public record ThemeAmbience(Kind kind, double density, List<Integer> registers, double wind, double gusts)
 {
-    /** The colour of the leaves that take the colour of the sky at their height: no colour in the file. */
-    public static final int SKY = -1;
-    /** Largest density: a view of 400 x 240 pixels then holds 375 particles. */
-    public static final double MAX_DENSITY = 1.0;
+    /** Largest density: a view of 400 x 240 pixels then holds 1,500 particles. */
+    public static final double MAX_DENSITY = 4.0;
     /** Largest speed of the air. */
     public static final double MAX_WIND = 10.0;
     /** Smallest density: about one particle in a view. */
@@ -53,24 +58,40 @@ public record ThemeAmbience(Kind kind, double density, int color, double wind, d
     private static final String MEMBER_KIND = "kind";
     /** Member of the density. */
     private static final String MEMBER_DENSITY = "density";
-    /** Member of the colour. */
-    private static final String MEMBER_COLOR = "color";
+    /** Member of the registers. */
+    private static final String MEMBER_REGISTERS = "registers";
+    /** Most registers. */
+    private static final int MAX_REGISTERS = 8;
     /** Member of the wind. */
     private static final String MEMBER_WIND = "wind";
     /** Member of the gusts. */
     private static final String MEMBER_GUSTS = "gusts";
 
     /**
+     * Create an ambience.
+     * 
+     * @param kind The kind.
+     * @param density The particles by square meter.
+     * @param registers The registers, from the darkest tone to the lightest, one or more.
+     * @param wind The speed of the air, meters per second.
+     * @param gusts The part of the wind and of the particles that comes and goes.
+     */
+    public ThemeAmbience
+    {
+        registers = List.copyOf(registers);
+    }
+
+    /**
      * Create a steady ambience.
      * 
      * @param kind The kind.
      * @param density The particles by square meter.
-     * @param color The colour, {@code 0xRRGGBB}.
+     * @param registers The registers, from the darkest tone to the lightest, one or more.
      * @param wind The speed of the air, meters per second.
      */
-    public ThemeAmbience(Kind kind, double density, int color, double wind)
+    public ThemeAmbience(Kind kind, double density, List<Integer> registers, double wind)
     {
-        this(kind, density, color, wind, 0.0);
+        this(kind, density, registers, wind, 0.0);
     }
 
     /**
@@ -83,16 +104,55 @@ public record ThemeAmbience(Kind kind, double density, int color, double wind, d
     public static ThemeAmbience read(JsonValue ambience)
     {
         final JsonObject object = ThemeJson.object(ambience);
-        ThemeJson.checkMembers(object, MEMBER_KIND, MEMBER_DENSITY, MEMBER_COLOR, MEMBER_WIND, MEMBER_GUSTS);
-        final Kind kind = readKind(object);
-        return new ThemeAmbience(kind,
+        ThemeJson.checkMembers(object, MEMBER_KIND, MEMBER_DENSITY, MEMBER_REGISTERS, MEMBER_WIND, MEMBER_GUSTS);
+        return new ThemeAmbience(readKind(object),
                                  ThemeJson.number(object, MEMBER_DENSITY, MIN_DENSITY, MAX_DENSITY),
-                                 kind == Kind.LEAVES && !object.has(MEMBER_COLOR)
-                                                                                  ? SKY
-                                                                                  : ThemeJson.color(object,
-                                                                                                    MEMBER_COLOR),
+                                 readRegisters(object),
                                  ThemeJson.number(object, MEMBER_WIND, 0.0, -MAX_WIND, MAX_WIND),
                                  ThemeJson.number(object, MEMBER_GUSTS, 0.0, 0.0, 1.0));
+    }
+
+    /**
+     * Read the registers.
+     * 
+     * @param object The part of the theme file.
+     * @return The registers, from 1: the register 0 is the sky, seen through the tiles.
+     */
+    private static List<Integer> readRegisters(JsonObject object)
+    {
+        final JsonArray array = ThemeJson.array(object, MEMBER_REGISTERS);
+        if (array.size() == 0 || array.size() > MAX_REGISTERS)
+        {
+            throw ThemeJson.refuse(object.get(MEMBER_REGISTERS), "From 1 to " + MAX_REGISTERS + " registers expected");
+        }
+        final List<Integer> registers = new ArrayList<>(array.size());
+        for (int i = 0; i < array.size(); i++)
+        {
+            final JsonValue value = array.get(i);
+            if (value.getKind() != JsonValue.Kind.LONG
+                || value.asLong() < 1
+                || value.asLong() >= ThemeColor.REGISTER_COUNT)
+            {
+                throw ThemeJson.refuse(value, "A register from 1 to " + (ThemeColor.REGISTER_COUNT - 1) + " expected");
+            }
+            registers.add(Integer.valueOf(value.asInt()));
+        }
+        return registers;
+    }
+
+    /**
+     * Get the register of a tone.
+     * 
+     * @param tone The tone, 0 for the darkest one.
+     * @param tones The number of tones of the drawing: the registers of the theme are spread over them, and a drawing
+     *            of one tone has the last register.
+     * @return The register of the palette of the tiles.
+     */
+    public int getRegister(int tone, int tones)
+    {
+        final int last = registers.size() - 1;
+        final int index = tones < 2 ? last : (int) Math.round((double) tone * last / (tones - 1));
+        return registers.get(index).intValue();
     }
 
     /**
@@ -123,14 +183,20 @@ public record ThemeAmbience(Kind kind, double density, int color, double wind, d
         SNOW,
         /** Sparks that rise: over a lava. */
         EMBERS,
-        /** Grains that float, carried by the wind: a desert, a cave. */
+        /** Grains and low clouds by puffs over the water or the lava, the thinner the higher, the density over it. */
         DUST,
-        /** Leaves that fall from side to side, in the colours of the sky at their height: a forest. */
+        /** The dust of a desert, that runs low over the ground, and breaths of wind. */
+        SAND,
+        /** Leaves of the trees that fall now and then, from side to side: a forest. */
         LEAVES,
-        /** Sheets of fog that drift over the tiles, the density being their opacity: a cave. */
+        /** Banks of fog on the ground, here and there, the density being their opacity: a cave. */
         FOG,
-        /** Drops behind the tiles, and before them where no roof is: a town. */
+        /** Drops by showers, the density being the one of the strongest, with lightnings at times: a town. */
         RAIN,
+        /** Drops that fall from the ceilings now and then, the density being the places that drip at once: a cave. */
+        DROPS,
+        /** Small lights that wander in the open air and pulse, the density being those at once: a dark garden. */
+        WISPS,
         /** Lines that run with the wind: a flight. */
         WIND;
 

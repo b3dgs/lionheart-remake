@@ -27,3 +27,9 @@ Screenshots of the desktop jar under xvfb (1280 x 800), about 16 s and 85 s afte
 | [wide-landscape.png](wide-landscape.png), [wide-roar.png](wide-roar.png) | Wide (default) |
 | [base-landscape.png](base-landscape.png), [base-roar.png](base-roar.png) | Base (`"view": "base"` in options.json) |
 | [original-landscape.png](original-landscape.png), [original-roar.png](original-roar.png) | `--original` |
+
+With the option "Dynamic effects" ([cinematic-effects.md](../../remake/cinematic-effects.md)), drawn by the CPU versions in a frame of 320:
+
+| Picture | What |
+|---|---|
+| [effects.png](effects.png) | Rays, dust of the gate, fog and dust of the hall, candle, wind and dust of the second gust of the flight (frame 5436) |

@@ -14,8 +14,8 @@ Elsewhere:
 
 - The main menu of the original, its options, the question of the continue and the game over: [menu.md](../reference/specs/menu.md), "Screens".
 - What an option does once it is set: requirement V1 (view and "Original game", which also gives V4, the flicker, and V5, the 25
-  pictures of the flight; [views.md](views.md), "Decisions"), V7 (filters), S8 and S10 (dynamic effects,
-  specified in [cinematic-effects.md](cinematic-effects.md)), P4 (assisted jump), S1 (sword level,
+  pictures of the flight; [views.md](views.md), "Decisions"), V7 (filters), S8 (dynamic effects,
+  specified in [cinematic-effects.md](cinematic-effects.md)), S10 (ambience, [themes.md](themes.md)), P4 (assisted jump), S1 (sword level,
   [game.md](../game.md), "Sword level in the panel"), P5 (keys and buttons), P1 and P2 (difficulty, progress).
 
 Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left", "top" and the like are inclusive.
@@ -223,15 +223,15 @@ The line under the rows, the keys starting with `launcher.hint.`:
 | View | `view` "Applied when the game starts" | `set-by-original` "Set by Original game" | `view-fixed` |
 | Filter | None | None | None |
 | Whole scaling | `scaling` "Whole pixels only, with borders" | The same | The same |
-| Dynamic effects | `cinematic-effects` "Light, dust and wind in the introduction" | `set-by-original` | `view-fixed` |
-| Ambience | `ambience` "Leaves, fog, rain, dust and wind" | `set-by-original` | `view-fixed` |
+| Dynamic effects | `cinematic-effects` "Light, dust and wind in the cinematics" | `set-by-original` | `view-fixed` |
+| Ambience | `ambience` "Leaves, fog, rain, lightning, wind" | `set-by-original` | `view-fixed` |
 
 **Original game** (owner, 2026-12-24; [views.md](views.md), "Decisions"). On, the remake is the original game in every aspect: the
 view of the original (play of 280 x 208, the menus, the cinematics and the loading pictures at 320 x 240) and every rule keyed on it
 (`scene.MenuScenes#isOriginalMode`: the logic, the waits, the fades, the camera), the flicker of the original on a display of 50 Hz
 or a multiple of it (requirement V4: every element that alternates, averaged at another rate), the flight of 6_1 and 6_e at 25
 pictures a second (V5), no dynamic effect in the cinematics, no ambience in the worlds and no sword in the panel. The
-sound does not change ([sound.md](sound.md)). Off, the view chosen (Base or Wide), the mean of the alternating
+effects of the play do not change; the thunder and the drops go with the ambience ([sound.md](sound.md), "Sounds of the ambience"). Off, the view chosen (Base or Wide), the mean of the alternating
 elements, the flight at the rate of the screen. The view chosen, the dynamic effects, the ambience and the sword level are kept while it is on, and come back when
 it is switched off. The filter and the whole scaling stay free (owner: as in an emulator): they are how the screen shows the picture, not the game. The
 original display (`--original`) forces it on without writing it.

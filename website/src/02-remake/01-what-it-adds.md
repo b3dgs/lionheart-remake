@@ -1,9 +1,9 @@
 ---
 title: What the remake adds
-description: The launcher menu and the dynamic effects of the intro, where the original does nothing.
+description: The launcher menu the dynamic effects of the cinematics and the ambience of the worlds, where the original does nothing.
 ---
 
-<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/third-cave.md, docs/remake/battle.md, docs/remake/versus.md, docs/remake/coop.md, docs/remake/network.md -->
+<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/themes.md, docs/remake/third-cave.md, docs/remake/battle.md, docs/remake/versus.md, docs/remake/coop.md, docs/remake/network.md -->
 
 # What the remake adds
 
@@ -34,9 +34,9 @@ or the wide view, and what takes turns is averaged.
 On one machine both players share the keyboard, or have a gamepad each; the keys of each are in the options. The network game uses no server of
 ours and opens nothing before you host or join.
 
-## Dynamic effects in the intro
+## Dynamic effects in the cinematics
 
-An option, off by default, adds moving light, dust, fog and wind to the intro. The pictures, texts, colours and timing
+An option, off by default, adds moving light, dust, fog and wind to the intro and to the flight of the extro. The pictures, texts, colours and timing
 stay those of the original. The option "Original game" and the original display never show them.
 
 | Effect | What you see |
@@ -47,6 +47,24 @@ stay those of the original. The option "Original game" and the original display 
 | Haze | A low fog on the floor |
 | Dust | Motes just over the floor |
 | Wind | Streaks of air behind the flying dragon |
+| Take-off | Dust and earth raised behind the dragon and carried to the left |
+| Plain | Breaths of wind over the flight of the extro |
+
+## Ambience of the worlds
+
+An option, on by default, adds slow and random effects to the worlds, in the colours of their tiles. None hides an
+actor or changes the play. The option "Original game" and the original display never show them.
+
+| World | What you see |
+|---|---|
+| Swamp | A few leaves fall from the trees |
+| Spider cave | Banks of fog here and there on the ground |
+| Ancient town | Showers, at times with lightning, short flashes and thunder |
+| Lava | Puffs of dust over the lava |
+| Desert | Sand low over the ground, with breaths of wind |
+| Dragonfly | Breaths of wind |
+| Underworld | Drops of water fall from the ceilings, and you hear them |
+| Secret stage | A few wisps wander between the trees |
 
 ## A third spider cave
 

@@ -302,7 +302,7 @@ The generator (T3, package `editor.theme`) makes a theme from a base theme and a
 | Warm or cold | `--warmth` | -1 (cold) to 1 (warm): every colour goes to one cold or warm colour, half way at most |
 | Contrast | `--contrast` | 0 to 1: the colours of the base go to the light and to the shade, half way at most |
 | Limits | `--limits` | `on` (default) or `off`: the limits of the Amiga |
-| Ambience | `--ambience` | `none` (default), `snow`, `embers`, `dust`, `leaves`, `fog`, `rain` or `wind`: the ambience of the theme ([remake/themes.md](remake/themes.md)); `none` leaves out the one of the base |
+| Ambience | `--ambience` | `none` (default), `snow`, `embers`, `dust`, `sand`, `leaves`, `fog`, `rain`, `drops`, `wisps` or `wind`: the ambience of the theme ([remake/themes.md](remake/themes.md)), its tones being the registers of the tiles of the base nearest to its usual colours; `none` leaves out the one of the base |
 | Base | `--base` | Theme file recoloured, `worlds/world-1/theme/1-1.json` by default |
 
 - Command: `ThemeTool <data folder> <theme file> [options]`. Without option, the theme is made again from its kept choices. A theme that is

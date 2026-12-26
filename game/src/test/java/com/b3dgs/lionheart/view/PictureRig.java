@@ -47,6 +47,7 @@ import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.stage.StageFile;
+import com.b3dgs.lionheart.stage.ThemeChange;
 import com.b3dgs.lionheart.theme.ThemeParts;
 
 /**
@@ -118,6 +119,28 @@ final class PictureRig implements AutoCloseable
                UnaryOperator<ThemeParts> change,
                PictureHook hook)
     {
+        this(stage, size, options, heroLine, change, hook, null);
+    }
+
+    /**
+     * Load a stage with a change of its theme, and another theme in a part of it, and draw its start.
+     * 
+     * @param stage The stage, {@code 1-1} for example.
+     * @param size The size of the view.
+     * @param options The options of the picture.
+     * @param heroLine The first line of the hero.
+     * @param change The change of the theme.
+     * @param hook The drawing of the objects and of the hero.
+     * @param other The other theme of a part of the stage, {@code null} for none.
+     */
+    PictureRig(String stage,
+               ViewSize size,
+               PictureOptions options,
+               int heroLine,
+               UnaryOperator<ThemeParts> change,
+               PictureHook hook,
+               ThemeChange other)
+    {
         super();
 
         this.hook = hook;
@@ -143,7 +166,8 @@ final class PictureRig implements AutoCloseable
                            (int) Math.round(Scale.toPixels(map.getHeight() - start.y())));
         margin = parts.hasTwoPlayfields() ? StageCamera.MARGIN_TWO : StageCamera.MARGIN_ONE;
         camera.snap(view, margin);
-        picture = new StagePicture(new PictureSetup(parts, world + "/theme/", map, registers, heroLine),
+        picture = new StagePicture(new PictureSetup(parts, world + "/theme/", map, registers, heroLine)
+                                       .withChange(PictureChange.load(resources, other)),
                                    view,
                                    camera,
                                    size.height(),
@@ -297,6 +321,16 @@ final class PictureRig implements AutoCloseable
         {
             throw new UncheckedIOException(exception);
         }
+    }
+
+    /**
+     * Get the entries of the last frame.
+     * 
+     * @return The buffer.
+     */
+    CommandBuffer getCommands()
+    {
+        return commands;
     }
 
     /**

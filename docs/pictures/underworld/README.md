@@ -20,7 +20,14 @@ The boss, by `scene.UnderworldBossFramesTest`:
 | [u-e-boss.png](u-e-boss.png), 606 steps | The first attack: the eye out of its pit, a bubble that turns around its start, one that leaves to the hero |
 | [u-e-turtles.png](u-e-turtles.png), 1250 steps | The boss hidden at high tide, two of its three turtles |
 
-To write them again:
+The gradation of the tiles ([underworld.md](../../remake/underworld.md), "Gradation"), in the wide view at low tide, drawn by the
+tool `AmbiencePictures` of the tests:
+
+| Picture | What it shows |
+|---|---|
+| [gradation.png](gradation.png) | On the left without the gradation, on the right with it: `u-1` under its ceiling, in the valley, in the cave; the whole height of `u-2`; the arena. Below, the same tiles of `u-1` at three heights, the lines 192, 304 and 512, four times larger |
+
+To write the frames again (the test names `u-e-turtles` `u-e-swimmers`, and writes `u-e-dry` and `u-e-wait` more):
 
 ```
 mvn -B -q -pl game -am test "-Dtest=UnderworldStageTest#testFrames,UnderworldBossFramesTest" -Dsurefire.failIfNoSpecifiedTests=false -Dlionheart.frames=/tmp/frames

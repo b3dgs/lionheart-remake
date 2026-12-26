@@ -1,0 +1,15 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "synthetic-note-75.wav": {
+      "author": "Composed with Claude for the owner of this repository, 2026",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    }
+  }
+}

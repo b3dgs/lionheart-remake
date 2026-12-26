@@ -21,14 +21,12 @@ import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
-import com.b3dgs.lionheart.theme.ThemeColor;
 
 /**
- * Breaths of wind: thin lines that run with the wind over the tiles, behind the actors, along a slow wave, fading at
- * both ends. They come by gusts: many, then none.
+ * Breaths of wind: thin lines that run with the wind along a slow wave, fading at both ends. They come by gusts: many,
+ * then none. In a flight they are over the tiles, behind the actors; over a desert, behind the tiles.
  */
 final class WindDrawing implements AmbienceEffect
 {
@@ -63,10 +61,8 @@ final class WindDrawing implements AmbienceEffect
 
     /** The source of the lines. */
     private final RandomSource random;
-    /** The texture: one white pixel. */
-    private final Pieces pieces;
-    /** The colour, opaque. */
-    private final int tint;
+    /** The picture: one pixel. */
+    private final TilePictures pictures;
     /** The layer. */
     private final int layer;
     /** The columns of the heads in the air. */
@@ -96,23 +92,20 @@ final class WindDrawing implements AmbienceEffect
      * Create the lines, none before the first step.
      * 
      * @param theme The ambience of the theme.
+     * @param density The lines by square meter in the strongest breath.
+     * @param layer The layer.
      * @param setup What the ambience is drawn from.
      * @param random The source of the ambience.
      */
-    WindDrawing(ThemeAmbience theme, AmbienceSetup setup, RandomSource random)
+    WindDrawing(ThemeAmbience theme, double density, int layer, AmbienceSetup setup, RandomSource random)
     {
         super();
 
         this.random = random;
-        final TextureStore textures = setup.textures();
-        pieces = new Pieces(textures, List.of(() -> textures.create(1, 1, new int[]
-        {
-            0xFFFFFFFF
-        })));
-        tint = ThemeColor.OPAQUE | theme.color();
-        layer = setup.among();
+        pictures = new TilePictures(setup.textures(), List.of(() -> TilePicture.dots(theme.getRegister(0, 1))));
+        this.layer = layer;
         final double area = Scale.toMeters(setup.width()) * Scale.toMeters(setup.height());
-        final int count = (int) Math.ceil(theme.density() * area);
+        final int count = (int) Math.ceil(density * area);
         x = new double[count];
         previousX = new double[count];
         y = new double[count];
@@ -208,10 +201,9 @@ final class WindDrawing implements AmbienceEffect
             {
                 final double rise = wave[index] * Math.sin((head - back) * turn[index]);
                 final double part = Math.sin(Math.PI * (i + HALF) / count);
-                commands.add(pieces.get(0), 0, 0, 1, 1)
+                pictures.add(commands, air, 0, 0, 0, 1, 1)
                         .position((float) left, (float) Math.round(air.getDrawnY(y[index] + rise, 1.0)))
                         .scale(PIECE, 1.0F)
-                        .tint(tint)
                         .alpha((float) (strength * part))
                         .layer(layer);
             }
@@ -221,12 +213,12 @@ final class WindDrawing implements AmbienceEffect
     @Override
     public boolean makeNext()
     {
-        return pieces.makeNext();
+        return pictures.makeNext();
     }
 
     @Override
     public List<Runnable> getReleases()
     {
-        return pieces.getReleases();
+        return pictures.getReleases();
     }
 }

@@ -220,6 +220,56 @@ over its top, then went down beside the floor. With a floor on the top of the pi
    squares: red - 6, green + 1, blue - 2, the word `5612`. Black stays black (`color` `000`).
 3. The waves take the colours that `old` gives under the water to `A07090`, `705070` and `504050`: `486`, `063`, `053`.
 4. `flash` is the register of `ccc`, the colour of the pictures of the hit flash of `old`. The sky is black, without layer.
+5. Drops of water fall now and then from the ceilings, an ambience of the remake: [themes.md](themes.md), "Drops". They have the
+   registers 5 (`007`), 28 (`556`), 30 (`889`) and 22 (`ccc`) of this palette, which the gradation leaves alone.
+
+### Gradation
+
+Owner, 2026-12-26: "add a gradation of the tile colours for Underworld (as Swamp)", "but using adapted color for this theme". The
+old remake has none: this one is made for the game, in the member `gradation.foreground` of the six themes
+(`convert.underworld.TileGradation`).
+It is the list `.FOR` of the original ([colors.md](../reference/formats/colors.md)): a tile has the colours of its line of the map,
+wherever the camera is. It belongs to the theme, so every view and the original game show it, whatever the option "Ambience" says.
+The sky stays black.
+
+1. The main registers of the tiles of a stage have a colour at each of its places, the lines below. One of the places has the
+   palette itself: the stage of the artist. Everywhere a colour is at most one step of 12 bits by component from its colour of the
+   palette.
+2. The list starts with the first colour of each register, one by line from the line 0. From a place to the next one a register
+   goes by steps of one on one component. The steps of all the registers are in turn, at even distances, 8 to 40 lines
+   apart: one change on a line, never several registers together, so no stripe.
+3. A small map has the same colours, its places at the same part of its height.
+4. Under the water the gradation stops: the colours are those of the palette with its fade, as in the other worlds.
+
+| `u-1`, line of 640 | 003 | 005 | 222 | 332 | 442 | 462 | 545 | 694 | 757 | a79 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Register | 1 | 3 | 6 | 9 | 11 | 12 | 15 | 17 | 18 | 21 |
+| 0, the ceiling: lit moss | `003` | `005` | `222` | `432` | `452` | `562` | `555` | `7a4` | `767` | `a89` |
+| 190, the corridor: the palette | `003` | `005` | `222` | `332` | `442` | `462` | `545` | `694` | `757` | `a79` |
+| 390, the valley: violet stone | `103` | `105` | `223` | `333` | `443` | `462` | `646` | `694` | `758` | `a7a` |
+| 570, the cave: a cold blue green | `013` | `015` | `123` | `233` | `343` | `363` | `446` | `595` | `658` | `98a` |
+
+| `u-2`, line of 256 | 311 | 532 | 974 |
+|---|---|---|---|
+| Register | 8 | 14 | 20 |
+| 40, the ceiling: ochre | `321` | `542` | `983` |
+| 130, the middle: the palette | `311` | `532` | `974` |
+| 210, over the water: wine red | `412` | `533` | `a65` |
+
+| `u-e`, line of 208 | 223 | 311 | 333 | 532 | 554 | 974 |
+|---|---|---|---|---|---|---|
+| Register | 7 | 8 | 10 | 14 | 16 | 20 |
+| 20, the top: cold and violet | `224` | `212` | `334` | `433` | `555` | `875` |
+| 100, the middle: the palette | `223` | `311` | `333` | `532` | `554` | `974` |
+| 185, around the pit: the glow of embers | `323` | `411` | `433` | `642` | `654` | `a84` |
+
+The rock over the water is red, never green: the player sees at once where the deadly water starts.
+
+The actors are drawn with the registers of the tiles, so those that share a graded one follow the tiles beside them, as on the
+Amiga: the logs in `u-2`, the urchins, the fish, the turtles and the pickups in `u-1`. The registers left alone: `flash`; those of the
+drops; the ones that only the boss has, 25 to 31; the orange of the plants (13, 19); three blues of a few plants (2, 4, 5). The
+list of `u-e` holds no register of the eye, of its bubbles or of its turtles: they are the same at every height. The hero has his
+own colours.
 
 ## Actors
 
@@ -488,7 +538,9 @@ The members are `rules` of the stage files. The song of the stages goes on from 
 Sounds of `old`: `MONSTER_SPIDER` an urchin starts to hunt; `MONSTER_HURT` a hit on an actor or a bubble; `BOSS3_HURT` a hit on
 the boss; `projectile_flower` a bubble is made; `MONSTER_LAND` a bubble leaves to the hero; `monster_frog` a turtle of the boss is
 made; explosions 1 to 3 at random; `ITEM_TAKEN`, `ITEM_POTIONLITTLE`, `ITEM_POTIONBIG` the pickups. The game plays the
-effects of the types, all in `sounds/`: none is new.
+effects of the types, all in `sounds/`: none is new. The remake adds one, the drops that fall from the ceilings, a sound of the ambience
+([sound.md](sound.md), "Sounds of the ambience"). In `u-1` and `u-2` it is the only one heard: the module of their music has no effects of
+the play.
 
 The sounds of the boss are effects of the module `1-e`, values of its type files:
 
@@ -538,7 +590,8 @@ ending of the game. The save is
 
 | Test | Rule |
 |---|---|
-| `convert.underworld.UnderworldConverterTest` | The six maps against their pictures; collision of each group; places; a record of each kind; floors of the ceilings and of the pillars; colours; themes; refusals; same bytes |
+| `convert.underworld.UnderworldConverterTest` | The six maps against their pictures; collision of each group; places; a record of each kind; floors of the ceilings and of the pillars; colours; themes; gradation (registers, steps of one, one change on a line, distance to the palette); refusals; same bytes |
+| `view.UnderworldGradationTest` | The gradation on the screen: the colours of each line at each height of the camera, the palette with its fade under the water, the registers left alone, the pixels of `u-1` at three heights of the camera, the same tiles in other colours in its cave |
 | `actor.WaterLineTideTest` | The level at given steps for the three stages, limits, restart, stop, no tide |
 | `theme.ThemeWaterTest` | The members of the tide and their refusals |
 | `actor.swimmer.TideSwimmerTest` | Tide, way, turn, hop, fall, strokes, no water |
@@ -558,6 +611,8 @@ The pictures of the stages at low and high tide are in [pictures/underworld/](..
 
 | Point | Choice taken |
 |---|---|
+| Tones of the gradation: the owner asked for colours of this theme, without naming them | Those of [Gradation](#gradation), at most one step by component from the palette |
+| A green glow on the rock beside the water | None: it would hide where the water starts |
 | Colours of the waves: `old` draws none | Three colours of its water |
 | Urchin of the record 48, which type 27 cannot hold on its ceiling | On the ground under it |
 | Picture of an urchin that waits | The first of its walk |

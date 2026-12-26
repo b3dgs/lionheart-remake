@@ -35,6 +35,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.audio.FakeAudioBackend;
 import com.b3dgs.lionengine.graphics.PixelBuffer;
 import com.b3dgs.lionengine.graphics.PngEncoder;
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -44,6 +45,8 @@ import com.b3dgs.lionheart.panel.PanelLayout;
 import com.b3dgs.lionheart.panel.PieceKind;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
+import com.b3dgs.lionheart.sound.QueuedInbox;
+import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -58,6 +61,8 @@ final class OptionsPictureTest
     private static final ViewSize SIZE = new ViewSize(320, 240);
     /** Steps before the frames. */
     private static final int STEPS = 20;
+    /** Steps from the start of 3-1 to the end of its first storm. */
+    private static final int STORM_STEPS = 7000;
     /** Steps of the flight before the frames: the screen scrolls. */
     private static final int FLIGHT_STEPS = 100;
     /** A part of a step before its middle. */
@@ -224,6 +229,35 @@ final class OptionsPictureTest
             assertArrayEquals(plain.draw(1.0), original.draw(1.0));
             assertEquals(off.getPlay().getSimulation().getStepCount(), first.getPlay().getSimulation().getStepCount());
             assertEquals(off.getPlay().getPlace(0).getX(), first.getPlay().getPlace(0).getX());
+        }
+    }
+
+    /**
+     * Test the thunder of the first storm of 3-1: heard with the ambience, never without it nor in the original game.
+     */
+    @Test
+    void testAmbienceSounds()
+    {
+        assertTrue(countSounds("\"originalGame\": false") > 0);
+        assertEquals(0, countSounds("\"ambience\": false"));
+        assertEquals(0, countSounds("\"originalGame\": true, \"ambience\": true"));
+    }
+
+    /**
+     * Count the sounds heard in the first storm of 3-1, nothing pressed.
+     * 
+     * @param option The members of the options file.
+     * @return The number of sounds.
+     */
+    private static int countSounds(String option)
+    {
+        final FakeAudioBackend audio = new FakeAudioBackend(new QueuedInbox());
+        try (DrawnStage stage = loadWith("3-1", option, 60);
+             Sounds sounds = new AudioSetup(audio, null, Game.createResources()).createSounds())
+        {
+            stage.getPlay().getMusic().setSounds(sounds);
+            stage.step(STORM_STEPS);
+            return audio.getPlayed().size();
         }
     }
 

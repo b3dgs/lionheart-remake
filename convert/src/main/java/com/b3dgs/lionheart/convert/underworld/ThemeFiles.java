@@ -18,11 +18,13 @@ package com.b3dgs.lionheart.convert.underworld;
 
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.picture.IndexedPicture;
+import com.b3dgs.lionheart.convert.theme.Ambience;
 import com.b3dgs.lionheart.theme.ThemeColor;
 
 /**
- * The theme of a stage: a black sky, the registers of the tiles and of the actors, and its water with its tide
- * (docs/remake/underworld.md, "Tide" and "Colours").
+ * The theme of a stage: a black sky, the gradation of its tiles ({@link TileGradation}), the registers of the tiles and
+ * of the actors, its water with its tide (docs/remake/underworld.md, "Tide" and "Colours") and the drops of its
+ * ceilings (docs/remake/themes.md, "Drops").
  */
 final class ThemeFiles
 {
@@ -48,15 +50,22 @@ final class ThemeFiles
      * @param tide The tide of the stage.
      * @param palette The colours of the registers.
      * @param water The pairs of colours above and under the water.
+     * @param gradation The gradation of the tiles.
+     * @param mapHeight The height of the map, pixels.
      * @return The bytes.
      */
-    static byte[] write(OldStage.Tide tide, int[] palette, IndexedPicture water)
+    static byte[] write(OldStage.Tide tide,
+                        int[] palette,
+                        IndexedPicture water,
+                        TileGradation gradation,
+                        int mapHeight)
     {
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
         writer.name("format").value("lionheart.theme");
         writer.name("version").value(1);
         writeSky(writer);
+        gradation.write(writer, palette, mapHeight);
         writer.name("tints").beginObject();
         writer.name("palette").beginArray();
         for (final int color : palette)
@@ -67,6 +76,7 @@ final class ThemeFiles
         writer.endObject();
         writer.name("flash").value(find(palette, FLASH));
         writeWater(writer, tide, water);
+        Ambience.writeUnderworld(writer);
         writer.endObject();
         return writer.toBytes();
     }
@@ -79,7 +89,7 @@ final class ThemeFiles
      * @return The register.
      * @throws IllegalArgumentException If no register has the colour.
      */
-    private static int find(int[] palette, int color)
+    static int find(int[] palette, int color)
     {
         for (int i = 0; i < palette.length; i++)
         {

@@ -22,13 +22,14 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import com.b3dgs.lionengine.JsonWriter;
+import com.b3dgs.lionheart.convert.theme.Ambience;
 import com.b3dgs.lionheart.convert.theme.ThemeConverter;
 
 /**
  * The theme file of a stage of the Desert in one of its three themes (docs/remake/desert.md, "Themes"): the sky and
  * the lists of the theme, the registers, the clouds of the swamp, the far and near mountains of the volcano, the plain
- * that slides line by line as the marsh, the quicksand as the lava of the volcano with the colours of the theme, and
- * the sun or the moon. Also the theme of the palette the tiles were drawn with.
+ * that slides line by line as the marsh, the quicksand as the lava of the volcano with the colours of the theme,
+ * the sun or the moon, and the sand in the wind. Also the theme of the palette the tiles were drawn with.
  */
 final class ThemeFiles
 {
@@ -228,6 +229,7 @@ final class ThemeFiles
         writeGround(writer, colours);
         writeWater(writer, colours);
         writeLight(writer, colours, light);
+        Ambience.writeDesert(writer);
         writer.endObject();
         return writer.toBytes();
     }

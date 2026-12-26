@@ -16,7 +16,6 @@
  */
 package com.b3dgs.lionheart.view.ambience;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -28,25 +27,25 @@ import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.EnumSource.Mode;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.LevelMaps;
-import com.b3dgs.lionengine.physics.TileSides;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.RenderCommand;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
-import com.b3dgs.lionengine.tilemap.TileCollision;
 import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 import com.b3dgs.lionheart.theme.ThemeAmbience.Kind;
+import com.b3dgs.lionheart.theme.ThemeColor;
 
 /**
  * Test the ambience of a theme (docs/remake/themes.md, "Ambience") over the tiles of 3-1.
@@ -67,6 +66,8 @@ final class AmbienceDrawingTest
     private static final int READY = 10;
     /** Steps of the longest test. */
     private static final int STEPS = 1000;
+    /** Steps in which every ambience is seen at least once. */
+    private static final int LONGEST = 10 * STEPS;
     /** Layer behind the tiles. */
     private static final int BEHIND = 2;
     /** Layer between the tiles and the actors. */
@@ -76,6 +77,14 @@ final class AmbienceDrawingTest
     /** Columns from the edges of the view where something may come or leave. */
     private static final int EDGE = 16;
 
+    /** Registers of the ambience, from the darkest tone. */
+    private static final List<Integer> REGISTERS = List.of(7, 4, 2);
+    /** The line palette of the tiles. */
+    private static final int PALETTE = 77;
+    /** Leaves by square meter: more than in a world, to see some at any time. */
+    private static final double LEAVES = 0.05;
+    /** Opacity, hundredths, under which a leaf goes away in the view: on the ground or in the water. */
+    private static final int FAINT = 10;
     /** The renderer. */
     private final RecordingBackend textures = new RecordingBackend();
     /** The sheets of the level. */
@@ -119,13 +128,13 @@ final class AmbienceDrawingTest
     }
 
     /**
-     * Get what an ambience is drawn from: the colour of the sky at a line is the line.
+     * Get what an ambience is drawn from.
      * 
      * @return The setup.
      */
     private AmbienceSetup setup()
     {
-        return new AmbienceSetup(textures, WIDTH, HEIGHT, HEIGHT, map(), line -> line, BEHIND, AMONG, FRONT);
+        return new AmbienceSetup(textures, WIDTH, HEIGHT, map(), Ceilings.of(map()), BEHIND, AMONG, FRONT);
     }
 
     /**
@@ -138,7 +147,8 @@ final class AmbienceDrawingTest
      */
     private AmbienceDrawing create(Kind kind, double wind, double gusts)
     {
-        return new AmbienceDrawing(new ThemeAmbience(kind, 0.3, 0xFFFFFF, wind, gusts), setup());
+        final double density = kind == Kind.LEAVES ? LEAVES : 0.3;
+        return new AmbienceDrawing(new ThemeAmbience(kind, density, REGISTERS, wind, gusts), setup());
     }
 
     /**
@@ -151,7 +161,7 @@ final class AmbienceDrawingTest
     private List<int[]> draw(AmbienceDrawing drawing, double alpha)
     {
         final CommandBuffer commands = new CommandBuffer(WIDTH, HEIGHT, 8192);
-        drawing.render(commands, view, alpha, 0);
+        drawing.render(commands, view, alpha, PALETTE);
         final RenderCommand command = new RenderCommand();
         final List<int[]> seen = new ArrayList<>();
         for (int i = 0; i < commands.size(); i++)
@@ -255,8 +265,9 @@ final class AmbienceDrawingTest
         try (AmbienceDrawing first = create(kind, -2.0, 0.5); AmbienceDrawing second = create(kind, -2.0, 0.5))
         {
             assertTrue(draw(first, 1.0).isEmpty(), "nothing before the first step");
-            for (int i = 0; i < STEPS; i++)
+            for (int i = 0; i < STEPS || draw(first, 0.5).isEmpty(); i++)
             {
+                assertTrue(i < LONGEST, "something is seen");
                 first.step(view, Double.NEGATIVE_INFINITY);
                 second.step(view, Double.NEGATIVE_INFINITY);
             }
@@ -301,7 +312,7 @@ final class AmbienceDrawingTest
      * @param kind The kind.
      */
     @ParameterizedTest
-    @EnumSource(value = Kind.class, names = {"LEAVES", "FOG", "RAIN", "WIND", "DUST"})
+    @EnumSource(value = Kind.class, names = {"LEAVES", "FOG", "RAIN", "WIND", "DUST", "SAND", "DROPS", "WISPS"})
     void testLayers(Kind kind)
     {
         try (AmbienceDrawing drawing = create(kind, -2.0, 0.5))
@@ -360,7 +371,7 @@ final class AmbienceDrawingTest
                                    && entry[2] < view.getWidth() - 2 * EDGE
                                    && entry[3] > EDGE
                                    && entry[3] < view.getHeight() - 2 * EDGE;
-            assertTrue(!inside
+            assertTrue(!inside || entry[4] < FAINT
                        || others.stream()
                                 .anyMatch(other -> other[0] == entry[0]
                                                    && Math.abs(other[2] - entry[2]) <= EDGE
@@ -372,10 +383,12 @@ final class AmbienceDrawingTest
     /**
      * Test a camera that jumps to another place, as at a boss part or a restart: the air goes on, nothing jumps.
      * 
-     * @param kind The kind, without those whose drops end on the ground of the level.
+     * @param kind The kind, without those that are over the ground of the level: the drops of a rain end on it, a fog
+     *            comes on it ({@link FogFieldTest}), a dust follows it ({@link DustFieldTest}), nor the drops of its
+     *            ceilings ({@link DropFieldTest}), nor the wisps of its open air ({@link WispFieldTest}).
      */
     @ParameterizedTest
-    @EnumSource(value = Kind.class, names = {"RAIN"}, mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(value = Kind.class, names = {"RAIN", "FOG", "DUST", "SAND", "DROPS", "WISPS"}, mode = Mode.EXCLUDE)
     void testCut(Kind kind)
     {
         final PlacedView still = new PlacedView(LEFT, TOP, WIDTH, HEIGHT);
@@ -398,96 +411,193 @@ final class AmbienceDrawingTest
     }
 
     /**
-     * Test the colours of the leaves: on each line, tones of the sky at this line, or of the colour of the theme.
+     * Test the colours of every kind: drawn with the line palette of the tiles of the view, without a tint, each pixel
+     * in a register of the theme or transparent.
+     * 
+     * @param kind The kind.
      */
-    @Test
-    void testLeafColours()
+    @ParameterizedTest
+    @EnumSource(Kind.class)
+    void testColours(Kind kind)
     {
         final CommandBuffer commands = new CommandBuffer(WIDTH, HEIGHT, 8192);
         final RenderCommand command = new RenderCommand();
-        final AmbienceSetup dusk = new AmbienceSetup(textures,
-                                                     WIDTH,
-                                                     HEIGHT,
-                                                     HEIGHT,
-                                                     map(),
-                                                     line -> line < HEIGHT / 2 ? 0xCC2200 : 0x0022CC,
-                                                     BEHIND,
-                                                     AMONG,
-                                                     FRONT);
-        try (AmbienceDrawing drawing = new AmbienceDrawing(new ThemeAmbience(Kind.LEAVES, 0.3, ThemeAmbience.SKY, 0.0),
-                                                           dusk))
+        try (AmbienceDrawing drawing = create(kind, -2.0, 0.0))
         {
-            start(drawing);
-            drawing.render(commands, view, 1.0, 0);
-            commands.readEntry(0, command);
-            final int[] colours = textures.getLineColors(command.getLinePalette());
-            final int tones = colours.length / HEIGHT;
-            for (int i = 0; i < colours.length; i++)
+            for (int i = 0; i < STEPS || draw(drawing, 1.0).isEmpty(); i++)
             {
-                final int red = colours[i] >> 16 & 0xFF;
-                final int blue = colours[i] & 0xFF;
-                assertTrue(i / tones < HEIGHT / 2 ? red > blue : blue > red, "line " + i / tones);
+                assertTrue(i < LONGEST, "something is seen");
+                drawing.step(view, Double.NEGATIVE_INFINITY);
             }
-            final int light = colours[tones - 1];
-            assertNotEquals(light, colours[0], "a tone of its own");
+            drawing.render(commands, view, 1.0, PALETTE);
+            assertTrue(commands.size() > 0);
+            for (int i = 0; i < commands.size(); i++)
+            {
+                commands.readEntry(i, command);
+                assertEquals(PALETTE, command.getLinePalette());
+                assertEquals(CommandBuffer.NO_TINT, command.getTint());
+                assertEquals(ThemeColor.REGISTER_COUNT - 1, textures.getIndexMap(command.getIndexMap()).colors());
+            }
+            for (final byte register : textures.getSlots(command.getIndexMap()))
+            {
+                assertTrue(register == 0 || REGISTERS.contains(Integer.valueOf(register)), "register " + register);
+            }
         }
     }
 
     /**
-     * Test the rain between the tiles and the actors: no drop is in the ground nor under a roof near it, and some of
-     * them end in a splash on a ground.
+     * Test when and where the leaves of a stage come: out of the view, at random times, few at once and at times none,
+     * as many in a run as at rest.
      * 
-     * @param left The left of the view.
-     * @param top The top of the view.
+     * @param speed The pixels by step that the camera runs.
      */
     @ParameterizedTest
-    @CsvSource({"800, 360", "740, 610", "1280, 1640"})
-    void testRoof(int left, int top)
+    @ValueSource(ints = {0, 3, -3})
+    void testLeaves(int speed)
     {
-        view.cut(left, top);
+        final int steps = 60 * STEPS;
         final Air air = new Air(setup());
-        final RainField field = new RainField(setup(), 1.0, RainField.NEAR, new RandomSource(1L));
-        int splashes = 0;
-        for (int step = 0; step < STEPS; step++)
+        final LeafField field = new LeafField(0.003, LeafField.FAR, new RandomSource(9L));
+        final boolean[] before = new boolean[LeafField.COUNT];
+        final List<Integer> times = new ArrayList<>();
+        long seen = 0L;
+        int most = 0;
+        int without = 0;
+        for (int step = 0; step < steps; step++)
         {
+            view.move(speed, 0);
             air.follow(view, Double.NEGATIVE_INFINITY);
-            air.blow(0.0, 1.0);
+            air.blow(0.8, 0.8);
             field.step(air);
-            field.stepSplashes();
-            for (int i = 0; i < field.getCount(); i++)
+            air.show(view, 1.0, PALETTE);
+            int now = 0;
+            for (int i = 0; i < LeafField.COUNT; i++)
             {
-                if (field.isShown(i))
+                if (field.isHere(i))
                 {
-                    final int tx = (int) Math.floor(air.getLevelX(field.getX(i)) / 16.0);
-                    final int ty = (int) Math.floor(air.getLevelY(field.getY(i)) / 16.0);
-                    assertFalse(isGround(tx, ty + 1) || isGround(tx, ty + 2), "a drop under a roof");
+                    final double x = field.getDrawnX(air, i);
+                    final double y = field.getDrawnY(air, i);
+                    final boolean inside = x > 0.0 && x < WIDTH && y > 0.0 && y < HEIGHT;
+                    assertFalse(inside && !before[i], "came in the view");
+                    now += inside ? 1 : 0;
+                    if (!before[i])
+                    {
+                        times.add(Integer.valueOf(step));
+                    }
                 }
+                before[i] = field.isHere(i);
             }
-            for (int i = 0; i < RainField.SPLASH_COUNT; i++)
-            {
-                splashes += field.getSplashPicture(i) < RainField.SPLASHES ? 1 : 0;
-            }
+            seen += now;
+            most = Math.max(most, now);
+            without += now == 0 ? 1 : 0;
         }
-        assertTrue(splashes > 0, "drops on the ground");
+        final double expected = 0.003 * 0.8 * WIDTH * HEIGHT / 256.0;
+        assertEquals(expected, (double) seen / steps, expected / 3.0, "about the density, by the strength of the wind");
+        assertTrue(most > 1 && most <= 6, "most at once: " + most);
+        assertTrue(without > steps / 4, "times without any: " + without);
+        int longest = 0;
+        int shortest = steps;
+        for (int i = 1; i < times.size(); i++)
+        {
+            longest = Math.max(longest, times.get(i) - times.get(i - 1));
+            shortest = Math.min(shortest, times.get(i) - times.get(i - 1));
+        }
+        assertTrue(longest > 20 * Math.max(1, shortest), shortest + " " + longest);
     }
 
     /**
-     * Tell if a tile has a flat ground.
-     * 
-     * @param tx The column.
-     * @param ty The row.
-     * @return {@code true} if it has.
+     * Test the end of the leaves: some stay on a ground, still and flat, then fade away (a leaf on the ground was drawn
+     * whole, then not at all for its last 0.6 s: the division of its steps was an integer one); none is left under the
+     * water.
      */
-    private boolean isGround(int tx, int ty)
+    @Test
+    void testLeavesEnd()
     {
-        final TileMap map = map();
-        if (tx < 0 || ty < 0 || tx >= map.getWidth() || ty >= map.getHeight() || map.isEmpty(tx, ty))
+        view.cut(800, 360);
+        final Air air = new Air(setup());
+        final LeafField field = new LeafField(0.05, LeafField.NEAR, new RandomSource(9L));
+        final double[] lines = new double[LeafField.COUNT];
+        int still = 0;
+        int fading = 0;
+        for (int step = 0; step < 20 * STEPS; step++)
         {
-            return false;
+            final boolean wet = step > 10 * STEPS;
+            air.follow(view, wet ? view.getPixelTop(1.0) - HEIGHT / 2.0 : Double.NEGATIVE_INFINITY);
+            air.blow(0.0, 1.0);
+            field.step(air);
+            for (int i = 0; i < LeafField.COUNT; i++)
+            {
+                final double line = field.getDrawnY(air, i);
+                if (field.isHere(i) && line > 0.0 && line == lines[i])
+                {
+                    assertEquals(LeafPictures.FLAT, field.getPicture(i));
+                    still++;
+                    final double opacity = field.getOpacity(air, i);
+                    assertTrue(wet || opacity > 0.0, "a leaf on the ground is drawn until it is gone");
+                    if (!wet && opacity < air.getPart())
+                    {
+                        fading++;
+                    }
+                }
+                assertTrue(!wet || !field.isHere(i) || step < 11 * STEPS || line < HEIGHT / 2.0 + 24.0, "sunk");
+                lines[i] = field.isHere(i) ? line : Double.NaN;
+            }
         }
-        final int tile = map.get(tx, ty);
-        return map.getTileset().getCollision(tile) == TileCollision.EMPTY
-               && (map.getTileset().getSides(tile) & TileSides.TOP) != 0;
+        assertTrue(still > 0, "leaves on the ground");
+        assertTrue(fading > 0, "leaves that fade on the ground");
+    }
+
+    /**
+     * Test the leaves of a gust: at the top of a strong one, some come together.
+     */
+    @Test
+    void testGust()
+    {
+        final Air air = new Air(setup());
+        final LeafField field = new LeafField(0.003, LeafField.FAR, new RandomSource(9L));
+        int most = 0;
+        int before = 0;
+        for (int step = 0; step < 10 * STEPS; step++)
+        {
+            air.follow(view, Double.NEGATIVE_INFINITY);
+            air.blow(1.2, 1.0);
+            field.step(air);
+            int now = 0;
+            for (int i = 0; i < LeafField.COUNT; i++)
+            {
+                now += field.isHere(i) ? 1 : 0;
+            }
+            most = Math.max(most, now - before);
+            before = now;
+        }
+        assertEquals(3, most);
+    }
+
+    /**
+     * Test the pictures of the leaves: each shape by its tilt, the ones of the other side its mirrors, the light out of their edge.
+     */
+    @Test
+    void testLeafPictures()
+    {
+        final TilePicture picture = LeafPictures.create(new ThemeAmbience(Kind.LEAVES,
+                                                                          LEAVES,
+                                                                          List.of(6, 5, 4, 3, 2, 1),
+                                                                          0.0));
+        final int size = LeafPictures.SIZE;
+        final int width = size * LeafPictures.COUNT;
+        assertEquals(width, picture.getWidth());
+        assertEquals(size * LeafPictures.SHAPE_COUNT, picture.getHeight());
+        final byte[] registers = picture.getRegisters();
+        for (int i = 0; i < registers.length; i++)
+        {
+            final int column = i % width;
+            assertEquals(registers[i - column + width - 1 - column] == 0 || column / size == LeafPictures.FLAT,
+                         registers[i] == 0 || column / size == LeafPictures.FLAT,
+                         "a mirror at " + i);
+            final boolean top = i < width || registers[i - width] == 0;
+            assertFalse(column % size == 0 && registers[i] == 1, "no gleam on the side at " + i);
+            assertFalse(top && registers[i] == 1, "no gleam on the edge at " + i);
+        }
     }
 
     /**
@@ -496,13 +606,14 @@ final class AmbienceDrawingTest
      * @param kind The kind.
      */
     @ParameterizedTest
-    @EnumSource(value = Kind.class, names = {"LEAVES", "FOG", "RAIN", "WIND"})
+    @EnumSource(value = Kind.class, names = {"LEAVES", "FOG", "RAIN", "WIND", "DROPS", "WISPS"})
     void testPart(Kind kind)
     {
         try (AmbienceDrawing drawing = create(kind, -2.0, 0.0))
         {
-            for (int i = 0; i < STEPS; i++)
+            for (int i = 0; i < STEPS || draw(drawing, 1.0).isEmpty(); i++)
             {
+                assertTrue(i < LONGEST, "something is seen");
                 drawing.step(view, Double.NEGATIVE_INFINITY);
             }
             final int whole = draw(drawing, 1.0).stream().mapToInt(entry -> entry[4]).sum();
@@ -532,27 +643,5 @@ final class AmbienceDrawingTest
             most = Math.max(most, swell.get());
         }
         assertTrue(least >= 0.0 && least < 0.1 && most > 0.9 && most <= 1.0, least + " " + most);
-    }
-
-    /**
-     * Test the banks of a fog: from clear to thick, going on from an edge to the opposite one.
-     */
-    @Test
-    void testBanks()
-    {
-        final int width = 128;
-        final int height = 64;
-        final int[] pixels = FogBanks.create(width, height, 4, 4, new RandomSource(5L));
-        int least = 0xFF;
-        int most = 0;
-        for (int i = 0; i < pixels.length; i++)
-        {
-            final int next = i % width == width - 1 ? i - width + 1 : i + 1;
-            assertEquals((float) (pixels[i] >>> 24), (float) (pixels[next] >>> 24), 48.0F, "at " + i);
-            least = Math.min(least, pixels[i] >>> 24);
-            most = Math.max(most, pixels[i] >>> 24);
-        }
-        assertTrue(least < 0x20 && most > 0xA0, least + " " + most);
-        assertArrayEquals(pixels, FogBanks.create(width, height, 4, 4, new RandomSource(5L)));
     }
 }

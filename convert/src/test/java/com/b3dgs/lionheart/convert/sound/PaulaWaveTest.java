@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.convert.sound;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
@@ -92,6 +93,27 @@ final class PaulaWaveTest
         for (int i = 0; i < frames * factor; i++)
         {
             assertEquals(original[PaulaWave.HEADER + i / factor], held[PaulaWave.HEADER + i], "frame " + i);
+        }
+    }
+
+    /**
+     * Test a sample at a volume: the same frames in 16 bits, each byte from its middle times the volume times 4; at the
+     * loudest volume, the file of 8 bits.
+     */
+    @Test
+    void testVolume()
+    {
+        final byte[] sample = PaulaWave.wav(new byte[] {0, (byte) 0x80, (byte) 0xFF}, 2_936, PaulaWave.BITS_8);
+        assertArrayEquals(PaulaWave.hold(sample, 1208), PaulaWave.hold(sample, 1208, PaulaWave.FULL_VOLUME));
+        final byte[] held = PaulaWave.hold(sample, 1208, 38);
+        final int factor = PaulaWave.factor(1208);
+        assertEquals(PaulaWave.BITS_16, header(held).getShort(BITS));
+        assertEquals(PaulaWave.rate(1208), header(held).getInt(RATE));
+        assertEquals(PaulaWave.HEADER + 3 * factor * Short.BYTES, held.length);
+        final int[] values = {-128 * 38 * 4, 0, 127 * 38 * 4};
+        for (int i = 0; i < 3 * factor; i++)
+        {
+            assertEquals(values[i / factor], header(held).getShort(PaulaWave.HEADER + i * Short.BYTES), "frame " + i);
         }
     }
 

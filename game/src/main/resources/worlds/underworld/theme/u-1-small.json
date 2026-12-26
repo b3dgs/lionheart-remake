@@ -15,6 +15,202 @@
       }
     ]
   },
+  "gradation": {
+    "foreground": {
+      "1": [
+        {
+          "line": 0,
+          "color": "003"
+        },
+        {
+          "line": 184,
+          "color": "103"
+        },
+        {
+          "line": 320,
+          "color": "003"
+        },
+        {
+          "line": 405,
+          "color": "013"
+        }
+      ],
+      "3": [
+        {
+          "line": 1,
+          "color": "005"
+        },
+        {
+          "line": 200,
+          "color": "105"
+        },
+        {
+          "line": 328,
+          "color": "005"
+        },
+        {
+          "line": 413,
+          "color": "015"
+        }
+      ],
+      "6": [
+        {
+          "line": 2,
+          "color": "222"
+        },
+        {
+          "line": 216,
+          "color": "223"
+        },
+        {
+          "line": 371,
+          "color": "123"
+        }
+      ],
+      "9": [
+        {
+          "line": 3,
+          "color": "432"
+        },
+        {
+          "line": 41,
+          "color": "332"
+        },
+        {
+          "line": 232,
+          "color": "333"
+        },
+        {
+          "line": 379,
+          "color": "233"
+        }
+      ],
+      "11": [
+        {
+          "line": 4,
+          "color": "452"
+        },
+        {
+          "line": 57,
+          "color": "442"
+        },
+        {
+          "line": 248,
+          "color": "443"
+        },
+        {
+          "line": 388,
+          "color": "343"
+        }
+      ],
+      "12": [
+        {
+          "line": 5,
+          "color": "562"
+        },
+        {
+          "line": 73,
+          "color": "462"
+        },
+        {
+          "line": 337,
+          "color": "362"
+        },
+        {
+          "line": 422,
+          "color": "363"
+        }
+      ],
+      "15": [
+        {
+          "line": 6,
+          "color": "555"
+        },
+        {
+          "line": 88,
+          "color": "545"
+        },
+        {
+          "line": 168,
+          "color": "645"
+        },
+        {
+          "line": 296,
+          "color": "646"
+        },
+        {
+          "line": 345,
+          "color": "546"
+        },
+        {
+          "line": 430,
+          "color": "446"
+        }
+      ],
+      "17": [
+        {
+          "line": 7,
+          "color": "7a4"
+        },
+        {
+          "line": 25,
+          "color": "6a4"
+        },
+        {
+          "line": 136,
+          "color": "694"
+        },
+        {
+          "line": 354,
+          "color": "594"
+        },
+        {
+          "line": 439,
+          "color": "595"
+        }
+      ],
+      "18": [
+        {
+          "line": 8,
+          "color": "767"
+        },
+        {
+          "line": 104,
+          "color": "757"
+        },
+        {
+          "line": 264,
+          "color": "758"
+        },
+        {
+          "line": 396,
+          "color": "658"
+        }
+      ],
+      "21": [
+        {
+          "line": 9,
+          "color": "a89"
+        },
+        {
+          "line": 120,
+          "color": "a79"
+        },
+        {
+          "line": 280,
+          "color": "a7a"
+        },
+        {
+          "line": 362,
+          "color": "97a"
+        },
+        {
+          "line": 447,
+          "color": "98a"
+        }
+      ]
+    }
+  },
   "tints": {
     "palette": [
       "000",
@@ -67,5 +263,17 @@
     ],
     "wobble": true,
     "cover": false
+  },
+  "ambience": {
+    "kind": "drops",
+    "density": 0.015,
+    "registers": [
+      5,
+      28,
+      30,
+      22
+    ],
+    "wind": 0.0,
+    "gusts": 0.0
   }
 }

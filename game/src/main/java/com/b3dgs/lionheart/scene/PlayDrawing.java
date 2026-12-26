@@ -763,6 +763,16 @@ final class PlayDrawing implements AutoCloseable
     }
 
     /**
+     * Get the pictures of the views drawn.
+     * 
+     * @return The pictures, to be read only.
+     */
+    List<StagePicture> getPictures()
+    {
+        return pictures;
+    }
+
+    /**
      * Get the picture of a view.
      * 
      * @param player The player of the view.

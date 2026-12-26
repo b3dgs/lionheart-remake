@@ -21,6 +21,7 @@ import java.util.Objects;
 
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
+import com.b3dgs.lionheart.theme.ThemeAmbience;
 import com.b3dgs.lionheart.theme.ThemeColor;
 import com.b3dgs.lionheart.theme.ThemeGround;
 import com.b3dgs.lionheart.theme.ThemeLayer;
@@ -28,7 +29,9 @@ import com.b3dgs.lionheart.theme.ThemeLayers;
 import com.b3dgs.lionheart.theme.ThemeLight;
 import com.b3dgs.lionheart.theme.ThemeParts;
 import com.b3dgs.lionheart.view.ambience.AmbienceDrawing;
+import com.b3dgs.lionheart.view.ambience.AmbienceEar;
 import com.b3dgs.lionheart.view.ambience.AmbienceSetup;
+import com.b3dgs.lionheart.view.ambience.Ceilings;
 
 // CHECKSTYLE OFF: ClassDataAbstractionCoupling
 /**
@@ -40,6 +43,9 @@ import com.b3dgs.lionheart.view.ambience.AmbienceSetup;
 final class ThemeScenery
 // CHECKSTYLE ON: ClassDataAbstractionCoupling
 {
+    /** The part of a light in the colours of the tiles, of the objects and under the water: less than in the sky. */
+    private static final double FLASH_NEAR = 0.5;
+
     /** The theme. */
     private final ThemeParts parts;
     /** The view. */
@@ -132,18 +138,17 @@ final class ThemeScenery
                                                                backgroundPalette,
                                                                options.groundContinued());
         light = parts.light() == null ? null : new LightDrawing(parts, given, view, copper, textures);
-        final int[] skyColours = given.getSkyTable();
+        final boolean ambient = parts.ambience() != null && options.ambience();
+        final boolean drops = ambient && parts.ambience().kind() == ThemeAmbience.Kind.DROPS;
         air = new AmbienceSetup(textures,
                                 view.getLargestDrawn().width(),
                                 view.getLargestDrawn().height(),
-                                skyColours.length,
                                 setup.map(),
-                                line -> skyColours[line],
+                                drops ? Ceilings.of(setup.map()) : Ceilings.NONE,
                                 StagePicture.LAYER_BACKGROUND,
                                 StagePicture.LAYER_TILES,
                                 StagePicture.LAYER_AMBIENCE);
-        ambience = parts.ambience() == null || !options.ambience() ? null
-                                                                   : new AmbienceDrawing(parts.ambience(), air);
+        ambience = ambient ? new AmbienceDrawing(parts.ambience(), air) : null;
     }
 
     /**
@@ -159,6 +164,19 @@ final class ThemeScenery
         if (ambience != null)
         {
             ambience.step(view, surface);
+        }
+    }
+
+    /**
+     * Tell what the ambience did in the last step that is heard.
+     * 
+     * @param ear Hears it.
+     */
+    void tellAmbience(AmbienceEar ear)
+    {
+        if (ambience != null)
+        {
+            ambience.tell(ear);
         }
     }
 
@@ -276,6 +294,70 @@ final class ThemeScenery
     }
 
     /**
+     * Get the light that the ambience throws on the scene, a lightning.
+     * 
+     * @param alpha The part of the step drawn, from 0 to 1.
+     * @return The part of the light in the colours, 0 for none.
+     */
+    double getFlash(double alpha)
+    {
+        return ambience == null ? 0.0 : ambience.getFlash(alpha);
+    }
+
+    /**
+     * Lighten the colours of the lines written, before they are given to the renderer: each one goes to the colour of
+     * the light on its line, a register of the tiles, the sky and the second playfield over the water more than the
+     * rest.
+     * 
+     * @param frameLine The line of the frame of the first line of the view.
+     * @param lit The scenery whose ambience throws the light.
+     * @param part The part of the light, from 0 to 1.
+     */
+    void flash(int frameLine, ThemeScenery lit, double part)
+    {
+        final AmbienceDrawing thrower = lit.ambience;
+        if (thrower == null)
+        {
+            // No light without an ambience
+            return;
+        }
+        final int register = thrower.getFlashRegister() - 1;
+        final int[] tiles = given.getForegroundTable();
+        final int[] objects = given.getObjectsTable();
+        final double near = part * FLASH_NEAR;
+        for (int line = frameLine; line < frameLine + view.getHeight(); line++)
+        {
+            final int first = line * Copper.FOREGROUND_COLORS;
+            final int color = tiles[first + register];
+            final double far = line - frameLine < copper.getWaterLine() ? part : near;
+            lighten(given.getSkyTable(), line, 1, color, far);
+            lighten(given.getBackgroundTable(), line * Copper.BACKGROUND_COLORS, Copper.BACKGROUND_COLORS, color, far);
+            lighten(tiles, first, Copper.FOREGROUND_COLORS, color, near);
+            if (objects != tiles)
+            {
+                lighten(objects, first, Copper.FOREGROUND_COLORS, color, near);
+            }
+        }
+    }
+
+    /**
+     * Bring colours nearer to a light.
+     * 
+     * @param colors The colours, changed.
+     * @param first The first one.
+     * @param count Their number.
+     * @param light The colour of the light.
+     * @param part The part of the light, from 0 to 1.
+     */
+    private static void lighten(int[] colors, int first, int count, int light, double part)
+    {
+        for (int i = first; i < first + count; i++)
+        {
+            colors[i] = ThemeColor.mix(colors[i], light, part);
+        }
+    }
+
+    /**
      * Give the renderer the colours of the lines written.
      */
     void update()
@@ -358,13 +440,13 @@ final class ThemeScenery
      * 
      * @param commands The buffer of the frame, with the viewport of the view.
      * @param alpha The part of the step drawn, from 0 to 1.
-     * @param frameLine The line of the frame of the first line of the view.
+     * @param palette The line palette of the tiles drawn: those of the stage, their colours mixed in a slide.
      */
-    void renderAmbience(CommandBuffer commands, double alpha, int frameLine)
+    void renderAmbience(CommandBuffer commands, double alpha, int palette)
     {
         if (ambience != null)
         {
-            ambience.render(commands, view, alpha, frameLine);
+            ambience.render(commands, view, alpha, palette);
         }
     }
 
@@ -480,7 +562,7 @@ final class ThemeScenery
 
     /**
      * Go on with the ambience of the stage left if it is the one of the theme, during the slide of the colours; else it
-     * stays there, to go away with them.
+     * stays there, to go away with them, over the tiles of this stage: those of the stage left are closed.
      * 
      * @param left The scenery of the stage left.
      */
@@ -490,6 +572,10 @@ final class ThemeScenery
         {
             left.ambience = null;
             ambienceKept = true;
+        }
+        else if (left.ambience != null)
+        {
+            left.ambience.enter(air);
         }
     }
 

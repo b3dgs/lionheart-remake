@@ -830,6 +830,16 @@
           "priority": 0,
           "file": "3-x/sample-08-note-50.wav",
           "length": 160
+        },
+        {
+          "effect": 73,
+          "note": 43,
+          "period": 1208,
+          "rate": 2936,
+          "lock": 0,
+          "priority": 0,
+          "file": "3-x/sample-04.wav",
+          "length": 1985
         }
       ]
     },
@@ -1955,6 +1965,21 @@
           "priority": 0,
           "file": "options-ping/sample-00.wav",
           "length": 26
+        }
+      ]
+    },
+    {
+      "module": "underworld",
+      "effects": [
+        {
+          "effect": 74,
+          "note": 75,
+          "period": 190,
+          "rate": 18668,
+          "lock": 0,
+          "priority": 0,
+          "file": "underworld/synthetic-note-75.wav",
+          "length": 242
         }
       ]
     }

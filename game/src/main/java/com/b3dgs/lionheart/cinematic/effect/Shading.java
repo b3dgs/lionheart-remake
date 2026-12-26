@@ -41,6 +41,10 @@ final class Shading
     private static final double HASH_SCALE = 0.1031F;
     /** Shift of the hash, in single precision. */
     private static final double HASH_SHIFT = 33.33F;
+    /** Count of the numbers of the lines: whole numbers whose products single precision holds. */
+    private static final double NUMBERS = 289.0;
+    /** Factor of the order of the numbers of the lines. */
+    private static final double ORDER = 34.0;
     /** Factor of a row in the threshold of the dither of 2 x 2. */
     private static final double DITHER_ROW = 0.75;
     /** Share of the threshold of 2 x 2 of the pairs of pixels in the dither of 4 x 4. */
@@ -124,6 +128,42 @@ final class Shading
                                   + single(first * over));
         final double all = single(single(single(first + sum) + second) + sum);
         return fract(single(all * single(first + sum)));
+    }
+
+    /**
+     * Get the rest of the division of a whole number by the count of the numbers of the lines, as {@code wrap}.
+     * 
+     * @param value The whole number.
+     * @return The rest, 0 or more.
+     */
+    private static double wrap(double value)
+    {
+        return value - Math.floor((value + HALF) / NUMBERS) * NUMBERS;
+    }
+
+    /**
+     * Get another place for each number of the lines, as {@code permute}.
+     * 
+     * @param value The number, whole.
+     * @return Its place, whole.
+     */
+    private static double permute(double value)
+    {
+        return wrap((value * ORDER + 1.0) * value);
+    }
+
+    /**
+     * Get a number that is the same to the last digit on every renderer, as {@code number} of the shaders: each step
+     * is a whole number that single precision holds. {@link #hash(double, double)} differs by some thousandths, which
+     * would put a line of one pixel on the row beside.
+     * 
+     * @param line The place of the number, a whole number from 0 to 288.
+     * @param count The turn, a whole number.
+     * @return The number, from 0 to 1.
+     */
+    static double number(double line, double count)
+    {
+        return permute(wrap(permute(line) + wrap(count))) / NUMBERS;
     }
 
     /**

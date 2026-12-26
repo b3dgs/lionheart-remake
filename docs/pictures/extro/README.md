@@ -31,3 +31,9 @@ Screenshots of the desktop jar under xvfb (1280 x 800), development build starte
 | [wide-fortress.png](wide-fortress.png), [wide-plain.png](wide-plain.png) | Wide (default) |
 | [base-fortress.png](base-fortress.png), [base-plain.png](base-plain.png) | Base (`"view": "base"` in options.json) |
 | [original-fortress.png](original-fortress.png), [original-plain.png](original-plain.png) | `--original` |
+
+With the option "Dynamic effects" ([cinematic-effects.md](../../remake/cinematic-effects.md)), drawn by the CPU version in the wide view:
+
+| Picture | What |
+|---|---|
+| [effects-plain.png](effects-plain.png) | Part 2: the breaths of wind over the plain, frames 1300 and 1324 |

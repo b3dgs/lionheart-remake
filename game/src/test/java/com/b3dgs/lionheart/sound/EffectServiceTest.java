@@ -194,5 +194,7 @@ final class EffectServiceTest
         assertEquals(new ResourceKey("sounds/1-e/synthetic-note-80.wav"), bank.get("1-x", 0).file());
         assertNull(bank.get("1-e", 999));
         assertNull(bank.get("9-x", 1));
+        assertTrue(bank.has("underworld"));
+        assertNull(bank.get("underworld", 1), "no effect of the play there");
     }
 }

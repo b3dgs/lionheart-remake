@@ -37,6 +37,8 @@ public final class Sounds implements AutoCloseable
     private final AudioMusic musicOutput;
     /** The effects. */
     private final EffectService effects;
+    /** The sounds of the ambience. */
+    private final AmbientSounds ambience;
     /** The music. */
     private final MusicService music;
     /** The modules of the songs. */
@@ -55,7 +57,9 @@ public final class Sounds implements AutoCloseable
 
         effectsOutput = new AudioEffects(setup, resources);
         musicOutput = new AudioMusic(setup, resources);
-        effects = new EffectService(SoundBank.load(resources), effectsOutput);
+        final SoundBank bank = SoundBank.load(resources);
+        effects = new EffectService(bank, effectsOutput);
+        ambience = new AmbientSounds(bank, effects);
         table = MusicTable.load(resources);
         music = new MusicService(table, musicOutput);
     }
@@ -68,6 +72,16 @@ public final class Sounds implements AutoCloseable
     public SoundService getEffects()
     {
         return effects;
+    }
+
+    /**
+     * Get the sounds of the ambience of the stage, asked and stepped after {@link #step()}.
+     * 
+     * @return The sounds of the ambience.
+     */
+    public AmbientSounds getAmbience()
+    {
+        return ambience;
     }
 
     /**
@@ -121,10 +135,11 @@ public final class Sounds implements AutoCloseable
     }
 
     /**
-     * Stop the music.
+     * Stop the music, and the sound of the ambience if one plays: a stage is left.
      */
     public void stop()
     {
+        effects.stopAmbient();
         music.stop();
     }
 

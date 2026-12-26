@@ -66,8 +66,8 @@ the [repository](https://github.com/b3dgs/lionheart-remake).
 | Wide | 240 high, up to 426 wide | As wide as your screen, then black borders |
 
 The option "Original game" makes the remake the original game in every way: its view, its rules and timings, the flicker
-of the sky and of the waves on a screen of 50 Hz, the flight at 25 pictures per second, and no dynamic effect in the
-intro. Without it you choose Base or Wide.
+of the sky and of the waves on a screen of 50 Hz, the flight at 25 pictures per second, no dynamic effect in the
+cinematics and no ambience in the worlds. Without it you choose Base or Wide.
 
 You can play in six languages: English, French, German, Spanish, Portuguese and Italian.
 
@@ -82,7 +82,7 @@ You can play in six languages: English, French, German, Spanish, Portuguese and 
 | Picture of the hero | Shown at once, without the delay of two steps |
 | Flicker | None by default: everything that takes turns, the sky colours and the waves of water and lava, is averaged. The option "Original game" brings the original back on a screen of 50 Hz |
 | Explosions and debris | The effects of a fast Amiga everywhere, and a fire arc with twice as many parts |
-| Extras | A launcher menu, the option "Original game", a beginner difficulty, an assisted jump, speedrun, battle, versus, co-op and network modes and dynamic effects in the intro |
+| Extras | A launcher menu, the option "Original game", a beginner difficulty, an assisted jump, speedrun, battle, versus, co-op and network modes, dynamic effects in the cinematics and an ambience of the worlds |
 
 ::: tip What is not done yet
 Some texts of the intro and the credits are in English only.

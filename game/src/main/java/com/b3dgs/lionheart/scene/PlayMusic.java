@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import java.util.List;
 import java.util.Objects;
 
 import com.b3dgs.lionheart.core.Events;
@@ -24,6 +25,7 @@ import com.b3dgs.lionheart.sound.SoundPan;
 import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.stage.StageFile;
+import com.b3dgs.lionheart.view.StagePicture;
 
 /**
  * The sounds of the play of a stage and its music: the music of the stage from the start, the one of its boss part
@@ -41,6 +43,8 @@ final class PlayMusic
     private Track music;
     /** The sounds, {@code null} until set. */
     private Sounds sounds;
+    /** The sounds of the ambience, {@code null} until set. */
+    private PlayAmbience ambience;
     /** The song played last, {@code null} once stopped. */
     private Track played;
     /** The songs started and stopped, whether sounds are set or not. */
@@ -87,8 +91,23 @@ final class PlayMusic
     {
         this.sounds = sounds;
         sounds.setPan(pan);
+        ambience = new PlayAmbience(sounds.getAmbience());
         events.addListener(sounds.getEffects());
         sounds.play(music);
+    }
+
+    /**
+     * Play what the ambience of the views did in the last step, after the effects of this step: a lightning and its
+     * thunder start together.
+     * 
+     * @param pictures The pictures of the views, stepped, none while they are black.
+     */
+    void follow(List<StagePicture> pictures)
+    {
+        if (ambience != null)
+        {
+            ambience.step(pictures);
+        }
     }
 
     /**

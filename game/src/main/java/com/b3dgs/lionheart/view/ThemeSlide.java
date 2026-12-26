@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.view;
 
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionheart.view.ambience.AmbienceEar;
 
 /**
  * The colours of a {@link StagePicture} between its theme and another one (requirement T4, docs/remake/themes.md,
@@ -96,6 +97,16 @@ final class ThemeSlide
     }
 
     /**
+     * Tell what the ambience of the other theme did in the last step that is heard.
+     * 
+     * @param ear Hears it.
+     */
+    void tellAmbience(AmbienceEar ear)
+    {
+        other.tellAmbience(ear);
+    }
+
+    /**
      * Go to the theme wanted at once.
      */
     void settle()
@@ -168,6 +179,29 @@ final class ThemeSlide
     }
 
     /**
+     * Lighten the colours of the lines by the lightning of one of the themes, before they are given to the renderer.
+     * 
+     * @param frameLine The line of the frame of the first line of the view.
+     * @param alpha The part of the step drawn, from 0 to 1.
+     */
+    void flash(int frameLine, double alpha)
+    {
+        final double first = own.getFlash(alpha);
+        final double second = other.getFlash(alpha);
+        final ThemeScenery lit = second > first ? other : own;
+        final double part = Math.max(first, second);
+        if (part > 0.0)
+        {
+            own.flash(frameLine, lit, part);
+            if (isShown() && !samePlayfield)
+            {
+                other.flash(frameLine, lit, part);
+                other.updatePlayfield();
+            }
+        }
+    }
+
+    /**
      * Draw the light of both themes.
      * 
      * @param commands The buffer.
@@ -215,15 +249,15 @@ final class ThemeSlide
     }
 
     /**
-     * Draw the ambience of the other theme.
+     * Draw the ambience of the other theme, in the colours of the tiles as they are now.
      * 
      * @param commands The buffer of the frame, with the viewport of the view.
      * @param alpha The part of the step drawn, from 0 to 1.
-     * @param frameLine The line of the frame of the first line of the view.
+     * @param palette The line palette of the tiles of the picture, their colours mixed.
      */
-    void renderAmbience(CommandBuffer commands, double alpha, int frameLine)
+    void renderAmbience(CommandBuffer commands, double alpha, int palette)
     {
-        other.renderAmbience(commands, alpha, frameLine);
+        other.renderAmbience(commands, alpha, palette);
     }
 
     /**

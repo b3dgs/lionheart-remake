@@ -32,6 +32,7 @@ import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.theme.ThemeGroups;
 import com.b3dgs.lionheart.theme.ThemeWater;
 import com.b3dgs.lionheart.view.ambience.AmbienceDrawing;
+import com.b3dgs.lionheart.view.ambience.AmbienceEar;
 
 // CHECKSTYLE OFF: ClassFanOutComplexity|ClassDataAbstractionCoupling
 /**
@@ -378,6 +379,21 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
+     * Tell what the ambience did in the last step that is heard: the lightnings and the drops, nothing without the
+     * ambience (docs/remake/sound.md, "Sounds of the ambience").
+     * 
+     * @param ear Hears it.
+     */
+    public void tellAmbience(AmbienceEar ear)
+    {
+        scenery.tellAmbience(ear);
+        if (slide != null)
+        {
+            slide.tellAmbience(ear);
+        }
+    }
+
+    /**
      * Slide the colours from those of the picture of the stage left, in {@value SlideSteps#STEPS} steps. That picture
      * is closed, its own slide ended.
      * 
@@ -500,6 +516,7 @@ public final class StagePicture implements AutoCloseable
         {
             slide.fill(frameLine);
         }
+        renderFlash(frameLine, frame.getAlpha());
         scenery.update();
 
         commands.add(sky.texture(), 0, 0, width, height)
@@ -520,10 +537,32 @@ public final class StagePicture implements AutoCloseable
         hook.draw(commands, frame, LAYER_HERO);
         renderWobble(commands, frameLine);
         renderSurface(commands, left - view.getGuardLeft(), wavesLine, waveStep);
-        scenery.renderAmbience(commands, frame.getAlpha(), frameLine);
+        scenery.renderAmbience(commands, frame.getAlpha(), foregroundPalette);
         if (slide != null)
         {
-            slide.renderAmbience(commands, frame.getAlpha(), frameLine);
+            slide.renderAmbience(commands, frame.getAlpha(), foregroundPalette);
+        }
+    }
+
+    /**
+     * Lighten the colours of the lines by the lightning of the ambience, if any.
+     * 
+     * @param frameLine The line of the frame of the first line of the view.
+     * @param alpha The part of the step drawn, from 0 to 1.
+     */
+    private void renderFlash(int frameLine, double alpha)
+    {
+        if (slide == null)
+        {
+            final double part = scenery.getFlash(alpha);
+            if (part > 0.0)
+            {
+                scenery.flash(frameLine, scenery, part);
+            }
+        }
+        else
+        {
+            slide.flash(frameLine, alpha);
         }
     }
 

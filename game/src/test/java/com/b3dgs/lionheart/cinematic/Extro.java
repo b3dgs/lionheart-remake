@@ -61,6 +61,17 @@ final class Extro
     }
 
     /**
+     * Create a player of the ending with the amulet, with the dynamic effects of the remake.
+     * 
+     * @param width The width of the frame.
+     * @return The player.
+     */
+    static CinematicPlayer effects(int width)
+    {
+        return new CinematicPlayer(FILE, PICTURES, 1L, Set.of(AMULET), CREDITS, CinematicOptions.of(true, width));
+    }
+
+    /**
      * Step a player until a frame of the recording, without press.
      * 
      * @param player The player.

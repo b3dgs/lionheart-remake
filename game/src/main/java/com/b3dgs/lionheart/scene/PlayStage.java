@@ -286,12 +286,13 @@ final class PlayStage implements AutoCloseable
     }
 
     /**
-     * Follow a step of the play: the effects of the pictures, then the hint of each player. What the picture of a stage
-     * left still held is released from the end of the slide of the colours on.
+     * Follow a step of the play: the effects of the pictures, what is heard of their ambience, then the hint of each
+     * player. What the picture of a stage left still held is released from the end of the slide of the colours on.
      */
     void step()
     {
         drawing.step();
+        play.getMusic().follow(play.isBlack() ? List.of() : drawing.getPictures());
         releases.addAll(drawing.takeLeft());
         hints.step();
     }

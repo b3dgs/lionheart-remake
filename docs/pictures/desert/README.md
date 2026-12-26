@@ -2,8 +2,8 @@
 
 Frames of the start of `d-1` of [desert.md](../../remake/desert.md) in its three themes and the three views, normal levels,
 written by the renderer of the desktop without a window by `scene.DesertStageTest#testFrames`, 30 steps after the start: the
-hero landed at his entry. Each theme is put in a copy of the stage file, so the pictures and the map are the same in the nine
-frames. The drawing of the original program is `original/desert/<theme>/preview.png`, next to each row.
+hero landed at his entry, the sand of the ambience runs low over the ground. Each theme is put in a copy of the stage file, so
+the pictures and the map are the same in the nine frames. The drawing of the original program is `original/desert/<theme>/preview.png`, next to each row.
 
 | Theme | Original, 280 x 208 | Base, 320 x 240 | Wide, 426 x 240 | Drawing |
 |---|---|---|---|---|

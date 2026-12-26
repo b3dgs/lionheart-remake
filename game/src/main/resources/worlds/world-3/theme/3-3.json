@@ -936,8 +936,11 @@
   },
   "ambience": {
     "kind": "rain",
-    "density": 0.8,
-    "color": "cdf",
+    "density": 0.6,
+    "registers": [
+      2,
+      1
+    ],
     "wind": -4.0,
     "gusts": 0.6
   }

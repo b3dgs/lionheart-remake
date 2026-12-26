@@ -48,6 +48,28 @@ interface AmbienceEffect
     void render(CommandBuffer commands, Air air);
 
     /**
+     * Get the light that the effect throws on the scene, as a lightning does.
+     * 
+     * @param alpha The part of the step drawn, from 0 to 1.
+     * @return The part of the light in the colours of the scene, from 0, none.
+     */
+    default double getFlash(double alpha)
+    {
+        return 0.0;
+    }
+
+    /**
+     * Tell what the last step did that is heard, nothing by default.
+     * 
+     * @param air The air, at the end of the step.
+     * @param ear Hears it.
+     */
+    default void tell(Air air, AmbienceEar ear)
+    {
+        // Silent.
+    }
+
+    /**
      * Get the releases of what the renderer was given and of what it will be, one handle each.
      * 
      * @return The releases.

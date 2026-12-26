@@ -472,8 +472,8 @@ final class UnderworldStageTest
     }
 
     /**
-     * Test the frames of the play at high and at low tide: only colours of the registers above the water, others under
-     * it. With the system property {@value StageFramesTest#FRAMES} naming a folder, they are written there.
+     * Test the frames of the play at high and at low tide: many colours, those of the gradation and those of the water
+     * under it. With the system property {@value StageFramesTest#FRAMES} naming a folder, they are written there.
      * 
      * @param stage The stage.
      * @param x The place of the hero, tiles.

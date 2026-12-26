@@ -112,6 +112,7 @@ one set of pictures", "Layers"). Each theme file has the members of a theme of t
 | `ground` (the plain) | 768 x 128, 64 lines under the horizon; the line `n` from `(161 + 4 n) x d / 256` with `d = x / 2` modulo 128, origin 7; colours `plain`, written at its first line | Marsh, 128 lines instead of 96 |
 | `water` | [Quicksand](#quicksand) | Volcano |
 | `light` | `theme/sun.png` or `theme/moon.png` (`body`), its left 189 and its top 26 in the picture of the original, its colours 1 to 3 the first colour of the sky 130, 100 and 70 lines lower for the sun, 130, 100 and 36 for the moon (`body_offsets`) | The moon of world 1 |
+| `ambience` | `sand`: puffs of sand low over the ground and breaths of wind, an addition of the remake, the same registers of the tiles in the three themes ([themes.md](themes.md), "Dust and sand") | Dust of world 4, wind of world 6 |
 
 The left of the sun is 29 pixels right of the middle of the view (`Desert.java`, the drawing of a view: its middle 45 pixels right),
 and the game moves the light with the middle of a view wider than the original. Its top is the line 26 of the drawing.

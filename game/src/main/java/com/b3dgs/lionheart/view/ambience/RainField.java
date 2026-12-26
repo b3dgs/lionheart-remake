@@ -19,177 +19,154 @@ package com.b3dgs.lionheart.view.ambience;
 import java.util.Arrays;
 
 import com.b3dgs.lionengine.RandomSource;
-import com.b3dgs.lionengine.physics.TileSides;
-import com.b3dgs.lionengine.tilemap.TileCollision;
-import com.b3dgs.lionengine.tilemap.TileMap;
-import com.b3dgs.lionengine.tilemap.Tileset;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * The drops of a depth of the rain. Those at the depth of the level end on its ground and on its water, and are not
- * seen under a roof.
+ * The drops of a rain, all of them before the tiles, wherever the view is in the level. A drop falls to the first
+ * ground, slope or water under it and ends there in a splash. Another one starts a little under that ground, before the
+ * stones, so it rains as much under a bridge or a floating rock as over it; none falls in the water.
  */
 final class RainField extends DriftField
 {
-    /** The drops of the background. */
-    static final Depth FAR = new Depth(0.6, 5.0, 0.6, 7, 0.35, false);
-    /** The drops at the depth of the tiles. */
-    static final Depth NEAR = new Depth(1.0, 7.5, 1.0, 11, 0.45, true);
     /** Number of pictures of a splash. */
-    static final int SPLASHES = 3;
+    static final int SPLASHES = 4;
     /** Steps of a picture of a splash. */
-    private static final int SPLASH_STEPS = 3;
-    /** Splashes held at once. */
-    static final int SPLASH_COUNT = 48;
-    /** Tiles above a drop that comes where a ground is a roof for it: more than a view. */
-    private static final int ROOF = 18;
-    /** Largest part added to the speed of a drop. */
-    private static final double SPREAD = 0.25;
+    static final int SPLASH_STEPS = 3;
+    /** Splashes held at once: more than those of the strongest rain in the largest view. */
+    static final int SPLASH_COUNT = 384;
+    /** The speed of a drop of a drizzle, pixels by step. */
+    private static final double SLOW = 5.0;
+    /** The speed of a drop of a downpour, pixels by step. */
+    private static final double FAST = 9.0;
+    /** The part of the speed that a drop may have more or less than the others. */
+    private static final double SPREAD = 0.2;
+    /** Fewest lines from a ground to the start of the next drop under it: more than a step of a drop. */
+    private static final double NEAREST = 12.0;
+    /** Most lines from a ground to the start of the next drop under it. */
+    private static final double FARTHEST = 72.0;
+    /** Lines in which a drop that starts under a ground comes. */
+    private static final double FADE = 24.0;
+    /** Pixels around the view where a splash is not lost. */
+    private static final double AROUND = 16.0;
 
-    /** The depth. */
-    private final Depth look;
     /** The source of the drops. */
     private final RandomSource random;
-    /** The speed of each drop, a part of the one of the depth. */
+    /** The speed and the size of each drop, a part of those of the others. */
     private final double[] vigour;
-    /** {@code true} for a drop that falls, not one that ended or that waits. */
-    private final boolean[] shown;
+    /** {@code true} for a drop of the rain, {@code false} for one that waits for a stronger one. */
+    private final boolean[] here;
+    /** The line of the air from which each drop is seen. */
+    private final double[] from;
     /** The columns of the splashes in the air. */
     private final double[] splashX = new double[SPLASH_COUNT];
     /** The lines of the splashes in the air. */
     private final double[] splashY = new double[SPLASH_COUNT];
     /** The steps since each splash. */
     private final int[] splashSteps = new int[SPLASH_COUNT];
+    /** {@code true} for the splash of a large drop. */
+    private final boolean[] splashLarge = new boolean[SPLASH_COUNT];
     /** The next splash. */
     private int splash;
+    /** The strength of the rain, from 0 to 1. */
+    private double strength;
 
     /**
-     * Create the drops of a depth.
+     * Create the drops.
      * 
      * @param setup What the ambience is drawn from.
-     * @param density The drops by square meter.
-     * @param look The depth.
+     * @param density The drops by square meter in the strongest rain.
      * @param random The source of the drops.
      */
-    RainField(AmbienceSetup setup, double density, Depth look, RandomSource random)
+    RainField(AmbienceSetup setup, double density, RandomSource random)
     {
-        super(setup, density, look.depth(), random);
+        super(setup, density, 1.0, random);
 
-        this.look = look;
         this.random = random;
         vigour = new double[getCount()];
-        shown = new boolean[getCount()];
+        here = new boolean[getCount()];
+        from = new double[getCount()];
         Arrays.fill(splashSteps, SPLASHES * SPLASH_STEPS);
+    }
+
+    /**
+     * Move the drops and the splashes by one step.
+     * 
+     * @param air The air.
+     * @param now The strength of the rain, from 0, no new drop, to 1, all of them.
+     */
+    void step(Air air, double now)
+    {
+        strength = now;
+        for (int i = 0; i < SPLASH_COUNT; i++)
+        {
+            splashSteps[i]++;
+        }
+        step(air);
     }
 
     @Override
     protected void enter(Air air, int index)
     {
-        vigour[index] = 1.0 + random.nextDouble(0.0, SPREAD);
-        final boolean covered = look.lands() && isSheltered(air, getX(index), getY(index));
-        shown[index] = random.nextDouble() < air.getStrength() && !covered;
+        vigour[index] = random.nextDouble(1.0 - SPREAD, 1.0 + SPREAD);
+        here[index] = random.nextDouble() < strength;
+        from[index] = getY(index) < air.getSurface() ? Double.NEGATIVE_INFINITY : Double.POSITIVE_INFINITY;
     }
 
     @Override
     protected void move(Air air, int index)
     {
-        move(index, air.getWind() * look.wind() * vigour[index], look.fall() * vigour[index]);
-        if (look.lands() && shown[index])
+        final double line = getY(index);
+        move(index, air.getWind() * vigour[index], getFall() * vigour[index]);
+        final double x = getX(index);
+        final double y = getY(index);
+        final double surface = air.getSurface();
+        final double ground = Math.min(line < surface && surface <= y ? surface : Double.POSITIVE_INFINITY,
+                                       AirGround.getCrossed(air, x, line, y));
+        if (ground < Double.POSITIVE_INFINITY)
         {
-            final double ground = Math.min(air.getSurface(), getGround(air, getX(index), getY(index)));
-            if (getY(index) >= ground)
+            if (isShown(index))
             {
-                shown[index] = false;
-                splashX[splash] = getX(index);
-                splashY[splash] = ground;
-                splashSteps[splash] = 0;
-                splash = (splash + 1) % SPLASH_COUNT;
+                addSplash(air, x, ground, vigour[index] * strength > random.nextDouble());
             }
+            here[index] = random.nextDouble() < strength;
+            from[index] = Math.max(from[index], ground + random.nextDouble(NEAREST, FARTHEST));
+        }
+        if (y >= surface)
+        {
+            from[index] = Double.POSITIVE_INFINITY;
         }
     }
 
     /**
-     * Get the ground in the tile of a place.
+     * Get the speed of a drop.
+     * 
+     * @return The speed, pixels by step, the higher the stronger the rain is.
+     */
+    private double getFall()
+    {
+        return Scale.interpolate(SLOW, FAST, strength);
+    }
+
+    /**
+     * Add a splash, if it is in the view or beside it.
      * 
      * @param air The air.
-     * @param x The column in the air.
-     * @param y The line in the air, y downwards.
-     * @return The line of the ground in the air, {@link Double#POSITIVE_INFINITY} without ground in the tile.
+     * @param x Its column in the air.
+     * @param y Its line in the air.
+     * @param large {@code true} for the one of a large drop.
      */
-    private static double getGround(Air air, double x, double y)
+    void addSplash(Air air, double x, double y, boolean large)
     {
-        final TileMap map = air.getMap();
-        final double column = Scale.toMeters(air.getLevelX(x));
-        final int tx = (int) Math.floor(column);
-        final int ty = (int) Math.floor(Scale.toMeters(air.getLevelY(y)));
-        if (!isGround(map, tx, ty))
+        final double column = x - air.getLeft();
+        if (column >= -AROUND
+            && column <= air.getDrawnWidth() + AROUND
+            && Math.abs(y - air.getY()) <= air.getHeight() / 2.0 + AROUND)
         {
-            return Double.POSITIVE_INFINITY;
-        }
-        final Tileset tileset = map.getTileset();
-        final int tile = map.get(tx, ty);
-        double height = 1.0;
-        if (tileset.getCollision(tile) == TileCollision.SLOPE)
-        {
-            height = Scale.interpolate(tileset.getSlopeLeft(tile), tileset.getSlopeRight(tile), column - tx);
-        }
-        return y + air.getLevelY(y) - Scale.toPixels(ty + height);
-    }
-
-    /**
-     * Tell if a tile has a ground.
-     * 
-     * @param map The tiles.
-     * @param tx The column of the tile.
-     * @param ty The row of the tile, from the bottom.
-     * @return {@code true} if something can stand on it.
-     */
-    private static boolean isGround(TileMap map, int tx, int ty)
-    {
-        final boolean inside = Math.clamp(tx, 0, map.getWidth() - 1) == tx
-                               && Math.clamp(ty, 0, map.getHeight() - 1) == ty;
-        if (!inside || map.isEmpty(tx, ty))
-        {
-            return false;
-        }
-        final Tileset tileset = map.getTileset();
-        final int tile = map.get(tx, ty);
-        final boolean flat = (tileset.getSides(tile) & TileSides.TOP) != 0;
-        return flat || tileset.getCollision(tile) != TileCollision.EMPTY;
-    }
-
-    /**
-     * Tell if a place is under the water or a roof: in a tile of the ground, or under one of the {@value #ROOF} next
-     * ones upwards.
-     * 
-     * @param air The air.
-     * @param x The column in the air.
-     * @param y The line in the air, y downwards.
-     * @return {@code true} if it is.
-     */
-    private static boolean isSheltered(Air air, double x, double y)
-    {
-        final int tx = (int) Math.floor(Scale.toMeters(air.getLevelX(x)));
-        final int ty = (int) Math.floor(Scale.toMeters(air.getLevelY(y)));
-        boolean sheltered = y >= air.getSurface();
-        for (int i = 0; i <= ROOF && !sheltered; i++)
-        {
-            sheltered = isGround(air.getMap(), tx, ty + i);
-        }
-        return sheltered;
-    }
-
-    /**
-     * Go one step further in the splashes.
-     */
-    void stepSplashes()
-    {
-        for (int i = 0; i < SPLASH_COUNT; i++)
-        {
-            if (splashSteps[i] < SPLASHES * SPLASH_STEPS)
-            {
-                splashSteps[i]++;
-            }
+            splashX[splash] = x;
+            splashY[splash] = y;
+            splashSteps[splash] = 0;
+            splashLarge[splash] = large;
+            splash = (splash + 1) % SPLASH_COUNT;
         }
     }
 
@@ -197,11 +174,22 @@ final class RainField extends DriftField
      * Get the picture of a splash.
      * 
      * @param index The index of the splash.
-     * @return The index of the picture, {@value #SPLASHES} for one that ended.
+     * @return The index of the picture, {@value #SPLASHES} or more for one that ended.
      */
     int getSplashPicture(int index)
     {
         return splashSteps[index] / SPLASH_STEPS;
+    }
+
+    /**
+     * Tell if a splash is the one of a large drop.
+     * 
+     * @param index The index of the splash.
+     * @return {@code true} if it is.
+     */
+    boolean isSplashLarge(int index)
+    {
+        return splashLarge[index];
     }
 
     /**
@@ -213,7 +201,7 @@ final class RainField extends DriftField
      */
     double getSplashX(Air air, int index)
     {
-        return air.getDrawnX(splashX[index], look.depth());
+        return air.getDrawnX(splashX[index], 1.0);
     }
 
     /**
@@ -221,11 +209,11 @@ final class RainField extends DriftField
      * 
      * @param air The air.
      * @param index The index of the splash.
-     * @return The line, pixels from the top of the view.
+     * @return The line of the ground, pixels from the top of the view.
      */
     double getSplashY(Air air, int index)
     {
-        return air.getDrawnY(splashY[index], look.depth());
+        return air.getDrawnY(splashY[index], 1.0);
     }
 
     /**
@@ -236,7 +224,18 @@ final class RainField extends DriftField
      */
     double getLean(Air air)
     {
-        return air.getWind() * look.wind() / look.fall();
+        return air.getWind() / getFall();
+    }
+
+    /**
+     * Get the size of a drop.
+     * 
+     * @param index The index of the drop.
+     * @return The size, from 0, the smallest drop of a drizzle, to 1, the largest one of a downpour.
+     */
+    double getSize(int index)
+    {
+        return Math.clamp(strength + vigour[index] - 1.0, 0.0, 1.0);
     }
 
     /**
@@ -247,31 +246,17 @@ final class RainField extends DriftField
      */
     boolean isShown(int index)
     {
-        return shown[index];
+        return here[index] && getY(index) > from[index];
     }
 
     /**
-     * Get the depth.
+     * Get how much a drop is there: more and more once it started under a ground.
      * 
-     * @return How its drops look.
+     * @param index The index of the drop.
+     * @return The part of its opacity, from 0 to 1.
      */
-    Depth getLook()
+    double getOpacity(int index)
     {
-        return look;
-    }
-
-    /**
-     * How the drops of a depth look.
-     * 
-     * @param depth The part of the way of the camera that they follow.
-     * @param fall The speed of a slow drop, pixels by step.
-     * @param wind The part of the wind that carries them.
-     * @param length Their length, pixels.
-     * @param opacity Their opacity.
-     * @param lands {@code true} if they end on the ground of the level.
-     */
-    record Depth(double depth, double fall, double wind, int length, double opacity, boolean lands)
-    {
-        // Values only
+        return isShown(index) ? Math.min(1.0, (getY(index) - from[index]) / FADE) : 0.0;
     }
 }

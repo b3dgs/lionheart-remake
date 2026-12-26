@@ -31,7 +31,7 @@ import com.b3dgs.lionengine.resources.Resources;
  * The effects on the engine audio: one voice, as the original (an effect cuts the one that plays,
  * docs/reference/specs/audio.md, "Sound effects"), at full gain, each on its side (docs/remake/sound.md). A change of
  * the note plays the sample faster or slower, by 2^(1/12) a half tone, as the periods of the original. The samples are
- * decoded when first played.
+ * decoded when first played, or before ({@link #prepare(SoundEffect)}).
  */
 public final class AudioEffects implements EffectOutput, AutoCloseable
 {
@@ -65,14 +65,33 @@ public final class AudioEffects implements EffectOutput, AutoCloseable
     @Override
     public void play(SoundEffect effect, int notes, double pan)
     {
-        if (voice != AudioBackend.NO_VOICE)
-        {
-            audio.stop(voice);
-        }
+        stop();
         final ShortSound sound = sounds.computeIfAbsent(effect.file(), cache::loadLazily);
         emitter.setPitch(pitch(notes));
         emitter.setPan(Math.clamp(pan, -SoundPan.MOST, SoundPan.MOST));
         voice = audio.play(sound, effect.priority() + effect.lock(), emitter);
+    }
+
+    @Override
+    public boolean isPlaying()
+    {
+        return voice != AudioBackend.NO_VOICE && audio.isPlaying(voice);
+    }
+
+    @Override
+    public void prepare(SoundEffect effect)
+    {
+        sounds.computeIfAbsent(effect.file(), cache::load);
+    }
+
+    @Override
+    public void stop()
+    {
+        if (voice != AudioBackend.NO_VOICE)
+        {
+            audio.stop(voice);
+            voice = AudioBackend.NO_VOICE;
+        }
     }
 
     /**

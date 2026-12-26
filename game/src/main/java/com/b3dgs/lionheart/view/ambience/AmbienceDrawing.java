@@ -67,10 +67,12 @@ public final class AmbienceDrawing implements AutoCloseable
         {
             case SNOW, EMBERS -> new ParticleDrawing(theme, setup, random);
             case LEAVES -> new LeafDrawing(theme, setup, random);
-            case FOG -> new FogDrawing(theme, theme.density(), setup, random);
-            case DUST -> new DustDrawing(theme, setup, random);
+            case FOG -> new FogDrawing(theme, setup, random);
+            case DUST, SAND -> new DustDrawing(theme, setup, random);
             case RAIN -> new RainDrawing(theme, setup, random);
-            case WIND -> new WindDrawing(theme, setup, random);
+            case DROPS -> new DropDrawing(theme, setup, random);
+            case WISPS -> new WispDrawing(theme, setup, random);
+            case WIND -> new WindDrawing(theme, theme.density(), setup.among(), setup, random);
         };
         gusts = theme.gusts() > 0.0 ? new Swell(new RandomSource(SEED + 1L), SHORTEST, LONGEST) : null;
     }
@@ -87,7 +89,7 @@ public final class AmbienceDrawing implements AutoCloseable
     }
 
     /**
-     * Go on over the tiles and under the sky of another stage, as if the camera had not moved.
+     * Go on over the tiles of another stage, as if the camera had not moved.
      * 
      * @param setup What the ambience is drawn from there.
      */
@@ -133,20 +135,55 @@ public final class AmbienceDrawing implements AutoCloseable
     }
 
     /**
+     * Tell what the last step did that is heard: the lightnings and the drops. Nothing while none of it is shown.
+     * 
+     * @param ear Hears it.
+     */
+    public void tell(AmbienceEar ear)
+    {
+        if (started && air.getPart() > 0.0)
+        {
+            effect.tell(air, ear);
+        }
+    }
+
+    /**
      * Draw the ambience, after the scene: each part goes to its layer.
      * 
      * @param commands The buffer of the frame, with the viewport of the view.
      * @param view The view.
      * @param alpha The part of the step drawn, from 0 to 1.
-     * @param frameLine The line of the frame of the first line of the view.
+     * @param palette The line palette of the tiles of the view: everything is drawn with it.
      */
-    public void render(CommandBuffer commands, AmbienceView view, double alpha, int frameLine)
+    public void render(CommandBuffer commands, AmbienceView view, double alpha, int palette)
     {
         if (started)
         {
-            air.show(view, alpha, frameLine);
+            air.show(view, alpha, palette);
             effect.render(commands, air);
         }
+    }
+
+    /**
+     * Get the light that the ambience throws on the scene, a lightning, to be mixed in the colours of its lines before
+     * they are given to the renderer.
+     * 
+     * @param alpha The part of the step drawn, from 0 to 1.
+     * @return The part of the light in the colours, from 0, none, to {@value Lightning#BRIGHTEST}.
+     */
+    public double getFlash(double alpha)
+    {
+        return started ? effect.getFlash(alpha) * air.getPart() : 0.0;
+    }
+
+    /**
+     * Get the register of the light: the lightest one of the ambience.
+     * 
+     * @return The register of the palette of the tiles.
+     */
+    public int getFlashRegister()
+    {
+        return theme.getRegister(0, 1);
     }
 
     /**

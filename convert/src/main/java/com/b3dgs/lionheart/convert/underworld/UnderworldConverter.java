@@ -100,7 +100,12 @@ public final class UnderworldConverter implements Converter
             files.put(folder + "level.json", LevelFiles.writeLevel(stage, map, places, objects));
             files.put(folder + "placement.json", LevelFiles.writePlacement(map, objects.getRecords()));
             files.put(folder + "stage.json", LevelFiles.writeStage(stage));
-            files.put(THEME + stage.name() + JSON, ThemeFiles.write(places.tide(), palette, water));
+            files.put(THEME + stage.name() + JSON,
+                      ThemeFiles.write(places.tide(),
+                                       palette,
+                                       water,
+                                       TileGradation.of(stage),
+                                       map.height() * OldMap.TILE));
         }
         final IndexedPicture sheet = OldSheets.drawTiles(tiles);
         files.put(TILESET + PNG, sheet.toPng());

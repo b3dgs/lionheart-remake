@@ -427,5 +427,16 @@
     "wobble": true,
     "cover": false,
     "margin": 64
+  },
+  "ambience": {
+    "kind": "wisps",
+    "density": 0.0075,
+    "registers": [
+      12,
+      2,
+      1
+    ],
+    "wind": 0.0,
+    "gusts": 0.0
   }
 }

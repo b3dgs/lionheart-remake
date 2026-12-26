@@ -27,6 +27,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.graphics.PixelBuffer;
+import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.input.Actions;
@@ -55,6 +56,11 @@ final class ThemeSlideTest
               },
               "themeChange": {"theme": "%s", "from": 10, "to": 20}
             }""";
+
+    /** The density of the leaves of 1-1. */
+    private static final String FEW = "\"density\": 0.006";
+    /** A density of leaves with some in any picture. */
+    private static final String MANY = "\"density\": 0.1";
 
     /**
      * Get the picture of the stage played.
@@ -154,14 +160,18 @@ final class ThemeSlideTest
 
     /**
      * Test the leaves in a passage: at the seam to a theme without them, the picture is the one of two stages of the
-     * first theme, whose leaves go on without a jump, and nothing of them is left after the slide.
+     * first theme, whose leaves go on without a jump, and nothing of them is left after the slide. There are more
+     * leaves than in the stage, so that some are seen at the seam.
      */
     @Test
     void testLeaves()
     {
-        final List<PixelBuffer> slide = drawPassage(PassagePlay.WIDE, Game.createResources());
+        final List<PixelBuffer> slide = drawPassage(PassagePlay.WIDE,
+                                                    new ChangedFiles().with(new ResourceKey(ChangedFiles.SWAMP), FEW, MANY)
+                                                                      .toResources());
         final List<PixelBuffer> same = drawPassage(PassagePlay.WIDE,
-                                                   new ChangedFiles().with(ChangedFiles.MEET_2,
+                                                   new ChangedFiles().with(new ResourceKey(ChangedFiles.SWAMP), FEW, MANY)
+                                                                     .with(ChangedFiles.MEET_2,
                                                                            ChangedFiles.DUSK,
                                                                            ChangedFiles.SWAMP)
                                                                      .toResources());
