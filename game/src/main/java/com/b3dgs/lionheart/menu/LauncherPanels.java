@@ -364,8 +364,8 @@ public final class LauncherPanels
 
     /**
      * Create the panel of the keys of a player: a row per action of {@link PlayerBindings#getActions(int)} with its
-     * keys, whose confirmation waits for the key to give it, its value then {@value #WAITED}, and the keys of a first
-     * start.
+     * keys and its buttons of the gamepad, whose confirmation waits for the key or the button to give it, its value
+     * then {@value #WAITED}, and the keys and buttons of a first start.
      * 
      * @param model The model.
      * @param navigator The navigator.
@@ -387,6 +387,7 @@ public final class LauncherPanels
             };
             final Supplier<String> keys = () -> asked.getAsBoolean() ? WAITED : getKeys(model, player, action);
             rows.add(row(model, KEY_PREFIX + action.name()).value(keys)
+                                                           .reserve(() -> getKeys(model, player, action))
                                                            .onActivate(capture)
                                                            .hint(waiting));
         }
@@ -408,16 +409,16 @@ public final class LauncherPanels
     }
 
     /**
-     * Get the keys of an action of a player as the panel shows them.
+     * Get the keys and the buttons of an action of a player as the panel shows them.
      * 
      * @param model The model.
      * @param player The index of the player.
      * @param action The action.
-     * @return The names of its keys.
+     * @return The names of its keys and of its buttons.
      */
     private static String getKeys(LauncherModel model, int player, Action action)
     {
-        return LauncherKeys.getText(model.getOptions().getBindingsOf(player + 1).get(player), action);
+        return LauncherKeys.getFullText(model.getOptions().getBindingsOf(player + 1).get(player), action);
     }
 
     /**

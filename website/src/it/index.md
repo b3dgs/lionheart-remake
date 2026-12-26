@@ -85,6 +85,6 @@ Puoi giocare in sei lingue: inglese, francese, tedesco, spagnolo, portoghese e i
 | Extra | Un menu di launcher, l'opzione "Gioco originale", una difficoltà Principiante, un salto assistito, le modalità Speedrun, Battaglia, Versus, Cooperativa e Rete ed effetti dinamici nell'intro |
 
 ::: tip Che cosa non è ancora fatto
-Nessun gamepad su desktop, una storia salvata non si può riprendere dopo essere usciti dal gioco, e alcuni testi
+Una storia salvata non si può riprendere dopo essere usciti dal gioco, e alcuni testi
 dell'intro e dei titoli di coda sono solo in inglese.
 :::

@@ -7,7 +7,7 @@ How the code of the remake is organised. Every session reads this page; [game.md
 | Module | Holds | Shipped |
 |---|---|---|
 | `game` | All the logic and drawing, platform-free, and all the resources | In both launchers |
-| `desktop` | AWT launcher: window, keyboard and mouse, `FileStorageProvider.forUserData("lionheart-remake")` | Yes |
+| `desktop` | AWT launcher: window, keyboard and mouse, gamepads (`SdlGamepads` of the engine, its SDL natives in the jar; without them the game starts with the keyboard), `FileStorageProvider.forUserData("lionheart-remake")` | Yes |
 | `android` | Gradle build of the sources of `game` with its activity, `ApplicationStorage.forFilesFolder(context)` | Yes |
 | `editor` | Editor of the data of `game`, with the playtest hook | Never |
 | `convert` | Converters from `original/` to the resources of `game`, `java -jar convert/target/lionheart-remake-convert.jar <converter...\|all> [--check]` | Never |

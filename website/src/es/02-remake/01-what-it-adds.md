@@ -31,7 +31,7 @@ elige la vista 4:3 o la ancha, y se muestra la media de lo que alterna.
 | Cooperativo | Toda la historia para dos jugadores, en una pantalla común o dividida, con su propia partida guardada |
 | Red | El versus o el cooperativo en dos equipos con la misma versión: un jugador crea la partida, el otro se une por la lista o por una dirección |
 
-En un mismo equipo los dos jugadores comparten el teclado; las teclas de cada uno están en las opciones. El juego en red
+En un mismo equipo los dos jugadores comparten el teclado o tienen un mando cada uno; las teclas de cada uno están en las opciones. El juego en red
 no usa ningún servidor nuestro y no abre nada antes de que usted cree una partida o se una a ella.
 
 ## Efectos dinámicos en la introducción

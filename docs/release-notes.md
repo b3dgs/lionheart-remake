@@ -10,7 +10,7 @@ the decision of the owner, after playing the whole game ([game.md](game.md), "Wa
 - The whole story of the original: 14 stages in 8 worlds with their five boss fights, the secret stage and its amulet, both
   endings, the intro and the extro on their music points, the menu, the options, the continue and the game over of the original.
 - A launcher menu before them: the mode (story, training, random levels, a stage alone against the
-  clock, a battle against waves of enemies, two players against each other on one keyboard, the story for two on one screen or a split one, or either of these two on two machines), the story set, the difficulty and every option of the remake: language, "Original game" (the view, the rules, the flicker and the flight of the
+  clock, a battle against waves of enemies, two players against each other on one keyboard or a gamepad each, the story for two on one screen or a split one, or either of these two on two machines), the story set, the difficulty and every option of the remake: language, "Original game" (the view, the rules, the flicker and the flight of the
   original), view, filter, dynamic effects of the intro, volumes, joystick, assisted jump, keys, touch controls.
 - More to play than the original story: a training level that teaches each move, levels made from a number, a best time by stage and
   difficulty in the speedrun, an arena where to stay alive until the last of 84 waves, a versus for two in the same arena, the whole story for two heroes on one screen or a split one,
@@ -43,9 +43,9 @@ From the sources: [README.md](../README.md), "Quick start" and "Android".
 
 ### Controls
 
-| Action | Keyboard | Gamepad (Android) | Touch |
+| Action | Keyboard | Gamepad | Touch |
 |---|---|---|---|
-| Move, kneel, climb | Arrows | Pad | Pad on the left |
+| Move, kneel, climb | Arrows | Direction pad, left stick | Pad on the left |
 | Jump | Space, or Up with the option "1 button" | A | Button |
 | Stroke | Control, left or right | X | Button |
 | Pause | P | Start | |
@@ -63,7 +63,6 @@ checkpoint, the new picture of the hero shown at once, no flicker by default, th
 
 ### Known gaps
 
-- No gamepad on the desktop yet (keyboard and mouse only); the gamepad works on Android (batch G34).
 - A saved story cannot be resumed after the game was left.
 - No route is recorded for Lionhard: its levels are those of Hard, which the tests play to their end with the strokes of Hard only.
 - The effects do not overlap, and the texts of the intro, of the credits and of the info page of the options are in English only.

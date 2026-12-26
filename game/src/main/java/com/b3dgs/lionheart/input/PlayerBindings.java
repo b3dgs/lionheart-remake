@@ -24,6 +24,7 @@ import java.util.stream.IntStream;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.Bindings;
 import com.b3dgs.lionengine.input.BindingsBuilder;
+import com.b3dgs.lionengine.input.GamepadAxis;
 import com.b3dgs.lionengine.input.InputCodes;
 import com.b3dgs.lionengine.input.Key;
 
@@ -84,6 +85,65 @@ public final class PlayerBindings
     public static boolean isKey(int code)
     {
         return code != Key.BACK && InputCodes.isKey(code);
+    }
+
+    /**
+     * Tell if a code is a button of a gamepad. A trigger is one; a stick is not: it moves, whatever is chosen.
+     * 
+     * @param code The code of a button.
+     * @return {@code true} for a button or a trigger of a gamepad.
+     */
+    public static boolean isButton(int code)
+    {
+        return code == GamepadAxis.LEFT_TRIGGER || code == GamepadAxis.RIGHT_TRIGGER
+               || InputCodes.isGamepad(code) && !InputCodes.isAxis(code);
+    }
+
+    /**
+     * Get the buttons of a gamepad of an action.
+     * 
+     * @param bindings The bindings of a player.
+     * @param action The action.
+     * @return The codes of its buttons and triggers, the sticks left out.
+     */
+    public static int[] getButtons(Bindings bindings, Action action)
+    {
+        if (!bindings.contains(action))
+        {
+            return new int[0];
+        }
+        return IntStream.of(bindings.getCodes(action)).filter(PlayerBindings::isButton).toArray();
+    }
+
+    /**
+     * Give a button of his gamepad to an action of a player: it replaces the buttons of the action, and is taken from
+     * his other actions. The other players keep theirs, each has a gamepad of his own.
+     * 
+     * @param bindings The bindings of the player.
+     * @param action The action, one of {@link #getActions(int)}.
+     * @param button The code of the button.
+     * @return The bindings with the button as the only one of the action, its keys and the sticks kept.
+     * @throws IllegalArgumentException If the code is not a button.
+     */
+    public static Bindings giveButton(Bindings bindings, Action action, int button)
+    {
+        if (!isButton(button))
+        {
+            throw new IllegalArgumentException("Not a button of a gamepad: " + button);
+        }
+        final BindingsBuilder builder = new BindingsBuilder(bindings);
+        for (final int code : getButtons(bindings, action))
+        {
+            builder.unbind(action, code);
+        }
+        for (final Action other : bindings.getActions(button))
+        {
+            if (FIRST.contains(other) && !other.equals(action))
+            {
+                builder.unbind(other, button);
+            }
+        }
+        return builder.bind(action, button).build();
     }
 
     /**

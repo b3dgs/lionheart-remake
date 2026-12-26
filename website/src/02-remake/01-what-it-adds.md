@@ -31,7 +31,7 @@ or the wide view, and what takes turns is averaged.
 | Co-op | The whole story for two players, on one screen or a split one, with its own save |
 | Network | The versus or the co-op on two machines of the same version: one player hosts, the other joins from a list or by address |
 
-On one machine both players share the keyboard; the keys of each are in the options. The network game uses no server of
+On one machine both players share the keyboard, or have a gamepad each; the keys of each are in the options. The network game uses no server of
 ours and opens nothing before you host or join.
 
 ## Dynamic effects in the intro

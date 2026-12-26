@@ -29,13 +29,16 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionKind;
 import com.b3dgs.lionengine.input.Bindings;
+import com.b3dgs.lionengine.input.GamepadAxis;
 import com.b3dgs.lionengine.input.GamepadButton;
+import com.b3dgs.lionengine.input.InputCodes;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.Player;
 
@@ -77,7 +80,8 @@ final class ActionsTest
     }
 
     /**
-     * Test that the default bindings give each action of the play a key and a button, two keys to the back action, each
+     * Test that the default bindings give each action of the play a key and a button, the stick to the directions, two
+     * keys to the back action, each
      * key of the cheat mode its key of the original, four keys for the keys of no stage.
      */
     @Test
@@ -89,7 +93,7 @@ final class ActionsTest
         for (final Action action : Actions.LIST)
         {
             final int codes;
-            if (action == Actions.BACK || action == Actions.ATTACK)
+            if (action == Actions.BACK || action == Actions.ATTACK || action.id() <= Actions.DOWN.id())
             {
                 codes = 3;
             }
@@ -127,6 +131,28 @@ final class ActionsTest
         player.getState().press(Key.BACK);
         player.getState().advance();
         assertTrue(player.getState().wasPressed(Actions.BACK));
+    }
+
+    /**
+     * Test the default bindings of the second player: the gamepad of the first one to play a hero, the stick included,
+     * and no button to pause or to leave.
+     */
+    @Test
+    void testSecondPlayer()
+    {
+        final Bindings first = Actions.createDefaultBindings(0);
+        final Bindings second = Actions.createDefaultBindings(1);
+
+        assertEquals(Actions.LIST, second.getActions());
+        for (final Action action : Actions.LIST)
+        {
+            final int[] expected = PlayerBindings.PLAYED.contains(action) ? first.getCodes(action) : new int[0];
+            assertArrayEquals(IntStream.of(expected).filter(InputCodes::isGamepad).toArray(),
+                              IntStream.of(second.getCodes(action)).filter(InputCodes::isGamepad).toArray(),
+                              action.name());
+        }
+        assertEquals(-1, second.getSign(Actions.UP, GamepadAxis.LEFT_Y));
+        assertEquals(1, second.getSign(Actions.DOWN, GamepadAxis.LEFT_Y));
     }
 
     /**

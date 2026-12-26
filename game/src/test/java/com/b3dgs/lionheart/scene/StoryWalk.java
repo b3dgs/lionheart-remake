@@ -65,6 +65,7 @@ import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.input.DeviceSet;
 import com.b3dgs.lionheart.menu.LauncherScene;
 import com.b3dgs.lionheart.menu.MenuFade;
 import com.b3dgs.lionheart.menu.MenuScene;
@@ -165,7 +166,7 @@ final class StoryWalk implements AutoCloseable
                                            new Log(),
                                            scenes,
                                            render);
-        final Launch launch = new Launch(inbox -> List.of(),
+        final Launch launch = new Launch(inbox -> DeviceSet.of(),
                                          FakeAudioBackend::new,
                                          storage,
                                          DeveloperMode.OFF,

@@ -1,22 +1,11 @@
-# G34 and G35: after the story
+# G35: after the story
 
 What is still to do, one session per batch; the owner chooses the order ([README.md](README.md)). The names of the engine below are those of
 the lionengine skill: read it before any call.
 
 | Batch | Subject | Model, effort | Waits for | Can run with |
 |---|---|---|---|---|
-| G34 | Gamepad on the desktop, safe area of the touch controls | Opus, high | | |
 | G35 | Sound of the remake | Opus, high | | |
-
-## G34: gamepad on the desktop, safe area
-
-The desktop launcher reads the keyboard and the mouse only, while the default bindings already name the buttons and Android plays with a
-gamepad. Wire the gamepads in `desktop` (module `lionengine-input-sdl`, `SdlGamepads`, skill task "Play with gamepads on desktop"), with the
-natives in the packages of Windows and Linux and a start that goes on without them when SDL cannot start (`SdlGamepads.openOrNone`, which logs
-it), unless the desktop launcher of the engine gives them already (`context.getGamepads()`). The buttons in the keys panel of the launcher
-menu, and the keys of the second player. The owner tries it with a pad: the cloud has none. The safe area of the touch controls: the engine
-keeps the surface clear of the display cutout on Android but gives the game no insets; if the controls must also avoid the gesture
-areas of the system, an engine change request first. The pad and the buttons have three sizes and a hand in the menu, no size in pixels.
 
 ## G35: sound of the remake
 

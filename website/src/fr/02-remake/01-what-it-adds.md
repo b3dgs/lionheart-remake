@@ -31,7 +31,7 @@ choisissez la vue 4:3 ou large, et ce qui alterne est affiché en moyenne.
 | Coopération | Toute l'histoire à deux joueurs, sur un écran commun ou partagé en deux, avec sa propre sauvegarde |
 | Réseau | Le versus ou la coopération sur deux machines de même version : un joueur héberge, l'autre rejoint par la liste ou par une adresse |
 
-Sur une même machine, les deux joueurs partagent le clavier ; les touches de chacun sont dans les options. Le jeu en
+Sur une même machine, les deux joueurs partagent le clavier ou ont chacun une manette ; les touches de chacun sont dans les options. Le jeu en
 réseau n'utilise aucun serveur à nous et n'ouvre rien avant que vous hébergiez ou rejoigniez une partie.
 
 ## Effets dynamiques dans l'intro

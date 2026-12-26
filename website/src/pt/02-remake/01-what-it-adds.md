@@ -31,7 +31,7 @@ escolhe a vista 4:3 ou larga, e mostra-se a média do que alterna.
 | Cooperativo | Toda a história para dois jogadores, num ecrã comum ou dividido, com a sua própria gravação |
 | Rede | O versus ou o cooperativo em dois aparelhos com a mesma versão: um jogador cria o jogo, o outro entra pela lista ou por um endereço |
 
-No mesmo aparelho os dois jogadores partilham o teclado; as teclas de cada um estão nas opções. O jogo em rede não usa
+No mesmo aparelho os dois jogadores partilham o teclado ou têm um comando cada um; as teclas de cada um estão nas opções. O jogo em rede não usa
 nenhum servidor nosso e não abre nada antes de criar um jogo ou de entrar nele.
 
 ## Efeitos dinâmicos na intro

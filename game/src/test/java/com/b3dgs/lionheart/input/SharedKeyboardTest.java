@@ -98,8 +98,9 @@ final class SharedKeyboardTest
         for (final Action action : Actions.LIST)
         {
             assertTrue(second.contains(action), action.name());
-            assertEquals(PlayerBindings.PLAYED.contains(action) ? 1 : 0, second.getCodes(action).length, action.name());
-            for (final int key : second.getCodes(action))
+            final int[] own = PlayerBindings.getKeys(second, action);
+            assertEquals(PlayerBindings.PLAYED.contains(action) ? 1 : 0, own.length, action.name());
+            for (final int key : own)
             {
                 assertTrue(first.getActions(key).isEmpty(), "a key of the first player: " + action.name());
                 assertTrue(keys.add(Integer.valueOf(key)), "twice: " + action.name());
@@ -143,9 +144,7 @@ final class SharedKeyboardTest
     @Test
     void testOwnDevice()
     {
-        final List<Bindings> bindings = defaults();
-        bindings.set(1, new BindingsBuilder(bindings.get(1)).bind(Actions.JUMP, GamepadButton.A).build());
-        SharedKeyboard.bind(players, bindings);
+        SharedKeyboard.bind(players, defaults());
         players.get(1).getState().press(GamepadButton.A);
         players.forEach(player -> player.getState().advance());
         assertTrue(read(1).wasPressed(Actions.JUMP));
@@ -193,7 +192,7 @@ final class SharedKeyboardTest
         assertArrayEquals(new int[]
         {
             Key.P
-        }, given.get(1).getCodes(Actions.ATTACK));
+        }, PlayerBindings.getKeys(given.get(1), Actions.ATTACK));
         assertArrayEquals(new int[]
         {
             GamepadButton.START, Key.G
@@ -203,7 +202,7 @@ final class SharedKeyboardTest
         assertArrayEquals(new int[]
         {
             Key.G
-        }, back.get(1).getCodes(Actions.ATTACK));
+        }, PlayerBindings.getKeys(back.get(1), Actions.ATTACK));
         assertThrows(IllegalArgumentException.class, () -> PlayerBindings.give(back, 0, Actions.JUMP, Key.BACK));
     }
 
@@ -224,7 +223,7 @@ final class SharedKeyboardTest
         assertArrayEquals(new int[]
         {
             Key.Q
-        }, given.get(1).getCodes(Actions.JUMP));
+        }, PlayerBindings.getKeys(given.get(1), Actions.JUMP));
     }
 
     /**
@@ -241,11 +240,11 @@ final class SharedKeyboardTest
         assertArrayEquals(new int[]
         {
             Key.Q
-        }, second.getCodes(Actions.LEFT));
+        }, PlayerBindings.getKeys(second, Actions.LEFT));
         assertArrayEquals(new int[]
         {
             Key.C
-        }, second.getCodes(Actions.RIGHT));
+        }, PlayerBindings.getKeys(second, Actions.RIGHT));
     }
 
     /**

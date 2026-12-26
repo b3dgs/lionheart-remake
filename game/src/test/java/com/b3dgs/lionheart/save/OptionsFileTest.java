@@ -116,7 +116,7 @@ final class OptionsFileTest
             Key.UP
         }, read.getBindings(1).getCodes(Actions.JUMP));
         assertEquals(0, read.getBindings(1).getCodes(Actions.LEFT).length);
-        assertArrayEquals(Actions.createDefaultBindings().getCodes(Actions.LEFT), read.getBindings(2)
+        assertArrayEquals(Actions.createDefaultBindings(2).getCodes(Actions.LEFT), read.getBindings(2)
                                                                                       .getCodes(Actions.LEFT));
         assertEquals("lionheart.options",
                      new JsonReader().read(bytes, KEY.path()).asObject().get("format").asString());

@@ -28,6 +28,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.input.Action;
+import com.b3dgs.lionengine.input.GamepadButton;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionheart.actor.Actors;
@@ -170,6 +171,29 @@ final class VersusTest
         strike(true, false);
         assertEquals(HEARTS - 1, play.getStock(1).getHitPoints());
         walk.close();
+    }
+
+    /**
+     * Test the gamepad of the second player: it moves his hero alone, and neither pauses nor quits, as his keys.
+     */
+    @Test
+    void testGamepadOfTheSecondPlayer()
+    {
+        SharedKeyboard.bind(walk.getPlayers(), Options.DEFAULT.getBindingsOf(SharedKeyboard.PLAYERS));
+        final InputState gamepad = walk.getPlayers().get(1).getState();
+        final PlayScene scene = walk.start(GameMode.VERSUS, "lionheart", "1-1", "normal");
+        final StagePlay play = scene.getPlay();
+        update(scene);
+        final double first = play.getPlace(0).getX();
+        final double second = play.getPlace(1).getX();
+        gamepad.press(GamepadButton.START);
+        gamepad.press(GamepadButton.DPAD_LEFT);
+        update(scene);
+        gamepad.release(GamepadButton.START);
+        gamepad.release(GamepadButton.DPAD_LEFT);
+        update(scene);
+        assertEquals(first, play.getPlace(0).getX());
+        assertTrue(play.getPlace(1).getX() < second);
     }
 
     /**

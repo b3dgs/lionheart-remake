@@ -23,8 +23,8 @@ import com.b3dgs.lionheart.save.Options;
 
 /**
  * The controls of the players that the launcher menu reads and changes: the joystick, the assisted jump, the size and
- * the hand of the touch controls and the keys of the first player. Each change is kept in the options of the model
- * with the tune effect of a change ({@link LauncherModel}).
+ * the hand of the touch controls and the keys and buttons of the players. Each change is kept in the options of the
+ * model with the tune effect of a change ({@link LauncherModel}).
  */
 public final class LauncherControls
 {

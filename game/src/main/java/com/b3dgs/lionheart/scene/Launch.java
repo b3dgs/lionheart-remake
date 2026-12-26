@@ -16,25 +16,25 @@
  */
 package com.b3dgs.lionheart.scene;
 
-import java.util.List;
 import java.util.function.Function;
 
 import com.b3dgs.lionengine.Clock;
 import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.audio.AudioBackend;
-import com.b3dgs.lionengine.input.InputDevice;
 import com.b3dgs.lionengine.platform.DisplayMode;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionheart.core.DataFolder;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.input.DeviceSet;
 import com.b3dgs.lionheart.input.TouchLayout;
 import com.b3dgs.lionheart.network.NetworkPermission;
 
 /**
  * What a launcher gives the game at its start, besides its platform and its renderer.
  * 
- * @param devices Creates the input devices of the launcher over the inbox of the loop; they go to the first player.
+ * @param devices Creates the input devices of the launcher over the inbox of the loop; the keyboard goes to the first
+ *            player, a gamepad to the player of its slot; all are released when the game is closed.
  * @param audio Creates the audio backend of the launcher over the inbox of the loop, a
  *            {@link com.b3dgs.lionengine.audio.SilentAudioBackend} without a sound line.
  * @param storage The writable storage of the options and the saves of the player.
@@ -59,7 +59,7 @@ import com.b3dgs.lionheart.network.NetworkPermission;
  * @param localNetwork The permission of the player to reach the local network, asked when he hosts or joins a game and
  *            never before, {@code null} on a system which does not ask.
  */
-public record Launch(Function<Inbox, List<InputDevice>> devices,
+public record Launch(Function<Inbox, DeviceSet> devices,
                      Function<Inbox, AudioBackend> audio,
                      ResourceProvider storage,
                      DeveloperMode developer,
@@ -88,7 +88,7 @@ public record Launch(Function<Inbox, List<InputDevice>> devices,
      * @param refreshRate The refresh rate of the display, hertz.
      * @param log The log of the game.
      */
-    public Launch(Function<Inbox, List<InputDevice>> devices,
+    public Launch(Function<Inbox, DeviceSet> devices,
                   Function<Inbox, AudioBackend> audio,
                   ResourceProvider storage,
                   DeveloperMode developer,

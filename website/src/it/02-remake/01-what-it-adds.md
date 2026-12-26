@@ -31,7 +31,7 @@ Disattiva, scegli la vista 4:3 o larga, e si mostra la media di ciò che si alte
 | Cooperativa | Tutta la storia per due giocatori, su uno schermo comune o diviso, con il proprio salvataggio |
 | Rete | Il versus o la cooperativa su due macchine con la stessa versione: un giocatore ospita, l'altro si unisce dalla lista o con un indirizzo |
 
-Su una stessa macchina i due giocatori condividono la tastiera; i tasti di ciascuno sono nelle opzioni. Il gioco in rete
+Su una stessa macchina i due giocatori condividono la tastiera o hanno un gamepad ciascuno; i tasti di ciascuno sono nelle opzioni. Il gioco in rete
 non usa alcun server nostro e non apre nulla prima che tu ospiti una partita o ti unisca a essa.
 
 ## Effetti dinamici nell'intro

@@ -22,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.input.Action;
+import com.b3dgs.lionengine.input.GamepadAxis;
+import com.b3dgs.lionengine.input.GamepadButton;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.PointerButton;
@@ -125,6 +128,67 @@ final class MenuInputTest
         assertEquals(12.0, input.getPointerX(), 0.0);
         assertEquals(34.0, input.getPointerY(), 0.0);
         assertFalse(input.isBindable());
+    }
+
+    /**
+     * Test a button given to an action while it is held, as in the panel of the keys: it does not act before its next
+     * press.
+     */
+    @Test
+    void testRebound()
+    {
+        step();
+        for (final Action action : new Action[]
+        {
+            Actions.JUMP, Actions.BACK, Actions.DOWN
+        })
+        {
+            state.press(GamepadButton.Y);
+            step();
+            assertEquals(GamepadButton.Y, input.getCode());
+            state.setBindings(LauncherKeys.bind(state.getBindings(), action, GamepadButton.Y));
+            for (int i = 0; i < 3; i++)
+            {
+                step();
+                assertFalse(input.isConfirm() || input.isBack() || input.isDown(), action.name());
+            }
+            state.release(GamepadButton.Y);
+            step();
+            state.press(GamepadButton.Y);
+            step();
+            assertTrue(input.isConfirm() || input.isBack() || input.isDown(), action.name());
+            state.release(GamepadButton.Y);
+            step();
+        }
+    }
+
+    /**
+     * Test the buttons of a gamepad: a button and a trigger can be bound; the left stick moves the cursor and cannot.
+     */
+    @Test
+    void testGamepad()
+    {
+        state.press(GamepadButton.Y);
+        step();
+        assertEquals(GamepadButton.Y, input.getCode());
+        assertTrue(input.isBindable());
+        state.release(GamepadButton.Y);
+        state.setAxis(GamepadAxis.RIGHT_TRIGGER, 1.0);
+        step();
+        assertEquals(GamepadAxis.RIGHT_TRIGGER, input.getCode());
+        assertTrue(input.isBindable());
+        step();
+        assertEquals(MenuInput.NO_CODE, input.getCode(), "held");
+
+        state.setAxis(GamepadAxis.LEFT_Y, 1.0);
+        step();
+        assertTrue(input.isDown());
+        assertFalse(input.isUp());
+        assertFalse(input.isBindable());
+        state.setAxis(GamepadAxis.LEFT_Y, -1.0);
+        step();
+        assertTrue(input.isUp());
+        assertFalse(input.isDown());
     }
 
     /**

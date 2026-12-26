@@ -35,9 +35,9 @@ mode: a stroke hurts another player and pushes him away.
 | | | The stock of a new game; a game over gives 2 lives back, the time goes on |
 | Battle | Played | The arena and the 84 waves of `old` with the actors of world 1, for one player: 8 hearts, no life |
 | | | Won at 176.7 s, lost when dead; clock on screen, longest time by difficulty in the menu |
-| Versus | Played | Two players on one keyboard in the arena, one view for both: 8 hearts, no life, one round |
+| Versus | Played | Two players on one keyboard, or a gamepad each, in the arena, one view for both: 8 hearts, no life, one round |
 | | | Strokes between heroes by a rule of the stage, a colour and a panel for each, a potion every 20 s |
-| Co-op | Played | The whole story for two players on one keyboard, on one view or split, on its own save |
+| Co-op | Played | The whole story for two players on one keyboard, or a gamepad each, on one view or split, on its own save |
 | | | A stock, a mount and a dragon for each; a death does nothing to the other |
 | | | Split: a half of the screen, a camera and a panel for each, each free in the stage |
 | Network | Played | The versus and the co-op on two machines: one hosts and plays, the other joins from a list or by address |
@@ -46,7 +46,7 @@ mode: a stroke hurts another player and pushes him away.
 Places written for one player:
 - An exit ends the stage once all have reached it (`stage.Arrivals`). The farthest checkpoint is shared. Any player pauses or quits.
 - The passage without interruption is for one player.
-- Every gamepad and the touch controls go to the first player; no gamepad on the desktop.
+- The touch controls go to the first player, and the menus read his keyboard and his gamepad only.
 
 ## Questions
 ### Every mode with several players
@@ -98,6 +98,6 @@ Built with the five defaults: [network.md](network.md).
 
 1. Speedrun: built, to be played by the owner before the next mode.
 2. Battle for one player: built, to be played by the owner. Its arena is also the one of the versus.
-3. Versus: built, to be played by the owner. Next for it: `input-sdl` of the engine for gamepads on the desktop (G34).
+3. Versus: built, to be played by the owner.
 4. Co-op, on one screen and split: built, to be played by the owner.
 5. Network: built, to be played by the owner on two machines, one of them with Android.

@@ -23,7 +23,6 @@ import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.audio.AudioBackend;
 import com.b3dgs.lionengine.composition.BackgroundAudioPause;
-import com.b3dgs.lionengine.input.InputDevice;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -39,6 +38,7 @@ import com.b3dgs.lionheart.debug.DebugStatistics;
 import com.b3dgs.lionheart.gallery.AudioJukebox;
 import com.b3dgs.lionheart.gallery.GalleryScene;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.input.DeviceSet;
 import com.b3dgs.lionheart.input.SharedKeyboard;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
@@ -67,10 +67,10 @@ final class Startup
 
     /**
      * Wire the game on the platform, not started: the players with the bindings of the options, the devices of the
-     * launcher to the first player, whose keyboard the others share ({@link SharedKeyboard}), the audio at every start,
-     * then the launcher menu, or the gallery then the launcher menu in a development build. The introduction and the
-     * extro are given to the {@link MenuScenes} here, before the first scene, and again when the frame of the play
-     * changes with the view.
+     * launcher ({@link DeviceSet#assign}), the keyboard of the first player shared ({@link SharedKeyboard}), the
+     * audio at every start, then the launcher menu, or the gallery then the launcher menu in a development build. The
+     * introduction and the extro are given to the {@link MenuScenes} here, before the first scene, and again when the
+     * frame of the play changes with the view.
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
@@ -97,7 +97,9 @@ final class Startup
                                                       log,
                                                       players.get(0).getState());
         final GameLoop loop = LoadSteps.createLoop(config, launch.clock(), log, scenes, render, render::step);
-        bind(players, saves, launch.devices().apply(loop.getInbox()));
+        SharedKeyboard.bind(players, saves.getOptions().getBindingsOf(players.size()));
+        final DeviceSet devices = launch.devices().apply(loop.getInbox());
+        devices.assign(players);
         platform.addLifecycleListener(saves);
         final Resources resources = Game.createPlayerResources(launch.dataFolder());
         if (launch.developer().hasDebug())
@@ -151,7 +153,25 @@ final class Startup
         {
             menus.stopSounds();
             render.close();
-        }, backend);
+        }, () -> close(backend, devices));
+    }
+
+    /**
+     * Close what the launcher gave: the audio backend, then the input devices, even if the first fails.
+     * 
+     * @param backend The audio backend.
+     * @param devices The input devices.
+     */
+    private static void close(AudioBackend backend, DeviceSet devices)
+    {
+        try
+        {
+            backend.close();
+        }
+        finally
+        {
+            devices.closer().run();
+        }
     }
 
     /**
@@ -175,22 +195,6 @@ final class Startup
         else
         {
             scenes.switchTo(menus.start());
-        }
-    }
-
-    /**
-     * Give each player the bindings of the options, and the first player the devices of the launcher.
-     *
-     * @param players The players of the game.
-     * @param saves The options, read.
-     * @param devices The input devices of the launcher.
-     */
-    private static void bind(List<Player> players, Saves saves, List<InputDevice> devices)
-    {
-        SharedKeyboard.bind(players, saves.getOptions().getBindingsOf(players.size()));
-        for (final InputDevice device : devices)
-        {
-            players.get(0).assign(device);
         }
     }
 

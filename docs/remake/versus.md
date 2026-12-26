@@ -58,15 +58,16 @@ There is no monster, no exit and no hole. The music is the one of Norka, as in t
 
 ## Keys
 
-| Action | First player | Second player |
-|---|---|---|
-| Left, right | Left arrow, right arrow | Z, C |
-| Up, down | Up arrow, down arrow | A, X |
-| Jump | Space | V |
-| Sword | Control, left or right | G |
-| Pause, quit | P, Escape | None: those of the first player act for both |
+| Action | First player | Second player | On a gamepad, each his own |
+|---|---|---|---|
+| Left, right | Left arrow, right arrow | Z, C | Direction pad, left stick |
+| Up, down | Up arrow, down arrow | A, X | Direction pad, left stick |
+| Jump | Space | V | A |
+| Sword | Control, left or right | G | X |
+| Pause, quit | P, Escape | None: those of the first player act for both | Start, Back, of the first player only |
 
-A gamepad and the touch controls play for the first player. The panel Controls of the launcher menu has a row "Keys of player 2", with the
+The first gamepad plugged in is the first player's, the second one the second player's (`input.DeviceSet`), beside their keys: with one
+gamepad the second player has the keyboard. The touch controls play for the first player. The panel Controls of the launcher menu has a row "Keys of player 2", with the
 six actions of the table.
 
 **One key, one player.** A key given to a player that another one has is swapped: the other one takes the key it replaces
@@ -178,6 +179,7 @@ Each hero is drawn between two steps from his own places; the camera between its
 | `scene.VersusTest#testTogether`, `#testSamePlay` | Both in the view, nobody pulled back; the same fight in every view |
 | `scene.VersusTest#testPotion`, `arena.SupplyFileTest` | Time, one at most, seeded place; format, values refused |
 | `scene.StagePlayTest#testStrokeBetweenHeroes` | No hurt in a stage of the story |
+| `scene.VersusTest#testGamepadOfTheSecondPlayer`, `input.DeviceSetTest` | The second gamepad moves the second hero only, and does not pause |
 | `scene.VersusTest#testKeyboard` | The keys of each player move his hero only, also in a mode of one player |
 | `input.SharedKeyboardTest`, `menu.LauncherPanelsTest#testKeysOfSecondPlayer`, `#testHomeVersus` | Keys apart, swapped, one frame per player; the panel of the keys, the rows of the mode |
 | `view.HeroColorsTest` | The first player unchanged, the others different; values refused |
@@ -186,6 +188,7 @@ Each hero is drawn between two steps from his own places; the camera between its
 
 | Subject | Choice taken |
 |---|---|
+| One gamepad for two players | The first player's, the second has the keyboard |
 | Keys of the second player | Z, X, C, A for the sides, down and up, V and G: the free keys of the left part, W, S, D, E, F and T being those of the cheat mode and of the debug view |
 | Potion | A small one, every 20 s, one at a time |
 | Distance between the heroes | 200 pixels in every view |

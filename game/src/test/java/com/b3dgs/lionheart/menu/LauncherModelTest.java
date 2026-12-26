@@ -28,8 +28,11 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.input.Action;
+import com.b3dgs.lionengine.input.Bindings;
+import com.b3dgs.lionengine.input.GamepadAxis;
 import com.b3dgs.lionengine.input.GamepadButton;
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.input.Actions;
@@ -409,8 +412,8 @@ final class LauncherModelTest
     }
 
     /**
-     * Test the keys: a key given to an action of the first player, who has it at once; a button of the pad changes
-     * nothing; the keys of a first start.
+     * Test the keys: a key then a button of the gamepad given to an action of the first player, who has them at once; a
+     * button of the pointer and a stick change nothing; the keys and buttons of a first start.
      */
     @Test
     void testKeys()
@@ -424,11 +427,39 @@ final class LauncherModelTest
             GamepadButton.A, Key.W
         }, fixture.options().getBindings(0).getCodes(Actions.JUMP));
 
-        LauncherKeys.give(model, 0, Actions.JUMP, GamepadButton.B);
+        LauncherKeys.give(model, 0, Actions.JUMP, PointerButton.RIGHT);
+        LauncherKeys.give(model, 0, Actions.JUMP, GamepadAxis.LEFT_X);
         assertEquals(1, fixture.asked.size());
+        LauncherKeys.give(model, 0, Actions.JUMP, GamepadButton.B);
+        assertArrayEquals(new int[]
+        {
+            Key.W, GamepadButton.B
+        }, fixture.options().getBindings(0).getCodes(Actions.JUMP));
         LauncherKeys.reset(model, 0);
         assertEquals("SPACE", keys(Actions.JUMP));
-        assertEquals(2, fixture.asked.size());
+        assertEquals(3, fixture.asked.size());
+    }
+
+    /**
+     * Test the buttons of the second player: his own, kept in the options, and not taken from the first player, as each
+     * has his gamepad; his keys are exchanged with those of the first player.
+     */
+    @Test
+    void testButtonsOfTheSecondPlayer()
+    {
+        LauncherKeys.give(model, 1, Actions.ATTACK, GamepadButton.A);
+        LauncherKeys.give(model, 1, Actions.JUMP, Key.SPACE);
+        final Bindings second = fixture.options().getBindings(1);
+        assertEquals("G / A", LauncherKeys.getFullText(second, Actions.ATTACK));
+        assertEquals("SPACE / -", LauncherKeys.getFullText(second, Actions.JUMP));
+        final Bindings first = fixture.options().getBindings(0);
+        assertEquals("V / A", LauncherKeys.getFullText(first, Actions.JUMP));
+        assertEquals("CONTROL / X", LauncherKeys.getFullText(first, Actions.ATTACK));
+
+        LauncherKeys.reset(model, 0);
+        LauncherKeys.reset(model, 1);
+        assertEquals("V / A", LauncherKeys.getFullText(fixture.options().getBindings(1), Actions.JUMP));
+        assertEquals("G / X", LauncherKeys.getFullText(fixture.options().getBindings(1), Actions.ATTACK));
     }
 
     /**

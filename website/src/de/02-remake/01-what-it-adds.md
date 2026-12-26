@@ -31,7 +31,7 @@ Bildern pro Sekunde. Ausgeschaltet wählen Sie die 4:3- oder die breite Ansicht,
 | Koop | Die ganze Geschichte für zwei Spieler, auf einem gemeinsamen oder geteilten Bildschirm, mit eigenem Spielstand |
 | Netzwerk | Versus oder Koop auf zwei Geräten mit derselben Version: Ein Spieler eröffnet, der andere tritt über die Liste oder eine Adresse bei |
 
-An einem Gerät teilen sich beide Spieler die Tastatur; die Tasten von beiden stehen in den Optionen. Das Netzwerkspiel
+An einem Gerät teilen sich beide Spieler die Tastatur oder haben je ein Gamepad; die Tasten von beiden stehen in den Optionen. Das Netzwerkspiel
 nutzt keinen Server von uns und öffnet nichts, bevor Sie ein Spiel eröffnen oder ihm beitreten.
 
 ## Dynamische Effekte im Intro

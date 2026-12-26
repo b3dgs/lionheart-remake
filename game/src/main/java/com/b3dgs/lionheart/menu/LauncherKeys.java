@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.menu;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.Bindings;
@@ -27,11 +28,12 @@ import com.b3dgs.lionheart.input.PlayerBindings;
 import com.b3dgs.lionheart.input.SharedKeyboard;
 
 /**
- * The keys of the keyboard the player gives to the actions of the play (requirement P5): the actions offered, the
- * names of their keys, and the bindings with a key given to an action. The key given replaces the keys of the action
- * and is taken from the other actions offered, those of the other players of the keyboard too, so that a key does one
- * thing in the play ({@link PlayerBindings}); the buttons of the pad and
- * of the pointer of the action stay, and so do the keys of the cheat mode, which are those of the original.
+ * The keys of the keyboard and the buttons of the gamepad the player gives to the actions of the play (requirement
+ * P5): the actions offered, the names of their keys and buttons, and the bindings with one given to an action. The key
+ * given replaces the keys of the action and is taken from the other actions offered, those of the other players of the
+ * keyboard too, so that a key does one thing in the play ({@link PlayerBindings}). The button given replaces the
+ * buttons of the action, and is taken from the other actions of the same player only. The buttons of the pointer and
+ * the stick that moves stay, and so do the keys of the cheat mode, which are those of the original.
  */
 public final class LauncherKeys
 {
@@ -41,6 +43,29 @@ public final class LauncherKeys
     public static final String NONE = "-";
     /** Between two keys of an action. */
     private static final String SEPARATOR = ", ";
+    /** Between the keys of an action and its buttons. */
+    private static final String DEVICES = " / ";
+    /** Name of the numeric keypad in the names of its keys. */
+    private static final String NUMPAD = "NUMPAD";
+    /** Name of the numeric keypad as shown. */
+    private static final String NUM = "NUM";
+    /** Name of the direction pad in the names of its buttons. */
+    private static final String DPAD = "DPAD";
+    /** Name of the direction pad as shown. */
+    private static final String PAD = "PAD";
+    /** Short names of the buttons of the gamepad, those most gamepads have written on them. */
+    private static final Map<String, String> BUTTONS = Map.of("LEFT SHOULDER",
+                                                              "LB",
+                                                              "RIGHT SHOULDER",
+                                                              "RB",
+                                                              "LEFT TRIGGER",
+                                                              "LT",
+                                                              "RIGHT TRIGGER",
+                                                              "RT",
+                                                              "LEFT STICK",
+                                                              "LS",
+                                                              "RIGHT STICK",
+                                                              "RS");
     /** End of the name of a key that has a twin on the right. */
     private static final String LEFT = " LEFT";
     /** End of the name of its twin. */
@@ -67,19 +92,25 @@ public final class LauncherKeys
     }
 
     /**
-     * Get the name of a key as the panel shows it: the name of its code without its prefix, its words apart.
+     * Get the name of a key or of a button as the panel shows it: the name of its code without its prefix, its words
+     * apart, shorter for the numeric keypad ("NUM 4"), the direction pad ("PAD LEFT"), and the shoulders, the triggers
+     * and the sticks pressed ("LB", "LT", "LS").
      * 
-     * @param code The code of the key.
+     * @param code The code of the key or of the button.
      * @return The name, in capitals.
      */
     public static String getName(int code)
     {
-        return InputCodes.getShortName(code).replace('_', ' ');
+        final String name = InputCodes.getShortName(code).replace('_', ' ');
+        if (PlayerBindings.isButton(code))
+        {
+            return BUTTONS.getOrDefault(name, name.replace(DPAD, PAD));
+        }
+        return name.replace(NUMPAD, NUM);
     }
 
     /**
-     * Get the keys of an action as the panel shows them; the left and the right key of a name, both given, as this name
-     * alone ("CONTROL").
+     * Get the keys of an action; the left and the right key of a name, both given, as this name alone ("CONTROL").
      * 
      * @param bindings The bindings of the player.
      * @param action The action.
@@ -93,6 +124,34 @@ public final class LauncherKeys
             names.add(getName(code));
         }
         joinSides(names);
+        return join(names);
+    }
+
+    /**
+     * Get the keys and the buttons of an action as the panel shows them, the keys first.
+     * 
+     * @param bindings The bindings of the player.
+     * @param action The action.
+     * @return The names of its keys then those of its buttons, {@link #NONE} in the place of those it has none of.
+     */
+    public static String getFullText(Bindings bindings, Action action)
+    {
+        final List<String> buttons = new ArrayList<>();
+        for (final int code : PlayerBindings.getButtons(bindings, action))
+        {
+            buttons.add(getName(code));
+        }
+        return getText(bindings, action) + DEVICES + join(buttons);
+    }
+
+    /**
+     * Join names.
+     * 
+     * @param names The names.
+     * @return The text, {@link #NONE} without name.
+     */
+    private static String join(List<String> names)
+    {
         return names.isEmpty() ? NONE : String.join(SEPARATOR, names);
     }
 
@@ -119,8 +178,8 @@ public final class LauncherKeys
     }
 
     /**
-     * Give a key to an action of a player of a model, who has it at once ({@link PlayerBindings#give}); a button that
-     * is not a key of the keyboard changes nothing.
+     * Give a key or a button of the gamepad to an action of a player of a model, who has it at once
+     * ({@link PlayerBindings#give}, {@link PlayerBindings#giveButton}); a code that is neither changes nothing.
      * 
      * @param model The model of the launcher menu.
      * @param player The index of the player.
@@ -134,10 +193,17 @@ public final class LauncherKeys
             final List<Bindings> players = model.getOptions().getBindingsOf(SharedKeyboard.PLAYERS);
             model.getControls().setKeys(PlayerBindings.give(players, player, action, code));
         }
+        else if (PlayerBindings.isButton(code))
+        {
+            final List<Bindings> players = model.getOptions().getBindingsOf(SharedKeyboard.PLAYERS);
+            players.set(player, PlayerBindings.giveButton(players.get(player), action, code));
+            model.getControls().setKeys(players);
+        }
     }
 
     /**
-     * Give a player of a model the keys of a first start; a later player who has one of them gets another one.
+     * Give a player of a model the keys and the buttons of a first start; a later player who has one of these keys gets
+     * another one.
      * 
      * @param model The model of the launcher menu.
      * @param player The index of the player.
@@ -150,17 +216,21 @@ public final class LauncherKeys
     }
 
     /**
-     * Give a key to an action of the first player alone.
+     * Give a key or a button of the gamepad to an action of the first player alone.
      * 
      * @param bindings The bindings of the player.
      * @param action The action, one of {@link #ACTIONS}.
-     * @param key The code of the key.
-     * @return The bindings with the key as the only key of the action, taken from the other actions of
-     *         {@link #ACTIONS}; the buttons that are not keys and the other actions are kept.
-     * @throws IllegalArgumentException If the code is not a key.
+     * @param code The code of the key or of the button.
+     * @return The bindings with the key as the only key of the action, or the button as its only button, taken from the
+     *         other actions of {@link #ACTIONS}; the codes of the other kind and the other actions are kept.
+     * @throws IllegalArgumentException If the code is neither a key nor a button of the gamepad.
      */
-    public static Bindings bind(Bindings bindings, Action action, int key)
+    public static Bindings bind(Bindings bindings, Action action, int code)
     {
-        return PlayerBindings.give(List.of(bindings), 0, action, key).get(0);
+        if (isKey(code))
+        {
+            return PlayerBindings.give(List.of(bindings), 0, action, code).get(0);
+        }
+        return PlayerBindings.giveButton(bindings, action, code);
     }
 }
