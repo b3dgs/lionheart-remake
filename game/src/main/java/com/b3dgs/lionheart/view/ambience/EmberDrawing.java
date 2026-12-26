@@ -80,7 +80,7 @@ final class EmberDrawing implements AmbienceEffect
             final long glowColumn = column - EmberPictures.AROUND;
             final long glowLine = top - EmberPictures.AROUND;
             pictures.add(commands, air, GLOWS, tone * side, 0, side, side)
-                    .position(glowColumn, glowLine)
+                    .position((float) glowColumn, (float) glowLine)
                     .alpha((float) (glow * air.getPart()))
                     .layer(layer);
         }
@@ -93,10 +93,10 @@ final class EmberDrawing implements AmbienceEffect
                 final int width = i == 1 ? size : 1;
                 final long tailLine = line + i - 1;
                 addDot(commands, air, tone, width, 1, tail)
-                        .position(getColumn(air, field.getTailColumn(index, i, alpha)), tailLine);
+                        .position((float) getColumn(air, field.getTailColumn(index, i, alpha)), (float) tailLine);
             }
         }
-        addDot(commands, air, tone, size, size, field.getOpacity(index, alpha)).position(column, top);
+        addDot(commands, air, tone, size, size, field.getOpacity(index, alpha)).position((float) column, (float) top);
     }
 
     /**
