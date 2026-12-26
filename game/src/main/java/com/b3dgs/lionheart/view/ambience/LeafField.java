@@ -402,7 +402,7 @@ final class LeafField
         final double sunk = 1.0 - Math.clamp(getDepthInWater(air, index) / SINK, 0.0, 1.0);
         // Whole steps of leaving: the division is an integer one
         final long whole = rest[index] / Scale.toSteps(LEAVE);
-        final double left = rest[index] > 0 ? Math.min(1.0, whole) : 1.0;
+        final double left = rest[index] > 0 ? Math.min(1.0, (double) whole) : 1.0;
         return air.getPart() * sunk * left;
     }
 
