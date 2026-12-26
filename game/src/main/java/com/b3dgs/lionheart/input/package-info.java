@@ -15,7 +15,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Inputs by player as actions: the actions, their default bindings, and later the touch controls and the bindings
- * files. It calls core and the engine.
+ * Inputs by player as actions: the actions, their default bindings, the keyboard that several players share
+ * and the touch controls. It calls core and the engine.
  */
 package com.b3dgs.lionheart.input;

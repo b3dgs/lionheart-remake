@@ -21,28 +21,22 @@ import java.util.List;
 
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.Bindings;
-import com.b3dgs.lionengine.input.BindingsBuilder;
 import com.b3dgs.lionengine.input.InputCodes;
-import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.input.PlayerBindings;
+import com.b3dgs.lionheart.input.SharedKeyboard;
 
 /**
  * The keys of the keyboard the player gives to the actions of the play (requirement P5): the actions offered, the
  * names of their keys, and the bindings with a key given to an action. The key given replaces the keys of the action
- * and is taken from the other actions offered, so that a key does one thing in the play; the buttons of the pad and
+ * and is taken from the other actions offered, those of the other players of the keyboard too, so that a key does one
+ * thing in the play ({@link PlayerBindings}); the buttons of the pad and
  * of the pointer of the action stay, and so do the keys of the cheat mode, which are those of the original.
  */
 public final class LauncherKeys
 {
-    /** The actions whose keys the player chooses, in the order of the panel. */
-    public static final List<Action> ACTIONS = List.of(Actions.LEFT,
-                                                       Actions.RIGHT,
-                                                       Actions.UP,
-                                                       Actions.DOWN,
-                                                       Actions.JUMP,
-                                                       Actions.ATTACK,
-                                                       Actions.PAUSE,
-                                                       Actions.BACK);
+    /** The actions whose keys the first player chooses, in the order of the panel. */
+    public static final List<Action> ACTIONS = PlayerBindings.getActions(0);
     /** What is shown for an action without key. */
     public static final String NONE = "-";
     /** Between two keys of an action. */
@@ -69,7 +63,7 @@ public final class LauncherKeys
      */
     public static boolean isKey(int code)
     {
-        return code != Key.BACK && InputCodes.isKey(code);
+        return PlayerBindings.isKey(code);
     }
 
     /**
@@ -94,15 +88,9 @@ public final class LauncherKeys
     public static String getText(Bindings bindings, Action action)
     {
         final List<String> names = new ArrayList<>();
-        if (bindings.contains(action))
+        for (final int code : PlayerBindings.getKeys(bindings, action))
         {
-            for (final int code : bindings.getCodes(action))
-            {
-                if (isKey(code))
-                {
-                    names.add(getName(code));
-                }
-            }
+            names.add(getName(code));
         }
         joinSides(names);
         return names.isEmpty() ? NONE : String.join(SEPARATOR, names);
@@ -131,33 +119,38 @@ public final class LauncherKeys
     }
 
     /**
-     * Give a key to an action of the first player of a model, who has it at once; a button that is not a key of the
-     * keyboard changes nothing.
+     * Give a key to an action of a player of a model, who has it at once ({@link PlayerBindings#give}); a button that
+     * is not a key of the keyboard changes nothing.
      * 
      * @param model The model of the launcher menu.
-     * @param action The action, one of {@link #ACTIONS}.
+     * @param player The index of the player.
+     * @param action The action, one of {@link PlayerBindings#getActions(int)}.
      * @param code The code of the button pressed.
      */
-    public static void give(LauncherModel model, Action action, int code)
+    public static void give(LauncherModel model, int player, Action action, int code)
     {
         if (isKey(code))
         {
-            model.getControls().setKeys(bind(model.getOptions().getBindings(0), action, code));
+            final List<Bindings> players = model.getOptions().getBindingsOf(SharedKeyboard.PLAYERS);
+            model.getControls().setKeys(PlayerBindings.give(players, player, action, code));
         }
     }
 
     /**
-     * Give the first player of a model the keys of a first start.
+     * Give a player of a model the keys of a first start; a later player who has one of them gets another one.
      * 
      * @param model The model of the launcher menu.
+     * @param player The index of the player.
      */
-    public static void reset(LauncherModel model)
+    public static void reset(LauncherModel model, int player)
     {
-        model.getControls().setKeys(Actions.createDefaultBindings());
+        final List<Bindings> players = model.getOptions().getBindingsOf(SharedKeyboard.PLAYERS);
+        players.set(player, Actions.createDefaultBindings(player));
+        model.getControls().setKeys(players);
     }
 
     /**
-     * Give a key to an action.
+     * Give a key to an action of the first player alone.
      * 
      * @param bindings The bindings of the player.
      * @param action The action, one of {@link #ACTIONS}.
@@ -168,25 +161,6 @@ public final class LauncherKeys
      */
     public static Bindings bind(Bindings bindings, Action action, int key)
     {
-        if (!isKey(key))
-        {
-            throw new IllegalArgumentException("Not a key: " + key);
-        }
-        final BindingsBuilder builder = new BindingsBuilder(bindings);
-        for (final int code : bindings.getCodes(action))
-        {
-            if (isKey(code))
-            {
-                builder.unbind(action, code);
-            }
-        }
-        for (final Action other : bindings.getActions(key))
-        {
-            if (ACTIONS.contains(other))
-            {
-                builder.unbind(other, key);
-            }
-        }
-        return builder.bind(action, key).build();
+        return PlayerBindings.give(List.of(bindings), 0, action, key).get(0);
     }
 }

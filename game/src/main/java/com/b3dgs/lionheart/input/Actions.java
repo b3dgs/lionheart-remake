@@ -200,6 +200,35 @@ public final class Actions
     }
 
     /**
+     * Create the bindings of a player before the options give his own. The second player has the left part of the
+     * keyboard, on keys that no other action has: Z and C to move, A and X for up and down, V to jump, G to strike;
+     * his other actions have no button, the pause and the quit of the first player serve both. The other players have
+     * those of the first one ({@link #createDefaultBindings()}), of use on a pad.
+     * 
+     * @param player The index of the player.
+     * @return The default bindings.
+     */
+    public static Bindings createDefaultBindings(int player)
+    {
+        if (player != 1)
+        {
+            return createDefaultBindings();
+        }
+        final BindingsBuilder builder = new BindingsBuilder();
+        for (final Action action : LIST)
+        {
+            builder.declare(action);
+        }
+        return builder.bind(LEFT, Key.Z)
+                      .bind(RIGHT, Key.C)
+                      .bind(UP, Key.A)
+                      .bind(DOWN, Key.X)
+                      .bind(JUMP, Key.V)
+                      .bind(ATTACK, Key.G)
+                      .build();
+    }
+
+    /**
      * Create the actions of the stages of the cheat mode.
      * 
      * @return The actions, by index of the stage from 0.
@@ -259,7 +288,7 @@ public final class Actions
         final Player[] players = new Player[count];
         for (int i = 0; i < count; i++)
         {
-            players[i] = new Player(createDefaultBindings());
+            players[i] = new Player(createDefaultBindings(i));
         }
         return List.of(players);
     }

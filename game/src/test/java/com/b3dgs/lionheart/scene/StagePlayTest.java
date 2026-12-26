@@ -348,6 +348,44 @@ final class StagePlayTest
     }
 
     /**
+     * Test that a stroke of a hero hurts another one with the rule of the versus only: off in a stage of the story.
+     */
+    @Test
+    void testStrokeBetweenHeroes()
+    {
+        create(2);
+        step(60, 0);
+        assertEquals(4, strikeSecond());
+        assertEquals(3, strikeOn());
+    }
+
+    /**
+     * Strike the second hero with the rule of the versus.
+     * 
+     * @return The hit points of the second hero.
+     */
+    private int strikeOn()
+    {
+        play.getFights().setDuel(true);
+        return strikeSecond();
+    }
+
+    /**
+     * Put the second hero before the first one, who strikes him.
+     * 
+     * @return The hit points of the second hero.
+     */
+    private int strikeSecond()
+    {
+        final Transformable first = play.getPlace(0);
+        play.place(1, first.getX() + 2.0, first.getY() - first.getHeight() / 2.0);
+        step(20, 0, Actions.ATTACK);
+        step(20, 0, Actions.ATTACK, Actions.RIGHT);
+        step(1, 0);
+        return play.getStock(1).getHitPoints();
+    }
+
+    /**
      * Test that a hero meets an exit by the top of his body: the exit of 1-2, from 3 to 4 meters over the floor,
      * ends the stage of a hero standing under it (objects-common.md, "Type 12: revive point"), which his box of
      * collision, 3 meters high, would not touch.

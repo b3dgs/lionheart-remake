@@ -37,6 +37,7 @@ import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.fight.Fights;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.Heroes;
+import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.panel.Panel;
 import com.b3dgs.lionheart.panel.Prompt;
 import com.b3dgs.lionheart.stage.StageProgress;
@@ -107,9 +108,9 @@ public final class StagePlay implements AutoCloseable
     private final PassageRules rules;
     /** The hero of each player. */
     private final long[] ids;
-    /** The view of each player. */
+    /** The view of each player, or the only one, which all of them share. */
     private final List<PlayerView> views;
-    /** The camera of the original of each player. */
+    /** The camera of the original of each view. */
     private final PlayCameras cameras;
     /** The panel of each player. */
     private final List<Panel> panels = new ArrayList<>();
@@ -148,10 +149,11 @@ public final class StagePlay implements AutoCloseable
      * @param resources The resources of the game.
      * @param group The sheets of the scene.
      * @param start How the stage starts.
-     * @param players The players, one hero each.
-     * @param views The view of each player, in the same order.
+     * @param players The players, one hero each. The play never reads their devices: its own inputs take the actions of
+     *            each step ({@link #step(List)}), so that two plays given the same ones are the same.
+     * @param views The view of each player, in the same order, or one that all of them share.
      * @param strings The texts of the panel.
-     * @throws IllegalArgumentException If the counts of players and views differ.
+     * @throws IllegalArgumentException If the counts of players and views differ, with more than one view.
      */
     public StagePlay(Resources resources,
                      SheetGroup group,
@@ -162,13 +164,13 @@ public final class StagePlay implements AutoCloseable
     {
         super();
 
-        if (views.size() != players.size())
+        if (views.size() != 1 && views.size() != players.size())
         {
-            throw new IllegalArgumentException("One view per player: " + views.size() + FOR + players.size());
+            throw new IllegalArgumentException("One view per player, or one: " + views.size() + FOR + players.size());
         }
         this.views = List.copyOf(views);
         stage = new StageLevel(resources, group, BossSwitch.getPlayed(resources, start), start.levels());
-        simulation = new Simulation(Simulation.DEFAULT_SEED, players);
+        simulation = new Simulation(Simulation.DEFAULT_SEED, Actions.createPlayers(players.size()));
         simulation.getEvents().addListener(log);
         stage.setCollision(simulation.getCollision());
         heroes = Heroes.load(simulation, resources);
@@ -182,7 +184,7 @@ public final class StagePlay implements AutoCloseable
         rules = new PassageRules(this, cameras, start.amulet());
         boss = BossSwitch.create(resources, start, simulation, heroes, actors, cameras.getList(), stage);
         rules.getProgress().setOrder(boss.getStartOrder());
-        arena = PlayArena.create(resources, simulation, heroes, actors, boss, stage);
+        arena = PlayArena.create(resources, simulation, heroes, actors, fights, boss, stage);
         ids = new long[players.size()];
         restarts = new int[players.size()];
         createPlayers(strings);
@@ -206,7 +208,7 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
-     * Create the hero, the camera and the panel of each player, at the farthest checkpoint.
+     * Create the hero and the panel of each player, and the camera of each view.
      * 
      * @param strings The texts of the panel.
      */
@@ -214,20 +216,69 @@ public final class StagePlay implements AutoCloseable
     {
         for (int player = 0; player < ids.length; player++)
         {
-            final double x = getRestartX();
-            ids[player] = heroes.create(player, x, getStartFeet(x, rules.getProgress().getRestartY()), false);
-            simulation.addCamera(views.get(player).getCamera());
-            cameras.add(player);
+            createHero(player);
             final Panel panel = new Panel(simulation.getStock(player), strings);
             panel.setLivesVisible(arena == null);
+            if (isViewShared())
+            {
+                panel.showPlayer(player);
+            }
             panels.add(panel);
             simulation.getEvents().addListener(panel);
         }
+        for (int view = 0; view < views.size(); view++)
+        {
+            simulation.addCamera(views.get(view).getCamera());
+            cameras.add(view);
+        }
+        if (isViewShared())
+        {
+            heroes.setSpan(PlayCameras.SPAN);
+        }
         simulation.getWorld().flush();
+        for (int view = 0; view < views.size(); view++)
+        {
+            cameras.start(view);
+        }
         for (int player = 0; player < ids.length; player++)
         {
-            cameras.start(player);
             createMount(player);
+        }
+        lookAtOthers();
+    }
+
+    /**
+     * Get the starts of the heroes in an arena.
+     * 
+     * @return The middle of each hero, by player, meters, empty for a stage that gives none.
+     */
+    private List<Double> getStarts()
+    {
+        return arena == null ? List.of() : stage.getFile().arena().starts();
+    }
+
+    /**
+     * Create the hero of a player: at his start of the arena, else at the farthest checkpoint.
+     * 
+     * @param player The index of the player.
+     */
+    private void createHero(int player)
+    {
+        final List<Double> starts = getStarts();
+        final double x = player < starts.size() ? starts.get(player).doubleValue() : getRestartX();
+        ids[player] = heroes.create(player, x, getStartFeet(x, rules.getProgress().getRestartY()), false);
+    }
+
+    /**
+     * Turn the heroes who have a start in the arena to the middle of the starts.
+     */
+    private void lookAtOthers()
+    {
+        final List<Double> starts = getStarts();
+        final double middle = starts.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
+        for (int player = 0; player < Math.min(ids.length, starts.size()); player++)
+        {
+            heroes.get(ids[player]).setRight(starts.get(player).doubleValue() <= middle);
         }
     }
 
@@ -441,7 +492,7 @@ public final class StagePlay implements AutoCloseable
         place.setPreviousPosition(x, y);
         simulation.getMovables().get(id).setVelocity(0.0, 0.0);
         heroes.get(id).setSpeed(0.0, 0.0);
-        cameras.start(player);
+        cameras.start(getViewIndex(player));
     }
 
     /**
@@ -473,12 +524,12 @@ public final class StagePlay implements AutoCloseable
         actors.getSpawn().restart(every);
         boss.restart();
         rules.restart();
-        cameras.startRide(player);
-        cameras.start(player);
+        cameras.startRide(getViewIndex(player));
+        cameras.start(getViewIndex(player));
         createMount(player);
         panels.get(player).refresh();
         restarts[player]++;
-        if (waits && views.get(player).isOriginal())
+        if (waits && getView(player).isOriginal())
         {
             wait = RESTART_WAIT;
             black = BLACK_STEPS;
@@ -714,6 +765,37 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
+     * Get the count of views.
+     * 
+     * @return The count of players, 1 when they share a view.
+     */
+    public int getViewCount()
+    {
+        return views.size();
+    }
+
+    /**
+     * Tell if several players share the only view.
+     * 
+     * @return {@code true} if they share it.
+     */
+    public boolean isViewShared()
+    {
+        return views.size() < ids.length;
+    }
+
+    /**
+     * Get the index of the view of a player: the view of an index is the one of the player of this index.
+     * 
+     * @param player The index of the player.
+     * @return The index of the view, 0 when the players share it.
+     */
+    public int getViewIndex(int player)
+    {
+        return isViewShared() ? 0 : player;
+    }
+
+    /**
      * Get the view of a player.
      * 
      * @param player The index of the player.
@@ -721,7 +803,7 @@ public final class StagePlay implements AutoCloseable
      */
     public PlayerView getView(int player)
     {
-        return views.get(player);
+        return views.get(getViewIndex(player));
     }
 
     /**
@@ -732,7 +814,7 @@ public final class StagePlay implements AutoCloseable
      */
     void resizeView(int player, ViewSize size)
     {
-        cameras.resize(player, size);
+        cameras.resize(getViewIndex(player), size);
     }
 
     /**
@@ -743,7 +825,7 @@ public final class StagePlay implements AutoCloseable
      */
     public StageCamera getCamera(int player)
     {
-        return cameras.get(player);
+        return cameras.get(getViewIndex(player));
     }
 
     /**

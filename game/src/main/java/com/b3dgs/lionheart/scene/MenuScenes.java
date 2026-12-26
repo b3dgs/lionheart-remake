@@ -28,6 +28,7 @@ import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.runtime.Scene;
+import com.b3dgs.lionheart.input.SharedKeyboard;
 import com.b3dgs.lionheart.input.TouchLayout;
 import com.b3dgs.lionheart.menu.FrameResize;
 import com.b3dgs.lionheart.menu.MenuContext;
@@ -533,7 +534,7 @@ public final class MenuScenes
         services = services.withTouch(TouchSizes.layout(options, touch));
         if (services.development())
         {
-            return services.createPlay(frame, size, players, original);
+            return services.createPlay(frame, size, players.subList(0, Game.PLAYERS), original);
         }
         final PlaySetup setup = StorySaves.setupOf(options);
         if (model.isStartOver())
@@ -541,7 +542,7 @@ public final class MenuScenes
             model.setStartOver(false);
             StorySaves.reset(services, setup);
         }
-        return services.createPlay(frame, size, players, original, setup);
+        return services.createPlay(frame, size, players.subList(0, Game.PLAYERS), original, setup);
     }
 
     /**
@@ -641,10 +642,7 @@ public final class MenuScenes
      */
     void setBindings(List<Bindings> bindings)
     {
-        for (int i = 0; i < Math.min(bindings.size(), players.size()); i++)
-        {
-            players.get(i).getState().setBindings(bindings.get(i));
-        }
+        SharedKeyboard.bind(players, bindings);
     }
 
     /**

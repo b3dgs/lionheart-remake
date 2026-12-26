@@ -74,6 +74,10 @@ public final class Panel implements Consumer<Event>
     private boolean swordVisible;
     /** {@code true} when the face and the lives are in the panel, {@code false} where the hero has none. */
     private boolean livesVisible = true;
+    /** The player whose colours the face has. */
+    private int player;
+    /** {@code true} when the face alone tells the player, his lives in the panel or not. */
+    private boolean playerVisible;
     /** Amulet shown. */
     private boolean shownAmulet;
     /** The prompt. */
@@ -127,6 +131,18 @@ public final class Panel implements Consumer<Event>
     public void setLivesVisible(boolean visible)
     {
         livesVisible = visible;
+    }
+
+    /**
+     * Put the face of a player in the panel, in his colours, whether the lives are in it or not: the players who share
+     * a view know their panel by it (docs/remake/versus.md, "Panels").
+     * 
+     * @param index The index of the player.
+     */
+    public void showPlayer(int index)
+    {
+        player = index;
+        playerVisible = true;
     }
 
     /**
@@ -270,9 +286,12 @@ public final class Panel implements Consumer<Event>
         {
             pieces.add(new Piece(PieceKind.AMULET, 0, "", layout.getAmuletX(), PanelLayout.TOP));
         }
+        if (livesVisible || playerVisible)
+        {
+            pieces.add(new Piece(PieceKind.FACE, player, "", layout.getFaceX(), PanelLayout.TOP));
+        }
         if (livesVisible)
         {
-            pieces.add(new Piece(PieceKind.FACE, 0, "", layout.getFaceX(), PanelLayout.TOP));
             addNumber(pieces, PieceKind.LIVES_DIGIT, shownLives, layout.getLivesX());
         }
         return pieces;

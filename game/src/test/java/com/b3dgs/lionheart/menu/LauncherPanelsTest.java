@@ -40,12 +40,14 @@ import com.b3dgs.lionheart.view.ViewSize;
 final class LauncherPanelsTest
 {
     /** The panels, by their factory. */
-    private static final List<BiFunction<LauncherModel, LauncherNavigator, LauncherPanel>> PANELS = List.of(LauncherPanels::home,
-                                                                                                           LauncherPanels::options,
-                                                                                                           LauncherPanels::display,
-                                                                                                           LauncherPanels::sound,
-                                                                                                           LauncherPanels::controls,
-                                                                                                           LauncherPanels::keys);
+    private static final List<BiFunction<LauncherModel, LauncherNavigator, LauncherPanel>> PANELS =
+            List.of(LauncherPanels::home,
+                    LauncherPanels::options,
+                    LauncherPanels::display,
+                    LauncherPanels::sound,
+                    LauncherPanels::controls,
+                    (launcher, navigator) -> LauncherPanels.keys(launcher, navigator, 0),
+                    (launcher, navigator) -> LauncherPanels.keys(launcher, navigator, 1));
     /** A measure of 12 pixels per character in the large font and 7 in the small one. */
     private static final LauncherLayout.Measure MEASURE = (text, large) -> text.length() * (large ? 12 : 7);
     /** The layout of the frame of the base view. */
@@ -171,8 +173,8 @@ final class LauncherPanelsTest
     }
 
     /**
-     * Test the first panel for the battle: no story set nor stage, what to do before a first time, then the longest time
-     * held in the difficulty chosen.
+     * Test the first panel for the battle: no story set nor stage, what to do before a first time, then the longest
+     * time held in the difficulty chosen.
      */
     @Test
     void testHomeBattle()
@@ -192,6 +194,24 @@ final class LauncherPanelsTest
     }
 
     /**
+     * Test the first panel for the versus: the mode alone, no difficulty, and what decides it.
+     */
+    @Test
+    void testHomeVersus()
+    {
+        final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
+        final LauncherPanel home = page.getPanel();
+
+        model.changeMode(5);
+        assertEquals("Versus", row(home, "Game mode").getValue());
+        assertEquals(List.of("Game mode", "Start game", "Options", "Quit"), labels(home));
+        assertEquals("Two players: the last one alive wins", row(home, "Start game").getHint());
+
+        confirm(page, "Start game");
+        assertEquals(List.of("start"), fixture.asked);
+    }
+
+    /**
      * Test the first panel for a mode the game cannot play yet: it cannot be started and the panel says so. A platform
      * that cannot quit has no such row.
      */
@@ -201,8 +221,8 @@ final class LauncherPanelsTest
         final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
         final LauncherPanel home = page.getPanel();
 
-        model.changeMode(5);
-        assertEquals("Versus", row(home, "Game mode").getValue());
+        model.changeMode(6);
+        assertEquals("Co-op", row(home, "Game mode").getValue());
         assertFalse(row(home, "Start game").isEnabled());
         assertEquals("Not available yet", row(home, "Start game").getHint());
         row(home, "Start game").activate();
@@ -213,7 +233,8 @@ final class LauncherPanelsTest
     }
 
     /**
-     * Test the options: the language, the level of the sword, a space, then a row per subject that opens its panel, and the way back.
+     * Test the options: the language, the level of the sword, a space, then a row per subject that opens its panel, and
+     * the way back.
      */
     @Test
     void testOptions()
@@ -380,7 +401,15 @@ final class LauncherPanelsTest
     {
         final LauncherPanel panel = LauncherPanels.controls(model, new LauncherPage(LauncherPanels.first(model)));
 
-        assertEquals(List.of("Joystick", "Assisted jump", "Touch size", "Touch pad", "", "Keys", "Done"), labels(panel));
+        assertEquals(List.of("Joystick",
+                             "Assisted jump",
+                             "Touch size",
+                             "Touch pad",
+                             "",
+                             "Keys",
+                             "Keys of player 2",
+                             "Done"),
+                     labels(panel));
         assertEquals("1 Button", row(panel, "Joystick").getValue());
         assertEquals("Up jumps, as in the original", row(panel, "Joystick").getHint());
         row(panel, "Joystick").change(1);
@@ -398,8 +427,39 @@ final class LauncherPanelsTest
                                                                                              true,
                                                                                              "en"),
                                                                   true);
-        assertEquals(List.of("Joystick", "Assisted jump", "", "Keys", "Done"),
+        assertEquals(List.of("Joystick", "Assisted jump", "", "Keys", "Keys of player 2", "Done"),
                      labels(LauncherPanels.controls(desktop, new LauncherPage(LauncherPanels.first(desktop)))));
+    }
+
+    /**
+     * Test the keys of the second player: the actions of the play only, on keys that the first one does not have; a
+     * key of the first one given to him goes to the first one in exchange, and the keys of a first start.
+     */
+    @Test
+    void testKeysOfSecondPlayer()
+    {
+        final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
+        page.open(() -> LauncherPanels.controls(model, page));
+        assertTrue(row(page.getPanel(), "Keys of player 2").activate());
+        final LauncherPanel panel = page.getPanel();
+
+        assertEquals("Keys of player 2", panel.heading().get());
+        assertEquals(List.of("Left", "Right", "Up", "Down", "Jump", "Sword", "Default keys", "Done"), labels(panel));
+        assertEquals("Z", row(panel, "Left").getValue());
+        assertEquals("V", row(panel, "Jump").getValue());
+
+        confirm(page, "Jump");
+        page.update(input.clear().code(Key.SPACE), LAYOUT.plan(panel, MEASURE));
+        assertEquals("SPACE", row(panel, "Jump").getValue());
+        final LauncherPanel first = LauncherPanels.keys(model, page, 0);
+        assertEquals("V", row(first, "Jump").getValue(), "exchanged");
+
+        assertTrue(row(panel, "Default keys").activate());
+        assertEquals("Q", row(panel, "Jump").getValue(), "the first player keeps V");
+        assertTrue(row(first, "Default keys").activate());
+        assertEquals("SPACE", row(first, "Jump").getValue());
+        assertTrue(row(panel, "Default keys").activate());
+        assertEquals("V", row(panel, "Jump").getValue());
     }
 
     /**
@@ -410,7 +470,7 @@ final class LauncherPanelsTest
     void testKeys()
     {
         final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
-        page.open(() -> LauncherPanels.keys(model, page));
+        page.open(() -> LauncherPanels.keys(model, page, 0));
         final LauncherPanel panel = page.getPanel();
 
         assertEquals(List.of("Left", "Right", "Up", "Down", "Jump", "Sword", "Pause", "Quit", "Default keys", "Done"),
@@ -426,7 +486,7 @@ final class LauncherPanelsTest
         page.update(input.clear().code(Key.J), LAYOUT.plan(panel, MEASURE));
         assertFalse(page.isCapturing());
         assertEquals("J", row(panel, "Jump").getValue());
-        assertEquals(List.of("bindings 1"), fixture.asked);
+        assertEquals(List.of("bindings 2"), fixture.asked);
 
         confirm(page, "Default keys");
         assertEquals("SPACE", row(panel, "Jump").getValue());

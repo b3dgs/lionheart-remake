@@ -70,6 +70,8 @@ abstract class ModeRun implements AutoCloseable
     private int waited;
     /** The drawing over the stage loaded, {@code null} for none. */
     private SpeedrunDrawing drawing;
+    /** The play of the stage loaded, {@code null} before. */
+    private StagePlay played;
 
     /**
      * Create a run.
@@ -118,6 +120,7 @@ abstract class ModeRun implements AutoCloseable
      */
     final void open(StagePlay play, SpeedrunClock clock, PlayServices services, ImageCache cache)
     {
+        played = play;
         drawing = new SpeedrunDrawing(play, this, clock, services, cache);
     }
 
@@ -149,8 +152,30 @@ abstract class ModeRun implements AutoCloseable
             saves.write();
         }
         final StringBuilder lines = new StringBuilder();
-        write(lines, new Result(steps, won, before, best));
+        write(lines, new Result(steps, won, before, best, getWinner()));
         text = lines.append(strings.get(PUSH)).toString();
+    }
+
+    /**
+     * Get the player who won the duel of the play.
+     * 
+     * @return The index of the player, {@link PlayArena#NOBODY} for none.
+     */
+    private int getWinner()
+    {
+        return played == null || played.getArena() == null ? PlayArena.NOBODY : played.getArena().getWinner();
+    }
+
+    /**
+     * Write a line with the number of a player as he reads it.
+     * 
+     * @param lines The lines.
+     * @param key The key of the text.
+     * @param player The index of the player.
+     */
+    final void appendPlayer(StringBuilder lines, String key, int player)
+    {
+        strings.append(lines, key, String.valueOf(player + 1)).append('\n');
     }
 
     /**
@@ -199,13 +224,13 @@ abstract class ModeRun implements AutoCloseable
     /**
      * Run a step of the end of the run.
      * 
-     * @param input The actions of the player.
-     * @return {@code true} once a button is pressed, {@value #DELAY} steps after the end at least.
+     * @param inputs The actions of each player.
+     * @return {@code true} once a player presses a button, {@value #DELAY} steps after the end at least.
      */
-    final boolean step(ActionFrame input)
+    final boolean step(List<ActionFrame> inputs)
     {
         waited++;
-        return waited > DELAY && LEAVE.stream().anyMatch(input::wasPressed);
+        return waited > DELAY && inputs.stream().anyMatch(input -> LEAVE.stream().anyMatch(input::wasPressed));
     }
 
     @Override
@@ -225,8 +250,9 @@ abstract class ModeRun implements AutoCloseable
      * @param won {@code true} at the end of the stage, {@code false} at a death that ended the run.
      * @param before The best time before it, {@link BestTimes#NO_TIME} for none.
      * @param best {@code true} if the time of the run is a new best.
+     * @param winner The index of the player who won a duel, {@link PlayArena#NOBODY} for none.
      */
-    record Result(long steps, boolean won, long before, boolean best)
+    record Result(long steps, boolean won, long before, boolean best, int winner)
     {
         // Record
     }

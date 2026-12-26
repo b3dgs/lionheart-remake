@@ -16,11 +16,13 @@
  */
 package com.b3dgs.lionheart.save;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.b3dgs.lionengine.input.Bindings;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.input.PlayerBindings;
 import com.b3dgs.lionheart.view.ViewMode;
 
 /**
@@ -248,7 +250,24 @@ public record Options(ViewMode view,
         {
             return bindings.get(player);
         }
-        return Actions.createDefaultBindings();
+        return Actions.createDefaultBindings(player);
+    }
+
+    /**
+     * Get the bindings the first players play with: those of the options, but no key plays for two of them
+     * ({@link PlayerBindings#separate(List, Bindings)}).
+     * 
+     * @param players The number of players.
+     * @return The bindings of each player, by index, a new list.
+     */
+    public List<Bindings> getBindingsOf(int players)
+    {
+        final List<Bindings> all = new ArrayList<>(players);
+        for (int player = 0; player < players; player++)
+        {
+            all.add(PlayerBindings.separate(all, getBindings(player)));
+        }
+        return all;
     }
 
     /**

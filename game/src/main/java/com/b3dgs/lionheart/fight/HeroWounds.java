@@ -30,7 +30,8 @@ import com.b3dgs.lionheart.hero.Heroes;
 
 /**
  * The hits the heroes take (docs/reference/specs/hero-fight.md, "Sources of damage", "What a hit does" and "Death"):
- * from the damaging and deadly ground, from the lava and from the enemies that touch them, and their deaths.
+ * from the damaging and deadly ground, from the lava, from the enemies that touch them and from the strokes of the
+ * other heroes ({@link HeroDuel}), and their deaths.
  */
 final class HeroWounds
 {
@@ -266,6 +267,23 @@ final class HeroWounds
                              && (hero.isHanging() || fighter.stock.getHitPoints() > HEARTS_PER_HIT);
         throwBack(hero, transformable, transformable.getX() > actors.getCenterX(enemy), only);
         hurt(hero, transformable, id, enemy);
+        fighter.pending = false;
+    }
+
+    /**
+     * Throw him back from another hero whose stroke hits him and take a heart, as an enemy that touches him; his own
+     * stroke of this step is lost.
+     * 
+     * @param hero The hero.
+     * @param transformable His position.
+     * @param fighter His fight.
+     * @param right {@code true} to throw him to the right.
+     * @param striker The object of the other hero.
+     */
+    void struck(Hero hero, Transformable transformable, Fighter fighter, boolean right, long striker)
+    {
+        throwBack(hero, transformable, right, false);
+        hurt(hero, transformable, simulation.getHero(hero.getPlayer()), striker);
         fighter.pending = false;
     }
 

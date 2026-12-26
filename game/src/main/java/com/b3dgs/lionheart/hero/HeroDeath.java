@@ -64,7 +64,7 @@ final class HeroDeath
      * A step of the death (hero-fight.md, "Dying by a hit"): the stick released, the stroke counter still counted, 25
      * steps of flight with the speeds of the hit, the air brake and the gravity, through the ground and the walls (his
      * box is a trigger: the collision does not stop him), then frozen. He looks right. When the steps are over the
-     * stage must restart.
+     * stage must restart; a hero out of the play keeps the pictures of the freeze ({@link Hero#setOut(boolean)}).
      * 
      * @param hero The hero.
      * @param movable His velocity.
@@ -73,6 +73,10 @@ final class HeroDeath
     void die(Hero hero, Movable movable, HeroFight fight)
     {
         hero.hurt.dead--;
+        if (hero.hurt.out && hero.hurt.dead == 0)
+        {
+            hero.hurt.dead = DEATH_FROZEN.length;
+        }
         hero.stick.reset();
         hero.stick.released = true;
         hero.hurt.freeze = hero.hurt.dead < DEATH_FREEZE;

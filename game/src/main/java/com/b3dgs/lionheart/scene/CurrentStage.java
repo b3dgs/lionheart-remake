@@ -76,6 +76,7 @@ final class CurrentStage
      * @param players The players, by index.
      * @param size The size of the frame.
      * @param original {@code true} for the original display.
+     * @param shared {@code true} for one view that shows all the heroes, {@code false} for a view per player.
      * @param debug The debug view, {@code null} for none.
      * @param clock The time of the play.
      */
@@ -83,6 +84,7 @@ final class CurrentStage
                  List<Player> players,
                  ViewSize size,
                  boolean original,
+                 boolean shared,
                  PlayDebug debug,
                  SpeedrunClock clock)
     {
@@ -94,7 +96,8 @@ final class CurrentStage
         this.original = original;
         this.debug = debug;
         this.clock = clock;
-        views = original ? splitOriginal(players.size()) : PlayTouch.split(size, players.size());
+        final int count = shared ? 1 : players.size();
+        views = original ? splitOriginal(count) : PlayTouch.split(size, count);
     }
 
     /**

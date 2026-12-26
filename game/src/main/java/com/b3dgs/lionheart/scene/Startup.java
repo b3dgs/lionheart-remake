@@ -39,6 +39,7 @@ import com.b3dgs.lionheart.debug.DebugStatistics;
 import com.b3dgs.lionheart.gallery.AudioJukebox;
 import com.b3dgs.lionheart.gallery.GalleryScene;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.input.SharedKeyboard;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -66,9 +67,10 @@ final class Startup
 
     /**
      * Wire the game on the platform, not started: the players with the bindings of the options, the devices of the
-     * launcher to the first player, the audio at every start, then the launcher menu, or the gallery then the launcher
-     * menu in a development build. The introduction and the extro are given to the {@link MenuScenes} here, before the
-     * first scene, and again when the frame of the play changes with the view.
+     * launcher to the first player, whose keyboard the others share ({@link SharedKeyboard}), the audio at every start,
+     * then the launcher menu, or the gallery then the launcher menu in a development build. The introduction and the
+     * extro are given to the {@link MenuScenes} here, before the first scene, and again when the frame of the play
+     * changes with the view.
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
@@ -86,7 +88,7 @@ final class Startup
         final SceneManager scenes = new SceneManager();
         final Log log = launch.log();
         final LoopConfig config = Game.loop(Scale.RATE, launch.maxFrameRate());
-        final List<Player> players = Actions.createPlayers(Game.PLAYERS);
+        final List<Player> players = Actions.createPlayers(Game.LOCAL_PLAYERS);
         final FrameRender render = FrameRender.create(platform,
                                                       renderer,
                                                       launch.screenshots(),
@@ -185,10 +187,7 @@ final class Startup
      */
     private static void bind(List<Player> players, Saves saves, List<InputDevice> devices)
     {
-        for (int i = 0; i < players.size(); i++)
-        {
-            players.get(i).getState().setBindings(saves.getOptions().getBindings(i));
-        }
+        SharedKeyboard.bind(players, saves.getOptions().getBindingsOf(players.size()));
         for (final InputDevice device : devices)
         {
             players.get(0).assign(device);

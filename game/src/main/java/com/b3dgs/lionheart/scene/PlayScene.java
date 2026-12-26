@@ -25,6 +25,7 @@ import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.input.SharedKeyboard;
 import com.b3dgs.lionheart.input.TouchControls;
 import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.stage.StoryRun;
@@ -124,6 +125,30 @@ public final class PlayScene implements Scene
                      PlaySetup setup,
                      boolean original)
     {
+        this(frame, size, players, services, setup, original, false);
+    }
+
+    /**
+     * Create the scene, the players each in a view or all in the same one.
+     * 
+     * @param frame The frame to draw in.
+     * @param size The logical size of the frame.
+     * @param players The players, by index, at least one.
+     * @param services The services of the launcher.
+     * @param setup What is played.
+     * @param original {@code true} for the original display.
+     * @param shared {@code true} for one view that shows all the heroes (docs/remake/versus.md, "View"),
+     *            {@code false} for a view per player.
+     * @throws IllegalArgumentException If there is no player.
+     */
+    PlayScene(CommandBuffer frame,
+              ViewSize size,
+              List<Player> players,
+              PlayServices services,
+              PlaySetup setup,
+              boolean original,
+              boolean shared)
+    {
         super();
 
         if (players.isEmpty())
@@ -135,9 +160,9 @@ public final class PlayScene implements Scene
         this.players = List.copyOf(players);
         this.services = services;
         debug = PlayDebug.create(services);
-        current = new CurrentStage(services, this.players, size, original, debug, clock);
+        current = new CurrentStage(services, this.players, size, original, shared, debug, clock);
         flow = new PlayFlow(this.players, services, setup, current, clock);
-        zoom = new PlayZoom(current.getViews(), size, services.menus() != null && !original);
+        zoom = new PlayZoom(current.getViews(), size, services.menus() != null && !original && players.size() == 1);
         for (int player = 0; player < players.size(); player++)
         {
             inputs.add(new ActionFrame(Actions.LIST));
@@ -257,6 +282,16 @@ public final class PlayScene implements Scene
     }
 
     /**
+     * Get the run of the stage mode.
+     * 
+     * @return The run, {@code null} for a mode without.
+     */
+    ModeRun getModeRun()
+    {
+        return modeRun;
+    }
+
+    /**
      * Get the time of the stage of a stage mode, for the listener of its end.
      * 
      * @return The steps played until the stage ended, the loading pictures and the prompts (the pause) left out;
@@ -291,7 +326,7 @@ public final class PlayScene implements Scene
         }
         else if (flow.isRunEnded())
         {
-            flow.stepRunEnd(actions.get(0));
+            flow.stepRunEnd(actions);
         }
         else if (current.getPlay().isEnded() && current.getPlay().getMusic().isJinglePlaying())
         {
@@ -393,8 +428,7 @@ public final class PlayScene implements Scene
             final InputState state = players.get(player).getState();
             final ActionFrame input = inputs.get(player);
             state.advance();
-            input.clear();
-            state.capture(input);
+            SharedKeyboard.read(players, player, input);
             if (player == 0 && touch != null)
             {
                 touch.apply(state, input);

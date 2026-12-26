@@ -416,17 +416,17 @@ final class LauncherModelTest
     void testKeys()
     {
         assertEquals("SPACE", keys(Actions.JUMP));
-        LauncherKeys.give(model, Actions.JUMP, Key.W);
+        LauncherKeys.give(model, 0, Actions.JUMP, Key.W);
         assertEquals("W", keys(Actions.JUMP));
-        assertEquals(List.of("bindings 1"), fixture.asked);
+        assertEquals(List.of("bindings 2"), fixture.asked);
         assertArrayEquals(new int[]
         {
             GamepadButton.A, Key.W
         }, fixture.options().getBindings(0).getCodes(Actions.JUMP));
 
-        LauncherKeys.give(model, Actions.JUMP, GamepadButton.B);
+        LauncherKeys.give(model, 0, Actions.JUMP, GamepadButton.B);
         assertEquals(1, fixture.asked.size());
-        LauncherKeys.reset(model);
+        LauncherKeys.reset(model, 0);
         assertEquals("SPACE", keys(Actions.JUMP));
         assertEquals(2, fixture.asked.size());
     }

@@ -70,7 +70,7 @@ final class PlayStage implements AutoCloseable
      * @param services The services of the launcher.
      * @param start How the stage starts.
      * @param players The players.
-     * @param views The view of each player.
+     * @param views The view of each player, or one that all of them share.
      * @param size The size of the frame.
      */
     PlayStage(PlayServices services, StageStart start, List<Player> players, List<PlayerView> views, ViewSize size)
@@ -87,7 +87,10 @@ final class PlayStage implements AutoCloseable
             hero.getAssist().setEnabled(services.assistedJump());
             hero.getStick().setJumpWithUp(services.jumpWithUp());
             play.getPanel(player).setSwordVisible(services.swordLevel());
-            views.get(player).setPictureOptions(services.pictureOptions());
+        }
+        for (final PlayerView view : views)
+        {
+            view.setPictureOptions(services.pictureOptions());
         }
         drawing = new PlayDrawing(play,
                                   services.resources(),

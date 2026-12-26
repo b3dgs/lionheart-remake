@@ -1,0 +1,249 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.input;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import org.junit.jupiter.api.Test;
+
+import com.b3dgs.lionengine.input.Action;
+import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.input.Bindings;
+import com.b3dgs.lionengine.input.BindingsBuilder;
+import com.b3dgs.lionengine.input.GamepadButton;
+import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.input.Player;
+
+/**
+ * Tests of the keyboard that several players share: {@link SharedKeyboard} and {@link PlayerBindings}.
+ */
+final class SharedKeyboardTest
+{
+    /** The players. */
+    private final List<Player> players = Actions.createPlayers(SharedKeyboard.PLAYERS);
+    /** The actions of a player. */
+    private final ActionFrame frame = new ActionFrame(Actions.LIST);
+
+    /**
+     * Create the test.
+     */
+    SharedKeyboardTest()
+    {
+        super();
+    }
+
+    /**
+     * Get the default bindings of the players.
+     * 
+     * @return The bindings of each player, by index.
+     */
+    private static List<Bindings> defaults()
+    {
+        final List<Bindings> bindings = new ArrayList<>();
+        for (int player = 0; player < SharedKeyboard.PLAYERS; player++)
+        {
+            bindings.add(Actions.createDefaultBindings(player));
+        }
+        return bindings;
+    }
+
+    /**
+     * Read the actions of a player in a step.
+     * 
+     * @param player The index of the player.
+     * @return The actions.
+     */
+    private ActionFrame read(int player)
+    {
+        SharedKeyboard.read(players, player, frame);
+        return frame;
+    }
+
+    /**
+     * Test the default keys: those of the second player are bound to nothing else, neither the pause, the cheat mode
+     * nor the debug view, and he has every action of the play.
+     */
+    @Test
+    void testDefaultKeys()
+    {
+        final Bindings first = Actions.createDefaultBindings(0);
+        final Bindings second = Actions.createDefaultBindings(1);
+        final Set<Integer> keys = new HashSet<>();
+        for (final Action action : Actions.LIST)
+        {
+            assertTrue(second.contains(action), action.name());
+            assertEquals(PlayerBindings.PLAYED.contains(action) ? 1 : 0, second.getCodes(action).length, action.name());
+            for (final int key : second.getCodes(action))
+            {
+                assertTrue(first.getActions(key).isEmpty(), "a key of the first player: " + action.name());
+                assertTrue(keys.add(Integer.valueOf(key)), "twice: " + action.name());
+            }
+        }
+        assertSame(second, PlayerBindings.separate(List.of(first), second));
+    }
+
+    /**
+     * Test the keyboard of the first player: each key plays its player only, with its edges.
+     */
+    @Test
+    void testPlayers()
+    {
+        SharedKeyboard.bind(players, defaults());
+        final InputState keyboard = players.get(0).getState();
+        keyboard.press(Key.LEFT);
+        keyboard.press(Key.G);
+        players.forEach(player -> player.getState().advance());
+
+        assertTrue(read(0).wasPressed(Actions.LEFT));
+        assertFalse(read(0).isDown(Actions.ATTACK));
+        assertTrue(read(1).wasPressed(Actions.ATTACK));
+        assertTrue(read(1).isDown(Actions.ATTACK));
+        assertFalse(read(1).isDown(Actions.LEFT));
+
+        players.forEach(player -> player.getState().advance());
+        assertTrue(read(1).isDown(Actions.ATTACK));
+        assertFalse(read(1).wasPressed(Actions.ATTACK));
+
+        keyboard.release(Key.G);
+        players.forEach(player -> player.getState().advance());
+        assertFalse(read(1).isDown(Actions.ATTACK));
+        assertTrue(read(1).wasReleased(Actions.ATTACK));
+        assertTrue(read(0).isDown(Actions.LEFT));
+    }
+
+    /**
+     * Test a player with a device of his own and keys: an action held by both has one press and one release.
+     */
+    @Test
+    void testOwnDevice()
+    {
+        final List<Bindings> bindings = defaults();
+        bindings.set(1, new BindingsBuilder(bindings.get(1)).bind(Actions.JUMP, GamepadButton.A).build());
+        SharedKeyboard.bind(players, bindings);
+        players.get(1).getState().press(GamepadButton.A);
+        players.forEach(player -> player.getState().advance());
+        assertTrue(read(1).wasPressed(Actions.JUMP));
+        assertFalse(read(0).isDown(Actions.JUMP), "the pad is his");
+
+        players.get(0).getState().press(Key.V);
+        players.forEach(player -> player.getState().advance());
+        assertTrue(read(1).isDown(Actions.JUMP));
+        assertFalse(read(1).wasPressed(Actions.JUMP), "held already");
+
+        players.get(1).getState().release(GamepadButton.A);
+        players.forEach(player -> player.getState().advance());
+        assertTrue(read(1).isDown(Actions.JUMP));
+        assertFalse(read(1).wasReleased(Actions.JUMP), "held still");
+
+        players.get(0).getState().release(Key.V);
+        players.forEach(player -> player.getState().advance());
+        assertTrue(read(1).wasReleased(Actions.JUMP));
+    }
+
+    /**
+     * Test the first player alone, his state without the keys of the others: his actions are those of his devices.
+     */
+    @Test
+    void testAlone()
+    {
+        final List<Player> two = Actions.createPlayers(2);
+        two.get(0).getState().press(Key.SPACE);
+        two.get(0).getState().press(Key.V);
+        two.forEach(player -> player.getState().advance());
+        SharedKeyboard.read(two, 0, frame);
+        assertTrue(frame.wasPressed(Actions.JUMP));
+        SharedKeyboard.read(two, 1, frame);
+        assertFalse(frame.isDown(Actions.JUMP));
+    }
+
+    /**
+     * Test a key given to a player that another one has: the two actions exchange their keys.
+     */
+    @Test
+    void testExchange()
+    {
+        final List<Bindings> given = PlayerBindings.give(defaults(), 1, Actions.ATTACK, Key.P);
+
+        assertArrayEquals(new int[]
+        {
+            Key.P
+        }, given.get(1).getCodes(Actions.ATTACK));
+        assertArrayEquals(new int[]
+        {
+            GamepadButton.START, Key.G
+        }, given.get(0).getCodes(Actions.PAUSE), "the pad keeps its button");
+
+        final List<Bindings> back = PlayerBindings.give(given, 0, Actions.PAUSE, Key.P);
+        assertArrayEquals(new int[]
+        {
+            Key.G
+        }, back.get(1).getCodes(Actions.ATTACK));
+        assertThrows(IllegalArgumentException.class, () -> PlayerBindings.give(back, 0, Actions.JUMP, Key.BACK));
+    }
+
+    /**
+     * Test a key given to an action without key that another player has: his action gets a key bound to nothing.
+     */
+    @Test
+    void testExchangeWithoutKey()
+    {
+        final List<Bindings> bindings = defaults();
+        bindings.set(0, new BindingsBuilder(bindings.get(0)).unbind(Actions.JUMP, Key.SPACE).build());
+        final List<Bindings> given = PlayerBindings.give(bindings, 0, Actions.JUMP, Key.V);
+
+        assertArrayEquals(new int[]
+        {
+            Key.V
+        }, PlayerBindings.getKeys(given.get(0), Actions.JUMP));
+        assertArrayEquals(new int[]
+        {
+            Key.Q
+        }, given.get(1).getCodes(Actions.JUMP));
+    }
+
+    /**
+     * Test options that give a key of the first player to the second: the second loses it and takes a key bound to
+     * nothing, his other keys stay.
+     */
+    @Test
+    void testSeparate()
+    {
+        final Bindings first = PlayerBindings.give(List.of(Actions.createDefaultBindings()), 0, Actions.JUMP, Key.Z)
+                                             .get(0);
+        final Bindings second = PlayerBindings.separate(List.of(first), Actions.createDefaultBindings(1));
+
+        assertArrayEquals(new int[]
+        {
+            Key.Q
+        }, second.getCodes(Actions.LEFT));
+        assertArrayEquals(new int[]
+        {
+            Key.C
+        }, second.getCodes(Actions.RIGHT));
+    }
+}

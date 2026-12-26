@@ -35,7 +35,9 @@ import com.b3dgs.lionheart.view.StageCamera;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * The cameras of the original of the players of a play ({@link StageCamera}), one per player: their start at the hero,
+ * The cameras of the original of a play ({@link StageCamera}), one per view: the view of an index is the one of the
+ * player of this index, or the only one, which all the players share. A camera follows the hero of its view, or the
+ * middle of the heroes who share it, who never go farther from each other than {@link #SPAN}: their start at the hero,
  * the forced scrolling of the ride and of the flight, and their step after the stage rules, at
  * {@link StagePlay#CAMERA_SLOT}, which places the view of each player and, in the base and the wide views, his window
  * of the logic ({@link StageCamera#placeWindow(Camera, int)}, given to the simulation): the actors are created and
@@ -46,8 +48,14 @@ final class PlayCameras implements GameSystem
 {
     /** Pixels of a 16.16 position (camera-display.md, "State"). */
     private static final int FRACTION = 16;
+    /**
+     * Most distance between two heroes who share a view, meters (docs/remake/versus.md, "View"): 200 pixels, so that
+     * both are in the narrowest view, the one of the original (280 pixels), wherever its camera holds their middle. It
+     * is the same in every view: the play does not depend on the one chosen.
+     */
+    static final double SPAN = Scale.toMeters(200.0);
 
-    /** The camera of each player. */
+    /** The camera of each view. */
     private final List<StageCamera> cameras = new ArrayList<>();
     /** The camera of the window of the logic of each player, of the size {@link StageCamera#WINDOW}. */
     private final List<Camera> windows = new ArrayList<>();
@@ -177,9 +185,8 @@ final class PlayCameras implements GameSystem
      */
     void start(int player)
     {
-        final Transformable place = play.getPlace(player);
         final StageCamera camera = cameras.get(player);
-        camera.startAtHero(HeroPlace.getX(place) >> FRACTION, getHeroY(place));
+        camera.startAtHero(getFocusX(player) >> FRACTION, getFocusY(player));
         camera.snap(play.getView(player), play.getStage().getMargin());
         placeWindow(player);
     }
@@ -242,7 +249,6 @@ final class PlayCameras implements GameSystem
         final boolean flight = play.isFlight();
         for (int player = 0; player < cameras.size(); player++)
         {
-            final Transformable place = play.getPlace(player);
             final Hero hero = play.getHeroes().get(play.getHero(player));
             final StageCamera camera = cameras.get(player);
             if (ride && !hero.isInAir())
@@ -253,17 +259,13 @@ final class PlayCameras implements GameSystem
             {
                 stepFlight(hero, camera);
             }
-            final int heroX = HeroPlace.getX(place);
+            final int heroX = getFocusX(player);
             final int carried = camera.step(heroX,
-                                            getHeroY(place),
-                                            Math.abs(hero.getSpeedX()) <= 0.0,
-                                            ClimbOffset.get(hero),
-                                            actors.isWindow(player));
-            if (carried != heroX)
-            {
-                place.setPosition(place.getX() + Scale.toMeters((carried - heroX) / (double) (1 << FRACTION)),
-                                  place.getY());
-            }
+                                            getFocusY(player),
+                                            isAtRest(player),
+                                            getClimbOffset(player),
+                                            isWindow(player));
+            carry(player, carried - heroX);
             if (snap)
             {
                 camera.snap(play.getView(player), stage.getMargin());
@@ -355,6 +357,113 @@ final class PlayCameras implements GameSystem
             camera.setForced(camera.isForced(), fight.getForceX());
             play.getHeroes().setNoGround(fight.isNoGround());
         }
+    }
+
+    /**
+     * Carry a hero with the forced scrolling.
+     * 
+     * @param player The index of the player.
+     * @param motion The columns to the right, 16.16 pixels.
+     */
+    private void carry(int player, int motion)
+    {
+        if (motion != 0)
+        {
+            final Transformable place = play.getPlace(player);
+            place.setPosition(place.getX() + Scale.toMeters(motion / (double) (1 << FRACTION)), place.getY());
+        }
+    }
+
+    /**
+     * Get the offset of the camera of a view for its hero who climbs, none for heroes who share it.
+     * 
+     * @param view The index of the view.
+     * @return The offset ({@link ClimbOffset#get(Hero)}).
+     */
+    private int getClimbOffset(int view)
+    {
+        return play.isViewShared() ? 0 : ClimbOffset.get(play.getHeroes().get(play.getHero(view)));
+    }
+
+    /**
+     * Get the place the camera of a view follows: {@code heroX} of its hero, or the middle of the first and the last
+     * of the heroes who share it.
+     * 
+     * @param view The index of the view.
+     * @return The place, 16.16 pixels.
+     */
+    private int getFocusX(int view)
+    {
+        if (!play.isViewShared())
+        {
+            return HeroPlace.getX(play.getPlace(view));
+        }
+        long left = Long.MAX_VALUE;
+        long right = Long.MIN_VALUE;
+        for (int player = 0; player < play.getPlayerCount(); player++)
+        {
+            final int x = HeroPlace.getX(play.getPlace(player));
+            left = Math.min(left, x);
+            right = Math.max(right, x);
+        }
+        return (int) (left + right >> 1);
+    }
+
+    /**
+     * Get the line the camera of a view follows: {@code heroY} of its hero, or the middle of the heroes who share it.
+     * 
+     * @param view The index of the view.
+     * @return The line, pixels, y downwards from the top of the map.
+     */
+    private int getFocusY(int view)
+    {
+        if (!play.isViewShared())
+        {
+            return getHeroY(play.getPlace(view));
+        }
+        int top = Integer.MAX_VALUE;
+        int bottom = Integer.MIN_VALUE;
+        for (int player = 0; player < play.getPlayerCount(); player++)
+        {
+            final int y = getHeroY(play.getPlace(player));
+            top = Math.min(top, y);
+            bottom = Math.max(bottom, y);
+        }
+        return top + bottom >> 1;
+    }
+
+    /**
+     * Tell if a trembling platform under a hero of a view set the vertical window of its camera.
+     * 
+     * @param view The index of the view.
+     * @return {@code true} if one did.
+     */
+    private boolean isWindow(int view)
+    {
+        boolean window = false;
+        final int last = play.isViewShared() ? play.getPlayerCount() - 1 : view;
+        for (int player = view; player <= last; player++)
+        {
+            window |= play.getActors().isWindow(player);
+        }
+        return window;
+    }
+
+    /**
+     * Tell if the heroes of a view have no horizontal speed.
+     * 
+     * @param view The index of the view.
+     * @return {@code true} if none has one.
+     */
+    private boolean isAtRest(int view)
+    {
+        boolean rest = true;
+        final int last = play.isViewShared() ? play.getPlayerCount() - 1 : view;
+        for (int player = view; player <= last; player++)
+        {
+            rest &= Math.abs(play.getHeroes().get(play.getHero(player)).getSpeedX()) <= 0.0;
+        }
+        return rest;
     }
 
     /**

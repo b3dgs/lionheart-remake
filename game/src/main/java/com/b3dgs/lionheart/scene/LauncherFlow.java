@@ -192,7 +192,7 @@ final class LauncherFlow
 
     /**
      * Create the play of the stage of a stage mode, a run against the clock or not, which comes back to the launcher
-     * menu.
+     * menu. The players of the mode share its view.
      * 
      * @return The scene.
      */
@@ -201,10 +201,11 @@ final class LauncherFlow
         final StageStart start = getStageStart();
         final PlayScene play = new PlayScene(frame,
                                              menus.getSize(),
-                                             players,
+                                             players.subList(0, model.getMode().getPlayers()),
                                              prepare(),
                                              new PlaySetup(start.stage(), null, null),
-                                             original);
+                                             original,
+                                             true);
         if (model.getMode().isTimed())
         {
             play.against(Speedrun.of(menus.getServices(), model));
@@ -212,6 +213,10 @@ final class LauncherFlow
         else if (model.getMode().isHeld())
         {
             play.against(Battle.of(menus.getServices(), model));
+        }
+        else if (model.getMode().isDuel())
+        {
+            play.against(Versus.of(menus.getServices(), model));
         }
         return play.alone(start, () -> endStage(play.getResult()));
     }

@@ -107,15 +107,18 @@ final class StageFileTest
     }
 
     /**
-     * Test the rules of an arena: none by default, the hearts of the panel at most, the waves or none.
+     * Test the rules of an arena: none by default, the hearts of the panel at most, the waves or none, the supply, the
+     * duel and the starts.
      */
     @Test
     void testArena()
     {
         assertNull(StageFile.load(DataExamples.resources(), DataExamples.key(EXAMPLE)).arena());
-        assertEquals(new StageArena(8, new ResourceKey("data/waves.json")),
+        assertEquals(new StageArena(8, new ResourceKey("data/waves.json"), null, false, List.of()),
                      readArena("\"hearts\": 8, \"waves\": \"data/waves.json\""));
-        assertEquals(new StageArena(1, null), readArena("\"hearts\": 1"));
+        assertEquals(new StageArena(1, null, null, false, List.of()), readArena("\"hearts\": 1"));
+        assertEquals(new StageArena(8, null, new ResourceKey("data/supply.json"), true, List.of(2.0, 6.5)),
+                     readArena("\"hearts\": 8, \"supply\": \"data/supply.json\", \"duel\": true, \"starts\": [2, 6.5]"));
         for (final String refused : List.of("\"hearts\": 0", "\"hearts\": 9", "\"waves\": \"data/waves.json\""))
         {
             assertThrows(DefinitionException.class, () -> readArena(refused), refused);

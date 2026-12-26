@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.scene;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.render.CommandBuffer;
@@ -25,11 +26,13 @@ import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.panel.PanelLayout;
 import com.b3dgs.lionheart.panel.PanelView;
+import com.b3dgs.lionheart.view.HeroColors;
 import com.b3dgs.lionheart.view.PlayerView;
 
 /**
- * The drawing of the panel of each player at the top of his view, its right group at the right border of the view: it
- * follows the border while the zoom of the picture changes the size of the view.
+ * The drawing of the panel of each player at the top of his view, its right group at the right border of the view, or
+ * at his side of the view that the players share: it follows the border while the zoom of the picture changes the size
+ * of the view.
  */
 final class PlayPanels implements AutoCloseable
 {
@@ -54,24 +57,39 @@ final class PlayPanels implements AutoCloseable
         super();
 
         this.play = play;
-        panel = new PanelView(cache, resources);
+        if (play.isViewShared())
+        {
+            final HeroColors colors = HeroColors.load(resources);
+            panel = new PanelView(cache,
+                                  resources,
+                                  IntStream.range(0, play.getPlayerCount()).mapToObj(colors::getFace).toList());
+        }
+        else
+        {
+            panel = new PanelView(cache, resources);
+        }
         widths = new int[play.getPlayerCount()];
         for (int player = 0; player < widths.length; player++)
         {
             final PlayerView view = play.getView(player);
-            layouts.add(getLayout(view));
+            layouts.add(getLayout(view, player));
             widths[player] = view.getWidth();
         }
     }
 
     /**
-     * Get the layout of the panel of a view of its present size.
+     * Get the layout of the panel of a player in his view of its present size.
      * 
      * @param view The view.
-     * @return The layout.
+     * @param player The index of the player.
+     * @return The layout, his own part of a view that the players share.
      */
-    private static PanelLayout getLayout(PlayerView view)
+    private PanelLayout getLayout(PlayerView view, int player)
     {
+        if (play.isViewShared())
+        {
+            return PanelLayout.ofShared(view.getWidth(), player);
+        }
         final int base = view.getBase().width();
         return PanelLayout.of(Game.VIEW, base).widen(view.getWidth() - base);
     }
@@ -88,7 +106,7 @@ final class PlayPanels implements AutoCloseable
             final PlayerView view = play.getView(player);
             if (widths[player] != view.getWidth())
             {
-                layouts.set(player, getLayout(view));
+                layouts.set(player, getLayout(view, player));
                 widths[player] = view.getWidth();
             }
             final Viewport viewport = view.getView().getViewport();

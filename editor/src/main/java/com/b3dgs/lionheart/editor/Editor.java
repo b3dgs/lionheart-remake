@@ -28,6 +28,7 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.actor.ActorTypeFile;
 import com.b3dgs.lionheart.actor.PlacementFile;
+import com.b3dgs.lionheart.arena.SupplyFile;
 import com.b3dgs.lionheart.arena.WaveFile;
 import com.b3dgs.lionheart.cinematic.CinematicFile;
 import com.b3dgs.lionheart.cinematic.Credits;
@@ -56,6 +57,7 @@ import com.b3dgs.lionheart.stage.StoryIndex;
 import com.b3dgs.lionheart.stage.WorldFile;
 import com.b3dgs.lionheart.theme.ThemeFile;
 import com.b3dgs.lionheart.theme.ThemeParts;
+import com.b3dgs.lionheart.view.HeroColors;
 import com.b3dgs.lionheart.view.HeroFrames;
 import com.b3dgs.lionheart.view.ViewMode;
 
@@ -156,8 +158,7 @@ public final class Editor implements EditorExtension
         registry.addFormat(DifferencesFile.FORMAT,
                            DifferencesFile.getSchema(),
                            file -> DifferencesFile.read(file.root()));
-        registry.addFormat(MovesFile.FORMAT, MovesFile.getSchema(), file -> MovesFile.read(file.root()));
-        registry.addFormat(StrokesFile.FORMAT, StrokesFile.getSchema(), file -> StrokesFile.read(file.root()));
+        registerHero(registry);
         registry.addFormat(DifficultyFile.FORMAT, DifficultyFile.getSchema(), file -> DifficultyFile.read(file.root()));
         registry.addFormat(StoryFile.FORMAT, StoryFile.getSchema(), SeamChecks::check);
         registry.addFormat(StoryIndex.FORMAT, StoryIndex.getSchema(), file -> StoryIndex.read(file.root()));
@@ -167,13 +168,25 @@ public final class Editor implements EditorExtension
         registry.addFormat(BestTimesFile.FORMAT, BestTimesFile.getSchema(), file -> BestTimesFile.read(file.root()));
         registry.addFormat(SoundBank.FORMAT, SoundBank.getSchema(), file -> SoundBank.read(file.root()));
         registry.addFormat(MusicTable.FORMAT, MusicTable.getSchema(), file -> MusicTable.read(file.root()));
-        registry.addFormat(HeroFrames.FORMAT, HeroFrames.getSchema(), file -> HeroFrames.read(file.root()));
         registry.addFormat(Contents.FORMAT, Contents.getSchema(), file -> Contents.read(file.root()));
         registerCinematics(registry);
     }
 
     /**
-     * Register the formats of the objects of a level: those in place and those of the waves.
+     * Register the formats of the hero: his moves, his strokes, his pictures and his colours.
+     * 
+     * @param registry The registry.
+     */
+    private static void registerHero(EditorRegistry registry)
+    {
+        registry.addFormat(MovesFile.FORMAT, MovesFile.getSchema(), file -> MovesFile.read(file.root()));
+        registry.addFormat(StrokesFile.FORMAT, StrokesFile.getSchema(), file -> StrokesFile.read(file.root()));
+        registry.addFormat(HeroFrames.FORMAT, HeroFrames.getSchema(), file -> HeroFrames.read(file.root()));
+        registry.addFormat(HeroColors.FORMAT, HeroColors.getSchema(), file -> HeroColors.read(file.root()));
+    }
+
+    /**
+     * Register the formats of the objects of a level: those in place, those of the waves and those of the supply.
      * 
      * @param registry The registry.
      */
@@ -181,6 +194,7 @@ public final class Editor implements EditorExtension
     {
         registry.addFormat(PlacementFile.FORMAT, PlacementFile.getSchema(), file -> PlacementFile.read(file.root()));
         registry.addFormat(WaveFile.FORMAT, WaveFile.getSchema(), file -> WaveFile.read(file.root()));
+        registry.addFormat(SupplyFile.FORMAT, SupplyFile.getSchema(), file -> SupplyFile.read(file.root()));
     }
 
     /**

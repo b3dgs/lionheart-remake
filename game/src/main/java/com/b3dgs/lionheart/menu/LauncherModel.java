@@ -63,6 +63,8 @@ public final class LauncherModel
     private static final String NO_TIME_KEY = "speedrun.none";
     /** Key of what to do in a mode held in an arena, without a time yet. */
     private static final String HOLD_KEY = "launcher.hint.battle";
+    /** Key of what to do in a mode won by the last player alive. */
+    private static final String DUEL_KEY = "launcher.hint.versus";
 
     /** The resources of the game. */
     private final Resources resources;
@@ -700,6 +702,16 @@ public final class LauncherModel
             return text(getMode().isHeld() ? HOLD_KEY : NO_TIME_KEY);
         }
         return text(BEST_KEY, LauncherValues.formatTime(best));
+    }
+
+    /**
+     * Get what to do in a mode won by the last player alive, of which nothing is kept (docs/remake/versus.md).
+     * 
+     * @return The text.
+     */
+    public String getDuelText()
+    {
+        return text(DUEL_KEY);
     }
 
     /**

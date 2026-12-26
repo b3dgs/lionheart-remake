@@ -41,6 +41,8 @@ final class HeroHurt
      * {@link #reset()}: a restart does not end it.
      */
     boolean safe;
+    /** His death does not end: he stays on the ground and does not come back ({@link Hero#setOut(boolean)}). */
+    boolean out;
 
     /**
      * Create the harm of the start of a life: none.
@@ -62,5 +64,6 @@ final class HeroHurt
         dead = 0;
         freeze = false;
         reallyDead = false;
+        out = false;
     }
 }

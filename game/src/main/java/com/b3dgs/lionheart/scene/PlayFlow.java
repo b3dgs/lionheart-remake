@@ -190,12 +190,12 @@ final class PlayFlow
     /**
      * Run a step of the end of the run: the play stands still, its sounds go on, and a button leaves the scene.
      * 
-     * @param input The actions of the player.
+     * @param inputs The actions of each player.
      */
-    void stepRunEnd(ActionFrame input)
+    void stepRunEnd(List<ActionFrame> inputs)
     {
         current.getPlay().getMusic().awaitJingle();
-        if (modeRun.step(input))
+        if (modeRun.step(inputs))
         {
             leave(told);
         }

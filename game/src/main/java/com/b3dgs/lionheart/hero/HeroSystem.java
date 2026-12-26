@@ -109,6 +109,8 @@ final class HeroSystem implements GameSystem
     private double cageLeft = Double.NEGATIVE_INFINITY;
     /** Right of the cage, the greatest x of the middle of the hero, m. */
     private double cageRight = Double.POSITIVE_INFINITY;
+    /** Most distance between the middles of two heroes, m, positive infinity for none. */
+    private double span = Double.POSITIVE_INFINITY;
     /** The flight of the stage: {@link HeroFlight#NONE}, {@link HeroFlight#STAGE} or {@link HeroFlight#PART}. */
     private int flight = HeroFlight.NONE;
     /** The fight. */
@@ -247,14 +249,42 @@ final class HeroSystem implements GameSystem
     }
 
     /**
-     * Put a hero out of the cage on its limit.
+     * Set the most distance between two heroes, whose limits stop them as walls.
      * 
+     * @param span The distance between their middles, m, positive infinity for none.
+     */
+    void setSpan(double span)
+    {
+        this.span = span;
+    }
+
+    /**
+     * Put a hero out of the cage on its limit, and a hero too far from another one where he may be: the distance is
+     * the one to the place of the other at the start of the step, so that the order of the heroes changes nothing, and
+     * he is never moved behind his own place at the start of the step.
+     * 
+     * @param hero The hero.
      * @param transformable His position.
      * @return {@code true} if he was out of it.
      */
-    boolean cage(Transformable transformable)
+    boolean cage(Hero hero, Transformable transformable)
     {
-        final double x = Math.clamp(transformable.getX(), cageLeft, cageRight);
+        double left = cageLeft;
+        double right = cageRight;
+        if (!Double.isInfinite(span))
+        {
+            final double start = transformable.getPreviousX();
+            for (int i = 0; i < query.getCount(); i++)
+            {
+                if (heroes.get(i) != hero)
+                {
+                    final double other = transformables.get(i).getPreviousX();
+                    left = Math.max(left, Math.min(start, other - span));
+                    right = Math.min(right, Math.max(start, other + span));
+                }
+            }
+        }
+        final double x = Math.clamp(transformable.getX(), left, Math.max(left, right));
         final boolean out = Double.compare(x, transformable.getX()) != 0;
         if (out)
         {

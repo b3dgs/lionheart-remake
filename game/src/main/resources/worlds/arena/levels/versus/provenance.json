@@ -1,0 +1,24 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "stage.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "The arena of the battle (level.json of the folder battle) without its waves, as the versus of the old remake (branch old, stage/versus)"
+    },
+    "supply.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "The potion of the versus"
+    }
+  }
+}

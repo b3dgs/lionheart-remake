@@ -164,7 +164,7 @@ final class PlayDrawing implements AutoCloseable
         this.group = group;
         this.textures = textures;
         this.frameHeight = frameHeight;
-        heroes = new HeroSprites(resources, cache, kept);
+        heroes = new HeroSprites(resources, cache, kept, play.getPlayerCount());
         boss = new BossDrawing(play, resources, cache, group);
         panels = new PlayPanels(play, cache, resources);
         hanging = new boolean[play.getPlayerCount()];
@@ -173,7 +173,10 @@ final class PlayDrawing implements AutoCloseable
         for (int player = 0; player < hanging.length; player++)
         {
             hanging[player] = play.getHeroes().get(play.getHero(player)).isHanging();
-            setGuard(play.getView(player), player, hanging.length);
+        }
+        for (int view = 0; view < play.getViewCount(); view++)
+        {
+            setGuard(play.getView(view), view, play.getViewCount());
         }
         mask = textures.create(1, 1, new int[]
         {
@@ -221,7 +224,7 @@ final class PlayDrawing implements AutoCloseable
                                   textures,
                                   setup,
                                   tileset);
-        for (int player = 0; player < play.getPlayerCount(); player++)
+        for (int player = 0; player < play.getViewCount(); player++)
         {
             final PlayerView view = play.getView(player);
             final StagePicture picture = new StagePicture(setup,
@@ -467,6 +470,7 @@ final class PlayDrawing implements AutoCloseable
         final Fighter fighter = play.getFights().get(player);
         final int trail = fighter.isTrailShown() ? fighter.getTrailPicture() : HeroSprites.NO_TRAIL;
         heroes.render(commands,
+                      player,
                       x,
                       feet,
                       hero.getPicture(),
@@ -590,7 +594,7 @@ final class PlayDrawing implements AutoCloseable
         }
         final int line = getHeroLine();
         final boolean toggled = play.getCheats().isSkySwitched() != skySwitched;
-        for (int player = 0; player < restarts.length; player++)
+        for (int player = 0; player < pictures.size(); player++)
         {
             final StagePicture picture = pictures.get(player);
             picture.setHeroLine(line);

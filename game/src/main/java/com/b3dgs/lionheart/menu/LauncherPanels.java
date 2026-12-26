@@ -25,6 +25,8 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.input.Action;
+import com.b3dgs.lionheart.input.PlayerBindings;
+import com.b3dgs.lionheart.input.SharedKeyboard;
 
 /**
  * The panels of the launcher menu and their rows. The first panel chooses what is played (the mode, the story set,
@@ -55,6 +57,8 @@ public final class LauncherPanels
     private static final String VIEW_FIXED = "launcher.hint.view-fixed";
     /** Key of what the panel says of an option that the option "Original game" sets. */
     private static final String SET_BY_ORIGINAL = "launcher.hint.set-by-original";
+    /** Key of the title of the panel of the keys of a later player, with his number. */
+    private static final String KEYS_OF_PLAYER = "launcher.keys-player";
     /** The value of the action whose key is waited for. */
     private static final String WAITED = "...";
     /** Prefix of the keys of the texts of the launcher menu. */
@@ -98,6 +102,7 @@ public final class LauncherPanels
                                              .hint(state));
         rows.add(row(model, "menu.difficulty").value(model::getDifficultyText)
                                               .onChange(model::changeDifficulty)
+                                              .shownWhen(() -> model.getMode().hasDifficulty())
                                               .hint(state));
         rows.add(level(model, state));
         final List<LauncherRow> actions = new ArrayList<>();
@@ -145,7 +150,7 @@ public final class LauncherPanels
      * 
      * @param model The model.
      * @return That the mode cannot be played yet, else the best time of what is chosen for a mode against the clock or
-     *         held in an arena, else nothing.
+     *         held in an arena, what to do in a mode won by the last player alive, else nothing.
      */
     private static String getState(LauncherModel model)
     {
@@ -157,6 +162,10 @@ public final class LauncherPanels
         else if (model.getMode().isTimed() || model.getMode().isHeld())
         {
             state = model.getBestText();
+        }
+        else if (model.getMode().isDuel())
+        {
+            state = model.getDuelText();
         }
         else
         {
@@ -280,7 +289,7 @@ public final class LauncherPanels
 
     /**
      * Create the panel of the controls: the joystick of the original options (one or two buttons), the assisted jump
-     * (requirement P4), the keys, and the touch controls on a device that has them.
+     * (requirement P4), the keys of each player of the keyboard, and the touch controls on a device that has them.
      * 
      * @param model The model.
      * @param navigator The navigator.
@@ -309,50 +318,71 @@ public final class LauncherPanels
                                                   .onChange(direction -> model.getControls().toggleTouchSide())
                                                   .shownWhen(touch));
         rows.add(LauncherRow.space());
-        rows.add(link(model, navigator, KEYS, LauncherPanels::keys));
+        for (int i = 0; i < SharedKeyboard.PLAYERS; i++)
+        {
+            final int player = i;
+            final Runnable open = () -> navigator.open(() -> keys(model, navigator, player));
+            rows.add(new LauncherRow(getKeysTitle(model, player)).onActivate(open));
+        }
         return new LauncherPanel(() -> model.text(CONTROLS), rows, List.of(done(model, navigator)));
     }
 
     /**
-     * Create the panel of the keys: a row per action of {@link LauncherKeys#ACTIONS} with its keys, whose
-     * confirmation waits for the key to give it, its value then {@value #WAITED}, and the keys of a first start.
+     * Create the panel of the keys of a player: a row per action of {@link PlayerBindings#getActions(int)} with its
+     * keys, whose confirmation waits for the key to give it, its value then {@value #WAITED}, and the keys of a first
+     * start.
      * 
      * @param model The model.
      * @param navigator The navigator.
+     * @param player The index of the player.
      * @return The panel.
      */
-    public static LauncherPanel keys(LauncherModel model, LauncherNavigator navigator)
+    public static LauncherPanel keys(LauncherModel model, LauncherNavigator navigator, int player)
     {
         final List<LauncherRow> rows = new ArrayList<>();
         final AtomicReference<Action> waited = new AtomicReference<>();
         final Supplier<String> waiting = () -> navigator.isCapturing() ? model.text("launcher.hint.press") : null;
-        for (final Action action : LauncherKeys.ACTIONS)
+        for (final Action action : PlayerBindings.getActions(player))
         {
             final BooleanSupplier asked = () -> navigator.isCapturing() && action.equals(waited.get());
             final Runnable capture = () ->
             {
                 waited.set(action);
-                navigator.capture(code -> LauncherKeys.give(model, action, code));
+                navigator.capture(code -> LauncherKeys.give(model, player, action, code));
             };
-            final Supplier<String> keys = () -> asked.getAsBoolean() ? WAITED : getKeys(model, action);
+            final Supplier<String> keys = () -> asked.getAsBoolean() ? WAITED : getKeys(model, player, action);
             rows.add(row(model, KEY_PREFIX + action.name()).value(keys)
                                                            .onActivate(capture)
                                                            .hint(waiting));
         }
-        final LauncherRow reset = row(model, "launcher.keys-reset").onActivate(() -> LauncherKeys.reset(model));
-        return new LauncherPanel(() -> model.text(KEYS), rows, List.of(reset, done(model, navigator)));
+        final Runnable restore = () -> LauncherKeys.reset(model, player);
+        final LauncherRow reset = row(model, "launcher.keys-reset").onActivate(restore);
+        return new LauncherPanel(getKeysTitle(model, player), rows, List.of(reset, done(model, navigator)));
     }
 
     /**
-     * Get the keys of an action of the first player as the panel shows them.
+     * Get the title of the keys of a player, which is also the text of the row that opens their panel.
      * 
      * @param model The model.
+     * @param player The index of the player.
+     * @return The text, which names the players after the first one.
+     */
+    private static Supplier<String> getKeysTitle(LauncherModel model, int player)
+    {
+        return () -> player == 0 ? model.text(KEYS) : model.text(KEYS_OF_PLAYER, Integer.valueOf(player + 1));
+    }
+
+    /**
+     * Get the keys of an action of a player as the panel shows them.
+     * 
+     * @param model The model.
+     * @param player The index of the player.
      * @param action The action.
      * @return The names of its keys.
      */
-    private static String getKeys(LauncherModel model, Action action)
+    private static String getKeys(LauncherModel model, int player, Action action)
     {
-        return LauncherKeys.getText(model.getOptions().getBindings(0), action);
+        return LauncherKeys.getText(model.getOptions().getBindingsOf(player + 1).get(player), action);
     }
 
     /**

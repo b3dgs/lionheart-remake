@@ -17,24 +17,33 @@
 package com.b3dgs.lionheart.scene;
 
 import com.b3dgs.lionengine.ecs.GameSystem;
-import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.boss.BossPart;
+import com.b3dgs.lionheart.arena.Supply;
+import com.b3dgs.lionheart.arena.SupplyFile;
 import com.b3dgs.lionheart.arena.WaveFile;
 import com.b3dgs.lionheart.arena.Waves;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.core.Slots;
 import com.b3dgs.lionheart.core.Stock;
+import com.b3dgs.lionheart.fight.Fights;
+import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.stage.StageArena;
 
 /**
- * The rules of a play in an arena ({@link StageArena}, docs/remake/battle.md): each hero starts with the hearts of the
- * arena, all full, and no life; the actors live in the whole level; the waves come, and once they are over the fight is
- * won if a hero is alive: nothing hurts any more and the pose of the end is that of the victory over a boss
- * ({@link BossSwitch#win(int)}). An arena without waves has no victory.
+ * The rules of a play in an arena ({@link StageArena}, docs/remake/battle.md, docs/remake/versus.md): each hero starts
+ * with the hearts of the arena, all full, and no life; the actors live in the whole level; the waves and the supply
+ * come. The fight is won by the heroes alive once the waves are over, or in a duel by the last hero alive: nothing
+ * hurts any more and the pose of the end is that of the victory over a boss ({@link BossSwitch#win(int)}). Else it ends
+ * when no hero is left: all of them died, in one step for the last two of a duel, which is a draw. An arena without
+ * waves nor duel has no victory.
+ * 
+ * <p>
+ * A dead hero does not come back: while the others play he stays on the ground ({@link Hero#setOut(boolean)}), and only
+ * the death of the last one ends the play.
  */
 final class PlayArena implements GameSystem
 {
@@ -42,6 +51,10 @@ final class PlayArena implements GameSystem
     static final int SLOT = Slots.STAGE + 50;
     /** Steps of the pose of the victory, those of the amulet. */
     static final int POSE = BossVictory.AMULET_POSE;
+    /** No player: the winner of a fight not decided, of a draw and of a fight that is no duel. */
+    static final int NOBODY = -1;
+    /** Steps of its end a death waits in, until no other one is before them. */
+    private static final int LAST_STEPS = 10;
 
     /** The play. */
     private final Simulation simulation;
@@ -51,8 +64,12 @@ final class PlayArena implements GameSystem
     private final BossSwitch boss;
     /** The waves, {@code null} without. */
     private final Waves waves;
+    /** The heroes fight each other. */
+    private final boolean duel;
     /** The fight is won. */
     private boolean won;
+    /** The player who won the duel, {@link #NOBODY} for none. */
+    private int winner = NOBODY;
 
     /**
      * Create the rules.
@@ -61,8 +78,9 @@ final class PlayArena implements GameSystem
      * @param heroes The heroes.
      * @param boss The end of the stage.
      * @param waves The waves, {@code null} without.
+     * @param duel {@code true} if the heroes fight each other.
      */
-    private PlayArena(Simulation simulation, Heroes heroes, BossSwitch boss, Waves waves)
+    private PlayArena(Simulation simulation, Heroes heroes, BossSwitch boss, Waves waves, boolean duel)
     {
         super();
 
@@ -70,16 +88,18 @@ final class PlayArena implements GameSystem
         this.heroes = heroes;
         this.boss = boss;
         this.waves = waves;
+        this.duel = duel;
     }
 
     /**
-     * Create the rules of a play whose stage is an arena, and give it its hearts, its actors and its waves: call it
-     * before the panels.
+     * Create the rules of a play whose stage is an arena, and give it its hearts, its actors, its waves, its supply and
+     * the strokes of its heroes on each other: call it before the panels.
      * 
      * @param resources The resources of the game.
      * @param simulation The play.
      * @param heroes The heroes.
      * @param actors The actors.
+     * @param fights The fight of the heroes.
      * @param boss The end of the stage.
      * @param stage The stage.
      * @return The rules, {@code null} for a stage that is no arena.
@@ -88,6 +108,7 @@ final class PlayArena implements GameSystem
                             Simulation simulation,
                             Heroes heroes,
                             Actors actors,
+                            Fights fights,
                             BossSwitch boss,
                             StageLevel stage)
     {
@@ -112,7 +133,13 @@ final class PlayArena implements GameSystem
             waves = new Waves(WaveFile.load(resources, arena.waves()), actors);
             simulation.getWorld().addSystem(waves, Waves.SLOT);
         }
-        final PlayArena rules = new PlayArena(simulation, heroes, boss, waves);
+        if (arena.supply() != null)
+        {
+            simulation.getWorld()
+                      .addSystem(new Supply(SupplyFile.load(resources, arena.supply()), actors), Supply.SLOT);
+        }
+        fights.setDuel(arena.duel());
+        final PlayArena rules = new PlayArena(simulation, heroes, boss, waves, arena.duel());
         simulation.getWorld().addSystem(rules, SLOT);
         return rules;
     }
@@ -120,27 +147,100 @@ final class PlayArena implements GameSystem
     @Override
     public void update(double stepSeconds)
     {
-        if (!won && waves != null && waves.isOver() && isHeroAlive())
+        final int alive = countAlive();
+        if (!won && waves != null && waves.isOver() && alive > 0)
         {
-            won = true;
-            boss.win(POSE);
+            win(NOBODY);
+        }
+        else if (!won && duel && alive == 1 && simulation.getPlayerCount() > 1)
+        {
+            win(findAlive());
+        }
+        keepDead(alive > 0);
+    }
+
+    /**
+     * Win the fight.
+     * 
+     * @param player The player who won the duel, {@link #NOBODY} when it is no duel.
+     */
+    private void win(int player)
+    {
+        won = true;
+        winner = player;
+        boss.win(POSE);
+    }
+
+    /**
+     * Keep the dead heroes on the ground while the play goes on, for a hero alive or for another death that is not
+     * near its end.
+     * 
+     * @param playing {@code true} if a hero is alive.
+     */
+    private void keepDead(boolean playing)
+    {
+        boolean going = playing;
+        for (int player = 0; player < simulation.getPlayerCount(); player++)
+        {
+            going |= getHero(player).getDead() > LAST_STEPS;
+        }
+        for (int player = 0; player < simulation.getPlayerCount(); player++)
+        {
+            getHero(player).setOut(going);
         }
     }
 
     /**
-     * Tell if a hero is alive.
+     * Get the hero of a player.
      * 
-     * @return {@code true} if one is not dying nor dead.
+     * @param player The index of the player.
+     * @return The hero.
      */
-    private boolean isHeroAlive()
+    private Hero getHero(int player)
     {
-        boolean alive = false;
+        return heroes.get(simulation.getHero(player));
+    }
+
+    /**
+     * Tell if the hero of a player is alive.
+     * 
+     * @param player The index of the player.
+     * @return {@code true} if he is not dying nor dead.
+     */
+    private boolean isAlive(int player)
+    {
+        final Hero hero = getHero(player);
+        return !hero.isDying() && !hero.isReallyDead();
+    }
+
+    /**
+     * Count the heroes alive.
+     * 
+     * @return The count.
+     */
+    private int countAlive()
+    {
+        int alive = 0;
         for (int player = 0; player < simulation.getPlayerCount(); player++)
         {
-            final long id = simulation.getHero(player);
-            alive |= id != World.NO_OBJECT && !heroes.get(id).isDying();
+            alive += isAlive(player) ? 1 : 0;
         }
         return alive;
+    }
+
+    /**
+     * Find the first player alive.
+     * 
+     * @return The index of the player, {@link #NOBODY} for none.
+     */
+    private int findAlive()
+    {
+        int found = NOBODY;
+        for (int player = 0; player < simulation.getPlayerCount() && found == NOBODY; player++)
+        {
+            found = isAlive(player) ? player : NOBODY;
+        }
+        return found;
     }
 
     /**
@@ -150,7 +250,17 @@ final class PlayArena implements GameSystem
      */
     boolean isDecided()
     {
-        return won || !isHeroAlive();
+        return won || countAlive() == 0;
+    }
+
+    /**
+     * Get the player who won the duel.
+     * 
+     * @return The index of the player, {@link #NOBODY} before the end, for a draw and for a fight that is no duel.
+     */
+    int getWinner()
+    {
+        return winner;
     }
 
     /**

@@ -43,7 +43,7 @@ Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left
 | `assistedJump` | boolean | false | | In the next play |
 | `touchSize` | whole number | 1 | 0 to 2 | When a play starts |
 | `touchLeftHanded` | boolean | false | | When a play starts |
-| `bindings` | list, a document per player | the default keys | The menu changes the first player only | At once |
+| `bindings` | list, a document per player | the default keys | The menu changes the first two players; a key given to two is left to the first ([versus.md](versus.md)) | At once |
 
 **When it is written.** A change goes at once to the options held in memory. The file is written, if its content changed:
 
@@ -164,8 +164,8 @@ centred. "Link" is an action that opens a panel. The last actions of a panel, un
 | Row | Kind | Key | Values, in order | When |
 |---|---|---|---|---|
 | Game mode | Value | `launcher.mode` | The eight modes below | |
-| Story set | Value | `launcher.story` | The story sets below | Hidden for the training, the random mode and the battle |
-| Difficulty | Value | `menu.difficulty` | The member `difficulties` of the story set | |
+| Story set | Value | `launcher.story` | The story sets below | Hidden for the training, the random mode, the battle and the versus |
+| Difficulty | Value | `menu.difficulty` | The member `difficulties` of the story set | Hidden for the versus |
 | Stage | Value, repeats | `launcher.stage` | The ids of the stages of the story set, in its order | Shown for the speedrun only |
 | Seed | Value, repeats | `launcher.seed` | 0 to 9999, a ring | Shown for the random mode only |
 | | Space | | | |
@@ -176,7 +176,7 @@ centred. "Link" is an action that opens a panel. The last actions of a panel, un
 The line under these rows, except the last two, says: "Not available yet" (`launcher.hint.unavailable`) for a mode that cannot be
 played; else, for the speedrun, the best time of what is chosen, "Best time m:ss.hh" (`speedrun.best`) or
 "No best time yet" (`speedrun.none`); for the battle, its best time or "Stay alive until the last wave"
-(`launcher.hint.battle`); else nothing. Under Seed it says "The same number makes the same level"
+(`launcher.hint.battle`); for the versus, `launcher.hint.versus`; else nothing. Under Seed it says "The same number makes the same level"
 (`launcher.hint.seed`). Stage and Seed are the same row of the panel, since no mode has both: it has 4 rows at most.
 
 **Options** (`options`), heading `menu.options` "Options":
@@ -241,6 +241,7 @@ held and stop at 0 and 10. Level = volume x 10, rounded; a change writes the lev
 | Touch pad | Value | `launcher.touch-side` | Right hand = `touchLeftHanded` false, Left hand = true | Right hand | Shown with touch controls only |
 | | Space | | | | |
 | Keys | Link | `launcher.keys` | | | |
+| Keys of player 2 | Link | `launcher.keys-player` | | | |
 | Done | Action | `menu.done` | | | |
 
 Under Joystick: "Up jumps, as in the original" (`launcher.hint.joystick-1`) or "Only the jump button jumps"
@@ -270,6 +271,9 @@ words apart; the left and the right Control of an action are the one name CONTRO
 | Pause | `launcher.key.pause` | `PAUSE` | P |
 | Quit | `launcher.key.back` | `BACK` | ESCAPE |
 
+**Keys of player 2** (`keys-2`), heading `launcher.keys-player`: the same panel for the second player, without Pause and Quit, which are the
+first player's. Its default keys are in [versus.md](versus.md), "Keys".
+
 ### Modes
 
 `menu.GameMode`, in the order of the row. The id is the name in lower case.
@@ -281,11 +285,11 @@ words apart; the left and the right Control of an action are the one name CONTRO
 | `RANDOM` | `random` | Random | Yes: a stage mode with a stage of its own, its level made from the seed ([random-levels.md](random-levels.md)) |
 | `SPEEDRUN` | `speedrun` | Speedrun | Yes: a stage mode, one stage at once, against the clock ([speedrun.md](speedrun.md)) |
 | `BATTLE` | `battle` | Battle | Yes: a stage mode with a stage of its own, the waves of an arena ([battle.md](battle.md)) |
-| `VERSUS` | `versus` | Versus | No, listed only |
+| `VERSUS` | `versus` | Versus | Yes: a stage mode with a stage of its own, two players in the arena ([versus.md](versus.md)) |
 | `COOP` | `coop` | Co-op | No, listed only |
 | `NETWORK` | `network` | Network | No, listed only |
 
-The training, the random mode and the battle play the start of `stories/<id>/story.json`, a story set that `stories.json` does not list
+The training, the random mode, the battle and the versus play the start of `stories/<id>/story.json`, a story set that `stories.json` does not list
 (`GameMode.hasOwnStage`, `LauncherModel.getStageFile`). The story set and the stage of the options are kept for the other modes.
 
 ### Story sets
@@ -423,9 +427,10 @@ says "Press a key" (`launcher.hint.press`). The next step with a button pressed 
 | Left button of the mouse, or a tap | The wait ends, nothing changes; the row under the pointer does not act |
 | Another button of the pointer | Ignored, the wait goes on |
 
-The key is taken from the seven other actions of the panel, which may then show "-". The gamepad buttons of every action are
-kept, and so are the keys of the other actions of the game, those of the cheat mode for example. "Default keys" gives the first
-player every binding of a first start, gamepad included.
+The key is taken from the seven other actions of the panel, which may then show "-". A key of another player is swapped: he takes the
+one it replaces ([versus.md](versus.md), "Keys"). The gamepad buttons of every action are
+kept, and so are the keys of the other actions of the game, those of the cheat mode for example. "Default keys" gives the
+player of the panel every binding of a first start, gamepad included.
 
 **Sound.** A move of the cursor and a change of an option each play the tune effect of the main menu (`MenuSound.ping`). A
 confirmation of an action, the opening of a panel and the way back play nothing. The menu has no music.
@@ -494,6 +499,8 @@ options.
 
 **Start, battle.** As the training, on the arena. The end of the run tells the time held ([battle.md](battle.md)), then the launcher
 menu; a game over ends the run, no life is given back.
+
+**Start, versus.** As the battle, with two players. The end of the run tells the winner or the draw ([versus.md](versus.md)).
 
 **Start, random.** As the training, in the level made from the seed. The exit takes the next seed and writes the options; a quit keeps the
 seed.
@@ -586,7 +593,7 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `menu.LauncherPageTest#testCursor`, `#testRepeat`, `#testSettle` | Moves of the cursor, repeat, cursor of a row that disappears |
 | `menu.LauncherPageTest#testOpenAndBack`, `#testPointer` | Stack of the panels; hover, click, left arrow |
 | `menu.LauncherPageTest#testScroll`, `#testCapture` | Scroll and marks; the button waited for, a click that ends the wait |
-| `menu.LauncherPanelsTest#testHome`, `#testHomeRandom`, `#testHomeSpeedrun`, `#testHomeBattle`, `#testHomeUnavailable`, `#testOptions`, `#testSwordLevel`, `#testDisplay`, `#testSound`, `#testControls`, `#testKeys` | Rows, values and texts of each panel |
+| `menu.LauncherPanelsTest#testHome`, `#testHomeRandom`, `#testHomeSpeedrun`, `#testHomeBattle`, `#testHomeVersus`, `#testHomeUnavailable`, `#testOptions`, `#testSwordLevel`, `#testDisplay`, `#testSound`, `#testControls`, `#testKeys`, `#testKeysOfSecondPlayer` | Rows, values and texts of each panel |
 | `menu.LauncherPanelsTest#testPanelsFitInEveryLanguage` | Large font in the base and wide view, no text over another, in six languages, "Original game" off and on |
 | `menu.LauncherModelTest#testOriginalGame`, `save.OptionsFileTest#testOriginalGame`, `scene.MenuScenesTest#testOriginalDisplay` | The option "Original game": its view, the view chosen kept, no dynamic effect, one member of the file, forced by the original display |
 | `menu.LauncherModelTest#testQuit`, `#testUnknownNames` | Options written before the quit; unknown story set, difficulty and stage replaced |
@@ -622,9 +629,9 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | Random mode: a way to type the seed | None: one by one, held to repeat |
 | Frame: which picture of the ending, its size | The gold one of `hall.png`, at its own pixels, as slim as the texts and the logo; the silver one of `reunion.png` has thin straight bars, and doubled the gold one touches the edges of the screen and leaves less room for the texts |
 | Title of the first panel | The blue logo of the main menu, near the blue of the values; the golden one of the introduction looks olive beside this frame |
-| Keys of the second player, buttons of a gamepad | No row |
+| Buttons of a gamepad | No row |
 | Key also used by the cheat mode or the screenshot | Accepted without a warning, both actions answer |
 | Touch controls by pixels | Three sizes and a hand only |
 | Default view | Wide (`Options.DEFAULT_VIEW`) |
-| Modes versus, co-op, network | Listed, cannot be started |
+| Modes co-op, network | Listed, cannot be started |
 | Texts `launcher.*` in fr, es, de, pt, it | Machine translations, to be reviewed by the owner |

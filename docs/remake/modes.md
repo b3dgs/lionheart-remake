@@ -1,7 +1,8 @@
 # Other modes: what exists, what to decide
 
 Status: page of questions for batch G29 of [game-6-more.md](../batches/game-6-more.md). Owner, 2026-12-22: the default of each of
-the 28 questions is taken. Built: the speedrun ([speedrun.md](speedrun.md)) and the battle ([battle.md](battle.md)).
+the 28 questions is taken. Built: the speedrun ([speedrun.md](speedrun.md)), the battle ([battle.md](battle.md)) and the versus
+([versus.md](versus.md)).
 
 ## What the old remake had
 
@@ -34,18 +35,19 @@ mode: a stroke hurts another player and pushes him away.
 | | | The stock of a new game; a game over gives 2 lives back, the time goes on |
 | Battle | Played | The arena and the 84 waves of `old` with the actors of world 1, for one player: 8 hearts, no life |
 | | | Won at 176.7 s, lost when dead; clock on screen, longest time by difficulty in the menu |
-| Versus | Listed only | `GameMode` says two players. The strokes test the actors only, never another hero (`FightRules`) |
+| Versus | Played | Two players on one keyboard in the arena, one view for both: 8 hearts, no life, one round |
+| | | Strokes between heroes by a rule of the stage, a colour and a panel for each, a potion every 20 s |
 | Co-op | Listed only | `StagePlay` plays two heroes: own inputs, stock, camera, panel, restart (`#testTwoHeroes`) |
 | | | Views side by side (`PlayTouch.split`), each a half of the frame: 213 pixels of 426, 160 of 320 |
 | Network | Listed only | Steps of 1/50 s, seeded random, inputs given by player or recorded (`Simulation.step`). No dependency yet |
 
 Places written for one player:
-- The story: `Game.PLAYERS` is 1; at a stage end the stock of one player goes to all (after a boss, the first player's).
+- The story: `Game.PLAYERS` is 1 (the game has 2, `Game.LOCAL_PLAYERS`); at a stage end the stock of one player goes to all (after a boss, the first player's).
 - One game over stops all. One exit ends the stage for all. The farthest checkpoint is shared. Any player pauses or quits.
 - A restart of one player creates the actors alive again for all, and in some stages the killed ones too.
 - Ride and flight: the actors read the screen of the first player; one `Flight` and one `DragonFight` serve all.
 - A dragon follows the nearest hero, not its rider, and the orders of the last player replace those of the others.
-- Every device and the touch controls go to the first player. No menu row for the keys of the second; no gamepad on the desktop.
+- Every gamepad and the touch controls go to the first player; no gamepad on the desktop.
 
 ## Questions
 ### Every mode with several players
@@ -71,6 +73,8 @@ Built with the three defaults: [battle.md](battle.md).
 14. Convert the arena and the 84 waves of `old`, or a new arena? Default: convert them, then tune with the actors of world 1.
 15. Alone or with a second player, ending at 176.7 s or without end? Default: alone first, the end of `old`.
 ### Versus
+Built with the three defaults, and those of 1, 2 and 6 to 8: [versus.md](versus.md).
+
 16. Last alive wins with 8 hit points (`old`), or rounds? Default: as `old`, one round; rounds once it is played.
 17. What does a stroke do to a hero: hit points, push, time without a new hit? Default: 1 point, the throw of an enemy hit.
 18. The arena of the battle, with or without items? Default: the same arena, without monsters, one potion from time to time.
@@ -91,6 +95,6 @@ Built with the three defaults: [battle.md](battle.md).
 
 1. Speedrun: built, to be played by the owner before the next mode.
 2. Battle for one player: built, to be played by the owner. Its arena is also the one of the versus.
-3. Versus: the smallest stage with two players: devices, colours, strokes. Engine: `input-sdl` for gamepads on the desktop (G34).
+3. Versus: built, to be played by the owner. Next for it: `input-sdl` of the engine for gamepads on the desktop (G34).
 4. Co-op: one screen, then split; the places above are corrected first. Engine: cameras and views, already there.
 5. Network, last. Engine: `network`, `multiplayer` (`Host`, prediction). The game describes each state sent and its objects.

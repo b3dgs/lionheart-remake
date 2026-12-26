@@ -413,6 +413,17 @@ public final class Hero
     }
 
     /**
+     * Keep his death from ending, for a play that goes on without him: he keeps the pictures of a frozen death, is
+     * always dying and never asks for a restart, until he is no longer out.
+     * 
+     * @param out {@code true} to keep him dying, {@code false} to let his death end.
+     */
+    public void setOut(boolean out)
+    {
+        hurt.out = out;
+    }
+
+    /**
      * Get the steps of the death left.
      * 
      * @return The steps, {@link HeroDeath#DEATH_STEPS} at the start of the death, 0 alive or at its end.

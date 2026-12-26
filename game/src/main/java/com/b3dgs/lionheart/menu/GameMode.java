@@ -38,13 +38,15 @@ public enum GameMode
     SPEEDRUN(Flow.STAGE),
     /** The waves of enemies of an arena. */
     BATTLE(Flow.ARENA),
-    /** Two players against each other. Not played yet. */
-    VERSUS(Flow.NONE),
+    /** Two players against each other. */
+    VERSUS(Flow.DUEL),
     /** Two players together. Not played yet. */
     COOP(Flow.NONE),
     /** Players over the network. Not played yet. */
     NETWORK(Flow.NONE);
 
+    /** Players of a mode played by two. */
+    private static final int TWO = 2;
     /** Prefix of the key of the name of a mode in the strings files. */
     private static final String KEY = "launcher.mode.";
 
@@ -143,6 +145,36 @@ public enum GameMode
     }
 
     /**
+     * Tell if the mode is won by the last player alive: nothing of it is kept (docs/remake/versus.md).
+     * 
+     * @return {@code true} for a mode whose players fight each other.
+     */
+    public boolean isDuel()
+    {
+        return flow == Flow.DUEL;
+    }
+
+    /**
+     * Get the number of players on this device.
+     * 
+     * @return The count, at least 1.
+     */
+    public int getPlayers()
+    {
+        return isDuel() ? TWO : 1;
+    }
+
+    /**
+     * Tell if the difficulty changes something in the mode.
+     * 
+     * @return {@code true} if the player chooses it.
+     */
+    public boolean hasDifficulty()
+    {
+        return !isDuel();
+    }
+
+    /**
      * Tell if the mode plays its own stage: the start of the story set of its id, instead of the stage chosen in the
      * story set chosen.
      * 
@@ -150,7 +182,7 @@ public enum GameMode
      */
     public boolean hasOwnStage()
     {
-        return flow == Flow.OWN_STAGE || flow == Flow.ARENA || hasSeed();
+        return flow == Flow.OWN_STAGE || flow == Flow.ARENA || isDuel() || hasSeed();
     }
 
     /**
@@ -176,6 +208,8 @@ public enum GameMode
         OWN_STAGE,
         /** The arena of the mode itself at once, held as long as the hero can, then the launcher menu. */
         ARENA,
+        /** The arena of the mode itself at once, until one player at most is alive, then the launcher menu. */
+        DUEL,
         /** The stage of the mode itself at once, its level made from the seed chosen, then the launcher menu. */
         SEED_STAGE,
         /** Not played yet. */

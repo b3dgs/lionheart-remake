@@ -54,6 +54,8 @@ public final class Fights
     private final FightRules rules;
     /** The body of the heroes, the one of the specs. */
     private final HeroBodies body;
+    /** The strokes of the heroes on each other. */
+    private final HeroDuel duel;
 
     /**
      * Create the fight of a play.
@@ -77,6 +79,7 @@ public final class Fights
         }
         body = new HeroBodies(this.heroes, simulation.getTransformables());
         rules = new FightRules(simulation, strokes, fighters, actors, body);
+        duel = new HeroDuel(simulation, this.heroes, fighters, body, rules.getWounds());
         if (actors != null)
         {
             actors.setHeroBody(body);
@@ -151,6 +154,17 @@ public final class Fights
     public void setStrength(double factor)
     {
         rules.setFactor(factor);
+    }
+
+    /**
+     * Make the strokes of the heroes hurt each other ({@link HeroDuel}), or not, as in every play where nobody asks
+     * for it.
+     * 
+     * @param on {@code true} to hurt them.
+     */
+    public void setDuel(boolean on)
+    {
+        duel.setOn(on);
     }
 
     /**
@@ -245,15 +259,16 @@ public final class Fights
     }
 
     /**
-     * The step of the fight after the contacts (hero-fight.md, "Water and eaters"): a hero eaten by a plant starts to
-     * sink, a hero at the end of the drowning dies (no second life if he was dying). A protected hero is not eaten; if
-     * he was dying at the victory, the life of this death is given back (requirement P11): he restarts, the victory
-     * goes on.
+     * The step of the fight after the contacts: the strokes of the heroes on each other, then (hero-fight.md, "Water
+     * and eaters") a hero eaten by a plant starts to sink, a hero at the end of the drowning dies (no second life if he
+     * was dying). A protected hero is not eaten; if he was dying at the victory, the life of this death is given back
+     * (requirement P11): he restarts, the victory goes on.
      * 
      * @param stepSeconds The duration of the step, seconds.
      */
     private void step(double stepSeconds)
     {
+        duel.step();
         for (int player = 0; player < fighters.length; player++)
         {
             final Hero hero = getHero(player);

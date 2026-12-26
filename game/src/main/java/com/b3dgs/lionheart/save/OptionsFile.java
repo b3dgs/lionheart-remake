@@ -213,7 +213,7 @@ public final class OptionsFile
         {
             for (final JsonValue player : BINDINGS.read(configuration))
             {
-                bindings.add(readBindings(player));
+                bindings.add(readBindings(player, bindings.size()));
             }
         }
         final String story = STORY.read(configuration);
@@ -294,19 +294,20 @@ public final class OptionsFile
 
     /**
      * Read the bindings of a player. An action the document does not hold, as the actions of the cheat mode in a file
-     * written before them, takes its default bindings ({@link Actions#createDefaultBindings()}). Such a file may also
-     * be older than the back key of an Android device ({@link Key#BACK}): its back action takes it, since unbound it
-     * closes the game; and older than the stroke on the right control key ({@link Key#CONTROL_RIGHT}): the stroke and
-     * the control of the cheat mode take it where they hold the left one, unless the player gave it to an action.
+     * written before them, takes its default bindings ({@link Actions#createDefaultBindings(int)}). Such a file may
+     * also be older than the back key of an Android device ({@link Key#BACK}): its back action takes it, since unbound
+     * it closes the game; and older than the stroke on the right control key ({@link Key#CONTROL_RIGHT}): the stroke
+     * and the control of the cheat mode take it where they hold the left one, unless the player gave it to an action.
      * 
-     * @param player The bindings document of the player.
+     * @param document The bindings document of the player.
+     * @param player The index of the player: only the first one can have a file older than these keys.
      * @return The bindings of every action.
      * @throws com.b3dgs.lionengine.DefinitionException If the document is invalid.
      */
-    static Bindings readBindings(JsonValue player)
+    static Bindings readBindings(JsonValue document, int player)
     {
-        final Bindings read = Bindings.read(player, Actions.createDefaultBindings());
-        if (!isPartial(player))
+        final Bindings read = Bindings.read(document, Actions.createDefaultBindings(player));
+        if (player > 0 || !isPartial(document))
         {
             return read;
         }
@@ -315,7 +316,7 @@ public final class OptionsFile
         {
             builder.bind(Actions.BACK, Key.BACK);
         }
-        final JsonObject actions = player.asObject().get(Bindings.ACTIONS).asObject();
+        final JsonObject actions = document.asObject().get(Bindings.ACTIONS).asObject();
         if (Actions.LIST.stream().noneMatch(action -> actions.has(action.name())
                                                       && hasCode(read, action, Key.CONTROL_RIGHT)))
         {

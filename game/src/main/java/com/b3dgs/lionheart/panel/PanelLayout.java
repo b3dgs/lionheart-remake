@@ -64,8 +64,23 @@ public final class PanelLayout
     /** Characters of a line of a prompt (hud-text.md, "Pause and quit prompts"). */
     public static final int TEXT_CHARACTERS = 5;
 
+    /** Left of the face in the panel of a player who shares a view, between the hearts and the crystals. */
+    public static final int SHARED_FACE_X = 37;
+    /** Width of the panel of a player who shares a view: up to the right of the sword. */
+    public static final int SHARED_WIDTH = SWORD_X + SWORD_WIDTH + 1;
+    /** Lines between two panels, one under the other, of players who share a view. */
+    public static final int SHARED_HEIGHT = 18;
+    /** Panels side by side in a shared view. */
+    private static final int SHARED_COLUMNS = 2;
+
     /** Distance of the right group from its place in the original view. */
     private final int shift;
+    /** Left of the panel in the view. */
+    private final int left;
+    /** Lines between the top of the view and the place of the panel of a view of one player. */
+    private final int top;
+    /** Left of the face from the left of the panel. */
+    private final int face;
 
     /**
      * Create the layout of a view.
@@ -85,9 +100,43 @@ public final class PanelLayout
      */
     private PanelLayout(int columns, int shift)
     {
+        this(shift + columns, 0, 0, FACE_X + shift + columns);
+    }
+
+    /**
+     * Create a layout.
+     * 
+     * @param shift The distance of the right group from its place in the original view.
+     * @param left The left of the panel in the view.
+     * @param top The lines between the top of the view and the place of the panel of a view of one player.
+     * @param face The left of the face from the left of the panel.
+     */
+    private PanelLayout(int shift, int left, int top, int face)
+    {
         super();
 
-        this.shift = shift + columns;
+        this.shift = shift;
+        this.left = left;
+        this.top = top;
+        this.face = face;
+    }
+
+    /**
+     * Create the layout of a player who shares a view with others (docs/remake/versus.md, "Panels"): the first player
+     * at the left, the second at the right border, the next ones under them; the face, which tells the player by his
+     * colours, next to the hearts.
+     * 
+     * @param width The width of the view, in pixels.
+     * @param player The index of the player.
+     * @return The layout.
+     */
+    public static PanelLayout ofShared(int width, int player)
+    {
+        final int column = player % SHARED_COLUMNS;
+        return new PanelLayout(0,
+                               column * (width - SHARED_WIDTH),
+                               player / SHARED_COLUMNS * SHARED_HEIGHT,
+                               SHARED_FACE_X);
     }
 
     /**
@@ -134,7 +183,27 @@ public final class PanelLayout
      */
     public int getFaceX()
     {
-        return FACE_X + shift;
+        return face;
+    }
+
+    /**
+     * Get the left of the panel in the view, which every other place is from.
+     * 
+     * @return The left, in pixels, 0 for the panel of a view of one player.
+     */
+    public int getLeft()
+    {
+        return left;
+    }
+
+    /**
+     * Get the lines the panel is under the place of the one of a view of one player.
+     * 
+     * @return The lines.
+     */
+    public int getTop()
+    {
+        return top;
     }
 
     /**

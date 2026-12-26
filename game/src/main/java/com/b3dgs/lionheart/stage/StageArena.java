@@ -16,20 +16,26 @@
  */
 package com.b3dgs.lionheart.stage;
 
+import java.util.List;
+
 import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.Parameter;
 import com.b3dgs.lionengine.Schema;
 import com.b3dgs.lionengine.resources.ResourceKey;
 
 /**
- * The rules of a stage that is an arena, member {@code arena} of its stage file (docs/remake/battle.md, "Arena"): each
- * hero has the same hearts, all full, and no life, so his death ends his fight; the actors live in the whole level,
- * whatever the views.
+ * The rules of a stage that is an arena, member {@code arena} of its stage file (docs/remake/battle.md, "Arena",
+ * docs/remake/versus.md): each hero has the same hearts, all full, and no life, so his death ends his fight; the actors
+ * live in the whole level, whatever the views.
  * 
  * @param hearts The hearts of each hero.
  * @param waves The key of the file of the waves, {@code null} for an arena without waves.
+ * @param supply The key of the file of the supply, {@code null} for an arena without supply.
+ * @param duel {@code true} if the heroes fight each other: their strokes hurt the others, and the last one alive wins.
+ * @param starts The middle of each hero at the start, by player, meters; a player without one starts at the start of
+ *            the level.
  */
-public record StageArena(int hearts, ResourceKey waves)
+public record StageArena(int hearts, ResourceKey waves, ResourceKey supply, boolean duel, List<Double> starts)
 {
     /** Most hearts of a hero: those of the panel (hud-text.md, "State"). */
     private static final int MOST_HEARTS = 8;
@@ -46,10 +52,40 @@ public record StageArena(int hearts, ResourceKey waves)
                                                          .description("File of the waves, none without.")
                                                          .minLength(1)
                                                          .optional();
+    /** Supply. */
+    private static final Parameter<String> SUPPLY = SCHEMA.resourceKey("supply")
+                                                          .description("File of the supply, none without.")
+                                                          .minLength(1)
+                                                          .optional();
+    /** Duel. */
+    private static final Parameter<Boolean> DUEL = SCHEMA.bool("duel")
+                                                         .description("The strokes of the heroes hurt the others, the "
+                                                                      + "last one alive wins.")
+                                                         .defaultValue(Boolean.FALSE);
+    /** Starts. */
+    private static final Parameter<List<Double>> STARTS = SCHEMA.real("starts")
+                                                                .description("Middle of each hero at the start, by "
+                                                                             + "player, meters.")
+                                                                .list()
+                                                                .defaultValue(List.of());
 
     static
     {
         SCHEMA.close();
+    }
+
+    /**
+     * Keep the values.
+     * 
+     * @param hearts The hearts of each hero.
+     * @param waves The key of the file of the waves, {@code null} for none.
+     * @param supply The key of the file of the supply, {@code null} for none.
+     * @param duel {@code true} if the heroes fight each other.
+     * @param starts The middle of each hero at the start, by player, meters.
+     */
+    public StageArena
+    {
+        starts = List.copyOf(starts);
     }
 
     /**
@@ -71,6 +107,21 @@ public record StageArena(int hearts, ResourceKey waves)
     static StageArena read(Configuration configuration)
     {
         return new StageArena(HEARTS.readInt(configuration),
-                              WAVES.isPresent(configuration) ? new ResourceKey(WAVES.read(configuration)) : null);
+                              readKey(WAVES, configuration),
+                              readKey(SUPPLY, configuration),
+                              DUEL.readBoolean(configuration),
+                              STARTS.read(configuration));
+    }
+
+    /**
+     * Read the key of a file that may be absent.
+     * 
+     * @param parameter The member.
+     * @param configuration The object of the arena.
+     * @return The key, {@code null} without the member.
+     */
+    private static ResourceKey readKey(Parameter<String> parameter, Configuration configuration)
+    {
+        return parameter.isPresent(configuration) ? new ResourceKey(parameter.read(configuration)) : null;
     }
 }

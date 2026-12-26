@@ -272,6 +272,17 @@ public final class Heroes
     }
 
     /**
+     * Set the most distance between two heroes, for those who share a view (docs/remake/versus.md, "View"): its limits
+     * stop them as walls do.
+     * 
+     * @param span The distance between their middles, m, {@link Double#POSITIVE_INFINITY} for none.
+     */
+    public void setSpan(double span)
+    {
+        control.setSpan(span);
+    }
+
+    /**
      * Set the flight of the stage (hero.md, "Flight, world 6"): none, the flight of a stage where the hero on the
      * ground flies, or the flight of a boss part where the saddle of the dragon decides it
      * ({@link HeroSteed#setFlying}).

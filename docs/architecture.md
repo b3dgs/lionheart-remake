@@ -21,7 +21,7 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | Package | Role | May call |
 |---|---|---|
 | `core` | `Simulation` (the one world of a play, its cameras), `Scale`, `Slots`, `Events`, `Marks` (of the cells), `CollisionLayers`, `DataFiles`, `Stock` (hearts, lives, sword, crystals of a player), `Sine` (the one table of the sine, on `StrictMath`: the same on a desktop and on Android), `OriginalRandom` (the generator of the original, for the bosses and the cinematics), `Rgb12` (the colour of 12 bits on 8 bits by component), `DataFolder` (the files of the player read before the packaged ones) | engine only |
-| `input` | Actions and default bindings | engine only |
+| `input` | Actions, default bindings and keys of each player (`PlayerBindings`), the keyboard they share (`SharedKeyboard`) | engine only |
 | `strings` | Texts in six languages; `StringsTest` checks the keys, the placeholders, the characters of the font of each key and its width (72 pixels for `hud.*`, 250 for the menus, 320 for the stories) | core |
 | `sound` | `SoundService`, effects and music | core |
 | `theme` | Tiles, parallax, colour effects, tints and ambience of a world | core |
@@ -29,7 +29,7 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `actor.<behaviour>` | The types of the table below, one registry each | core, actor, actor.boss; a boss, `climber` and `scroller` also `actor.part` (the parts they drive) |
 | `actor.catalog` | `ActorCatalog`: every registry, one owner per type | actor.* |
 | `hero` | Moves of the hero, from the actions of his player | core, input |
-| `fight` | Strokes, hits given and taken | core, input, hero, actor |
+| `fight` | Strokes, hits given and taken, strokes between heroes (`HeroDuel`) | core, input, hero, actor |
 | `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world, tints by group of its theme | core, theme, view.ambience, actor, actor.boss (`BossBody`, `BossPart`), hero (all read only) |
 | `view.ambience` | Ambience of a theme over a view: `AmbienceDrawing`, an effect by kind (leaves, fog, rain, dust, wind, snow and embers), the `Air` that follows the camera, the gusts. Its random source is its own, the play never reads it | core, theme |
 | `panel` | Energy, lives, points, keys | core, strings, hero, view (`ViewMode`) |
@@ -41,7 +41,7 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `scene` | `Game`, `Startup`, the scenes and the way from one to the next (`MenuScenes`, `LauncherFlow`); builds a play: world, systems, views, listeners | all |
 | `reach` | The tool "can this place be reached": `Reach` searches a route (`Route`) with the real hero to a `Goal` within a `Budget`, headless, or plays one again (docs/levels.md, "Can this place be reached"). Never created during a play | core, input, actor, hero, fight, stage, strings, view, scene |
 | `random` | The random levels: `RandomStage` makes the files of the level of a seed from blocks (`BlockChooser`, `JoinedLevel`), served in memory before those of the game (docs/remake/random-levels.md) | core, actor, stage |
-| `arena` | The waves of an arena: `WaveFile` reads them, `Waves` creates their enemies as the play goes; the rules of the fight are `scene.PlayArena` (docs/remake/battle.md) | core, actor |
+| `arena` | The waves of an arena: `WaveFile` reads them, `Waves` creates their enemies as the play goes; the potion of the versus (`SupplyFile`, `Supply`); the rules of the fight are `scene.PlayArena` (docs/remake/battle.md, docs/remake/versus.md) | core, actor |
 | `debug`, `gallery` | Debug view (a class by family, switched by `DebugSwitches`: docs/remake/debug-view.md) and the statistics of the frames, plus the F12 screenshots in every build; gallery of the converted material. Development builds only, but the screenshots | all, read only |
 
 `convert` has `convert` (command line; `Converters` lists every converter), `convert.level`, `convert.picture`, `convert.theme`, `convert.sound`, `convert.text`, `convert.menu`, `convert.cinematic`, `convert.cave`, `convert.beginner`, `convert.underworld`, `convert.desert`, `convert.arena`. It may call `game`.
@@ -63,7 +63,7 @@ The drawing runs at the screen rate with the alpha of the loop and changes nothi
 and at the end of the last step (`Scale.interpolate`, the engine camera and transform capture).
 
 In `scene`, `StagePlay` runs the play of a stage. `PlayCameras` (a system at `StagePlay.CAMERA_SLOT`, after the stage rules) moves
-the camera of each player, places its view and gives the ride and the flight their forced scrolling. `PlayMusic` holds the sounds
+the camera of each player, or the one that all share ([versus](remake/versus.md), "View"), places its view and gives the ride and the flight their forced scrolling. `PlayMusic` holds the sounds
 and the music of the stage, steps them after the simulation and plays the songs of the boss part. `PlayCheats` holds the cheat
 mode, which the play scene reads through `StagePlay.getCheats()`, and `CheatFlight` its flight by the mouse. In `PlayScene`,
 `CurrentStage` holds the stage and its loads, `PlayFlow` what follows a step (story, stage mode, continue). `BossSwitch` starts the
@@ -97,7 +97,7 @@ It chooses the mode (`menu.GameMode`), the story set, the difficulty and the opt
 
 - story: the introduction, the main menu of the original, the play of the story set, its end; the quit of the main menu comes back to the launcher menu;
 - the speedrun: the stage chosen at once, alone, without introduction, menu nor loading picture (`PlayScene.alone`), then the launcher menu, after the time of the run ([speedrun](remake/speedrun.md)); the
-  training, the random mode and the battle play a stage of their own; the battle tells the time held ([battle](remake/battle.md)). The random mode gives the play the files of its level, made from the seed (`PlayServices.withResources`).
+  training, the random mode, the battle and the versus play a stage of their own; the battle tells the time held ([battle](remake/battle.md)), the versus its winner ([versus](remake/versus.md)). The random mode gives the play the files of its level, made from the seed (`PlayServices.withResources`).
 
 To offer an option, add a row to its panel in `menu.LauncherPanels` and its change to `menu.LauncherModel` (a control of the players to `menu.LauncherControls`); a new subject is a new panel and its row in the panel of the options;
 a new mode is a constant of `menu.GameMode` and its start in `scene.LauncherFlow`. The screen places the rows itself, in its large font while the box holds them, else in its small one, and scrolls them.
@@ -127,9 +127,9 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `worlds/<world>/theme/` | Theme file and pictures (`theme`) | `convert.theme` |
 | `worlds/<world>/sprites/` | Sheets `<class>.png` and `.json`, an actor type file `<actor>-type.json` beside them (`actor`) | `convert.picture`; the type files by hand, listed in `provenance-override.json` |
 | `worlds/random/` | The blocks of the random levels, their places, the stage that names the level made from them | `editor.RandomBlocks`; `stage.json` by hand |
-| `worlds/arena/` | The arena of the battle, its waves (`waves.json`), the egg and the hatchling with its ground; the pictures are those of world 1 | `convert.arena` |
+| `worlds/arena/` | The arena of the battle, its waves (`waves.json`), the egg and the hatchling with its ground; the pictures are those of world 1. The versus in the same arena, with its `supply.json` | `convert.arena`; `levels/versus/` by hand |
 | `worlds/test/` | Test stages of the hero | By hand |
-| `hero/`, `panel/` | Hero (sheet, trail, `moves.json`, `strokes.json`, `frames.json`), panel and its fonts | `convert.picture`; `moves.json` by hand |
+| `hero/`, `panel/` | Hero (sheet, trail, `moves.json`, `strokes.json`, `frames.json`, `colors.json`), panel and its fonts | `convert.picture`; `moves.json` and `colors.json` by hand |
 | `sounds/<module>/`, `music/` | Effects of each module as samples, listed in `sounds.json`; the Sonic Arranger modules `<name>.sa`, played by the original replay program `replay.bin` (`SonicArrangerDecoder`), listed in `music.json` | `convert.sound`; the sound of the menu by `convert.menu` |
 | `stories/<story>/story.json`, `difficulties/<difficulty>.json` | Story and difficulty files (`stage`); a story may have another chain of stages for a version of the levels ([beginner.md](remake/beginner.md)) | By hand |
 | `stories/stories.json` | The story sets the launcher menu offers, in its order: a new story set is a folder of `stories/` and a line here | By hand |
@@ -164,6 +164,7 @@ Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `
 | `hero/moves.json` | `lionheart.hero-moves` 1 | `hero.MovesFile` | `data/hero-moves.json` |
 | `hero/strokes.json` | `lionheart.hero-strokes` 1 | `fight.StrokesFile` | The file itself |
 | `hero/frames.json` | `lionheart.hero-frames` 1 | `view.HeroFrames` | The file itself |
+| `hero/colors.json` | `lionheart.hero-colors` 1 | `view.HeroColors` | The file itself |
 | `sounds/sounds.json` | `lionheart.sounds` 1 | `sound.SoundBank` | The file itself |
 | `music/music.json` | `lionheart.music` 1 | `sound.MusicTable` | The file itself |
 | `difficulties/<difficulty>.json` | `lionheart.difficulty` 1 | `stage.DifficultyFile` | `data/difficulty.json` |
