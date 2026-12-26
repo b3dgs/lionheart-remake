@@ -95,7 +95,8 @@ public final class Sounds implements AutoCloseable
     }
 
     /**
-     * Play a song, and follow its module for the effects.
+     * Play a song, and follow the module of sounds of its module for the effects: its own, or the one it names when it
+     * has none ({@link MusicTable#getEffects(String)}).
      * 
      * @param track The song of {@link Tracks}, {@code null} to leave the music as it is.
      */
@@ -104,7 +105,7 @@ public final class Sounds implements AutoCloseable
         if (track != null)
         {
             music.play(track);
-            effects.setModule(music.getModule());
+            effects.setModule(music.getEffects());
         }
     }
 

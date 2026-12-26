@@ -217,7 +217,7 @@ corner of the picture: the middle of the file minus half the width, the line of 
   takes 2 strokes and the worm 3.
 - **Strokes**: the scarab is too low for the strokes that start above the knees (the spin, the stroke up, the jump stroke); the
   scorpion too low for the stroke up, and its sting hurts the hero who jumps at its front; the vulture flies over the leg sweep.
-- **Sounds**: those of every actor (the hit, the explosion), none of their own. In `d-1` and `d-2` no effect is heard
+- **Sounds**: those of every actor (the hit, the explosion, the landing of the scarab), none of their own
   ([Music and sounds](#music-and-sounds)).
 
 ## Boss
@@ -276,8 +276,11 @@ offset of the header to the second, 6 words a song (speed 7, rows 16, first 0, l
 `music/music.json`, `songs.tsv` being of the original. `SoundConverterTest#testDesertSong` decodes it with the replay program at the
 rate of the game: 108.5 s of sound, then its end, where the music of the engine starts it again.
 
-The module of the Desert has no sound effect, and the effects of a stage are those of the module of its music
-(`sound.EffectService`): in `d-1` and `d-2` no effect is heard, as in `u-1` and `u-2` ([To be defined](#to-be-defined)).
+The module of the Desert holds no instrument of an effect, and the effects of a stage are those of the module of its music. As
+the one of Underworld, it names in `music/music.json` the module of sounds heard while it plays, `2-x` ([sound.md](sound.md),
+"Effects of a stage"): in `d-1` and `d-2` the strokes, the wounds and the death of the hero, the quicksand (13), a hit (7), an
+explosion (12) and a landing (2) are heard. The monsters ask no effect of one world, so nothing would differ by ear with the
+module of sounds of another world ([Decisions](#decisions)). `d-e` plays `1-e`, with its effects.
 
 ## Texts
 
@@ -299,6 +302,7 @@ the one he has before the lava (BOSS.md, "Decided by the owner"). The save is `s
 |---|---|
 | `convert.desert.DesertConverterTest` | Each tile against `tiles.tsv` (collision and marks); each cell of the three stages against its `-ground.tsv`, the walls of both ends as marks; for each stage in each of the three themes, the two colours of the sky at each entry and the colour of every tile pixel of every column of the map against the list `FOR` at its line; the stage files; the records of the monsters against the files of objects; the sheets of the monsters and of the explosions, their licences; the waves and the bubbles of the quicksand pixel by pixel in the colours of `panel/waves.png`, the water of each theme naming them; same bytes |
 | `convert.sound.SoundConverterTest#testDesertSong` | The song of the module in `music.json`, its length at the rate of the game, 108.5 s decoded |
+| `scene.StageEffectsTest#testStroke`, `convert.sound.SoundConverterTest#testEffectModules` | A stroke of the hero heard in `d-1` and `d-2`, with its sample of `2-x`; in `d-e`, the one of `1-e`; the module of sounds written for the module |
 | `scene.DesertStageTest` | Load and start of the three stages in both levels, objects and monsters by kind, the walks of the monsters on flat ground that does not hurt, exits, the quicksand that drowns, the nine themes, the story set and its sword, the frames of the start of `d-1` in the three themes and the three views; the frame of the pit of `d-1`, drawn again without the bubbles then without the waves of the Desert: it changes only in the band of the waves and of the bubbles |
 | `theme.ThemeWaterTest#testWavesAndBubbles`, `#testRefusals` | The members `waves` and `bubbles` of a water: absent, the waves of the game and no bubble; read; refused when not a text, a number not positive, a member missing |
 | `view.SurfaceBubblesTest` | The rule of the bubbles: the places of the map, each bubble inside its place; a period, its 8 pictures of 7 steps from its start, then none, the column drawn again at each period; the same bubbles from the same seed |
@@ -320,7 +324,6 @@ the boxes of the boss.
 | Point | Choice taken |
 |---|---|
 | Effect 9, "hero sinks in the water", which the README gives for the sinking: the water of the game plays the sound 13 (hero.md, "4. Water and lava") | The sound 13 of the water, the same rule for every water |
-| No effect in `d-1` and `d-2`: the module `desert` has none and the effects follow the module of the music | As in Underworld. An optional rule naming the module of the effects of a stage would give them those of `1-x` or `4-x` |
 | The top of the sun, line 26 of the drawing of a view of 240 lines, given as the line of the picture of the original | 26 |
 | Pairs of tiles of the stages that the catalogue does not hold (`editor.StageChecks`, which learns a tileset of the remake from its `brush/catalogue.json`): 94 cells in `d-1`, 124 in `d-2`, 21 in `d-e` | Kept: the stages are those of `original/desert/`, a warning of the editor, never a refusal; every place is passed (`ReachCheck`) |
 
@@ -334,3 +337,6 @@ Owner, 2026-12-24, the four questions asked before the world was built, the defa
    the original (strings, plucked notes, drums of the modules `2_x` and `8_x`): `music/desert.sa` is under
    `GPL-3.0-or-later AND LicenseRef-Thalion-Lionheart`, the samples all rights reserved by their holders.
 4. Place in the launcher: **a story set of its own, after Underworld**.
+
+Owner, 2026-12-26: the effects of `d-1` and `d-2` are **those of the module of sounds `2-x`**, as in Underworld
+([sound.md](sound.md), "Effects of a stage").

@@ -313,8 +313,8 @@ Walk on the ceiling: 16 to 21. The rows for walls are not used.
 1. With a patrol, it walks from its place to `amplitude` px to the right, then back. `offset` shifts its first place.
 2. It sticks to a ceiling it touches and walks on it (11 of the 15 patrols of stage 1 veteran).
 3. On the ceiling, when the hero is less than 16 px away in x, it drops, then goes on with its patrol on the ground.
-4. Without a patrol, it waits, closed. When the hero is within 80 px (straight distance) it hops, with the spider sound, then
-   walks to the hero for ever. A wall makes it hop.
+4. Without a patrol, it waits, closed. When the hero is within 80 px (straight distance) it hops, with the spider sound (effect
+   26, [Music and sounds](#music-and-sounds)), then walks to the hero for ever. A wall makes it hop.
 5. Without a patrol and with `follow="false"` it never moves (2 of stage 2 veteran).
 6. Its contact hurts. One stroke kills it: small explosion.
 
@@ -539,8 +539,13 @@ Sounds of `old`: `MONSTER_SPIDER` an urchin starts to hunt; `MONSTER_HURT` a hit
 the boss; `projectile_flower` a bubble is made; `MONSTER_LAND` a bubble leaves to the hero; `monster_frog` a turtle of the boss is
 made; explosions 1 to 3 at random; `ITEM_TAKEN`, `ITEM_POTIONLITTLE`, `ITEM_POTIONBIG` the pickups. The game plays the
 effects of the types, all in `sounds/`: none is new. The remake adds one, the drops that fall from the ceilings, a sound of the ambience
-([sound.md](sound.md), "Sounds of the ambience"). In `u-1` and `u-2` it is the only one heard: the module of their music has no effects of
-the play.
+([sound.md](sound.md), "Sounds of the ambience"): the only effect of the module of sounds `underworld`, read from it in every stage of
+the world.
+
+The module `underworld` holds no instrument of an effect of the play. In `u-1`, `u-2` and their small maps the effects of the play are
+those of the module of sounds `2-x`, which the module names in `music/music.json` ([sound.md](sound.md), "Effects of a stage"): the
+strokes, the wounds and the death of the hero, the water, the pickups (0, 3, 4), a hit (7), an explosion (12), and the hop of the urchin
+(26), which only this module has ([Decisions](#decisions)). `u-e` plays `1-e`, with its effects.
 
 The sounds of the boss are effects of the module `1-e`, values of its type files:
 
@@ -598,6 +603,7 @@ ending of the game. The save is
 | `scene.UnderworldStageTest` | Load of the three stages in both levels, tide in play, objects by type, walks of the climbers, exits, bridge, story set, frames at high and low tide |
 | `scene.UnderworldStoryTest` | The end of the story set: the launcher menu, where `third-cave` plays the ending |
 | `scene.UnderworldPlaytestTest` | The playtests `stage-u-1.json` and `stage-u-2.json`, from the start to the exit |
+| `scene.StageEffectsTest` | A stroke of the hero heard in `u-1`, `u-2` and their small maps, with its sample of `2-x`; the hop of the urchin of `u-1` heard; in `u-e`, the sample of `1-e` |
 | `actor.boss.deep.PitBossTest` | The steps and the heights of each phase, the shakes, the bubbles by attack, the turtles and their three places, the look, the strokes that beat it and those that do not, the end, the points kept |
 | `actor.boss.deep.AimedBubbleTest` | Growth, circle, flight, what bursts a bubble |
 | `scene.UnderworldBossTest` | The fight in play: its start, a death of the hero, the victory under the water, in the pit and on a ledge, the victory of a dying hero, the bridge, the ends of the bubbles in the arena, the effects in the module of the music |
@@ -654,3 +660,6 @@ Owner, 2026-12-22: the default of each one.
     remake, branch old, author to be confirmed".**
 13. The English text has mistakes and the Spanish one has a line too many. **Default: the English of [Texts](#texts), the Spanish
     shortened, both for your review.**
+
+Owner, 2026-12-26: the effects of the play of `u-1`, `u-2` and their small maps are **those of the module of sounds `2-x`**, not those of
+`8-x`, the secret stage whose music the world played on `old` ([sound.md](sound.md), "Effects of a stage").

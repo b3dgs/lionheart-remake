@@ -2,11 +2,12 @@
 
 The effects of the original play on one voice, in the middle: each one cuts the one before. The remake keeps the one voice, places each effect
 in the picture, and gives a sound to two effects of its ambience: the thunder and the drops. Three effects that the original has and never
-asks are ready, and turned off.
+asks are ready, and turned off. The stages whose music was written for the remake, which holds no effect of the play, play those of world 2.
 
 ## Scope
 
-Covered: the voice of the effects, their side, the three effects 9, 23 and 57, the sounds of the ambience, requirement S6 ([requirements.md](../requirements.md)).
+Covered: the voice of the effects, their side, the three effects 9, 23 and 57, the effects of a stage whose music has none, the sounds of the
+ambience, requirement S6 ([requirements.md](../requirements.md)).
 Elsewhere: the effects, their samples and priorities, the music ([audio.md](../reference/specs/audio.md)); the volumes and the sound test
 ([launcher.md](launcher.md)); what a network game sends ([network.md](network.md)).
 
@@ -16,15 +17,18 @@ Decided (owner): the effects of the play are the same in every view, with the op
 sounds of the ambience go with the ambience. One voice: an accepted
 effect cuts the one before (2026-12-26). At most 50 % to one side, the effects of the hero in the middle (2026-12-25). The three effects are
 kept in the code and turned off, as in the original (2026-12-26). A thunder and a sound of the drops, from the same synthesizer as
-the other sounds (2026-12-26).
+the other sounds (2026-12-26). The stages of Underworld and of the Desert play the effects of the module of sounds `2-x`
+([Effects of a stage](#effects-of-a-stage), 2026-12-26).
 
 Not kept: up to 4 effects together (asked on 2026-12-25, taken out on 2026-12-26 once heard). Several talismans taken in a row played the same
-effect at full gain on several voices, and the sound seemed saturated.
+effect at full gain on several voices, and the sound seemed saturated. The module of sounds `8-x` for Underworld, proposed beside `2-x`
+(2026-12-26): the hop of its urchin would be silent.
 
 ## State
 
 | What | Where | Default |
 |---|---|---|
+| Module of sounds in use | `sound.EffectService`, set by `sound.Sounds` at each song that starts, from `music/music.json` (`sound.MusicTable`) | None |
 | Last effect accepted, its lock | `sound.SoundArbiter` | None |
 | Voice: the effect that plays, its note, its side | `sound.AudioEffects` | Silent |
 | The three effects turned on or not | `core.Events` (`setNewSounds`), for every play; nothing of the game and no option turns them on | Off |
@@ -56,6 +60,36 @@ After the simulation, `sound.Sounds`:
 4. Once the pictures of the views have done their step, the sound of the ambience asked by them plays if the voice is free for it (below).
 
 The music is apart: no effect cuts it.
+
+## Effects of a stage
+
+In the original a module of music holds the instruments of its effects (audio.md, "Which instrument"): the effects of a stage are those of
+the module of its music, and the game keeps this rule (`sounds/sounds.json`, one module of sounds by module of music). The two modules
+written for the remake hold no instrument of an effect of the play: no module of sounds is named `desert`, and the one named `underworld`
+has the drop of the ambience only ([Sounds of the ambience](#sounds-of-the-ambience)). Each one names the module of sounds heard while it
+plays: the member `effects` of its module in `music/music.json`, written by the sound converter (`convert.sound.SoundConverter`), read by
+`sound.MusicTable`. A module without this member gives its own.
+
+| Music | Stages | Module of sounds |
+|---|---|---|
+| `underworld` | `u-1`, `u-2`, `u-1-small`, `u-2-small` | `2-x` |
+| `desert` | `d-1`, `d-2` | `2-x` |
+| A module of the original | Every other stage; `u-e` and `d-e` play `1-e` | Its own |
+
+Why `2-x`, kept by the owner for both worlds (2026-12-26):
+
+- The effects 0 to 13 (the hero, a hit, an explosion, the pickups, the water) have the same samples, byte for byte, in the modules `1-x`,
+  `2-x`, `3-x`, `4-x`, `6-x` and `8-x`. Between these six, the choice changes nothing for them.
+- The choice counts for the effects of one world only. The urchin of Underworld asks the effect 26, "small spider jumps", when it starts
+  to hunt ([underworld.md](underworld.md), "Sea urchin"): only `2-x` has it. The monsters of the Desert ask no such effect.
+- Both musics are made with samples of the modules `2_x` and `8_x` (`original/music/underworld.txt`, `desert.txt`): the Desert takes
+  three of its four from `2_x`, Underworld one from each.
+
+`8-x`, the module of the secret stage whose music Underworld played on `old`, would give the same sounds but for the hop of the urchin,
+silent.
+
+The module of sounds changes where a song starts (`Sounds.play`): a load, a continue, the next stage reached without a load, the song the
+host of a network game sends to its guest. A boss part or a jingle played in one of these stages gives the module of its own music.
 
 ## Stereo
 
@@ -156,13 +190,17 @@ They come and go with the ambience: none with the option "Ambience" off, in the 
 effects applies. They are not events of the play: no rule reads them, and they are never sent in a network game, where each machine plays those
 of its own view. Their two files are read at the load of the stage. A stage left stops them.
 
-Two themes in a slide: only a part shown is heard, and the drop is read from the module `underworld` whatever the music, so it is heard in `u-e`,
-whose effects are those of `1-e`. In `u-1` and `u-2` the drops are the only effects: their music has no effects of the play.
+Two themes in a slide: only a part shown is heard, and the drop is read from the module `underworld` whatever the music and the module of
+sounds in use, so it is heard in `u-e`, whose effects are those of `1-e`, as in `u-1` and `u-2`, whose effects are those of `2-x`
+([Effects of a stage](#effects-of-a-stage)): there an effect of the play cuts a drop, as in any stage.
 
 ## Edge cases
 
 - Outside the play (menus, sound test, cinematics), the effects are in the middle.
-- An effect without a sample in the module of the stage is silent and cuts nothing.
+- An effect without a sample in the module of sounds of the stage is silent and cuts nothing: an effect of one world asked in a stage of
+  another.
+- A module of music that names no module of sounds and has none of its name leaves its stages silent: `StageEffectsTest#testEveryStage`
+  refuses a stage file of the game in this case.
 - A stage left, by its end or a load, stops the effect.
 
 ## Tests
@@ -171,6 +209,12 @@ whose effects are those of `1-e`. In `u-1` and `u-2` the drops are the only effe
 |---|---|
 | `sound.AudioEffectsTest#testOneVoice` | One voice, full gain, the side, 50 % at most |
 | `sound.EffectServiceTest`, `sound.SoundServiceTest` | Arbiter; the side of the effect kept |
+| `scene.StageEffectsTest#testStroke` | A stroke of the hero in `u-1`, `u-2`, their small maps, `d-1`, `d-2`: the voice plays its sample of `2-x`; in `u-e`, `d-e` and `1-1`, the one of the module of the music |
+| `scene.StageEffectsTest#testUrchin` | The hop of the urchin of `u-1`: the effect 26 of `2-x` |
+| `scene.StageEffectsTest#testDrop` | A drop of `u-1` keeps its sample of `underworld`; a stroke of the hero cuts it with the one of `2-x` |
+| `scene.StageEffectsTest#testEveryStage` | Every stage file that names a music: its module of sounds has the stroke |
+| `sound.TracksTest#testEffects`, `sound.SoundFilesTest#testGameEffects`, `#testTable` | The module of sounds of a module of music: its own, or the one it names; refused without a name |
+| `convert.sound.SoundConverterTest#testEffectModules` | `effects` written for the two modules of the remake only |
 | `scene.PlayPanTest` | Side in one view, split screen, network |
 | `scene.PlayPanTest#testOneAtATime` | Talismans taken in a row: one effect at a time |
 | `scene.PlayMirrorTest#testSounds` | The guest hears the effects of the host on the sides of his own view |
@@ -198,3 +242,5 @@ whose effects are those of `1-e`. In `u-1` and `u-2` the drops are the only effe
 | Drop: instrument, notes, how loud | A new one, at 75, 78 and 82, at the volume 6, about half of the 11 that the module gives to its `far`: low, as there are a lot of them (owner, 2026-12-26) |
 | How sparse the drops are | The smallest silent, 1.2 s at least between two |
 | Drops in `u-e`, with the music and the effects of the boss | Heard as in the other stages, when no effect of the play sounds |
+| Where a stage whose music has no effect takes its effects from: a rule of the stage, or a member of the table of the music | The table of the music, `effects` of the module: one place for every stage that plays it, and nothing to do for a continue, a passage or a guest |
+| Effects of their own for these two worlds (a new sample for a monster) | None: only effects of the original |
