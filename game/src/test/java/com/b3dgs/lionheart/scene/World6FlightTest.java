@@ -27,6 +27,8 @@ import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.graphics.ImageCache;
@@ -277,13 +279,20 @@ final class World6FlightTest
 
     /**
      * Test the fire balls of the dragon in a stage: one each {@value #SHOT_STEPS} steps, each with the sound 57
-     * (requirement S6).
+     * only once it is turned on.
+     * 
+     * @param sounds {@code true} to turn on the effects that the original never asks.
      */
-    @Test
-    void testFireBalls()
+    @ParameterizedTest
+    @ValueSource(booleans =
+    {
+        false, true
+    })
+    void testFireBalls(boolean sounds)
     {
         try (StagePlay play = create(FLIGHT))
         {
+            play.getSimulation().getEvents().setNewSounds(sounds);
             final Set<Long> balls = new HashSet<>();
             final List<Integer> shots = new ArrayList<>();
             final List<Integer> heard = new ArrayList<>();
@@ -302,7 +311,7 @@ final class World6FlightTest
                 }
             }
             assertTrue(shots.size() >= 4, "fire balls shot: " + shots);
-            assertEquals(shots, heard);
+            assertEquals(sounds ? shots : List.of(), heard);
             for (int i = 1; i < shots.size(); i++)
             {
                 assertEquals(SHOT_STEPS, shots.get(i).intValue() - shots.get(i - 1).intValue(), "shots " + shots);

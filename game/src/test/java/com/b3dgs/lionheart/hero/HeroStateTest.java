@@ -174,8 +174,8 @@ final class HeroStateTest
     }
 
     /**
-     * Water 64 pixels over the feet: the sound 13 once, then the sound 9 as he sinks (requirement S6), the pictures 103
-     * to 105, drowned after 50 steps. Shallower water does nothing.
+     * Water 64 pixels over the feet: the sound 13 once, the pictures 103 to 105, drowned after 50 steps. Shallower
+     * water does nothing.
      */
     @Test
     void testWater()
@@ -190,19 +190,16 @@ final class HeroStateTest
             }
         });
         stage.heroes().setWaterLine(Scale.toMeters(PIT + DROWN));
-        int steps = 0;
         for (final int[] picture : DROWNING)
         {
             for (int step = 0; step < picture[1]; step++)
             {
                 stage.step(1);
-                steps++;
-                assertEquals(steps < HeroSystem.SINK_STEP ? 1 : 2, sounds.size(), "At the step " + steps);
                 assertEquals(picture[0], stage.hero().getPicture());
             }
         }
         assertTrue(stage.hero().isDrowned());
-        assertEquals(List.of(Integer.valueOf(HeroSystem.SOUND_WATER), Integer.valueOf(HeroSystem.SOUND_SINK)), sounds);
+        assertEquals(List.of(Integer.valueOf(HeroSystem.SOUND_WATER)), sounds);
 
         final TestStage shallow = new TestStage(TestStage.MOVES, PIT_X, PIT);
         shallow.heroes().setWaterLine(Scale.toMeters(PIT + DROWN - 1.0));
@@ -215,8 +212,8 @@ final class HeroStateTest
     }
 
     /**
-     * The sound 9 of the hero who sinks passes the priority and the lock of the sound 13 that starts the drowning, so
-     * both are heard with one voice as with four; a hero eaten by a plant does not sink in the water.
+     * The sound 9 of the hero who sinks, once turned on, passes the priority and the lock of the sound 13 that starts
+     * the drowning, so both are heard; a hero eaten by a plant does not sink in the water.
      */
     @Test
     void testSinkHeard()
@@ -227,6 +224,7 @@ final class HeroStateTest
                                                        (effect, notes, pan) -> heard.add(Integer.valueOf(effect.effect())));
         sounds.setModule("1-x");
         stage.simulation().getEvents().addListener(sounds);
+        stage.simulation().getEvents().setNewSounds(true);
         stage.heroes().setWaterLine(Scale.toMeters(PIT + DROWN));
         for (int step = 0; step < DROWNED; step++)
         {
@@ -239,6 +237,7 @@ final class HeroStateTest
         heard.clear();
         final TestStage eaten = new TestStage(TestStage.MOVES, PIT_X, PIT);
         eaten.simulation().getEvents().addListener(sounds);
+        eaten.simulation().getEvents().setNewSounds(true);
         eaten.hero().startEaten();
         for (int step = 0; step < DROWNED; step++)
         {

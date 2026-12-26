@@ -205,8 +205,7 @@ public final class ActorUnits
     }
 
     /**
-     * Ask for a sound effect of a hero at the place of an actor, visible or not: what he takes, who eats him, what his
-     * dragon does.
+     * Ask for a sound effect of a hero at the place of an actor, visible or not: what he takes, who eats him.
      * 
      * @param actors The actors of the play.
      * @param player The index of the player.
@@ -217,6 +216,21 @@ public final class ActorUnits
     {
         final double y = actors.getTransformable(id).getY();
         actors.getSimulation().getEvents().heroSound(player, effect, actors.getCenterX(id), y);
+    }
+
+    /**
+     * Ask for a sound effect that the original never asks, at the place of an actor, visible or not: nothing while
+     * these effects are off (docs/remake/sound.md, "The three effects").
+     * 
+     * @param actors The actors of the play.
+     * @param player The index of the player for an effect of a hero, negative for another.
+     * @param id The object.
+     * @param effect The number of the effect (docs/reference/specs/audio.md).
+     */
+    public static void newSound(Actors actors, int player, long id, int effect)
+    {
+        final double y = actors.getTransformable(id).getY();
+        actors.getSimulation().getEvents().newSound(player, effect, actors.getCenterX(id), y);
     }
 
     /**

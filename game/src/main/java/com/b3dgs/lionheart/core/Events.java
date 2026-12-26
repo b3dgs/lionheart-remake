@@ -39,6 +39,8 @@ public final class Events
     private Event[] entries = new Event[INITIAL_CAPACITY];
     /** Number of events posted in this step. */
     private int count;
+    /** The effects that the original never asks are asked. */
+    private boolean newSounds;
 
     /**
      * Create an empty queue.
@@ -60,6 +62,17 @@ public final class Events
     public void addListener(Consumer<Event> listener)
     {
         listeners.add(listener);
+    }
+
+    /**
+     * Set if the effects that the original never asks, 9, 23 and 57, are asked. They are not: nothing of the game turns
+     * them on (owner; docs/remake/sound.md, "The three effects").
+     * 
+     * @param newSounds {@code true} to ask them.
+     */
+    public void setNewSounds(boolean newSounds)
+    {
+        this.newSounds = newSounds;
     }
 
     /**
@@ -85,6 +98,22 @@ public final class Events
     public void heroSound(int player, int effect, double x, double y)
     {
         post(EventKind.SOUND, player, World.NO_OBJECT, World.NO_OBJECT, effect, x, y);
+    }
+
+    /**
+     * Post a sound effect that the original never asks, nothing while they are off ({@link #setNewSounds(boolean)}).
+     * 
+     * @param player The index of the player for an effect of a hero, {@link Event#NONE} for another.
+     * @param effect The number of the effect (docs/reference/specs/audio.md).
+     * @param x The horizontal place of the source, in meters.
+     * @param y The vertical place of the source, in meters, y upwards.
+     */
+    public void newSound(int player, int effect, double x, double y)
+    {
+        if (newSounds)
+        {
+            heroSound(player, effect, x, y);
+        }
     }
 
     /**

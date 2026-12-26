@@ -77,6 +77,24 @@ final class EventsTest
     }
 
     /**
+     * Test that the effects that the original never asks are off until they are turned on.
+     */
+    @Test
+    void testNewSounds()
+    {
+        final Events events = new Events();
+        events.newSound(0, MANY, 0.0, 0.0);
+        assertEquals(0, events.getCount());
+
+        events.setNewSounds(true);
+        events.newSound(0, MANY, 0.0, 0.0);
+        assertEquals(1, events.getCount());
+        assertEquals(EventKind.SOUND, events.get(0).getKind());
+        assertEquals(0, events.get(0).getPlayer());
+        assertEquals(MANY, events.get(0).getValue());
+    }
+
+    /**
      * Test that the queue grows beyond its first capacity and keeps the order.
      */
     @Test
