@@ -539,13 +539,13 @@ Sounds of `old`: `MONSTER_SPIDER` an urchin starts to hunt; `MONSTER_HURT` a hit
 the boss; `projectile_flower` a bubble is made; `MONSTER_LAND` a bubble leaves to the hero; `monster_frog` a turtle of the boss is
 made; explosions 1 to 3 at random; `ITEM_TAKEN`, `ITEM_POTIONLITTLE`, `ITEM_POTIONBIG` the pickups. The game plays the
 effects of the types, all in `sounds/`: none is new. The remake adds one, the drops that fall from the ceilings, a sound of the ambience
-([sound.md](sound.md), "Sounds of the ambience"). In `u-1` and `u-2` it is the only one heard: the module of their music has no effects of
-the play.
+([sound.md](sound.md), "Sounds of the ambience"): the only effect of the module of sounds `underworld`, read from it in every stage of
+the world.
 
-The module `underworld` holds no instrument of an effect. In `u-1`, `u-2` and their small maps the effects are those of the module
-of sounds `2-x`, which the module names in `music/music.json` ([sound.md](sound.md), "Effects of a stage"): the strokes, the wounds
-and the death of the hero, the water, the pickups (0, 3, 4), a hit (7), an explosion (12), and the hop of the urchin (26), which
-only this module has. `u-e` plays `1-e`, with its effects.
+The module `underworld` holds no instrument of an effect of the play. In `u-1`, `u-2` and their small maps the effects of the play are
+those of the module of sounds `2-x`, which the module names in `music/music.json` ([sound.md](sound.md), "Effects of a stage"): the
+strokes, the wounds and the death of the hero, the water, the pickups (0, 3, 4), a hit (7), an explosion (12), and the hop of the urchin
+(26), which only this module has. `u-e` plays `1-e`, with its effects.
 
 The sounds of the boss are effects of the module `1-e`, values of its type files:
 

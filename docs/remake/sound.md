@@ -66,9 +66,10 @@ The music is apart: no effect cuts it.
 
 In the original a module of music holds the instruments of its effects (audio.md, "Which instrument"): the effects of a stage are those of
 the module of its music, and the game keeps this rule (`sounds/sounds.json`, one module of sounds by module of music). The two modules
-written for the remake hold no instrument of an effect, and no module of sounds has their effects. Each one names the module of sounds heard
-while it plays: the member `effects` of its module in `music/music.json`, written by the sound converter (`convert.sound.SoundConverter`),
-read by `sound.MusicTable`. A module without this member gives its own.
+written for the remake hold no instrument of an effect of the play: no module of sounds is named `desert`, and the one named `underworld`
+has the drop of the ambience only ([Sounds of the ambience](#sounds-of-the-ambience)). Each one names the module of sounds heard while it
+plays: the member `effects` of its module in `music/music.json`, written by the sound converter (`convert.sound.SoundConverter`), read by
+`sound.MusicTable`. A module without this member gives its own.
 
 | Music | Stages | Module of sounds |
 |---|---|---|
@@ -190,8 +191,9 @@ They come and go with the ambience: none with the option "Ambience" off, in the 
 effects applies. They are not events of the play: no rule reads them, and they are never sent in a network game, where each machine plays those
 of its own view. Their two files are read at the load of the stage. A stage left stops them.
 
-Two themes in a slide: only a part shown is heard, and the drop is read from the module `underworld` whatever the music, so it is heard in `u-e`,
-whose effects are those of `1-e`. In `u-1` and `u-2` the drops are the only effects: their music has no effects of the play.
+Two themes in a slide: only a part shown is heard, and the drop is read from the module `underworld` whatever the music and the module of
+sounds in use, so it is heard in `u-e`, whose effects are those of `1-e`, as in `u-1` and `u-2`, whose effects are those of `2-x`
+([Effects of a stage](#effects-of-a-stage)): there an effect of the play cuts a drop, as in any stage.
 
 ## Edge cases
 
@@ -210,6 +212,7 @@ whose effects are those of `1-e`. In `u-1` and `u-2` the drops are the only effe
 | `sound.EffectServiceTest`, `sound.SoundServiceTest` | Arbiter; the side of the effect kept |
 | `scene.StageEffectsTest#testStroke` | A stroke of the hero in `u-1`, `u-2`, their small maps, `d-1`, `d-2`: the voice plays its sample of `2-x`; in `u-e`, `d-e` and `1-1`, the one of the module of the music |
 | `scene.StageEffectsTest#testUrchin` | The hop of the urchin of `u-1`: the effect 26 of `2-x` |
+| `scene.StageEffectsTest#testDrop` | A drop of `u-1` keeps its sample of `underworld`; a stroke of the hero cuts it with the one of `2-x` |
 | `scene.StageEffectsTest#testEveryStage` | Every stage file that names a music: its module of sounds has the stroke |
 | `sound.TracksTest#testEffects`, `sound.SoundFilesTest#testGameEffects`, `#testTable` | The module of sounds of a module of music: its own, or the one it names; refused without a name |
 | `convert.sound.SoundConverterTest#testEffectModules` | `effects` written for the two modules of the remake only |

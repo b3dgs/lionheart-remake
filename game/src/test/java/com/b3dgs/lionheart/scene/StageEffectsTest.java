@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -63,7 +64,8 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * Test the effects of the play in the stages whose music has no effect of its own (docs/remake/sound.md, "Effects of a
  * stage"): a stroke of the hero is heard in the stages of Underworld and of the Desert, with the sample of the module
- * of sounds that their music names, the urchin of Underworld too, and no stage of the game is left without them.
+ * of sounds that their music names, the urchin of Underworld too, and no stage of the game is left without them. The
+ * drop of the ambience of Underworld keeps its own sample.
  */
 final class StageEffectsTest
 {
@@ -94,6 +96,18 @@ final class StageEffectsTest
     private static final int SEEN = 30;
     /** Most steps before the urchin hops to the hero held near it. */
     private static final int HUNT = 10;
+    /** The module of sounds that the two musics of the remake name. */
+    private static final String WORLD_2 = "2-x";
+    /** Size of a view that is drawn, with its ambience. */
+    private static final ViewSize DRAWN = new ViewSize(426, 240);
+    /** The first stage of Underworld. */
+    private static final String CAVE = "underworld/levels/u-1";
+    /** The module of sounds that holds the drop of the ambience (docs/remake/sound.md, "Sounds of the ambience"). */
+    private static final String DROP_MODULE = "underworld";
+    /** The effect of the drop of the ambience. */
+    private static final int DROP = 74;
+    /** Most steps to the first drop heard in u-1, where about 25 are heard in a minute. */
+    private static final int DROP_LIMIT = 1500;
 
     /**
      * Create the play of a stage, played at once.
@@ -105,7 +119,7 @@ final class StageEffectsTest
     {
         return new StagePlay(RESOURCES,
                              new SheetGroup(new ImageCache(RESOURCES, new RecordingBackend())),
-                             new StageStart(new ResourceKey("worlds/" + stage + "/stage.json"),
+                             new StageStart(key(stage),
                                             StageStart.NORMAL,
                                             1.0,
                                             LevelProgress.NO_ORDER,
@@ -113,6 +127,48 @@ final class StageEffectsTest
                              Actions.createPlayers(1),
                              PlayTouch.split(SIZE, 1),
                              Strings.load(RESOURCES, Strings.REFERENCE));
+    }
+
+    /**
+     * Get the file of a stage.
+     * 
+     * @param stage The stage, from the folder of the worlds.
+     * @return Its key.
+     */
+    private static ResourceKey key(String stage)
+    {
+        return new ResourceKey("worlds/" + stage + "/stage.json");
+    }
+
+    /**
+     * Make the hero strike forward: the fire button held until he is on guard, then a side, until the stroke is asked.
+     * 
+     * @param frame His actions.
+     * @param play The play.
+     * @param backend The audio.
+     * @param step Runs a step of the play with these actions.
+     * @return The sounds played before the step that asks the stroke.
+     */
+    private static int strike(ActionFrame frame, StagePlay play, FakeAudioBackend backend, Runnable step)
+    {
+        frame.setDigital(Actions.ATTACK, true, true, false);
+        for (int i = 0; i < GUARD; i++)
+        {
+            step.run();
+            frame.setDigital(Actions.ATTACK, true, false, false);
+        }
+        frame.setDigital(Actions.RIGHT, true, true, false);
+        int before = 0;
+        int steps = 0;
+        while (!play.getLog().isHeard(STROKE) && steps < LIMIT)
+        {
+            before = backend.getPlayed().size();
+            step.run();
+            frame.setDigital(Actions.RIGHT, true, false, false);
+            steps++;
+        }
+        assertTrue(play.getLog().isHeard(STROKE), "the stroke is asked");
+        return before;
     }
 
     /**
@@ -170,24 +226,7 @@ final class StageEffectsTest
             play.getMusic().setSounds(sounds);
             assertEquals(new Track(music, 0), sounds.getPlaying());
 
-            final ActionFrame frame = inputs.get(0);
-            frame.setDigital(Actions.ATTACK, true, true, false);
-            for (int i = 0; i < GUARD; i++)
-            {
-                assertTrue(play.step(inputs));
-                frame.setDigital(Actions.ATTACK, true, false, false);
-            }
-            frame.setDigital(Actions.RIGHT, true, true, false);
-            int before = 0;
-            int steps = 0;
-            while (!play.getLog().isHeard(STROKE) && steps < LIMIT)
-            {
-                before = backend.getPlayed().size();
-                assertTrue(play.step(inputs));
-                frame.setDigital(Actions.RIGHT, true, false, false);
-                steps++;
-            }
-            assertTrue(play.getLog().isHeard(STROKE), "the stroke is asked");
+            final int before = strike(inputs.get(0), play, backend, () -> assertTrue(play.step(inputs)));
             assertEquals(before + 1, backend.getPlayed().size(), "the stroke is heard");
             assertEquals(1, backend.getPlayingCount(), "on the one voice of the effects");
 
@@ -208,7 +247,7 @@ final class StageEffectsTest
     {
         final FakeAudioBackend backend = new FakeAudioBackend(new NoInbox());
         final List<ActionFrame> inputs = List.of(new ActionFrame(Actions.LIST));
-        try (StagePlay play = create("underworld/levels/u-1");
+        try (StagePlay play = create(CAVE);
              Sounds sounds = new AudioSetup(backend, null, RESOURCES).createSounds())
         {
             play.getMusic().setSounds(sounds);
@@ -230,9 +269,47 @@ final class StageEffectsTest
             assertTrue(play.getLog().isHeard(DroppingClimber.SOUND_HUNT), "the urchin hops");
             assertEquals(before + 1, backend.getPlayed().size(), "the hop is heard");
 
-            final SoundEffect effect = SoundBank.load(RESOURCES).get("2-x", DroppingClimber.SOUND_HUNT);
+            final SoundEffect effect = SoundBank.load(RESOURCES).get(WORLD_2, DroppingClimber.SOUND_HUNT);
             assertNotNull(effect);
             assertArrayEquals(frames(effect), frames(backend.getPlayed().getLast()));
+        }
+    }
+
+    /**
+     * Test a drop of the ambience of {@code u-1} beside the effects of the play (docs/remake/sound.md, "Sounds of the
+     * ambience"): it is heard with its own sample, of the module {@code underworld}, whatever the module of sounds of
+     * the stage, and a stroke of the hero after it cuts it with the sample of this one.
+     * 
+     * @throws IOException If a sample cannot be read.
+     */
+    @Test
+    void testDrop() throws IOException
+    {
+        final FakeAudioBackend backend = new FakeAudioBackend(new NoInbox());
+        try (DrawnStage stage = new DrawnStage(key(CAVE), DRAWN, services -> services);
+             Sounds sounds = new AudioSetup(backend, null, RESOURCES).createSounds())
+        {
+            stage.getPlay().getMusic().setSounds(sounds);
+            final SoundBank bank = SoundBank.load(RESOURCES);
+            final SoundEffect drop = bank.get(DROP_MODULE, DROP);
+            assertNotNull(drop);
+            assertNull(bank.get(DROP_MODULE, STROKE), "no effect of the play in its module");
+
+            int steps = 0;
+            while (backend.getPlayed().isEmpty() && steps < DROP_LIMIT)
+            {
+                stage.step(1);
+                steps++;
+            }
+            assertEquals(1, backend.getPlayed().size(), "a drop is heard");
+            assertArrayEquals(frames(drop), frames(backend.getPlayed().getLast()));
+            final int voice = backend.getPlayingVoices().getLast().intValue();
+
+            final int before = strike(stage.getInput(), stage.getPlay(), backend, () -> stage.step(1));
+            assertEquals(before + 1, backend.getPlayed().size(), "the stroke is heard");
+            assertFalse(backend.isPlaying(voice), "the drop is cut");
+            assertEquals(1, backend.getPlayingCount());
+            assertArrayEquals(frames(bank.get(WORLD_2, STROKE)), frames(backend.getPlayed().getLast()));
         }
     }
 
