@@ -53,6 +53,7 @@ ne masque un personnage ni ne change le jeu. L'option « Jeu original » et l'af
 | Désert | Du sable au ras du sol, avec des souffles de vent |
 | Libellule | Des souffles de vent |
 | Underworld | Des gouttes d'eau tombent des plafonds |
+| Niveau secret | Quelques feux follets errent entre les arbres |
 
 ## Une troisième grotte des araignées
 

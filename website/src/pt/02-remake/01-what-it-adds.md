@@ -51,6 +51,7 @@ tapa uma personagem nem muda o jogo. A opção "Jogo original" e a apresentaçã
 | Deserto | Areia rente ao chão, com rajadas de vento |
 | Libélula | Rajadas de vento |
 | Underworld | Gotas de água caem dos tetos |
+| Fase secreta | Alguns fogos-fátuos vagueiam entre as árvores |
 
 ## Uma terceira caverna das aranhas
 

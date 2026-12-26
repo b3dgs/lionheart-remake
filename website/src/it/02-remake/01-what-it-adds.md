@@ -53,6 +53,7 @@ copre un personaggio o cambia il gioco. L'opzione "Gioco originale" e la visuali
 | Deserto | Sabbia a filo del terreno, con folate di vento |
 | Libellula | Folate di vento |
 | Underworld | Gocce d'acqua cadono dai soffitti |
+| Livello segreto | Alcuni fuochi fatui vagano tra gli alberi |
 
 ## Una terza grotta dei ragni
 

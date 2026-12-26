@@ -52,6 +52,7 @@ verdeckt eine Figur oder ändert das Spiel. Die Option „Originalspiel“ und d
 | Wüste | Sand dicht über dem Boden, mit Windstößen |
 | Libelle | Windstöße |
 | Underworld | Wassertropfen fallen von den Decken |
+| Geheimes Level | Einige Irrlichter wandern zwischen den Bäumen |
 
 ## Eine dritte Spinnenhöhle
 

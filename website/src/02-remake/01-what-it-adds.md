@@ -52,6 +52,7 @@ actor or changes the play. The option "Original game" and the original display n
 | Desert | Sand low over the ground, with breaths of wind |
 | Dragonfly | Breaths of wind |
 | Underworld | Drops of water fall from the ceilings |
+| Secret stage | A few wisps wander between the trees |
 
 ## A third spider cave
 

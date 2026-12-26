@@ -16,7 +16,7 @@ the decision of the owner, after playing the whole game ([game.md](game.md), "Wa
   difficulty in the speedrun, and three story sets: Underworld (a world of the previous remake), the third spider cave, and a sample
   set whose last two stages follow each other without interruption ([what the remake adds](remake/README.md)).
 - Two additions to the picture, each an option, neither in the original game: an ambience of the worlds, on by default
-  (leaves, fog, rain and lightnings, dust, sand and wind, drops of water), in the colours of the tiles; and dynamic effects,
+  (leaves, fog, rain and lightnings, dust, sand and wind, drops of water, wisps), in the colours of the tiles; and dynamic effects,
   off by default, in the intro (light, dust, fog and wind) and in the flight of the extro (wind).
 - Four difficulties: Normal, Hard and Lionhard as the original, with their own levels, and Beginner (one more heart and one more
   try than Normal, strokes twice as strong) with a shorter story, one stage by world, on the levels of the previous remake.

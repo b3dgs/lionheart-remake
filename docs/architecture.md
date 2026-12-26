@@ -31,7 +31,7 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `hero` | Moves of the hero, from the actions of his player | core, input |
 | `fight` | Strokes, hits given and taken | core, input, hero, actor |
 | `view` | Views V1 to V3, `PlayerView` (one camera per view, V3 anchor), drawing of a world, tints by group of its theme | core, theme, view.ambience, actor, actor.boss (`BossBody`, `BossPart`), hero (all read only) |
-| `view.ambience` | Ambience of a theme over a view: `AmbienceDrawing`, an effect by kind (leaves, fog, rain with its lightnings, dust, sand, drops, wind, snow and embers), each drawn in the colours of the tiles through their line palette (`TilePictures`), the `Air` that follows the camera, the gusts. Its random source is its own, the play never reads it | core, theme |
+| `view.ambience` | Ambience of a theme over a view: `AmbienceDrawing`, an effect by kind (leaves, fog, rain with its lightnings, dust, sand, drops, wisps, wind, snow and embers), each drawn in the colours of the tiles through their line palette (`TilePictures`), the `Air` that follows the camera, the gusts. Its random source is its own, the play never reads it | core, theme |
 | `panel` | Energy, lives, points, keys | core, strings, hero, view (`ViewMode`) |
 | `stage` | Readers of world, stage, story, difficulty; rules of a stage (checkpoints, exits, restart) | all of the above |
 | `save` | Options and saves through the engine storage | core, input, strings, view |

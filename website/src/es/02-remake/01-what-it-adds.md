@@ -53,6 +53,7 @@ tapa a un personaje ni cambia el juego. La opción «Juego original» y la panta
 | Desierto | Arena a ras de suelo, con ráfagas de viento |
 | Libélula | Ráfagas de viento |
 | Underworld | Gotas de agua caen de los techos |
+| Nivel secreto | Unos fuegos fatuos vagan entre los árboles |
 
 ## Una tercera cueva de las arañas
 
