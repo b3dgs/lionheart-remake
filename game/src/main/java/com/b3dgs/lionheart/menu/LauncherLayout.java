@@ -371,13 +371,12 @@ public final class LauncherLayout
     /**
      * Get the top of the actions of a panel, the last one at the bottom of the box.
      * 
-     * @param panel The panel.
+     * @param actions The number of actions.
      * @param large {@code true} for the large font.
      * @return The place, pixels of the frame.
      */
-    private int getActionsY(LauncherPanel panel, boolean large)
+    private int getActionsY(int actions, boolean large)
     {
-        final int actions = panel.getShown().size() - panel.countRows();
         return top + boxHeight - ACTIONS_BOTTOM - getRowsHeight(actions, large);
     }
 
@@ -391,7 +390,7 @@ public final class LauncherLayout
      */
     private boolean holds(LauncherPanel panel, boolean large)
     {
-        final int hint = getActionsY(panel, large) - HINT_GAP - LINES;
+        final int hint = getActionsY(panel.actions().size(), large) - HINT_GAP - LINES;
         return getTitleBottom(panel, large) + ROWS_GAP * 2 + getRowsHeight(panel.rows().size(), large) <= hint;
     }
 
@@ -406,13 +405,15 @@ public final class LauncherLayout
     private LauncherPlan.Lines share(LauncherPanel panel, boolean large)
     {
         final int shown = panel.countRows();
-        final int places = panel.places() == LauncherPanel.SHOWN ? shown : panel.places();
+        final boolean kept = panel.places() != LauncherPanel.SHOWN;
+        final int places = kept ? panel.places() : shown;
         final int title = getTitleBottom(panel, large);
-        final int actions = getActionsY(panel, large);
+        final int actions = getActionsY(panel.getShown().size() - shown, large);
+        final int middle = kept ? getActionsY(panel.actions().size(), large) : actions;
         final int hint = actions - HINT_GAP - LINES;
         final int highest = title + ROWS_GAP;
         final int lowest = Math.max(highest, hint - ROWS_GAP - getRowsHeight(shown, large));
-        final int first = Math.clamp((title + actions - getRowsHeight(places, large)) / 2L, highest, lowest);
+        final int first = Math.clamp((title + middle - getRowsHeight(places, large)) / 2L, highest, lowest);
         return new LauncherPlan.Lines(top + HEADING_Y,
                                       hint,
                                       large ? LARGE_PITCH : PITCH,

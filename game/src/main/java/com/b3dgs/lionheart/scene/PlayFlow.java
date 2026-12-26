@@ -328,7 +328,7 @@ final class PlayFlow
     }
 
     /**
-     * Quit the play: back to the launcher menu from a stage mode, else to the main menu, else the application.
+     * Quit the play: back to the launcher menu from a stage mode, else to the menu of the story, else the application.
      */
     private void quit()
     {
@@ -526,7 +526,7 @@ final class PlayFlow
      * Go on after a game over in the menu: the question of the continue when credits are left, else the game over.
      * The question is shown over this scene, silent and black meanwhile. A continue is spent when the player answers
      * YES, and the same stage goes on; a NO, a time out and no credit start a new game (TO BE DEFINED, docs/game.md
-     * "Flow of a story"), shown by the game over, then the main menu.
+     * "Flow of a story"), shown by the game over, then the menu of the story.
      */
     private void askContinue()
     {

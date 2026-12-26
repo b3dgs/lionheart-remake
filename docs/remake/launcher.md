@@ -1,7 +1,8 @@
 # Launcher menu
 
 The first screen of the remake: the player chooses the mode, the story set and the difficulty, sets every option of the remake,
-then starts. It comes before the introduction and the main menu of the original, which stay as they are.
+then starts. It is the only menu of the remake: the main menu of the original is shown in the original game only, where it stays as
+it is (owner, 2026-12-26).
 
 ## Scope
 
@@ -11,7 +12,7 @@ input, the way to each mode and back (`scene.LauncherFlow`, `scene.LauncherStart
 
 Elsewhere:
 
-- The main menu, the options, the continue and the game over: [menu.md](../reference/specs/menu.md), "Screens".
+- The main menu of the original, its options, the question of the continue and the game over: [menu.md](../reference/specs/menu.md), "Screens".
 - What an option does once it is set: requirement V1 (view and "Original game", which also gives V4, the flicker, and V5, the 25
   pictures of the flight; [views.md](views.md), "Decisions"), V7 (filters), S8 and S10 (dynamic effects,
   specified in [cinematic-effects.md](cinematic-effects.md)), P4 (assisted jump), S1 (sword level,
@@ -171,6 +172,7 @@ centred. "Link" is an action that opens a panel. The last actions of a panel, un
 | Seed | Value, repeats | `launcher.seed` | 0 to 9999, a ring | Shown for the random mode only |
 | Screen | Value | `launcher.screens` | Shared, Split (`launcher.screens.shared`, `launcher.screens.split`) | Shown for the co-op only |
 | | Space | | | |
+| Continue | Action | `menu.continue` | | Shown when there is a saved story to resume ("Continue") |
 | Start game | Action | `menu.start` | | For the network a link to its panels ([network.md](network.md), "Launcher menu"). Disabled for the network on the original display |
 | Options | Link | `menu.options` | | |
 | Quit | Action | `menu.quit` | | Absent when the platform cannot quit |
@@ -180,7 +182,7 @@ there; else, for the speedrun, the best time of what is chosen, "Best time m:ss.
 "No best time yet" (`speedrun.none`); for the battle, its best time or "Stay alive until the last wave"
 (`launcher.hint.battle`); for the versus and the co-op, `launcher.hint.versus` and `launcher.hint.coop`,
 or `launcher.hint.coop-split` with a split screen; for the network, how the last game ended, or `launcher.hint.network`; else nothing. Under Seed it says "The same number makes the same level"
-(`launcher.hint.seed`). Stage, Seed and Screen are the same row of the panel, since no mode has two of them: it has 4 rows at most.
+(`launcher.hint.seed`). Under Continue it says the stage reached, "Stage 2-1" (`launcher.stage`). Stage, Seed and Screen are the same row of the panel, since no mode has two of them: it has 4 rows at most.
 
 **Options** (`options`), heading `menu.options` "Options":
 
@@ -289,13 +291,13 @@ first player's. His default keys are in [versus.md](versus.md), "Keys"; the butt
 
 | Mode | Id | Text | Played |
 |---|---|---|---|
-| `STORY` | `story` | Story | Yes: introduction, main menu, story |
+| `STORY` | `story` | Story | Yes: introduction, story |
 | `TRAINING` | `training` | Training | Yes: a stage mode with a stage of its own ([training.md](training.md)) |
 | `RANDOM` | `random` | Random | Yes: a stage mode with a stage of its own, its level made from the seed ([random-levels.md](random-levels.md)) |
 | `SPEEDRUN` | `speedrun` | Speedrun | Yes: a stage mode, one stage at once, against the clock ([speedrun.md](speedrun.md)) |
 | `BATTLE` | `battle` | Battle | Yes: a stage mode with a stage of its own, the waves of an arena ([battle.md](battle.md)) |
 | `VERSUS` | `versus` | Versus | Yes: a stage mode with a stage of its own, two players in the arena ([versus.md](versus.md)) |
-| `COOP` | `coop` | Co-op | Yes: introduction, main menu, story, for two players on one screen or a split one, on its own save ([coop.md](coop.md)) |
+| `COOP` | `coop` | Co-op | Yes: introduction, story, for two players on one screen or a split one, on its own save ([coop.md](coop.md)) |
 | `NETWORK` | `network` | Network | Yes: the versus or the co-op with another machine, through panels of its own ([network.md](network.md)) |
 
 The training, the random mode, the battle and the versus play the start of `stories/<id>/story.json`, a story set that `stories.json` does not list
@@ -338,8 +340,8 @@ of their rows.
 
 **Sharing of the box** (`LauncherLayout.share`). The title is at the top, the actions at the bottom, one under the other, the last one 42
 over the bottom of the box. The rows are in the middle of what is left between the title and the first action; they go up when they
-would reach the line under the rows. The first panel places its rows as if it had three (`LauncherPanels.HOME_PLACES`), so that they stay where they are
-when a mode adds or removes a row.
+would reach the line under the rows. The first panel places its rows as if it had three (`LauncherPanels.HOME_PLACES`) and as if all its actions were shown, so that they stay
+where they are when a mode adds or removes a row, or when Continue comes or goes.
 
 **Columns.** A row with a value has its text at the left of a column as wide as the widest text of these rows, then the gap, the
 left arrow, the value, its right arrow. The room of the values is the least one above, or the widest value of the panel if it is
@@ -356,17 +358,17 @@ as needed to keep the whole room of the values 40 pixels from the side of the bo
 
 The rows the box holds at most, over the actions:
 
-| Font | Heading, 1 action | Heading, 2 actions | Logo, 3 actions |
-|---|---|---|---|
-| Large | 9 | 8 | 6 |
-| Small | 19 | 18 | 13 |
+| Font | Heading, 1 action | Heading, 2 actions | Logo, 3 actions | Logo, 4 actions |
+|---|---|---|---|---|
+| Large | 9 | 8 | 6 | 5 |
+| Small | 19 | 18 | 13 | 12 |
 
 With the texts of the game, the option "Original game" off and on, every panel is in the large font in the six languages and in every
 view:
 
 | Panel | Rows, hidden and spaces included | Actions |
 |---|---|---|
-| First | 4 | 3 |
+| First | 5 | 4 |
 | Options | 6 | 1 |
 | Display | 5 | 1 |
 | Sound | 2 | 1 |
@@ -488,13 +490,30 @@ desktop, in `onDestroy` on Android.
 2. The mode starts.
 3. The scene, as it ends, asks for the frame of the play as it is now.
 
-**Start, story.** The introduction, then the main menu of the original, which plays the story set and the difficulty of the
-options.
+**Start, story.** The introduction, then, once it ends or is skipped, a new game of the story set and the difficulty of the options,
+at the loading picture of its first stage (`MenuScenes.story`, `MenuScenes.startGame`). The save of that story set and difficulty is replaced then, not
+before. No main menu is shown (owner, 2026-12-26):
 
+- The end of the story plays the extro, then comes back to the launcher menu.
+- The game over follows the reference spec (`docs/reference/specs/menu.md`, "Screens"), then the launcher menu.
+- The quit of the play comes back to the launcher menu.
+
+**Start, story, in the original game** (the option "Original game", or the original display; `MenuScenes.isOriginalGame`). The main
+menu of the original has its place, as in the original (`MenuScenes.title`):
+
+- It follows the introduction, and its Start game starts the new game.
+- It follows the extro, the game over and the quit of the play.
 - Its row Quit stops the tune of the sound test and comes back to the launcher menu (`MenuScenes.toLauncher`).
-- The end of the story plays the extro, then the main menu.
-- The game over follows the reference spec (`docs/reference/specs/menu.md`, "Screens"), then the main menu.
-- The quit of the play goes to the main menu. None of them goes to the launcher menu directly.
+
+**Continue** (`menu.LauncherContinue`, `MenuScenes.resume`; owner, 2026-12-26). The saved story goes on: after the fade down, the stage reached is
+loaded, with its loading picture if it has one, then played from the checkpoint reached with the stock saved. Neither the introduction nor the main menu is
+shown, in the original game neither. The story then ends, is lost or is quit as one that was started.
+
+- The save is the one of the story set and the difficulty chosen, of the co-op in the co-op. The other modes have none; the network has its own row
+  Game ([network.md](network.md), "Launcher menu").
+- The row is shown when the save is past the start of the story: another stage than the first, or a checkpoint of the first. A new
+  game, a game over without continue and the end of the story leave a save at the start, so no row.
+- A stage that the story set does not have any more is not resumed.
 
 **Start, speedrun** (`LauncherFlow.createStage`, `PlayScene.alone`). The clock, the end of the run and the best times are in
 [speedrun.md](speedrun.md). The stage of the row Stage starts at once, from its start:
@@ -519,7 +538,7 @@ menu; a game over ends the run, no life is given back.
 
 **Start, versus.** As the battle, with two players. The end of the run tells the winner or the draw ([versus.md](versus.md)).
 
-**Start, co-op.** As the story, with two players ([coop.md](coop.md)).
+**Start, co-op.** As the story, Continue included, with two players ([coop.md](coop.md)).
 
 **Start, random.** As the training, in the level made from the seed. The exit takes the next seed and writes the options; a quit keeps the
 seed.
@@ -552,8 +571,8 @@ drawing.
   panel opens with its cursor on Filter. The members `originalGame`, `view`, `cinematicEffects`, `ambience` and `swordLevel` are kept in the file, and have no
   effect there.
 - **Debug view alone (`--debug`).** The launcher menu and the story are those of a player. The cheat mode is in every mode (requirement P13).
-- **Development build.** The gallery comes first, then the launcher menu. The story plays the test level from "Start game" of the
-  main menu, whatever the story set. A stage mode plays the stage chosen.
+- **Development build.** The gallery comes first, then the launcher menu. The story plays the test level after the introduction,
+  whatever the story set; Continue plays the saved story. A stage mode plays the stage chosen.
 - **Story set without stages, without difficulties, or an empty list of sets.** Refused when the file is read: each list has one
   item at least. A set listed without its file fails when it is chosen. There is no message to the player.
 - **Saved mode unknown.** It counts as the story. The file keeps the unknown id until the row changes.
@@ -631,6 +650,9 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `menu.LauncherSceneTest#testInput`, `#testPointer` | Input ignored in a fade, options written at the way back; pointer at rest |
 | `menu.LauncherSceneTest#testShortTap`, `menu.MenuInputTest#testShortTap` | A tap shorter than a step is a click |
 | `menu.LauncherSceneTest#testFrameRefused`, `#testFrameAskedAgain`, `#testPlayFrameAtTheEnd` | Fallback, then box once the window grows; frame of the play given back |
+| `menu.LauncherContinueTest`, `menu.LauncherLayoutTest#testPlacesKeptWithContinue`, `save.SavesTest#testFindProgress` | The row Continue: shown for the save of the choices past its start, the stage reached; it moves no other row; the save read without being held |
+| `scene.LauncherFlowTest#testContinue`, `scene.WholeStoryTest#testContinue` | The stage of the save at once, without introduction nor main menu |
+| `scene.LauncherFlowTest#testStoryOriginal`, `scene.WholeStoryTest#testFromLauncherOriginal` | The main menu of the original in the original game, its quit back to the launcher menu |
 | `scene.LauncherFlowTest#testFirstScene`, `#testStory`, `#testView`, `#testDisplay` | First scene, way of the story, change of the view and of the display |
 | `scene.DisplayFiltersTest`, `scene.GameRunTest` | A filter refused by the driver at the start and after a change; the sound in the background, the end of the game |
 | `scene.LauncherFlowTest#testStageMode`, `#testStageQuit`, `#testStageModeNeedsAStage` | Stage played alone, its time told then its best time in the menu, quit without time, story refused |
@@ -661,4 +683,6 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | Key also used by the cheat mode or the screenshot | Accepted without a warning, both actions answer |
 | Touch controls by pixels | Three sizes and a hand only |
 | Default view | Wide (`Options.DEFAULT_VIEW`) |
+| Sound test of the main menu | In the original game only, with that menu; the launcher menu has none |
+| Start game over a saved story | It replaces the save without a question |
 | Texts `launcher.*` in fr, es, de, pt, it | Machine translations, to be reviewed by the owner |

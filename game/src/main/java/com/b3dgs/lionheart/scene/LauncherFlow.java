@@ -35,8 +35,9 @@ import com.b3dgs.lionheart.stage.DifficultyFile;
  * The launcher menu in the flow of the game. It is the first scene, and the one every mode comes back to:
  * 
  * <ul>
- * <li>the story goes to the introduction, then to the main menu, which plays the story set and the difficulty chosen;
- * the quit of the main menu comes back here;</li>
+ * <li>the story goes to the introduction, then plays the story set and the difficulty chosen and comes back here; in
+ * the original game the main menu of the original is between them, and its quit comes back here;</li>
+ * <li>the saved story is resumed at the stage reached, at once;</li>
  * <li>a stage mode plays the stage chosen, or its own ({@link LauncherModel#getStageFile()}), at once, without
  * introduction, menu nor loading picture, in the levels and with the strength of the difficulty chosen, and comes back
  * here when the stage ends or is quit; the speedrun shows its clock and the time at its end
@@ -155,6 +156,7 @@ final class LauncherFlow
         {
             network.restoreView();
         }
+        getModel().getContinue().refresh();
         scene = new LauncherScene(menus.createContext(), getModel(), menus::getSceneSize);
         return scene;
     }
@@ -173,6 +175,7 @@ final class LauncherFlow
                                                                            Locale.getDefault().getLanguage());
         final Runnable quit = services.quit() == null ? null : () -> scene.leave(services.quit());
         final LauncherModel.Requests requests = new LauncherModel.Requests(() -> scene.leave(this::start),
+                                                                           () -> scene.leave(this::resume),
                                                                            quit,
                                                                            menus::setStrings,
                                                                            menus::setBindings,
@@ -214,6 +217,16 @@ final class LauncherFlow
         }
         menus.applyView();
         switcher.accept(model.getMode().isStage() ? createStage() : menus.story());
+    }
+
+    /**
+     * Resume the saved story, the screen black: the frame of the play takes the size of the view, then the stage
+     * reached is loaded, without the introduction nor the main menu.
+     */
+    private void resume()
+    {
+        menus.applyView();
+        switcher.accept(menus.resume());
     }
 
     /**

@@ -209,7 +209,7 @@ the debug view (`--debug`) or in a development build, where the first player has
 
 | Event | What follows |
 |---|---|
-| Start in the launcher menu | The introduction, the main menu, then a new story for two; its save is `<story>-coop` |
+| Start in the launcher menu | The introduction, then a new story for two; its save is `<story>-coop`. Continue resumes it ([launcher.md](launcher.md), "Events") |
 | Stroke of a hero on the other | Nothing |
 | Victory, amulet of a secret stage | As in the story, for both |
 | Exit, point of a boss | As in the story, once both reached it |

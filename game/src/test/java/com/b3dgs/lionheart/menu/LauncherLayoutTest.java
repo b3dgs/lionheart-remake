@@ -194,6 +194,29 @@ final class LauncherLayoutTest
     }
 
     /**
+     * Test the first panel with a saved story: the row Continue comes over the other actions, and moves nothing.
+     */
+    @Test
+    void testPlacesKeptWithContinue()
+    {
+        final LauncherLayout layout = new LauncherLayout(852, 480, true);
+        final LauncherFixture fixture = new LauncherFixture();
+        final LauncherModel model = fixture.model();
+        final LauncherPanel home = new LauncherPage(LauncherPanels.first(model)).getPanel();
+        final LauncherPlan without = layout.plan(home, MEASURE);
+
+        LauncherContinueTest.save(fixture.saves, "lionheart", "normal", "2-1", 1);
+        model.getContinue().refresh();
+        final LauncherPlan with = layout.plan(home, MEASURE);
+
+        assertTrue(with.isLarge());
+        assertEquals(without.getRowY(0), with.getRowY(0));
+        assertEquals(without.getRowY(3), with.getRowY(4), "Start game");
+        assertEquals(without.getRowY(3) - LauncherLayout.LARGE_PITCH, with.getRowY(3), "Continue");
+        assertTrue(with.getRowY(2) + LauncherLayout.LARGE_LINES < with.getHintY());
+    }
+
+    /**
      * Test the font of the rows: the large one when the box holds every row and action of the panel and their texts
      * beside the room of a value, else the small one, which holds about twice as many rows; then the rows and the
      * actions are one list from under the title, and those that the box does not hold are hidden.

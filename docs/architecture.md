@@ -97,7 +97,7 @@ systems of the scene: the water at `WATER_SLOT`, before the heroes, the rules at
 The first scene is the launcher menu (`menu.LauncherScene`), in a logical frame twice the frame of the play, as the other menu screens.
 It chooses the mode (`menu.GameMode`), the story set, the difficulty and the options, in panels (`menu.LauncherPanels`). `scene.LauncherFlow`, wired at the start by `scene.LauncherStart`, starts the mode:
 
-- story: the introduction, the main menu of the original, the play of the story set, its end; the quit of the main menu comes back to the launcher menu;
+- story: the introduction, the play of the story set, its end, then the launcher menu; or the saved story at once (`menu.LauncherContinue`). The main menu of the original is shown in the original game only, after the introduction and the play;
 - co-op: the same for two players, on one view or on a half of the screen each (`save.Options.splitScreen`), on a save of its own ([co-op](remake/coop.md));
 - network: the versus or the co-op with another machine ([network](remake/network.md)): the host runs `PlayScene` with a `HostLink`, the guest `GuestScene`, both created by `NetworkStart`;
 - the speedrun: the stage chosen at once, alone, without introduction, menu nor loading picture (`PlayScene.alone`), then the launcher menu, after the time of the run ([speedrun](remake/speedrun.md)); the

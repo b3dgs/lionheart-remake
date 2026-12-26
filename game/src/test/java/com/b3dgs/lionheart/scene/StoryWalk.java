@@ -134,6 +134,9 @@ final class StoryWalk implements AutoCloseable
     private final MemoryProvider storage;
     /** The options and the saves of the game. */
     private final Saves saves;
+    /** The most rows of the first panel of the launcher menu. */
+    private static final int ROWS = 8;
+
     /** The scenes of the menu. */
     private final MenuScenes menus;
     /** The time of the clock, nanoseconds. */
@@ -333,28 +336,66 @@ final class StoryWalk implements AutoCloseable
     }
 
     /**
-     * Start the story by the launcher menu, whose mode is the story, then the introduction, skipped, and "Start game" of
-     * the main menu.
+     * Start the story by the launcher menu, the first scene, whose mode is the story, then the introduction, skipped.
      */
     void start()
     {
-        final LauncherScene launcher = launch();
-        tap(Key.DOWN);
-        tap(Key.DOWN);
-        tap(Key.DOWN);
-        assertEquals(launcher.getModel().text("menu.start"), launcher.getPage().getCursorRow().getLabel());
+        launch();
+        startAgain();
+    }
+
+    /**
+     * Start the story by the launcher menu that comes back, then the introduction, skipped.
+     */
+    void startAgain()
+    {
+        choose("menu.start");
         startMode();
     }
 
     /**
-     * Start the mode of the launcher menu, whose cursor is on its row, then skip the introduction and start the game.
+     * Resume the saved story by the row Continue of the launcher menu, the first scene: the play comes at once.
+     */
+    void resumeFromLauncher()
+    {
+        launch();
+        choose("menu.continue");
+        final Object launcher = scenes.getActive();
+        tap(Key.SPACE);
+        until(() -> scenes.getActive() != launcher, "the scene after the launcher menu");
+        assertInstanceOf(PlayScene.class, scenes.getActive(), "neither introduction nor main menu");
+    }
+
+    /**
+     * Wait for the launcher menu and move its cursor down to a row.
+     * 
+     * @param key The key of the text of the row.
+     */
+    private void choose(String key)
+    {
+        final LauncherScene launcher = awaitLauncher();
+        final String label = launcher.getModel().text(key);
+        for (int i = 0; i < ROWS && !label.equals(launcher.getPage().getCursorRow().getLabel()); i++)
+        {
+            tap(Key.DOWN);
+        }
+        assertEquals(label, launcher.getPage().getCursorRow().getLabel());
+    }
+
+    /**
+     * Start the mode of the launcher menu, whose cursor is on its row, then skip the introduction. In the original game
+     * start the game by the main menu, which the remake does not show.
      */
     void startMode()
     {
         tap(Key.SPACE);
         until(() -> scenes.getActive() instanceof CinematicScene, "the introduction");
         skipCinematic();
-        chooseStartGame();
+        if (menus.isOriginalGame())
+        {
+            chooseStartGame();
+        }
+        assertInstanceOf(PlayScene.class, scenes.getActive(), "the play");
     }
 
     /**
@@ -424,6 +465,16 @@ final class StoryWalk implements AutoCloseable
     LauncherScene launch()
     {
         scenes.switchTo(menus.start());
+        return awaitLauncher();
+    }
+
+    /**
+     * Wait for the launcher menu to be shown.
+     * 
+     * @return The scene, shown.
+     */
+    LauncherScene awaitLauncher()
+    {
         until(() -> scenes.getActive() instanceof final LauncherScene launcher
                     && launcher.getFade().getState() == MenuFade.State.SHOWN,
               "the launcher menu");
@@ -442,7 +493,7 @@ final class StoryWalk implements AutoCloseable
     }
 
     /**
-     * Skip the cinematic shown, the introduction or the extro, by its button, then wait for the main menu.
+     * Skip the cinematic shown, the introduction or the extro, by its button, then wait for the next scene.
      */
     void skipCinematic()
     {
@@ -450,7 +501,7 @@ final class StoryWalk implements AutoCloseable
         players.get(0).getState().press(Key.SPACE);
         until(() -> cinematic.getPlayer().isSkipped(), "the cinematic skipped");
         players.get(0).getState().release(Key.SPACE);
-        awaitMenu();
+        until(() -> scenes.getActive() != cinematic, "the scene after the cinematic");
     }
 
     /**
