@@ -139,6 +139,10 @@ public final class OptionsFile
     private static final Parameter<Boolean> CINEMATIC_EFFECTS =
         SCHEMA.bool("cinematicEffects").description("Dynamic effects of the remake in the cinematics.")
               .defaultValue(Boolean.FALSE);
+    /** The ambience of the themes. */
+    private static final Parameter<Boolean> AMBIENCE =
+        SCHEMA.bool("ambience").description("Ambience of the themes in the play: leaves, fog, rain, dust, wind.")
+              .defaultValue(Boolean.TRUE);
     /** The mode of the game. */
     private static final Parameter<String> MODE = SCHEMA.text("mode")
                                                         .description("Mode of the game chosen in the launcher menu.")
@@ -219,6 +223,7 @@ public final class OptionsFile
         final int touchSize = TOUCH_SIZE.readInt(configuration);
         final boolean jumpWithUp = JUMP_WITH_UP.readBoolean(configuration);
         final boolean cinematicEffects = CINEMATIC_EFFECTS.readBoolean(configuration);
+        final boolean ambience = AMBIENCE.readBoolean(configuration);
         final String mode = MODE.read(configuration);
         final String stage = STAGE.read(configuration);
         final int seed = SEED.readInt(configuration);
@@ -239,6 +244,7 @@ public final class OptionsFile
                            touchSize,
                            jumpWithUp,
                            cinematicEffects,
+                           ambience,
                            mode,
                            stage,
                            seed);
@@ -272,6 +278,7 @@ public final class OptionsFile
         writer.name(TOUCH_SIZE.getName()).value(options.touchSize());
         writer.name(JUMP_WITH_UP.getName()).value(options.jumpWithUp());
         writer.name(CINEMATIC_EFFECTS.getName()).value(options.cinematicEffects());
+        writer.name(AMBIENCE.getName()).value(options.ambience());
         writer.name(MODE.getName()).value(options.mode());
         writer.name(STAGE.getName()).value(options.stage());
         writer.name(SEED.getName()).value(options.seed());

@@ -58,6 +58,8 @@ public final class OptionsBuilder
     private boolean jumpWithUp;
     /** The dynamic effects of the cinematics. */
     private boolean cinematicEffects;
+    /** The ambience of the themes. */
+    private boolean ambience;
     /** The mode of the game. */
     private String mode;
     /** The stage of the stage modes. */
@@ -90,6 +92,7 @@ public final class OptionsBuilder
         touchSize = options.touchSize();
         jumpWithUp = options.jumpWithUp();
         cinematicEffects = options.cinematicEffects();
+        ambience = options.ambience();
         mode = options.mode();
         stage = options.stage();
         seed = options.seed();
@@ -289,6 +292,18 @@ public final class OptionsBuilder
     }
 
     /**
+     * Set the ambience of the themes.
+     * 
+     * @param ambience {@code true} for the leaves, the fog, the rain, the dust and the wind of the themes.
+     * @return This builder.
+     */
+    public OptionsBuilder ambience(boolean ambience)
+    {
+        this.ambience = ambience;
+        return this;
+    }
+
+    /**
      * Set the mode of the game.
      * 
      * @param mode The id of the mode.
@@ -348,6 +363,7 @@ public final class OptionsBuilder
                            touchSize,
                            jumpWithUp,
                            cinematicEffects,
+                           ambience,
                            mode,
                            stage,
                            seed);

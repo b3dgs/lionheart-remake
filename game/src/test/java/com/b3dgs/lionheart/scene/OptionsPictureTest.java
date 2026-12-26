@@ -66,7 +66,7 @@ final class OptionsPictureTest
     private static final double LATE = 0.9;
 
     /**
-     * Load a stage with an options file, on a display.
+     * Load a stage with an options file, on a display, without the ambience of its theme.
      * 
      * @param id The stage.
      * @param option The member of the options file.
@@ -74,6 +74,19 @@ final class OptionsPictureTest
      * @return The stage.
      */
     private static DrawnStage load(String id, String option, int refreshRate)
+    {
+        return loadWith(id, option + ", \"ambience\": false", refreshRate);
+    }
+
+    /**
+     * Load a stage with an options file, on a display.
+     * 
+     * @param id The stage.
+     * @param option The members of the options file.
+     * @param refreshRate The refresh rate of the display, hertz.
+     * @return The stage.
+     */
+    private static DrawnStage loadWith(String id, String option, int refreshRate)
     {
         final MemoryProvider storage = new MemoryProvider();
         try (OutputStream output = storage.openWrite(Saves.OPTIONS_KEY))
@@ -186,6 +199,31 @@ final class OptionsPictureTest
                 moved += Arrays.equals(full.draw(EARLY), full.draw(LATE)) ? 0 : 1;
             }
             assertTrue(moved > 0, "drawn between two steps without the option");
+        }
+    }
+
+    /**
+     * Test the ambience of the themes (requirement S10): drawn at a first start, not once it is off nor with the option
+     * "Original game"; the play is the same.
+     */
+    @Test
+    void testAmbience()
+    {
+        try (DrawnStage first = loadWith("1-1", "\"originalGame\": false", 60);
+             DrawnStage off = loadWith("1-1", "\"ambience\": false", 60);
+             DrawnStage original = loadWith("1-1", "\"originalGame\": true, \"ambience\": true", 60);
+             DrawnStage plain = loadWith("1-1", "\"originalGame\": true, \"ambience\": false", 60))
+        {
+            for (final DrawnStage stage : List.of(first, off, original, plain))
+            {
+                stage.step(FLIGHT_STEPS);
+            }
+            assertTrue(first.getPlay().getView(0).getPictureOptions().ambience());
+            assertFalse(original.getPlay().getView(0).getPictureOptions().ambience());
+            assertFalse(Arrays.equals(off.draw(1.0), first.draw(1.0)));
+            assertArrayEquals(plain.draw(1.0), original.draw(1.0));
+            assertEquals(off.getPlay().getSimulation().getStepCount(), first.getPlay().getSimulation().getStepCount());
+            assertEquals(off.getPlay().getPlace(0).getX(), first.getPlay().getPlace(0).getX());
         }
     }
 

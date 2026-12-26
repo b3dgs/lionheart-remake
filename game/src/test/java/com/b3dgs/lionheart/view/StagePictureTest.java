@@ -63,7 +63,7 @@ final class StagePictureTest
      */
     private static int[] draw(UnaryOperator<ThemeParts> change, PictureHook hook, boolean surface)
     {
-        try (PictureRig rig = new PictureRig(STAGE, SIZE, PictureOptions.DEFAULT, Copper.HERO_LINE, change, hook))
+        try (PictureRig rig = new PictureRig(STAGE, SIZE, ThemeVariant.PLAIN, Copper.HERO_LINE, change, hook))
         {
             if (surface)
             {
@@ -228,7 +228,7 @@ final class StagePictureTest
         final int[] shifts = new int[SIZE.height()];
         try (PictureRig rig = new PictureRig(STAGE,
                                              SIZE,
-                                             PictureOptions.DEFAULT,
+                                             ThemeVariant.PLAIN,
                                              Copper.HERO_LINE,
                                              parts -> water(parts, true),
                                              PictureHook.NONE))
@@ -299,7 +299,7 @@ final class StagePictureTest
         };
         try (PictureRig rig = new PictureRig(STAGE,
                                              SIZE,
-                                             PictureOptions.DEFAULT,
+                                             ThemeVariant.PLAIN,
                                              Copper.HERO_LINE,
                                              parts -> water(parts, wobble),
                                              hook);

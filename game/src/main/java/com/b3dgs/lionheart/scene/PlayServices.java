@@ -354,7 +354,8 @@ public record PlayServices(Resources resources,
      * Get the options of the pictures of the option "Original game" (requirements V4 and V5,
      * {@link MenuScenes#isOriginalGame()}): with it the 25 pictures per second of the flight, and the flicker of the
      * original on a display of 50 hertz or a multiple of it, never when the rate is not known or without menus; without
-     * it the mean of the alternating elements and the rate of the screen. The default ones without saves.
+     * it the mean of the alternating elements, the rate of the screen and the ambience if the player chose it. The
+     * default ones without saves.
      * 
      * @return The options of the pictures.
      */
@@ -366,7 +367,7 @@ public record PlayServices(Resources resources,
         }
         final boolean original = isOriginalGame();
         final boolean flicker = original && menus != null && menus.getFeatures().flicker();
-        return PictureOptions.of(flicker, original);
+        return PictureOptions.of(flicker, original, saves.getOptions().ambience() && !original);
     }
 
     /**

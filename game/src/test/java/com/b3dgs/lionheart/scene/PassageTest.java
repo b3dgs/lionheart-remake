@@ -68,8 +68,8 @@ final class PassageTest
     private static final int CHECKPOINT = 0;
     /** Most steps to the seam. */
     private static final int ROUTE = 900;
-    /** Steps after the seam in which the first stage is released. */
-    private static final int RELEASE = 100;
+    /** Steps in which the slide ends, with the leaves of the stage left, and what they held is released. */
+    private static final int RELEASE = 140;
     /** Most steps of a death and its restart. */
     private static final int DEATH = 1000;
     /** The folder of the second stage. */
@@ -80,7 +80,8 @@ final class PassageTest
     private static final double EPSILON = 1.0E-9;
 
     /**
-     * Give the second stage the theme of the first one: its picture is then the same around the seam, colours included.
+     * Give the second stage the theme of the first one, without its leaves, which move in front of the tiles: its
+     * picture is then the same around the seam, colours included.
      * 
      * @return The resources of the game with this stage file.
      */
@@ -93,6 +94,9 @@ final class PassageTest
         files.keep(stage,
                    text.replace("worlds/custom/theme/dusk.json", "worlds/world-1/theme/1-1.json")
                        .getBytes(StandardCharsets.UTF_8));
+        final ResourceKey theme = new ResourceKey(ChangedFiles.SWAMP);
+        final String colours = new String(files.keep(theme), StandardCharsets.UTF_8);
+        files.keep(theme, colours.replaceFirst(ChangedFiles.AMBIENCE, "").getBytes(StandardCharsets.UTF_8));
         return new Resources(files);
     }
 

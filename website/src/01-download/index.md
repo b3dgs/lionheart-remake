@@ -59,7 +59,7 @@ On Windows, use `android/gradlew.bat`.
 |---|---|---|---|
 | Move, kneel, climb | Arrows | Pad | Pad on the left |
 | Jump | Space, or Up with the option "1 button" | A | Button |
-| Stroke | Left Control | X | Button |
+| Stroke | Left or right Control | X | Button |
 | Pause | P | Start | |
 | Back to the menu | Escape | Back | |
 | Screenshot | F12 | | |

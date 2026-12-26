@@ -1830,5 +1830,11 @@
         "offset": 22
       }
     ]
+  },
+  "ambience": {
+    "kind": "leaves",
+    "density": 0.12,
+    "wind": 0.8,
+    "gusts": 0.5
   }
 }

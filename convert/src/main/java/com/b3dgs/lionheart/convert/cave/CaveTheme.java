@@ -25,11 +25,13 @@ import java.util.TreeMap;
 
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.Tables;
+import com.b3dgs.lionheart.convert.theme.Ambience;
 import com.b3dgs.lionheart.theme.ThemeColor;
 
 /**
  * The theme of the third cave: the theme of 2_2, a black sky and a palette, with the shift of its colours
- * ({@code tints.shift} and {@code tints.objects}, {@link com.b3dgs.lionheart.theme.ThemeParts}). No picture.
+ * ({@code tints.shift} and {@code tints.objects}, {@link com.b3dgs.lionheart.theme.ThemeParts}) and the fog of the
+ * world ({@link Ambience}). No picture.
  * 
  * <p>
  * The shift is the table {@value #COLORS}, one new colour for each colour of the tiles. The objects are drawn through
@@ -57,6 +59,8 @@ final class CaveTheme
     private static final int SKY_DIVISOR = 4;
     /** Colour register of the hit flash in world 2. */
     private static final int FLASH = 17;
+    /** The world of the caves. */
+    private static final int WORLD = 2;
     /** Radix of the colours. */
     private static final int HEX = 16;
     /** Digits of a colour of 12 bits. */
@@ -96,6 +100,7 @@ final class CaveTheme
         writeColors(writer, "objects", getObjects(palette, shift, formats));
         writer.endObject();
         writer.name("flash").value(FLASH);
+        Ambience.write(writer, WORLD);
         writer.endObject();
         return writer.toBytes();
     }

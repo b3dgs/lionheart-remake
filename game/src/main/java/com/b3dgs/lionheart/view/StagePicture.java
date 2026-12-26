@@ -31,6 +31,7 @@ import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.theme.ThemeGroups;
 import com.b3dgs.lionheart.theme.ThemeWater;
+import com.b3dgs.lionheart.view.ambience.AmbienceDrawing;
 
 // CHECKSTYLE OFF: ClassFanOutComplexity|ClassDataAbstractionCoupling
 /**
@@ -44,8 +45,10 @@ import com.b3dgs.lionheart.theme.ThemeWater;
  * Layers of the frame, from the back: {@link #LAYER_SKY}, {@link #LAYER_LIGHT}, {@link #LAYER_BACKGROUND},
  * {@link #LAYER_TILES}, {@link #LAYER_OBJECTS} and {@link #LAYER_HERO} (drawn by the hook, between the tiles and the
  * waves: {@code scene.PlayDrawing} plugs the drawing of the hero and of the actors there),
- * {@link #LAYER_WAVES}, {@link #LAYER_FOREGROUND}, {@link #LAYER_AMBIENCE}. The objects drawn by the hook take the
- * colours of the tiles of their line with {@link #getObjectsPalette()}, in the tint of the actors if the theme has one.
+ * {@link #LAYER_WAVES}, {@link #LAYER_FOREGROUND}, {@link #LAYER_AMBIENCE}. The ambience of the theme
+ * (docs/remake/themes.md, "Ambience") is after the second playfield, after the tiles or over the whole scene by its
+ * kind. The objects drawn by the hook take the colours of the tiles of their line with {@link #getObjectsPalette()}, in
+ * the tint of the actors if the theme has one.
  * </p>
  * 
  * <p>
@@ -90,7 +93,7 @@ public final class StagePicture implements AutoCloseable
     public static final int LAYER_WAVES = 6;
     /** Layer of the foreground of the ride, in front of everything. */
     public static final int LAYER_FOREGROUND = 7;
-    /** Layer of the particles of the ambience, over the whole scene. */
+    /** Layer of the ambience over the whole scene: snow and embers. */
     public static final int LAYER_AMBIENCE = 8;
     /** Key of the pictures of the waves. */
     public static final ResourceKey WAVES_FILE = new ResourceKey("panel/waves.png");
@@ -348,7 +351,7 @@ public final class StagePicture implements AutoCloseable
 
     /**
      * Move the effects by one step: the counters of the layers, the alternation of the sky, the water, its wobble and
-     * its bubbles, the particles
+     * its bubbles, the ambience
      * (the line of the water of a play is taken as the play stepped it). They are one step ahead of the rest
      * (camera-display.md, "Order"), so call it in the step before the picture, after the step of the play.
      */
@@ -386,6 +389,7 @@ public final class StagePicture implements AutoCloseable
      */
     public List<Runnable> slideFrom(StagePicture left, int columns, int lines)
     {
+        scenery.keepAmbience(left.scenery);
         slide = new ThemeSlide(scenery, left.scenery, columns, lines, true);
         final List<Runnable> releases = left.takeReleases();
         if (slide.isDrawn())
@@ -394,6 +398,30 @@ public final class StagePicture implements AutoCloseable
             releases.clear();
         }
         return releases;
+    }
+
+    /**
+     * Take the ambience out of the picture, to go on in the one that replaces it.
+     * 
+     * @return The ambience, {@code null} if none.
+     */
+    public AmbienceDrawing takeAmbience()
+    {
+        return scenery.takeAmbience();
+    }
+
+    /**
+     * Go on with the ambience of the picture before, if the theme has the same: nothing of it jumps when the map or the
+     * stage changes. Else it is closed.
+     * 
+     * @param before The ambience, {@code null} for none.
+     */
+    public void keepAmbience(AmbienceDrawing before)
+    {
+        if (before != null && !scenery.keepAmbience(before))
+        {
+            before.close();
+        }
     }
 
     /**
@@ -492,10 +520,10 @@ public final class StagePicture implements AutoCloseable
         hook.draw(commands, frame, LAYER_HERO);
         renderWobble(commands, frameLine);
         renderSurface(commands, left - view.getGuardLeft(), wavesLine, waveStep);
-        scenery.renderAmbience(commands, frame.getAlpha());
+        scenery.renderAmbience(commands, frame.getAlpha(), frameLine);
         if (slide != null)
         {
-            slide.renderAmbience(commands, frame.getAlpha());
+            slide.renderAmbience(commands, frame.getAlpha(), frameLine);
         }
     }
 

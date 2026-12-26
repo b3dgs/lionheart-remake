@@ -1,0 +1,93 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.convert.theme;
+
+import java.util.List;
+import java.util.Optional;
+
+import com.b3dgs.lionengine.JsonWriter;
+import com.b3dgs.lionheart.theme.ThemeAmbience;
+import com.b3dgs.lionheart.theme.ThemeAmbience.Kind;
+import com.b3dgs.lionheart.theme.ThemeColor;
+
+/**
+ * The ambience of a stage as the member {@code ambience} of its theme (docs/remake/themes.md, "Ambience"), an addition
+ * of the remake by world: leaves in the swamp, fog in the spider cave, rain on the ancient town, dust over the lava,
+ * breaths of wind around the dragonfly. The other worlds have none.
+ */
+public final class Ambience
+{
+    /** Leaves in the colours of the sky at their height, carried by gusts. */
+    private static final ThemeAmbience SWAMP = new ThemeAmbience(Kind.LEAVES, 0.12, ThemeAmbience.SKY, 0.8, 0.5);
+    /** Fog of the colour of the stones. */
+    private static final ThemeAmbience CAVE = new ThemeAmbience(Kind.FOG, 0.3, 0x99BBAA, 0.0, 0.3);
+    /** Rain by showers. */
+    private static final ThemeAmbience TOWN = new ThemeAmbience(Kind.RAIN, 0.8, 0xCCDDFF, -4.0, 0.6);
+    /** Warm dust. */
+    private static final ThemeAmbience LAVA = new ThemeAmbience(Kind.DUST, 0.35, 0xEEBB88, 1.6, 0.7);
+    /** Breaths against the flight. */
+    private static final ThemeAmbience DRAGONFLY = new ThemeAmbience(Kind.WIND, 0.03, 0xDDFFFF, -7.0, 0.7);
+    /** The ambience of each world, from world 1, none for the worlds after the last one. */
+    private static final List<Optional<ThemeAmbience>> WORLDS = List.of(Optional.of(SWAMP),
+                                                                        Optional.of(CAVE),
+                                                                        Optional.of(TOWN),
+                                                                        Optional.of(LAVA),
+                                                                        Optional.empty(),
+                                                                        Optional.of(DRAGONFLY));
+
+    /**
+     * Write the ambience of a world, nothing for a world without one.
+     * 
+     * @param writer The writer, in the root of the theme.
+     * @param world The number of the world.
+     */
+    public static void write(JsonWriter writer, int world)
+    {
+        if (world <= WORLDS.size())
+        {
+            WORLDS.get(world - 1).ifPresent(ambience -> write(writer, ambience));
+        }
+    }
+
+    /**
+     * Write an ambience.
+     * 
+     * @param writer The writer.
+     * @param ambience The ambience.
+     */
+    private static void write(JsonWriter writer, ThemeAmbience ambience)
+    {
+        writer.name("ambience").beginObject();
+        writer.name("kind").value(ambience.kind().getName());
+        writer.name("density").value(ambience.density());
+        if (ambience.color() != ThemeAmbience.SKY)
+        {
+            writer.name("color").value(ThemeColor.name(ambience.color()));
+        }
+        writer.name("wind").value(ambience.wind());
+        writer.name("gusts").value(ambience.gusts());
+        writer.endObject();
+    }
+
+    /**
+     * No instance.
+     */
+    private Ambience()
+    {
+        throw new UnsupportedOperationException();
+    }
+}

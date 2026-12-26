@@ -51,5 +51,12 @@
       "889"
     ]
   },
-  "flash": 17
+  "flash": 17,
+  "ambience": {
+    "kind": "fog",
+    "density": 0.3,
+    "color": "9ba",
+    "wind": 0.0,
+    "gusts": 0.3
+  }
 }

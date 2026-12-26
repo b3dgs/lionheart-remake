@@ -192,6 +192,23 @@ final class OptionsFileTest
     }
 
     /**
+     * Test the ambience of the themes: on at a first start and in a file written before it, written and read again once
+     * off, never in the original game.
+     */
+    @Test
+    void testAmbience()
+    {
+        assertTrue(Options.DEFAULT.ambience());
+        assertTrue(read("{\"format\": \"lionheart.options\", \"version\": 1}").ambience());
+
+        final Options options = Options.DEFAULT.change().ambience(false).build();
+        final Options read = OptionsFile.decode(KEY, OptionsFile.write(options));
+        assertFalse(read.ambience());
+        assertArrayEquals(OptionsFile.write(options), OptionsFile.write(read));
+        assertTrue(read.change().ambience(true).build().ambience());
+    }
+
+    /**
      * Test that the mode of the game and the stage of the stage modes are written and read again, that a file without
      * them, written before the launcher menu, takes the story and the first stage, and that an empty mode is refused.
      */

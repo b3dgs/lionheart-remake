@@ -933,5 +933,12 @@
     "wobble": true,
     "cover": false,
     "margin": 64
+  },
+  "ambience": {
+    "kind": "rain",
+    "density": 0.8,
+    "color": "cdf",
+    "wind": -4.0,
+    "gusts": 0.6
   }
 }

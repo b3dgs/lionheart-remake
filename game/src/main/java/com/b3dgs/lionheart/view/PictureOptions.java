@@ -28,25 +28,28 @@ package com.b3dgs.lionheart.view;
  * @param halfRate {@code true} for the 25 pictures of the option "Original game": 6_1 and 6_e show only the state
  *            after the second step of each picture of the original (objects-castle-flight.md, "Display between steps").
  *            {@code false} by default: drawn at the rate of the screen, between two steps.
+ * @param ambience {@code true} for the ambience of the theme (docs/remake/themes.md, "Ambience"), the default;
+ *            {@code false} for none, as the original.
  */
-public record PictureOptions(boolean flicker, boolean groundContinued, boolean halfRate)
+public record PictureOptions(boolean flicker, boolean groundContinued, boolean halfRate, boolean ambience)
 {
-    /** The options by default: no flicker, the ground continued, the rate of the screen. */
-    public static final PictureOptions DEFAULT = new PictureOptions(false, true, false);
-    /** The options of the original: flicker, the ground of 96 lines, 25 pictures in the flight. */
-    public static final PictureOptions ORIGINAL = new PictureOptions(true, false, true);
+    /** The options by default: no flicker, the ground continued, the rate of the screen, the ambience. */
+    public static final PictureOptions DEFAULT = new PictureOptions(false, true, false, true);
+    /** The options of the original: flicker, the ground of 96 lines, 25 pictures in the flight, no ambience. */
+    public static final PictureOptions ORIGINAL = new PictureOptions(true, false, true, false);
 
     /**
-     * Get the options of the player: the flicker and the half rate of the option "Original game", the ground continued
-     * as by default.
+     * Get the options of the player: the flicker and the half rate of the option "Original game", the ambience, the
+     * ground continued as by default.
      * 
      * @param flicker {@code true} for the flicker of the original (requirement V4).
      * @param halfRate {@code true} for 25 pictures per second in the flight (requirement V5).
+     * @param ambience {@code true} for the ambience of the themes.
      * @return The options.
      */
-    public static PictureOptions of(boolean flicker, boolean halfRate)
+    public static PictureOptions of(boolean flicker, boolean halfRate, boolean ambience)
     {
-        return new PictureOptions(flicker, DEFAULT.groundContinued(), halfRate);
+        return new PictureOptions(flicker, DEFAULT.groundContinued(), halfRate, ambience);
     }
 
     /**

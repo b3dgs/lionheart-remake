@@ -49,7 +49,8 @@ import com.b3dgs.lionheart.core.Rgb12;
  * <li>{@code flash}: the colour register of the hit flash ({@link Flash});</li>
  * <li>{@code layers} and {@code ground}: the parallax layers, if the stage has some ({@link Layers});</li>
  * <li>{@code water}: the water or the lava, if the stage has some ({@link Water});</li>
- * <li>{@code light}: the moon, if the stage has it ({@link Light}).</li>
+ * <li>{@code light}: the moon, if the stage has it ({@link Light});</li>
+ * <li>{@code ambience}: the leaves, the fog, the rain, the dust or the wind of the remake ({@link Ambience}).</li>
  * </ul>
  * 
  * <p>
@@ -216,6 +217,7 @@ public final class ThemeConverter implements Converter
         {
             Light.write(writer);
         }
+        Ambience.write(writer, stage.world());
         writer.endObject();
         return writer.toBytes();
     }

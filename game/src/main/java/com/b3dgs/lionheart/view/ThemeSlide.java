@@ -105,7 +105,7 @@ final class ThemeSlide
     }
 
     /**
-     * Follow a change of the part of the other theme: the waves and the particles.
+     * Follow a change of the part of the other theme: the waves and the ambience.
      */
     private void change()
     {
@@ -215,14 +215,15 @@ final class ThemeSlide
     }
 
     /**
-     * Draw the particles of the other theme.
+     * Draw the ambience of the other theme.
      * 
      * @param commands The buffer of the frame, with the viewport of the view.
      * @param alpha The part of the step drawn, from 0 to 1.
+     * @param frameLine The line of the frame of the first line of the view.
      */
-    void renderAmbience(CommandBuffer commands, double alpha)
+    void renderAmbience(CommandBuffer commands, double alpha, int frameLine)
     {
-        other.renderAmbience(commands, alpha);
+        other.renderAmbience(commands, alpha, frameLine);
     }
 
     /**

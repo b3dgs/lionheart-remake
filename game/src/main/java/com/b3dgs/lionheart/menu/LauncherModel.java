@@ -466,8 +466,8 @@ public final class LauncherModel
     }
 
     /**
-     * Tell if the player chooses the view and the dynamic effects of the cinematics: not on the original display, which
-     * fixes them, nor with the option "Original game", which sets them.
+     * Tell if the player chooses the view, the dynamic effects of the cinematics and the ambience: not on the original
+     * display, which fixes them, nor with the option "Original game", which sets them.
      * 
      * @return {@code true} if the rows of the view and of the effects change something.
      */
@@ -523,6 +523,29 @@ public final class LauncherModel
     public boolean isCinematicEffectsShown()
     {
         return !isOriginalGame() && getOptions().cinematicEffects();
+    }
+
+    /**
+     * Tell if the ambience of the worlds is shown (requirement S10): chosen, never in the original game.
+     * 
+     * @return {@code true} if it is shown.
+     */
+    public boolean isAmbienceShown()
+    {
+        return !isOriginalGame() && getOptions().ambience();
+    }
+
+    /**
+     * Switch the ambience of the worlds (requirement S10), which the original game never shows: nothing changes on the
+     * original display nor with the option "Original game".
+     */
+    public void toggleAmbience()
+    {
+        if (isViewChosen())
+        {
+            final boolean shown = !getOptions().ambience();
+            change(options -> options.ambience(shown));
+        }
     }
 
     /**

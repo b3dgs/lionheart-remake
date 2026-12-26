@@ -40,7 +40,9 @@ final class FlickerCoverageTest
     /** Size of the view. */
     private static final ViewSize SIZE = new ViewSize(320, 240);
     /** Options of the original game on a display of 50 Hz: the flicker, and the 25 pictures of the flight. */
-    private static final PictureOptions FLICKER = PictureOptions.of(true, true);
+    private static final PictureOptions FLICKER = PictureOptions.of(true, true, false);
+    /** The options without the flicker, nor ambience. */
+    private static final PictureOptions MEAN = PictureOptions.of(false, false, false);
     /** Steps drawn: one of each parity. */
     private static final int STEPS = 2;
     /** Column of the hero when the camera is put at the water. */
@@ -107,7 +109,7 @@ final class FlickerCoverageTest
         try (PictureRig flicker = new PictureRig(stage, SIZE, FLICKER, Copper.HERO_LINE, change, PictureHook.NONE);
              PictureRig mean = new PictureRig(stage,
                                               SIZE,
-                                              PictureOptions.DEFAULT,
+                                              MEAN,
                                               Copper.HERO_LINE,
                                               change,
                                               PictureHook.NONE))

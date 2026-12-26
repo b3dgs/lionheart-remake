@@ -252,7 +252,7 @@ final class LauncherPanelsTest
     {
         final LauncherPanel panel = LauncherPanels.display(model, new LauncherPage(LauncherPanels.first(model)));
 
-        assertEquals(List.of("Original game", "View", "Filter", "Whole scaling", "Dynamic effects", "Done"),
+        assertEquals(List.of("Original game", "View", "Filter", "Whole scaling", "Dynamic effects", "Ambience", "Done"),
                      labels(panel));
         assertEquals("Off", row(panel, "Original game").getValue());
         assertEquals("The whole game as on the Amiga", row(panel, "Original game").getHint());
@@ -268,6 +268,11 @@ final class LauncherPanelsTest
         row(panel, "Dynamic effects").activate();
         assertTrue(fixture.options().cinematicEffects());
         assertEquals("Light, dust and wind in the introduction", row(panel, "Dynamic effects").getHint());
+        assertEquals("On", row(panel, "Ambience").getValue());
+        row(panel, "Ambience").activate();
+        assertEquals("Off", row(panel, "Ambience").getValue());
+        assertFalse(fixture.options().ambience());
+        assertEquals("Leaves, fog, rain, dust and wind", row(panel, "Ambience").getHint());
     }
 
     /**
@@ -289,11 +294,15 @@ final class LauncherPanelsTest
         assertEquals("Off", row(panel, "Dynamic effects").getValue(), "none in the original game");
         assertFalse(row(panel, "Dynamic effects").isEnabled());
         assertEquals("Set by Original game", row(panel, "Dynamic effects").getHint());
+        assertEquals("Off", row(panel, "Ambience").getValue(), "none in the original game");
+        assertFalse(row(panel, "Ambience").isEnabled());
+        assertEquals("Set by Original game", row(panel, "Ambience").getHint());
         assertTrue(row(panel, "Filter").isEnabled(), "the filter stays free");
         row(panel, "Original game").activate();
         assertFalse(fixture.options().originalGame());
         assertEquals("Wide", row(panel, "View").getValue());
         assertEquals("On", row(panel, "Dynamic effects").getValue());
+        assertEquals("On", row(panel, "Ambience").getValue());
     }
 
     /**

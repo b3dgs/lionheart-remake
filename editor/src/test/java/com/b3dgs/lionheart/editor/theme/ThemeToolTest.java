@@ -182,7 +182,7 @@ final class ThemeToolTest
         assertThrows(IllegalArgumentException.class, () -> run(ThemeData.DUSK, "--hour"));
         assertThrows(IllegalArgumentException.class, () -> run(ThemeData.DUSK, "--hour", "noon"));
         assertThrows(IllegalArgumentException.class, () -> run(ThemeData.DUSK, "--limits", "maybe"));
-        assertThrows(IllegalArgumentException.class, () -> run(ThemeData.DUSK, "--ambience", "rain"));
+        assertThrows(IllegalArgumentException.class, () -> run(ThemeData.DUSK, "--ambience", "hail"));
         assertThrows(IllegalArgumentException.class, () -> run(ThemeData.DUSK, "--colour", "red"));
     }
 

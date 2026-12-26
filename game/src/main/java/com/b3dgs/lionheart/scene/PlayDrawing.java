@@ -47,6 +47,7 @@ import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.SpriteWater;
 import com.b3dgs.lionheart.view.StagePicture;
 import com.b3dgs.lionheart.view.WaterWobble;
+import com.b3dgs.lionheart.view.ambience.AmbienceDrawing;
 
 /**
  * The drawing of a {@link StagePlay}: the picture of the stage in the view of each player, the actors and the heroes
@@ -563,7 +564,8 @@ final class PlayDrawing implements AutoCloseable
     /**
      * Move the effects of the pictures by one step, after a step of the play, and keep whether each hero caught or left
      * a rope or a ledge in it. When the map changes in place (a boss part without load) the pictures are made again
-     * with the counters of their layers kept ({@link LayerCounters#keepFrom(LayerCounters)}) and the switch of the sky.
+     * with the counters of their layers kept ({@link LayerCounters#keepFrom(LayerCounters)}), the switch of the sky and
+     * the ambience, if the theme has the same.
      * The colours of a view slide to the theme of the place of its hero, at once after his restart. The key I of this
      * step switches the alternation of the sky first.
      */
@@ -572,15 +574,18 @@ final class PlayDrawing implements AutoCloseable
         if (version != play.getStage().getVersion())
         {
             final List<LayerCounters> counters = new ArrayList<>();
+            final List<AmbienceDrawing> ambiences = new ArrayList<>();
             for (final StagePicture picture : pictures)
             {
                 counters.add(picture.getCounters());
+                ambiences.add(picture.takeAmbience());
             }
             closePictures();
             createPictures();
             for (int i = 0; i < counters.size() && i < pictures.size(); i++)
             {
                 pictures.get(i).getCounters().keepFrom(counters.get(i));
+                pictures.get(i).keepAmbience(ambiences.get(i));
             }
         }
         final int line = getHeroLine();

@@ -13,7 +13,7 @@ Elsewhere:
 
 - The main menu, the options, the continue and the game over: [menu.md](../reference/specs/menu.md), "Screens".
 - What an option does once it is set: requirement V1 (view and "Original game", which also gives V4, the flicker, and V5, the 25
-  pictures of the flight; [views.md](views.md), "Decisions"), V7 (filters), S8 (dynamic effects,
+  pictures of the flight; [views.md](views.md), "Decisions"), V7 (filters), S8 and S10 (dynamic effects,
   specified in [cinematic-effects.md](cinematic-effects.md)), P4 (assisted jump), S1 (sword level,
   [game.md](../game.md), "Sword level in the panel"), P5 (keys), P1 and P2 (difficulty, progress).
 
@@ -36,6 +36,7 @@ Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left
 | `filter` | id of the engine | `lionengine:none` | Any id | At once |
 | `wholeScaling` | boolean | false | | At once |
 | `cinematicEffects` | boolean | false | | At the next cinematic |
+| `ambience` | boolean | true | | When a mode starts; none in the original game, its value kept |
 | `swordLevel` | boolean | false | | When a stage is loaded; off in the original game, its value kept |
 | `musicVolume`, `effectsVolume` | number | 1.0 | 0 to 1 | At once |
 | `jumpWithUp` | boolean | true (1 button) | | In the next play |
@@ -199,6 +200,7 @@ Under Sword level: "The sword and its level in the panel" (`launcher.hint.sword-
 | Filter | `launcher.filter` | None = `lionengine:none`, Smooth = `lionengine:bilinear`, HQ2X, HQ3X, CRT; those the renderer supports | None | |
 | Whole scaling | `launcher.scaling` | Off = false, On = true | Off | |
 | Dynamic effects | `launcher.cinematic-effects` | Off = false, On = true; shows Off in the original game | Off | In the original game, and on the original display |
+| Ambience | `launcher.ambience` | Off = `ambience` false, On = true; shows Off in the original game | On | In the original game, and on the original display |
 | | Space | | | |
 | Done | `menu.done` | | | |
 
@@ -211,13 +213,14 @@ The line under the rows, the keys starting with `launcher.hint.`:
 | Filter | None | None | None |
 | Whole scaling | `scaling` "Whole pixels only, with borders" | The same | The same |
 | Dynamic effects | `cinematic-effects` "Light, dust and wind in the introduction" | `set-by-original` | `view-fixed` |
+| Ambience | `ambience` "Leaves, fog, rain, dust and wind" | `set-by-original` | `view-fixed` |
 
 **Original game** (owner, 2026-12-24; [views.md](views.md), "Decisions"). On, the remake is the original game in every aspect: the
 view of the original (play of 280 x 208, the menus, the cinematics and the loading pictures at 320 x 240) and every rule keyed on it
 (`scene.MenuScenes#isOriginalMode`: the logic, the waits, the fades, the camera), the flicker of the original on a display of 50 Hz
 or a multiple of it (requirement V4: every element that alternates, averaged at another rate), the flight of 6_1 and 6_e at 25
-pictures a second (V5), no dynamic effect in the cinematics and no sword in the panel. Off, the view chosen (Base or Wide), the mean of the alternating
-elements, the flight at the rate of the screen. The view chosen, the dynamic effects and the sword level are kept while it is on, and come back when
+pictures a second (V5), no dynamic effect in the cinematics, no ambience in the worlds and no sword in the panel. Off, the view chosen (Base or Wide), the mean of the alternating
+elements, the flight at the rate of the screen. The view chosen, the dynamic effects, the ambience and the sword level are kept while it is on, and come back when
 it is switched off. The filter and the whole scaling stay free (owner: as in an emulator): they are how the screen shows the picture, not the game. The
 original display (`--original`) forces it on without writing it.
 
@@ -515,8 +518,8 @@ drawing.
   shown, and the frame is asked again at each step: the window may grow, or a phone turn, while the menu is shown. The panel and
   the cursor stay as they are when it is applied.
 - **Original display** (`--original`). The frame of the play is always 320 x 240, the one of the menu 640 x 480. It forces the
-  option "Original game": Original game, View, Dynamic effects and Sword level are disabled and show On, Original, Off and Off; the display
-  panel opens with its cursor on Filter. The members `originalGame`, `view`, `cinematicEffects` and `swordLevel` are kept in the file, and have no
+  option "Original game": Original game, View, Dynamic effects, Ambience and Sword level are disabled and show On, Original, Off, Off and Off; the display
+  panel opens with its cursor on Filter. The members `originalGame`, `view`, `cinematicEffects`, `ambience` and `swordLevel` are kept in the file, and have no
   effect there.
 - **Debug view alone (`--debug`).** The launcher menu and the story are those of a player.
 - **Development build.** The gallery comes first, then the launcher menu. The story plays the test level from "Start game" of the

@@ -22,6 +22,7 @@ import com.b3dgs.lionengine.composition.view.View;
 import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.view.ambience.AmbienceView;
 
 /**
  * The view of one player: its own camera, of {@link Scale#PIXELS_PER_METER} pixels per meter, on its part of the
@@ -34,7 +35,7 @@ import com.b3dgs.lionheart.core.Scale;
  * when a stage is loaded (docs/reference/specs/camera-display.md, "State" and "Constants and tables"). A taller or
  * wider view keeps the same proportions of its width and of its height.
  */
-public final class PlayerView
+public final class PlayerView implements AmbienceView
 {
     /** Width of the picture of the original, in pixels (camera-display.md, "Size of the picture"). */
     public static final int ORIGINAL_WIDTH = 280;
@@ -340,6 +341,7 @@ public final class PlayerView
      * @param alpha The part of a step elapsed since the last step, given by the loop.
      * @return The column, in pixels of the level from its left.
      */
+    @Override
     public int getPixelLeft(double alpha)
     {
         return (int) -Math.round(at(alpha).getOffsetX());
@@ -352,6 +354,7 @@ public final class PlayerView
      * @param alpha The part of a step elapsed since the last step, given by the loop.
      * @return The line, in pixels of the level from its bottom, y upwards.
      */
+    @Override
     public int getPixelTop(double alpha)
     {
         return (int) Math.round(at(alpha).getOffsetY());
@@ -434,6 +437,7 @@ public final class PlayerView
      * 
      * @return The columns, 0 for none.
      */
+    @Override
     public int getGuardLeft()
     {
         return guardLeft;
@@ -444,6 +448,7 @@ public final class PlayerView
      * 
      * @return The columns, 0 for none.
      */
+    @Override
     public int getGuardRight()
     {
         return guardRight;
@@ -550,6 +555,7 @@ public final class PlayerView
      * 
      * @return The width in pixels.
      */
+    @Override
     public int getWidth()
     {
         return camera.getFrameWidth();
@@ -572,6 +578,7 @@ public final class PlayerView
      * 
      * @return The height in pixels.
      */
+    @Override
     public int getHeight()
     {
         return camera.getFrameHeight();

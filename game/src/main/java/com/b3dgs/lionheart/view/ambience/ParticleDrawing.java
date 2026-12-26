@@ -14,8 +14,9 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package com.b3dgs.lionheart.view;
+package com.b3dgs.lionheart.view.ambience;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
@@ -24,22 +25,18 @@ import com.b3dgs.lionengine.graphics.ParticleDefinitionBuilder;
 import com.b3dgs.lionengine.graphics.ParticleEmitter;
 import com.b3dgs.lionengine.graphics.ParticleRange;
 import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.scenery.Precipitation;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
- * The particles of the ambience of a theme ({@link ThemeAmbience}, docs/remake/themes.md, "Ambience") in the view of a
- * player: the precipitation of the engine, fixed to the world, of the same density wherever the camera moves. Squares
- * of whole pixels in two depths, each half of the density: the near ones large, fast and carried by the whole wind,
- * the far ones small and slow. Snow and dust stop on the surface of the water. They move in the step, from a seeded
- * source of the drawing ({@link #SEED}) that the play never reads.
+ * Squares of whole pixels fixed to the level, snow, embers and dust: the precipitation of the engine, of the same
+ * density wherever the camera moves, in two depths, each half of the density. The near ones are large, fast and carried
+ * by the whole wind, the far ones small and slow. Snow and embers are over the whole scene; dust is behind the tiles
+ * and between them and the actors. Snow and dust stop on the surface of the water.
  */
-final class AmbienceDrawing implements AutoCloseable
+final class ParticleDrawing implements AmbienceEffect
 {
-    /** Seed of the random source of the particles, a source of the drawing (game.md, "Rules of the code"). */
-    static final long SEED = 0xF1A_4E5L;
     /**
      * Drag of the particles, by second: they reach their speed, the wind and their fall, in less than a second.
      */
@@ -50,66 +47,50 @@ final class AmbienceDrawing implements AutoCloseable
     private static final double RESERVE = 3.0;
     /** Depths. */
     private static final int DEPTHS = 2;
-    /** Lines from the top of the waves to the surface where a flake stops: the middle of the waves. */
-    private static final int SURFACE = StagePicture.WAVE_HEIGHT / 2;
 
-    /** The view. */
-    private final PlayerView view;
-    /** The particles of each depth, the farthest first. */
-    private final List<ParticleEmitter> emitters;
+    /** How the particles look. */
+    private final Look look;
+    /** The particles of each depth, the farthest first, once created. */
+    private final List<ParticleEmitter> emitters = new ArrayList<>(DEPTHS);
     /** What moves them in the view. */
-    private final List<Precipitation> fields;
+    private final List<Precipitation> fields = new ArrayList<>(DEPTHS);
+    /** The ambience of the theme. */
+    private final ThemeAmbience theme;
+    /** What the ambience is drawn from. */
+    private final AmbienceSetup setup;
+    /** The source of the ambience. */
+    private final RandomSource random;
     /** Tell if the particles stop on the water. */
     private final boolean stopped;
     /** The particles of each depth by square meter. */
     private final double density;
 
     /**
-     * Create the particles of a view, none in it before the first step.
+     * Create the particles, none before the first step.
      * 
      * @param theme The ambience of the theme.
-     * @param view The view of the player.
-     * @param textures The texture store of the renderer.
+     * @param setup What the ambience is drawn from.
+     * @param random The source of the ambience.
      */
-    AmbienceDrawing(ThemeAmbience theme, PlayerView view, TextureStore textures)
+    ParticleDrawing(ThemeAmbience theme, AmbienceSetup setup, RandomSource random)
     {
         super();
 
-        this.view = view;
+        this.theme = theme;
+        this.setup = setup;
+        this.random = random;
         stopped = theme.kind() != ThemeAmbience.Kind.EMBERS;
-        final Look look = Look.of(theme.kind());
-        final RandomSource random = new RandomSource(SEED);
-        emitters = List.of(createEmitter(theme, look.far(), random, textures),
-                           createEmitter(theme, look.near(), random, textures));
-        fields = emitters.stream().map(Precipitation::new).toList();
+        look = Look.of(theme.kind());
         density = theme.density() / DEPTHS;
-        setPart(1.0);
-    }
-
-    /**
-     * Set the part of the particles shown while the colours slide to or from another theme: new ones come with the
-     * fall, those there end it.
-     * 
-     * @param part The part of the density of the theme, from 0 to 1.
-     */
-    void setPart(double part)
-    {
-        for (int i = 0; i < DEPTHS; i++)
-        {
-            fields.get(i).setDensity(density * part);
-        }
     }
 
     /**
      * Create the particles of a depth.
      * 
-     * @param theme The ambience of the theme.
      * @param depth The depth.
-     * @param random The source of the particles.
-     * @param textures The texture store of the renderer.
      * @return The particles.
      */
-    private ParticleEmitter createEmitter(ThemeAmbience theme, Depth depth, RandomSource random, TextureStore textures)
+    private ParticleEmitter createEmitter(Depth depth)
     {
         final ParticleRange size = ParticleRange.of(Scale.toMeters(depth.pixels()));
         final ParticleDefinition definition = new ParticleDefinitionBuilder().gravity(0.0, depth.speed() * DRAG)
@@ -119,34 +100,29 @@ final class AmbienceDrawing implements AutoCloseable
                                                                              .color(theme.color(), theme.color())
                                                                              .opacity(depth.opacity(), depth.opacity())
                                                                              .build();
-        final double area = Scale.toMeters(view.getLargestDrawn().width())
-                            * Scale.toMeters(view.getLargestDrawn().height());
+        final double area = Scale.toMeters(setup.width()) * Scale.toMeters(setup.height());
         final int capacity = (int) Math.ceil(ThemeAmbience.MAX_DENSITY * area * RESERVE / DEPTHS);
-        final ParticleEmitter emitter = new ParticleEmitter(definition, capacity, random, textures);
-        emitter.setWind(theme.wind() * depth.wind(), 0.0);
-        emitter.setLayer(StagePicture.LAYER_AMBIENCE);
-        return emitter;
+        return new ParticleEmitter(definition, capacity, random, setup.textures());
     }
 
-    /**
-     * Move the particles by one step in what the view shows at its end.
-     * 
-     * @param water The line of the top of the waves, pixels of the level from its bottom, y upwards;
-     *            {@link Double#NEGATIVE_INFINITY} without water.
-     */
-    void step(double water)
+    @Override
+    public void step(Air air)
     {
-        final double left = Scale.toMeters((double) view.getPixelLeft(1.0) - view.getGuardLeft());
-        final double bottom = Scale.toMeters((double) view.getPixelTop(1.0) - view.getHeight());
-        final double width = Scale.toMeters(view.getDrawnWidth());
-        final double height = Scale.toMeters(view.getHeight());
+        final double left = Scale.toMeters(air.getLeft());
+        final double bottom = -Scale.toMeters(air.getY() + air.getHeight() / 2.0);
+        final double width = Scale.toMeters(air.getDrawnWidth());
+        final double height = Scale.toMeters(air.getHeight());
+        final double wind = Scale.toSpeed(air.getWind());
         for (int i = 0; i < DEPTHS; i++)
         {
             final ParticleEmitter emitter = emitters.get(i);
+            final Depth depth = i == 0 ? look.far() : look.near();
+            emitter.setWind(wind * depth.wind(), 0.0);
+            fields.get(i).setDensity(density * air.getStrength() * air.getPart());
             if (stopped)
             {
-                emitter.setGround(Double.isInfinite(water) ? ParticleEmitter.NO_GROUND
-                                                           : Scale.toMeters(water - SURFACE));
+                emitter.setGround(Double.isInfinite(air.getSurface()) ? ParticleEmitter.NO_GROUND
+                                                                      : -Scale.toMeters(air.getSurface()));
             }
             fields.get(i).update(Scale.STEP_SECONDS, left, bottom, width, height);
             if (stopped)
@@ -156,36 +132,55 @@ final class AmbienceDrawing implements AutoCloseable
         }
     }
 
-    /**
-     * Draw the particles, over the whole scene.
-     * 
-     * @param commands The buffer of the frame, with the viewport of the view.
-     * @param alpha The part of the step drawn, from 0 to 1.
-     */
-    void render(CommandBuffer commands, double alpha)
+    @Override
+    public void render(CommandBuffer commands, Air air)
     {
-        final double offsetX = (double) view.getGuardLeft() - view.getPixelLeft(alpha);
-        final double offsetY = view.getPixelTop(alpha);
+        final double offsetX = air.getDrawnX(0.0, 1.0);
+        final double offsetY = air.getDrawnY(0.0, 1.0);
         for (int i = 0; i < DEPTHS; i++)
         {
-            emitters.get(i).render(commands, Scale.PIXELS_PER_METER, offsetX, offsetY, alpha);
+            emitters.get(i).render(commands, Scale.PIXELS_PER_METER, offsetX, offsetY, air.getAlpha());
         }
     }
 
-    /**
-     * Get the number of particles alive, in the view and around it.
-     * 
-     * @return The number.
-     */
-    int getCount()
+    @Override
+    public boolean makeNext()
     {
-        return emitters.stream().mapToInt(ParticleEmitter::getCount).sum();
+        final int index = emitters.size();
+        if (index == DEPTHS)
+        {
+            return false;
+        }
+        final ParticleEmitter emitter = createEmitter(index == 0 ? look.far() : look.near());
+        if (theme.kind() == ThemeAmbience.Kind.DUST)
+        {
+            emitter.setLayer(index == 0 ? setup.behind() : setup.among());
+        }
+        else
+        {
+            emitter.setLayer(setup.front());
+        }
+        emitters.add(emitter);
+        fields.add(new Precipitation(emitter));
+        return true;
     }
 
     @Override
-    public void close()
+    public List<Runnable> getReleases()
     {
-        emitters.forEach(ParticleEmitter::close);
+        final List<Runnable> releases = new ArrayList<>();
+        for (int i = 0; i < DEPTHS; i++)
+        {
+            final int index = i;
+            releases.add(() ->
+            {
+                if (index < emitters.size())
+                {
+                    emitters.get(index).close();
+                }
+            });
+        }
+        return releases;
     }
 
     /**
@@ -214,7 +209,7 @@ final class AmbienceDrawing implements AutoCloseable
         /** Embers. */
         private static final Look EMBERS = new Look(new Depth(1, 0.8, 0.6, 0.7), new Depth(2, 1.5, 1.0, 1.0));
         /** Dust. */
-        private static final Look DUST = new Look(new Depth(1, -0.05, 0.6, 0.4), new Depth(1, -0.15, 1.0, 0.8));
+        private static final Look DUST = new Look(new Depth(1, -0.05, 0.6, 0.6), new Depth(2, -0.15, 1.0, 0.5));
 
         /**
          * Get the look of a kind.
@@ -229,6 +224,7 @@ final class AmbienceDrawing implements AutoCloseable
                 case SNOW -> SNOW;
                 case EMBERS -> EMBERS;
                 case DUST -> DUST;
+                default -> throw new IllegalArgumentException("Not particles: " + kind);
             };
         }
     }

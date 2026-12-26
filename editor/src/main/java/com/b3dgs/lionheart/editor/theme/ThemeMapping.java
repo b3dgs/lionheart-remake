@@ -170,13 +170,12 @@ record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String bas
     {
         return object.has(ThemeMaker.SKY)
                && (AmigaLimits.DEPTH.equals(key)
-                   || ThemeChoices.AMBIENCE_NAME.equals(key)
-                      && !ThemeChoices.NO_AMBIENCE.equals(tones.choices().ambience()));
+                   || ThemeChoices.AMBIENCE_NAME.equals(key));
     }
 
     /**
      * Write the members of the root that the choices add: the depth of the colours computed by the game inside the
-     * limits of the Amiga, and the particles.
+     * limits of the Amiga, and the ambience.
      * 
      * @param writer The writer.
      */

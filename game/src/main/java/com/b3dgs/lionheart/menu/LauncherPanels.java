@@ -191,9 +191,10 @@ public final class LauncherPanels
 
     /**
      * Create the panel of the display: the option "Original game" (docs/remake/views.md, "Decisions"), first, then the
-     * view (requirement V1), the output filter (V7), the scaling by whole multiples and the dynamic effects of the
-     * cinematics (S8). The option "Original game" sets the view and the effects, which then show its values with the
-     * hint {@value #SET_BY_ORIGINAL}; the original display fixes the three ({@value #VIEW_FIXED}).
+     * view (requirement V1), the output filter (V7), the scaling by whole multiples, the dynamic effects of the
+     * cinematics (S8) and the ambience of the worlds (S10). The option "Original game" sets the view, the effects and
+     * the ambience, which then show its values with the hint {@value #SET_BY_ORIGINAL}; the original display fixes the
+     * four ({@value #VIEW_FIXED}).
      * 
      * @param model The model.
      * @param navigator The navigator.
@@ -221,6 +222,11 @@ public final class LauncherPanels
                                            model::isCinematicEffectsShown,
                                            model::toggleCinematicEffects);
         rows.add(effects.enabledWhen(chosen).hint(set(model, "launcher.hint.cinematic-effects")));
+        final LauncherRow ambience = toggle(model,
+                                            "launcher.ambience",
+                                            model::isAmbienceShown,
+                                            model::toggleAmbience);
+        rows.add(ambience.enabledWhen(chosen).hint(set(model, "launcher.hint.ambience")));
         return new LauncherPanel(() -> model.text(DISPLAY), rows, List.of(done(model, navigator)));
     }
 

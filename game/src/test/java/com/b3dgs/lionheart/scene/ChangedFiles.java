@@ -38,6 +38,9 @@ final class ChangedFiles
     /** The theme of the cold: another light, and snow. */
     static final String COLD = "worlds/custom/theme/cold.json";
 
+    /** The ambience in the text of a theme, after another member. */
+    static final String AMBIENCE = ",\\s*\"ambience\": \\{[^}]*}";
+
     /** The files. */
     private final MemoryFiles files = new MemoryFiles(Game.createResources());
 
@@ -65,6 +68,19 @@ final class ChangedFiles
             throw new IllegalArgumentException("Not once in " + key.path() + ": " + from);
         }
         files.keep(key, text.replace(from, to).getBytes(StandardCharsets.UTF_8));
+        return this;
+    }
+
+    /**
+     * Take the ambience out of the theme of 1-1.
+     * 
+     * @return This.
+     */
+    ChangedFiles withoutLeaves()
+    {
+        final ResourceKey key = new ResourceKey(SWAMP);
+        final String text = new String(files.keep(key), StandardCharsets.UTF_8);
+        files.keep(key, text.replaceFirst(AMBIENCE, "").getBytes(StandardCharsets.UTF_8));
         return this;
     }
 

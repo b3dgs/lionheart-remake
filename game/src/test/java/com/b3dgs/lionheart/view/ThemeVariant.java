@@ -30,6 +30,9 @@ import com.b3dgs.lionheart.theme.ThemeParts;
  */
 final class ThemeVariant
 {
+    /** The options of the remake without the ambience, whose leaves move over the picture of 1-1. */
+    static final PictureOptions PLAIN = PictureOptions.of(false, false, false);
+
     /** The theme file. */
     private static final ResourceKey KEY = new ResourceKey("worlds/world-1/theme/1-1.json");
     /** Most bytes of the file. */
@@ -65,7 +68,7 @@ final class ThemeVariant
     {
         return new PictureRig("1-1",
                               new ViewSize(PlayerView.ORIGINAL_WIDTH, PlayerView.ORIGINAL_HEIGHT),
-                              PictureOptions.DEFAULT,
+                              PLAIN,
                               Copper.HERO_LINE,
                               change,
                               hook);
