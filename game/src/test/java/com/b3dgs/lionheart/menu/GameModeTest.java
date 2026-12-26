@@ -50,7 +50,8 @@ final class GameModeTest
 
     /**
      * Test what the game can play: the story, the speedrun as a stage mode, the training as a stage mode with a stage
-     * of its own, the random mode with a stage of its own made from a seed; the other modes are listed and cannot be started.
+     * of its own, the random mode with a stage of its own made from a seed, the battle with an arena of its own; the other
+     * modes are listed and cannot be started.
      */
     @Test
     void testFlows()
@@ -73,9 +74,17 @@ final class GameModeTest
         assertTrue(GameMode.RANDOM.hasOwnStage());
         assertTrue(GameMode.RANDOM.hasSeed());
         assertFalse(GameMode.STORY.hasOwnStage());
+        assertTrue(GameMode.BATTLE.isAvailable());
+        assertTrue(GameMode.BATTLE.isStage());
+        assertTrue(GameMode.BATTLE.hasOwnStage());
+        assertTrue(GameMode.BATTLE.isHeld());
+        assertFalse(GameMode.BATTLE.isTimed());
+        assertFalse(GameMode.BATTLE.hasSeed());
+        assertFalse(GameMode.SPEEDRUN.isHeld());
+        assertFalse(GameMode.TRAINING.isHeld());
         for (final GameMode mode : new GameMode[]
         {
-            GameMode.BATTLE, GameMode.VERSUS, GameMode.COOP, GameMode.NETWORK
+            GameMode.VERSUS, GameMode.COOP, GameMode.NETWORK
         })
         {
             assertFalse(mode.isAvailable(), mode.name());

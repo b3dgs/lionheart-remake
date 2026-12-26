@@ -1,8 +1,7 @@
 # Other modes: what exists, what to decide
 
 Status: page of questions for batch G29 of [game-6-more.md](../batches/game-6-more.md). Owner, 2026-12-22: the default of each of
-the 28 questions is taken. One session per mode, each played by the owner before the next. The speedrun is built:
-[speedrun.md](speedrun.md).
+the 28 questions is taken. Built: the speedrun ([speedrun.md](speedrun.md)) and the battle ([battle.md](battle.md)).
 
 ## What the old remake had
 
@@ -33,7 +32,8 @@ mode: a stroke hurts another player and pushes him away.
 | Speedrun | Played | `LauncherFlow`, `PlayScene.alone`: any stage of the story set, with its enemies, for one player |
 | | | Clock on screen, pauses out of it, time told at the end, best time by stage and difficulty in the menu |
 | | | The stock of a new game; a game over gives 2 lives back, the time goes on |
-| Battle | Listed only | `GameMode` calls it "fights against the bosses": not the waves of `old` |
+| Battle | Played | The arena and the 84 waves of `old` with the actors of world 1, for one player: 8 hearts, no life |
+| | | Won at 176.7 s, lost when dead; clock on screen, longest time by difficulty in the menu |
 | Versus | Listed only | `GameMode` says two players. The strokes test the actors only, never another hero (`FightRules`) |
 | Co-op | Listed only | `StagePlay` plays two heroes: own inputs, stock, camera, panel, restart (`#testTwoHeroes`) |
 | | | Views side by side (`PlayTouch.split`), each a half of the frame: 213 pixels of 426, 160 of 320 |
@@ -65,6 +65,8 @@ Built with the four defaults: [speedrun.md](speedrun.md).
 11. A clock on screen, a best time kept by stage and difficulty, pauses out of the time? Default: yes to the three.
 12. One player, or a race on a split screen as `old`? Default: one player; the race after the co-op.
 ### Battle
+Built with the three defaults: [battle.md](battle.md).
+
 13. Waves in an arena (`old`) or the bosses in a row (`GameMode`)? Default: the waves, the bosses as a second choice later.
 14. Convert the arena and the 84 waves of `old`, or a new arena? Default: convert them, then tune with the actors of world 1.
 15. Alone or with a second player, ending at 176.7 s or without end? Default: alone first, the end of `old`.
@@ -88,7 +90,7 @@ Built with the four defaults: [speedrun.md](speedrun.md).
 ## Order proposed
 
 1. Speedrun: built, to be played by the owner before the next mode.
-2. Battle for one player: one arena and its waves, no rule of several players. Engine: nothing new.
+2. Battle for one player: built, to be played by the owner. Its arena is also the one of the versus.
 3. Versus: the smallest stage with two players: devices, colours, strokes. Engine: `input-sdl` for gamepads on the desktop (G34).
 4. Co-op: one screen, then split; the places above are corrected first. Engine: cameras and views, already there.
 5. Network, last. Engine: `network`, `multiplayer` (`Host`, prediction). The game describes each state sent and its objects.

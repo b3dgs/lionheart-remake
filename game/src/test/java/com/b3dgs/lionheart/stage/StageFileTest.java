@@ -107,6 +107,36 @@ final class StageFileTest
     }
 
     /**
+     * Test the rules of an arena: none by default, the hearts of the panel at most, the waves or none.
+     */
+    @Test
+    void testArena()
+    {
+        assertNull(StageFile.load(DataExamples.resources(), DataExamples.key(EXAMPLE)).arena());
+        assertEquals(new StageArena(8, new ResourceKey("data/waves.json")),
+                     readArena("\"hearts\": 8, \"waves\": \"data/waves.json\""));
+        assertEquals(new StageArena(1, null), readArena("\"hearts\": 1"));
+        for (final String refused : List.of("\"hearts\": 0", "\"hearts\": 9", "\"waves\": \"data/waves.json\""))
+        {
+            assertThrows(DefinitionException.class, () -> readArena(refused), refused);
+        }
+    }
+
+    /**
+     * Read the example with the rules of an arena.
+     * 
+     * @param members The members of the arena.
+     * @return The rules.
+     */
+    private static StageArena readArena(String members)
+    {
+        return StageFile.read(DataExamples.change(EXAMPLE,
+                                                  "\"theme\": \"data/theme.json\"",
+                                                  "\"theme\": \"data/theme.json\", \"arena\": {" + members + "}"))
+                        .arena();
+    }
+
+    /**
      * Test the other theme of a part of a stage: none by default; up to the end of the level without its right; a part
      * that ends before it starts, a missing theme or left and an unknown member refused.
      */

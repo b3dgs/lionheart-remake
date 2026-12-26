@@ -3,6 +3,8 @@
   "version": 1,
   "language": "pt",
   "strings": {
+    "battle.lost": "Derrota",
+    "battle.won": "Vitória!",
     "difficulty.1": "Beginner",
     "difficulty.2": "Normal",
     "difficulty.3": "Hard",
@@ -37,6 +39,7 @@
     "launcher.filter.none": "Nenhum",
     "launcher.hint.ambience": "Folhas, névoa, chuva, poeira e vento",
     "launcher.hint.assisted-jump": "Um salto um pouco tarde ainda conta",
+    "launcher.hint.battle": "Sobrevive até à última vaga",
     "launcher.hint.cinematic-effects": "Luz, poeira e vento na introdução",
     "launcher.hint.joystick-1": "Cima salta, como no original",
     "launcher.hint.joystick-2": "Apenas o botão de salto salta",

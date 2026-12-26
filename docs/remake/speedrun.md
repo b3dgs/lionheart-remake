@@ -19,7 +19,7 @@ the time goes on; a clock on the screen, a best time by stage and difficulty, th
 | What | Where | Default |
 |---|---|---|
 | Time of the play, in steps | `scene.SpeedrunClock`, held by `scene.PlayScene` for every play; read by this mode and by the end of a random level | 0 |
-| Run: story set, stage, difficulty, what its end tells | `scene.Speedrun`, given to the play by `scene.LauncherFlow` for this mode only | None |
+| Run: story set, stage, difficulty, what its end tells | `scene.Speedrun`, a `scene.ModeRun` as the battle ([battle.md](battle.md)), given to the play by `scene.LauncherFlow` for this mode only | None |
 | Best times | `times.json` of the user data folder (`save.BestTimes`, held by `save.Saves`), beside `options.json` | No time |
 
 The file, format `lionheart.times`, version 1 (`save.BestTimesFile`):
@@ -117,6 +117,7 @@ The clock of the machine is never read. The play has its usual seed, so the same
 - **Game left during the end of a run.** The best time is already written.
 - **Time of a story set or stage that the game has no more.** Kept in the file, never shown.
 - **Same stage twice in the file.** Its shortest time counts.
+- **Battle.** The same clock, end of a run and file, but the longest time is the best ([battle.md](battle.md)).
 - **Training and random mode.** No clock, no time told, no time kept.
 
 ## Display between steps

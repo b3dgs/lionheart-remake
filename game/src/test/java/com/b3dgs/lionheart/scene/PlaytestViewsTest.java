@@ -121,15 +121,17 @@ final class PlaytestViewsTest
     }
 
     /**
-     * Get the playtests of the larger views: those of the original mode, then those of the beginner levels, which did not
-     * exist before the window of the logic, so have no hash to keep.
+     * Get the playtests of the larger views: those of the original mode, then those of the beginner levels and of the
+     * arena, which did not exist before the window of the logic, so have no hash to keep.
      * 
      * @return The files.
      */
     static Stream<String> largerPlaytests()
     {
-        return Stream.concat(playtests().map(arguments -> (String) arguments.get()[0]),
-                             BeginnerPlaytestTest.getFiles().stream());
+        return Stream.of(playtests().map(arguments -> (String) arguments.get()[0]),
+                         BeginnerPlaytestTest.getFiles().stream(),
+                         Stream.of("stage-battle.json"))
+                     .flatMap(files -> files);
     }
 
     /**

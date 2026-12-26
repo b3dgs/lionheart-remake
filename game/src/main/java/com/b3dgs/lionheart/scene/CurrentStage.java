@@ -31,7 +31,7 @@ import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * The stage a {@link PlayScene} holds and its loads: the loading picture, the {@link PlayStage} with its
- * {@link StagePlay}, what is opened and closed with it (the debug view, the clock of the speedrun, the passage) and the
+ * {@link StagePlay}, what is opened and closed with it (the debug view, the clock of the run, the passage) and the
  * sounds of the play.
  */
 final class CurrentStage
@@ -66,8 +66,8 @@ final class CurrentStage
     private PendingLoad pending;
     /** The play closed by a load, its cheat mode kept in the next one, {@code null} for none. */
     private StagePlay previous;
-    /** The run of the speedrun, {@code null} outside this mode. */
-    private Speedrun speedrun;
+    /** The run of a mode whose time counts, {@code null} outside them. */
+    private ModeRun modeRun;
 
     /**
      * Create the holder, without a stage.
@@ -192,13 +192,13 @@ final class CurrentStage
     }
 
     /**
-     * Give the loads the run of the speedrun, opened with each stage and closed with it.
+     * Give the loads the run whose time counts, opened with each stage and closed with it.
      * 
      * @param run The run.
      */
-    void setSpeedrun(Speedrun run)
+    void setModeRun(ModeRun run)
     {
-        speedrun = run;
+        modeRun = run;
     }
 
     /**
@@ -434,9 +434,9 @@ final class CurrentStage
         {
             debug.open(stage);
         }
-        if (speedrun != null)
+        if (modeRun != null)
         {
-            speedrun.open(play, clock, services, stage.getCache());
+            modeRun.open(play, clock, services, stage.getCache());
         }
         stage.startPassage(services, game, sounds, PlayStage.getFrameHeight(views, size));
         loads.end();
@@ -499,9 +499,9 @@ final class CurrentStage
             loading = null;
         }
         pending = null;
-        if (speedrun != null)
+        if (modeRun != null)
         {
-            speedrun.close();
+            modeRun.close();
         }
         if (debug != null)
         {

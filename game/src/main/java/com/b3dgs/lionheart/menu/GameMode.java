@@ -36,8 +36,8 @@ public enum GameMode
     RANDOM(Flow.SEED_STAGE),
     /** One stage against the clock. */
     SPEEDRUN(Flow.STAGE),
-    /** Fights against the bosses. Not played yet. */
-    BATTLE(Flow.NONE),
+    /** The waves of enemies of an arena. */
+    BATTLE(Flow.ARENA),
     /** Two players against each other. Not played yet. */
     VERSUS(Flow.NONE),
     /** Two players together. Not played yet. */
@@ -132,14 +132,25 @@ public enum GameMode
     }
 
     /**
+     * Tell if the mode is won by holding in an arena: the time held is shown and the longest one kept
+     * (docs/remake/battle.md).
+     * 
+     * @return {@code true} for a mode whose own stage is an arena.
+     */
+    public boolean isHeld()
+    {
+        return flow == Flow.ARENA;
+    }
+
+    /**
      * Tell if the mode plays its own stage: the start of the story set of its id, instead of the stage chosen in the
-     * story set chosen. It has no time.
+     * story set chosen.
      * 
      * @return {@code true} for a stage mode without a choice of the stage.
      */
     public boolean hasOwnStage()
     {
-        return flow == Flow.OWN_STAGE || hasSeed();
+        return flow == Flow.OWN_STAGE || flow == Flow.ARENA || hasSeed();
     }
 
     /**
@@ -163,6 +174,8 @@ public enum GameMode
         STAGE,
         /** The stage of the mode itself at once, then the launcher menu. */
         OWN_STAGE,
+        /** The arena of the mode itself at once, held as long as the hero can, then the launcher menu. */
+        ARENA,
         /** The stage of the mode itself at once, its level made from the seed chosen, then the launcher menu. */
         SEED_STAGE,
         /** Not played yet. */

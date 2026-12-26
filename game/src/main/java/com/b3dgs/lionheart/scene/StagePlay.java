@@ -121,6 +121,8 @@ public final class StagePlay implements AutoCloseable
     private boolean stepped;
     /** The switch to the boss part of the stage. */
     private final BossSwitch boss;
+    /** The rules of an arena, {@code null} for a stage that is none. */
+    private final PlayArena arena;
     /** The restarts of each player. */
     private final int[] restarts;
     /** The sounds and the music of the stage. */
@@ -180,18 +182,27 @@ public final class StagePlay implements AutoCloseable
         rules = new PassageRules(this, cameras, start.amulet());
         boss = BossSwitch.create(resources, start, simulation, heroes, actors, cameras.getList(), stage);
         rules.getProgress().setOrder(boss.getStartOrder());
+        arena = PlayArena.create(resources, simulation, heroes, actors, boss, stage);
         ids = new long[players.size()];
         restarts = new int[players.size()];
         createPlayers(strings);
-        simulation.getWorld().addSystem(stepSeconds -> StageActors.stepWater(actors, heroes), WATER_SLOT);
-        simulation.getWorld().addSystem(rules, Slots.STAGE);
-        simulation.getWorld().addSystem(cameras, CAMERA_SLOT);
+        addSystems();
         music = PlayMusic.create(simulation.getEvents(), stage.getFile());
         cheatStages = start.loadCheats(resources);
         waits = start.waits();
         wait = waits ? LOAD_WAIT : 0;
         black = waits ? BLACK_STEPS : 0;
         setCheats(PlayCheats.create(players.size()));
+    }
+
+    /**
+     * Add the systems of the play: the water, the rules of the stage and the cameras.
+     */
+    private void addSystems()
+    {
+        simulation.getWorld().addSystem(stepSeconds -> StageActors.stepWater(actors, heroes), WATER_SLOT);
+        simulation.getWorld().addSystem(rules, Slots.STAGE);
+        simulation.getWorld().addSystem(cameras, CAMERA_SLOT);
     }
 
     /**
@@ -208,6 +219,7 @@ public final class StagePlay implements AutoCloseable
             simulation.addCamera(views.get(player).getCamera());
             cameras.add(player);
             final Panel panel = new Panel(simulation.getStock(player), strings);
+            panel.setLivesVisible(arena == null);
             panels.add(panel);
             simulation.getEvents().addListener(panel);
         }
@@ -536,6 +548,16 @@ public final class StagePlay implements AutoCloseable
     PassageRules getRules()
     {
         return rules;
+    }
+
+    /**
+     * Get the rules of the arena.
+     * 
+     * @return The rules, {@code null} for a stage that is no arena.
+     */
+    PlayArena getArena()
+    {
+        return arena;
     }
 
     /**

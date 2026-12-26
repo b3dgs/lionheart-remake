@@ -27,10 +27,13 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
+import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.core.EventKind;
+import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.sound.EffectService;
@@ -126,6 +129,39 @@ final class PickupTest
                 }
             }
         }
+    }
+
+    /**
+     * Test a potion that falls, from 0.125 pixel per step: it stays on the first ground, its picture on it, and is taken
+     * there; a potion without the flag does not move.
+     */
+    @Test
+    void testFalls()
+    {
+        final ActorKind potion = ActorFixture.kind(PickupRegistry.SMALL_POTION, null, "star 1 1 loop");
+        final ActorFixture play = new ActorFixture(potion);
+        play.solid(0.0, 0.0, 20.0, 2.0);
+        final Placed placed = Placed.at(PickupRegistry.SMALL_POTION, 5.0, 9.0, Pickup.FALLS);
+        final long id = play.getActors().create(potion, placed, 5.0, 9.0, 0, false);
+        final long still = play.create(potion, 10.0, 9.0);
+        play.step(2);
+        final Transformable place = play.getActors().getTransformable(id);
+        assertEquals(9.0 - Scale.toMeters(0.125), place.getY(), 1.0E-6);
+        int steps = 2;
+        while (place.getY() > 3.0 && steps < 200)
+        {
+            final double before = place.getY();
+            play.step(1);
+            assertTrue(before - place.getY() <= Scale.toMeters(6.0) + 1.0E-6);
+            steps++;
+        }
+        play.step(20);
+        assertEquals(3.0, place.getY(), 1.0E-6, "its picture of 1 m on the ground");
+        assertEquals(9.0, play.getActors().getTransformable(still).getY(), 1.0E-6);
+
+        play.hero(0, 5.5, 2.0);
+        play.step(2);
+        assertTrue(play.takeEvents().contains(EventKind.PICKUP + " " + PickupRegistry.SMALL_POTION + " 0"));
     }
 
     /**

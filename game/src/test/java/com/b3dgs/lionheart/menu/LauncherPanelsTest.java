@@ -171,6 +171,27 @@ final class LauncherPanelsTest
     }
 
     /**
+     * Test the first panel for the battle: no story set nor stage, what to do before a first time, then the longest time
+     * held in the difficulty chosen.
+     */
+    @Test
+    void testHomeBattle()
+    {
+        final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
+        final LauncherPanel home = page.getPanel();
+
+        model.changeMode(4);
+        assertEquals("Battle", row(home, "Game mode").getValue());
+        assertEquals(List.of("Game mode", "Difficulty", "Start game", "Options", "Quit"), labels(home));
+        assertEquals("Stay alive until the last wave", row(home, "Game mode").getHint());
+        fixture.saves.setBestTimes(BestTimes.NONE.with(new BestTime("battle", "battle", "normal", 1900L)));
+        assertEquals("Best time 0:38.00", row(home, "Start game").getHint());
+
+        confirm(page, "Start game");
+        assertEquals(List.of("start"), fixture.asked);
+    }
+
+    /**
      * Test the first panel for a mode the game cannot play yet: it cannot be started and the panel says so. A platform
      * that cannot quit has no such row.
      */
@@ -180,8 +201,8 @@ final class LauncherPanelsTest
         final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
         final LauncherPanel home = page.getPanel();
 
-        model.changeMode(4);
-        assertEquals("Battle", row(home, "Game mode").getValue());
+        model.changeMode(5);
+        assertEquals("Versus", row(home, "Game mode").getValue());
         assertFalse(row(home, "Start game").isEnabled());
         assertEquals("Not available yet", row(home, "Start game").getHint());
         row(home, "Start game").activate();

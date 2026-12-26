@@ -343,6 +343,7 @@ final class StagePlayTest
                                                     file.objects(),
                                                     StageRules.DEFAULT,
                                                     List.of(),
+                                                    null,
                                                     null)));
     }
 

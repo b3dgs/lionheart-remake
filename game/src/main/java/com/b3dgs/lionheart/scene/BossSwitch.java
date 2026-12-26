@@ -265,14 +265,15 @@ final class BossSwitch
     }
 
     /**
-     * Tell if the stage has rules of a boss part: a boss part, a switch in place, a secret stage or the whole fight of
-     * a boss.
+     * Tell if the stage has rules of a boss part: a boss part, a switch in place, a secret stage, the whole fight of a
+     * boss or an arena, won as after a boss ({@link #win(int)}).
      * 
      * @return {@code true} if its rules run at each step.
      */
     boolean isActive()
     {
-        return bossPart != null || inPlace || secret || wholeFight;
+        final boolean fight = bossPart != null || inPlace || wholeFight;
+        return fight || secret || stage.getFile().arena() != null;
     }
 
     /**
@@ -447,6 +448,21 @@ final class BossSwitch
         final Track taken = victory.song;
         victory.song = null;
         return taken;
+    }
+
+    /**
+     * Win the stage without a boss, as after one: the jingle of the defeat of a boss, no object hurts any more, then
+     * the pose of the end and the end of the stage (docs/remake/battle.md, "Victory").
+     * 
+     * @param pose The length of the pose of the end, steps.
+     */
+    void win(int pose)
+    {
+        if (victory.request < 0)
+        {
+            victory.request = pose;
+            victory.song = getFile().rules().victoryMusic();
+        }
     }
 
     /**

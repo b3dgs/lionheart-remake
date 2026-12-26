@@ -86,8 +86,8 @@ public final class PlayScene implements Scene
     private final PlayZoom zoom;
     /** The touch controls, {@code null} for none. */
     private PlayTouch touch;
-    /** The run of the speedrun, {@code null} outside this mode. */
-    private Speedrun speedrun;
+    /** The run of a mode whose time counts, {@code null} outside them. */
+    private ModeRun modeRun;
 
     /**
      * Create the scene.
@@ -242,17 +242,17 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Make the stage of the stage mode a run of the speedrun (docs/remake/speedrun.md): its clock is drawn over the
-     * play, and what its end tells is shown before the scene is left.
+     * Make the stage of the stage mode a run whose time counts (docs/remake/speedrun.md, docs/remake/battle.md): its
+     * clock is drawn over the play, and what its end tells is shown before the scene is left.
      * 
      * @param run The run.
      * @return This scene.
      */
-    PlayScene against(Speedrun run)
+    PlayScene against(ModeRun run)
     {
-        speedrun = run;
-        flow.setSpeedrun(run);
-        current.setSpeedrun(run);
+        modeRun = run;
+        flow.setModeRun(run);
+        current.setModeRun(run);
         return this;
     }
 
@@ -417,7 +417,7 @@ public final class PlayScene implements Scene
     }
 
     /**
-     * Draw the play with the hints of its stage, the clock of the speedrun, the touch controls and the debug view.
+     * Draw the play with the hints of its stage, the clock of its run, the touch controls and the debug view.
      * 
      * @param alpha The part of the step to draw at.
      */
@@ -425,9 +425,9 @@ public final class PlayScene implements Scene
     {
         final PlayStage stage = current.getStage();
         stage.render(frame, alpha);
-        if (speedrun != null)
+        if (modeRun != null)
         {
-            speedrun.render(frame);
+            modeRun.render(frame);
         }
         if (touch != null)
         {

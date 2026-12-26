@@ -72,6 +72,8 @@ public final class Panel implements Consumer<Event>
     private int shownSword;
     /** {@code true} when the sword is in the panel, the option of the remake (requirement S1). */
     private boolean swordVisible;
+    /** {@code true} when the face and the lives are in the panel, {@code false} where the hero has none. */
+    private boolean livesVisible = true;
     /** Amulet shown. */
     private boolean shownAmulet;
     /** The prompt. */
@@ -114,6 +116,17 @@ public final class Panel implements Consumer<Event>
     public void setSwordVisible(boolean visible)
     {
         swordVisible = visible;
+    }
+
+    /**
+     * Put the face and the lives in the panel, as the original has them, or leave them out of it: a hero of an arena
+     * has no life (docs/remake/battle.md).
+     * 
+     * @param visible {@code true} to show them.
+     */
+    public void setLivesVisible(boolean visible)
+    {
+        livesVisible = visible;
     }
 
     /**
@@ -257,8 +270,11 @@ public final class Panel implements Consumer<Event>
         {
             pieces.add(new Piece(PieceKind.AMULET, 0, "", layout.getAmuletX(), PanelLayout.TOP));
         }
-        pieces.add(new Piece(PieceKind.FACE, 0, "", layout.getFaceX(), PanelLayout.TOP));
-        addNumber(pieces, PieceKind.LIVES_DIGIT, shownLives, layout.getLivesX());
+        if (livesVisible)
+        {
+            pieces.add(new Piece(PieceKind.FACE, 0, "", layout.getFaceX(), PanelLayout.TOP));
+            addNumber(pieces, PieceKind.LIVES_DIGIT, shownLives, layout.getLivesX());
+        }
         return pieces;
     }
 

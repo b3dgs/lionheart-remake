@@ -41,9 +41,10 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `scene` | `Game`, `Startup`, the scenes and the way from one to the next (`MenuScenes`, `LauncherFlow`); builds a play: world, systems, views, listeners | all |
 | `reach` | The tool "can this place be reached": `Reach` searches a route (`Route`) with the real hero to a `Goal` within a `Budget`, headless, or plays one again (docs/levels.md, "Can this place be reached"). Never created during a play | core, input, actor, hero, fight, stage, strings, view, scene |
 | `random` | The random levels: `RandomStage` makes the files of the level of a seed from blocks (`BlockChooser`, `JoinedLevel`), served in memory before those of the game (docs/remake/random-levels.md) | core, actor, stage |
+| `arena` | The waves of an arena: `WaveFile` reads them, `Waves` creates their enemies as the play goes; the rules of the fight are `scene.PlayArena` (docs/remake/battle.md) | core, actor |
 | `debug`, `gallery` | Debug view (a class by family, switched by `DebugSwitches`: docs/remake/debug-view.md) and the statistics of the frames, plus the F12 screenshots in every build; gallery of the converted material. Development builds only, but the screenshots | all, read only |
 
-`convert` has `convert` (command line; `Converters` lists every converter), `convert.level`, `convert.picture`, `convert.theme`, `convert.sound`, `convert.text`, `convert.menu`, `convert.cinematic`, `convert.cave`, `convert.beginner`, `convert.underworld`, `convert.desert`. It may call `game`.
+`convert` has `convert` (command line; `Converters` lists every converter), `convert.level`, `convert.picture`, `convert.theme`, `convert.sound`, `convert.text`, `convert.menu`, `convert.cinematic`, `convert.cave`, `convert.beginner`, `convert.underworld`, `convert.desert`, `convert.arena`. It may call `game`.
 A development build ([0009](decisions/0009-development-build.md)): desktop `--development`, Android a debuggable APK with the extra `development`; it starts on the gallery. The debug view alone, in the game of the player: desktop `--debug`, Android the extra `debug`.
 
 ## One step
@@ -96,7 +97,7 @@ It chooses the mode (`menu.GameMode`), the story set, the difficulty and the opt
 
 - story: the introduction, the main menu of the original, the play of the story set, its end; the quit of the main menu comes back to the launcher menu;
 - the speedrun: the stage chosen at once, alone, without introduction, menu nor loading picture (`PlayScene.alone`), then the launcher menu, after the time of the run ([speedrun](remake/speedrun.md)); the
-  training and the random mode play a stage of their own. The random mode gives the play the files of its level, made from the seed (`PlayServices.withResources`).
+  training, the random mode and the battle play a stage of their own; the battle tells the time held ([battle](remake/battle.md)). The random mode gives the play the files of its level, made from the seed (`PlayServices.withResources`).
 
 To offer an option, add a row to its panel in `menu.LauncherPanels` and its change to `menu.LauncherModel` (a control of the players to `menu.LauncherControls`); a new subject is a new panel and its row in the panel of the options;
 a new mode is a constant of `menu.GameMode` and its start in `scene.LauncherFlow`. The screen places the rows itself, in its large font while the box holds them, else in its small one, and scrolls them.
@@ -126,6 +127,7 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `worlds/<world>/theme/` | Theme file and pictures (`theme`) | `convert.theme` |
 | `worlds/<world>/sprites/` | Sheets `<class>.png` and `.json`, an actor type file `<actor>-type.json` beside them (`actor`) | `convert.picture`; the type files by hand, listed in `provenance-override.json` |
 | `worlds/random/` | The blocks of the random levels, their places, the stage that names the level made from them | `editor.RandomBlocks`; `stage.json` by hand |
+| `worlds/arena/` | The arena of the battle, its waves (`waves.json`), the egg and the hatchling with its ground; the pictures are those of world 1 | `convert.arena` |
 | `worlds/test/` | Test stages of the hero | By hand |
 | `hero/`, `panel/` | Hero (sheet, trail, `moves.json`, `strokes.json`, `frames.json`), panel and its fonts | `convert.picture`; `moves.json` by hand |
 | `sounds/<module>/`, `music/` | Effects of each module as samples, listed in `sounds.json`; the Sonic Arranger modules `<name>.sa`, played by the original replay program `replay.bin` (`SonicArrangerDecoder`), listed in `music.json` | `convert.sound`; the sound of the menu by `convert.menu` |
@@ -144,7 +146,7 @@ Converted files are written again, never edited ([0008](decisions/0008-converted
 for the same input; `--check` lists what differs. A hand change is an override `<name>-override.<ext>` next to the converted file, read instead of it.
 
 User data folder: `options.json` and `saves/<story>-<difficulty>.json`, one save per story and difficulty with a backup copy, written at each
-stage end and in the background (`save`, [0007](decisions/0007-saves.md)); `times.json`, the best times of the speedrun.
+stage end and in the background (`save`, [0007](decisions/0007-saves.md)); `times.json`, the best times of the speedrun and of the battle.
 
 Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `version` first. The fields are in the Javadoc and the schema of each reader.
 

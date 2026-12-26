@@ -28,6 +28,7 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.actor.ActorTypeFile;
 import com.b3dgs.lionheart.actor.PlacementFile;
+import com.b3dgs.lionheart.arena.WaveFile;
 import com.b3dgs.lionheart.cinematic.CinematicFile;
 import com.b3dgs.lionheart.cinematic.Credits;
 import com.b3dgs.lionheart.cinematic.PictureTable;
@@ -151,7 +152,7 @@ public final class Editor implements EditorExtension
         registry.addFormat(StageFile.FORMAT, StageFile.getSchema(), StageChecks::check);
         registerThemes(registry);
         registry.addFormat(ActorTypeFile.FORMAT, ActorTypeFile.getSchema(), file -> ActorTypeFile.read(file.root()));
-        registry.addFormat(PlacementFile.FORMAT, PlacementFile.getSchema(), file -> PlacementFile.read(file.root()));
+        registerObjects(registry);
         registry.addFormat(DifferencesFile.FORMAT,
                            DifferencesFile.getSchema(),
                            file -> DifferencesFile.read(file.root()));
@@ -169,6 +170,17 @@ public final class Editor implements EditorExtension
         registry.addFormat(HeroFrames.FORMAT, HeroFrames.getSchema(), file -> HeroFrames.read(file.root()));
         registry.addFormat(Contents.FORMAT, Contents.getSchema(), file -> Contents.read(file.root()));
         registerCinematics(registry);
+    }
+
+    /**
+     * Register the formats of the objects of a level: those in place and those of the waves.
+     * 
+     * @param registry The registry.
+     */
+    private static void registerObjects(EditorRegistry registry)
+    {
+        registry.addFormat(PlacementFile.FORMAT, PlacementFile.getSchema(), file -> PlacementFile.read(file.root()));
+        registry.addFormat(WaveFile.FORMAT, WaveFile.getSchema(), file -> WaveFile.read(file.root()));
     }
 
     /**

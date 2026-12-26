@@ -282,6 +282,16 @@
       ],
       "comment": "Plays u-e (batch G25) from its start to the victory over its boss at 50 steps per second, 320 x 240, normal levels, no restart, no heart lost: the hero goes to the edge of the pit while the boss rises, then strikes forward to the left every 20 steps, twenty times, in its first attack; the strokes burst the bubbles that start over the boss. Input of a scripted player of a test that reads the phase of the boss, written as scene.PlaytestSearch writes it"
     },
+    "stage-battle.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code",
+        "scene.StagePlay"
+      ],
+      "comment": "Holds the battle from its first wave to its end at 50 steps per second in the normal difficulty, without the cheat mode: at each choice the best of 20 short moves, each played ahead from the start in the game itself, kept as a script; played by scene.BattleTest#testVictory"
+    },
     "stage-d-1.json": {
       "author": "Byron 3D Games Studio",
       "source": "generated",

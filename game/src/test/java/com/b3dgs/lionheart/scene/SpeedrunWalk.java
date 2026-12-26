@@ -123,6 +123,14 @@ final class SpeedrunWalk
     }
 
     /**
+     * Take the assisted jump off, as in the plays the routes of the arena are recorded in.
+     */
+    void setExactJump()
+    {
+        saves.setOptions(saves.getOptions().change().assistedJump(false).build());
+    }
+
+    /**
      * Get the model of the launcher menu.
      * 
      * @return The model.

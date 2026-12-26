@@ -3,6 +3,8 @@
   "version": 1,
   "language": "fr",
   "strings": {
+    "battle.lost": "Défaite",
+    "battle.won": "Victoire !",
     "difficulty.1": "Débutant",
     "difficulty.2": "Normale",
     "difficulty.3": "Difficile",
@@ -37,6 +39,7 @@
     "launcher.filter.none": "Aucun",
     "launcher.hint.ambience": "Feuilles, brume, pluie, poussière, vent",
     "launcher.hint.assisted-jump": "Un saut un peu tôt ou tard compte encore",
+    "launcher.hint.battle": "Survivez jusqu'à la dernière vague",
     "launcher.hint.cinematic-effects": "Lumière, poussière et vent dans l'intro",
     "launcher.hint.joystick-1": "Haut fait sauter, comme l'original",
     "launcher.hint.joystick-2": "Seul le bouton de saut fait sauter",

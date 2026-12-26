@@ -40,7 +40,7 @@ import com.b3dgs.lionheart.stage.DifficultyFile;
  * <li>a stage mode plays the stage chosen, or its own ({@link LauncherModel#getStageFile()}), at once, without
  * introduction, menu nor loading picture, in the levels and with the strength of the difficulty chosen, and comes back
  * here when the stage ends or is quit; the speedrun shows its clock and the time at its end
- * ({@link Speedrun}).</li>
+ * ({@link Speedrun}), the battle the time held ({@link Battle}).</li>
  * </ul>
  * 
  * <p>
@@ -208,6 +208,10 @@ final class LauncherFlow
         if (model.getMode().isTimed())
         {
             play.against(Speedrun.of(menus.getServices(), model));
+        }
+        else if (model.getMode().isHeld())
+        {
+            play.against(Battle.of(menus.getServices(), model));
         }
         return play.alone(start, () -> endStage(play.getResult()));
     }

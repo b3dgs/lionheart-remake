@@ -79,7 +79,7 @@ public final class LauncherPanels
      * Create the first panel: the mode, the story set, the difficulty, the stage of a stage mode or the seed of
      * its level, the start, the options and the quit (when the platform can). A mode with its own stage shows neither
      * the story set nor the stage. Under the rows it says that a mode cannot be played yet, or the
-     * best time of the stage chosen for the speedrun.
+     * best time of the speedrun and of the battle.
      * 
      * @param model The model.
      * @param navigator The navigator.
@@ -144,8 +144,8 @@ public final class LauncherPanels
      * Get what the first panel says of the mode chosen.
      * 
      * @param model The model.
-     * @return That the mode cannot be played yet, else the best time of the stage chosen for a mode
-     *         against the clock, else nothing.
+     * @return That the mode cannot be played yet, else the best time of what is chosen for a mode against the clock or
+     *         held in an arena, else nothing.
      */
     private static String getState(LauncherModel model)
     {
@@ -154,7 +154,7 @@ public final class LauncherPanels
         {
             state = model.text(UNAVAILABLE);
         }
-        else if (model.getMode().isTimed())
+        else if (model.getMode().isTimed() || model.getMode().isHeld())
         {
             state = model.getBestText();
         }

@@ -81,7 +81,7 @@ final class SpeedrunTest
                                           NORMAL);
         assertFalse(run.isEnded());
         assertNull(run.getText());
-        run.end(steps);
+        run.end(steps, true);
         assertTrue(run.isEnded());
         return run.getText();
     }

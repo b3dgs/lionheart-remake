@@ -3,6 +3,8 @@
   "version": 1,
   "language": "en",
   "strings": {
+    "battle.lost": "You lost",
+    "battle.won": "You won!",
     "difficulty.1": "Beginner",
     "difficulty.2": "Normal",
     "difficulty.3": "Hard",
@@ -37,6 +39,7 @@
     "launcher.filter.none": "None",
     "launcher.hint.ambience": "Leaves, fog, rain, dust and wind",
     "launcher.hint.assisted-jump": "A jump a little late or early still counts",
+    "launcher.hint.battle": "Stay alive until the last wave",
     "launcher.hint.cinematic-effects": "Light, dust and wind in the introduction",
     "launcher.hint.joystick-1": "Up jumps, as in the original",
     "launcher.hint.joystick-2": "Only the jump button jumps",

@@ -1,0 +1,15 @@
+{
+  "format": "lionheart.gallery",
+  "version": 1,
+  "converter": "arena",
+  "files": [
+    "worlds/arena/levels/battle/level.json",
+    "worlds/arena/levels/battle/placement.json",
+    "worlds/arena/levels/battle/provenance.json",
+    "worlds/arena/levels/battle/stage.json",
+    "worlds/arena/levels/battle/waves.json",
+    "worlds/arena/sprites/egg-type.json",
+    "worlds/arena/sprites/hatchling-type.json",
+    "worlds/arena/sprites/provenance.json"
+  ]
+}

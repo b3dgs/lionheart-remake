@@ -32,7 +32,7 @@ import com.b3dgs.lionheart.stage.StoryStage;
 
 /**
  * What follows the steps of a {@link PlayScene}: the flow of its story or the end of its stage alone, the cheat mode
- * keys that load a stage, the quit, the game over with its continue, and the end of a run of the speedrun.
+ * keys that load a stage, the quit, the game over with its continue, and the end of a run whose time counts.
  */
 final class PlayFlow
 {
@@ -58,8 +58,8 @@ final class PlayFlow
     private StageStart alone;
     /** Told when the stage of a stage mode ends or is quit, {@code null} outside a stage mode. */
     private Runnable told;
-    /** The run of the speedrun, {@code null} outside this mode. */
-    private Speedrun speedrun;
+    /** The run of a mode whose time counts, {@code null} outside them. */
+    private ModeRun modeRun;
 
     /**
      * Create the flow.
@@ -120,13 +120,13 @@ final class PlayFlow
     }
 
     /**
-     * Make the stage of the stage mode a run of the speedrun.
+     * Make the stage of the stage mode a run whose time counts.
      * 
      * @param against The run.
      */
-    void setSpeedrun(Speedrun against)
+    void setModeRun(ModeRun against)
     {
-        speedrun = against;
+        modeRun = against;
     }
 
     /**
@@ -178,24 +178,24 @@ final class PlayFlow
     }
 
     /**
-     * Tell if the run of the speedrun is ended: what its end tells is shown over the last picture of the play.
+     * Tell if the run of the mode is ended: what its end tells is shown over the last picture of the play.
      * 
      * @return {@code true} from the end of its stage.
      */
     boolean isRunEnded()
     {
-        return speedrun != null && speedrun.isEnded();
+        return modeRun != null && modeRun.isEnded();
     }
 
     /**
-     * Run a step of the end of the speedrun: the play stands still, its sounds go on, and a button leaves the scene.
+     * Run a step of the end of the run: the play stands still, its sounds go on, and a button leaves the scene.
      * 
      * @param input The actions of the player.
      */
     void stepRunEnd(ActionFrame input)
     {
         current.getPlay().getMusic().awaitJingle();
-        if (speedrun.step(input))
+        if (modeRun.step(input))
         {
             leave(told);
         }
@@ -360,7 +360,7 @@ final class PlayFlow
     {
         if (run == null)
         {
-            endAlone();
+            endAlone(true);
             return;
         }
         final StoryLink link;
@@ -394,14 +394,16 @@ final class PlayFlow
     }
 
     /**
-     * End a stage played alone: a run of the speedrun that has a time tells it first; the scene of a stage mode is
-     * left, its steps kept; else the stage starts again.
+     * End a stage played alone: a run that has a time tells it first; the scene of a stage mode is left, its steps
+     * kept; else the stage starts again.
+     * 
+     * @param won {@code true} at the end of the stage, {@code false} at the defeat in an arena.
      */
-    private void endAlone()
+    private void endAlone(boolean won)
     {
-        if (speedrun != null && clock.hasTime() && !leaving)
+        if (modeRun != null && clock.hasTime() && !leaving)
         {
-            speedrun.end(clock.getSteps());
+            modeRun.end(clock.getSteps(), won);
         }
         else if (told != null)
         {
@@ -444,11 +446,16 @@ final class PlayFlow
     }
 
     /**
-     * Go on after a game over: a continue, or a new game. A stage alone gives the tries of a new game back.
+     * Go on after a game over: a continue, or a new game. An arena is lost (docs/remake/battle.md,
+     * "Defeat"); another stage alone gives the tries of a new game back.
      */
     private void gameOver()
     {
-        if (run == null)
+        if (run == null && current.getPlay().getArena() != null)
+        {
+            endAlone(false);
+        }
+        else if (run == null)
         {
             for (int player = 0; player < players.size(); player++)
             {

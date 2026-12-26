@@ -164,7 +164,7 @@ centred. "Link" is an action that opens a panel. The last actions of a panel, un
 | Row | Kind | Key | Values, in order | When |
 |---|---|---|---|---|
 | Game mode | Value | `launcher.mode` | The eight modes below | |
-| Story set | Value | `launcher.story` | The story sets below | Hidden for the training and the random mode |
+| Story set | Value | `launcher.story` | The story sets below | Hidden for the training, the random mode and the battle |
 | Difficulty | Value | `menu.difficulty` | The member `difficulties` of the story set | |
 | Stage | Value, repeats | `launcher.stage` | The ids of the stages of the story set, in its order | Shown for the speedrun only |
 | Seed | Value, repeats | `launcher.seed` | 0 to 9999, a ring | Shown for the random mode only |
@@ -175,7 +175,8 @@ centred. "Link" is an action that opens a panel. The last actions of a panel, un
 
 The line under these rows, except the last two, says: "Not available yet" (`launcher.hint.unavailable`) for a mode that cannot be
 played; else, for the speedrun, the best time of what is chosen, "Best time m:ss.hh" (`speedrun.best`) or
-"No best time yet" (`speedrun.none`); else nothing. Under Seed it says "The same number makes the same level"
+"No best time yet" (`speedrun.none`); for the battle, its best time or "Stay alive until the last wave"
+(`launcher.hint.battle`); else nothing. Under Seed it says "The same number makes the same level"
 (`launcher.hint.seed`). Stage and Seed are the same row of the panel, since no mode has both: it has 4 rows at most.
 
 **Options** (`options`), heading `menu.options` "Options":
@@ -279,12 +280,12 @@ words apart; the left and the right Control of an action are the one name CONTRO
 | `TRAINING` | `training` | Training | Yes: a stage mode with a stage of its own ([training.md](training.md)) |
 | `RANDOM` | `random` | Random | Yes: a stage mode with a stage of its own, its level made from the seed ([random-levels.md](random-levels.md)) |
 | `SPEEDRUN` | `speedrun` | Speedrun | Yes: a stage mode, one stage at once, against the clock ([speedrun.md](speedrun.md)) |
-| `BATTLE` | `battle` | Battle | No, listed only |
+| `BATTLE` | `battle` | Battle | Yes: a stage mode with a stage of its own, the waves of an arena ([battle.md](battle.md)) |
 | `VERSUS` | `versus` | Versus | No, listed only |
 | `COOP` | `coop` | Co-op | No, listed only |
 | `NETWORK` | `network` | Network | No, listed only |
 
-The training and the random mode play the start of `stories/<id>/story.json`, a story set that `stories.json` does not list
+The training, the random mode and the battle play the start of `stories/<id>/story.json`, a story set that `stories.json` does not list
 (`GameMode.hasOwnStage`, `LauncherModel.getStageFile`). The story set and the stage of the options are kept for the other modes.
 
 ### Story sets
@@ -491,6 +492,9 @@ options.
 
 **Start, training.** As the speedrun, on its own stage, and back to the launcher menu without time in every case.
 
+**Start, battle.** As the training, on the arena. The end of the run tells the time held ([battle.md](battle.md)), then the launcher
+menu; a game over ends the run, no life is given back.
+
 **Start, random.** As the training, in the level made from the seed. The exit takes the next seed and writes the options; a quit keeps the
 seed.
 
@@ -582,7 +586,7 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `menu.LauncherPageTest#testCursor`, `#testRepeat`, `#testSettle` | Moves of the cursor, repeat, cursor of a row that disappears |
 | `menu.LauncherPageTest#testOpenAndBack`, `#testPointer` | Stack of the panels; hover, click, left arrow |
 | `menu.LauncherPageTest#testScroll`, `#testCapture` | Scroll and marks; the button waited for, a click that ends the wait |
-| `menu.LauncherPanelsTest#testHome`, `#testHomeRandom`, `#testHomeSpeedrun`, `#testHomeUnavailable`, `#testOptions`, `#testSwordLevel`, `#testDisplay`, `#testSound`, `#testControls`, `#testKeys` | Rows, values and texts of each panel |
+| `menu.LauncherPanelsTest#testHome`, `#testHomeRandom`, `#testHomeSpeedrun`, `#testHomeBattle`, `#testHomeUnavailable`, `#testOptions`, `#testSwordLevel`, `#testDisplay`, `#testSound`, `#testControls`, `#testKeys` | Rows, values and texts of each panel |
 | `menu.LauncherPanelsTest#testPanelsFitInEveryLanguage` | Large font in the base and wide view, no text over another, in six languages, "Original game" off and on |
 | `menu.LauncherModelTest#testOriginalGame`, `save.OptionsFileTest#testOriginalGame`, `scene.MenuScenesTest#testOriginalDisplay` | The option "Original game": its view, the view chosen kept, no dynamic effect, one member of the file, forced by the original display |
 | `menu.LauncherModelTest#testQuit`, `#testUnknownNames` | Options written before the quit; unknown story set, difficulty and stage replaced |
@@ -622,5 +626,5 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | Key also used by the cheat mode or the screenshot | Accepted without a warning, both actions answer |
 | Touch controls by pixels | Three sizes and a hand only |
 | Default view | Wide (`Options.DEFAULT_VIEW`) |
-| Modes battle, versus, co-op, network | Listed, cannot be started |
+| Modes versus, co-op, network | Listed, cannot be started |
 | Texts `launcher.*` in fr, es, de, pt, it | Machine translations, to be reviewed by the owner |

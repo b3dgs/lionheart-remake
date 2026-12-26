@@ -93,6 +93,10 @@ public final class ActorSpawn implements GameSystem
     private boolean flight;
     /** Top of the map in world 6, meters, y upwards: the origin of {@code screenY}. */
     private double mapTop;
+    /** Width of the level when nothing is far inside it, meters, 0 for the windows of removal of the views. */
+    private double levelWidth;
+    /** Height of the level when nothing is far inside it, meters. */
+    private double levelHeight;
     /** Left of the inner window of the original of each player, meters. */
     private double[] windowLeft = new double[0];
     /** Top of the inner window of the original of each player, meters, y upwards. */
@@ -159,6 +163,19 @@ public final class ActorSpawn implements GameSystem
     {
         this.flight = flight;
         this.mapTop = mapTop;
+    }
+
+    /**
+     * Keep the actors of the whole level, whatever the views: they are removed out of the level and its margin only
+     * (docs/remake/battle.md, "Waves"): the enemies of an arena come from its sides and look for the hero.
+     * 
+     * @param width The width of the level, meters.
+     * @param height The height of the level, meters.
+     */
+    public void setWholeLevel(double width, double height)
+    {
+        levelWidth = width;
+        levelHeight = height;
     }
 
     /**
@@ -659,7 +676,10 @@ public final class ActorSpawn implements GameSystem
     {
         final Placed placed = actor.getRecord();
         final double margin = getRemovalMargin(placed) + getWidening(placed);
-        final Transformable transformable = actors.getTransformable(id);
+        if (levelWidth > 0.0)
+        {
+            return isOut(id, -margin, -margin, levelWidth + margin, levelHeight + margin);
+        }
         boolean far = true;
         for (int i = 0; i < simulation.getCameraCount(); i++)
         {
@@ -669,12 +689,28 @@ public final class ActorSpawn implements GameSystem
             final double bottom = view.getBottom() + shift - margin;
             final double right = view.getLeft() + view.getWidth() + margin;
             final double top = view.getBottom() + view.getHeight() + shift + margin;
-            far &= transformable.getX() > right
-                   || actors.getRight(id) < left
-                   || transformable.getY() < bottom
-                   || actors.getBottom(id) > top;
+            far &= isOut(id, left, bottom, right, top);
         }
         return far;
+    }
+
+    /**
+     * Tell if an actor is out of an area.
+     * 
+     * @param id The object.
+     * @param left The left of the area, meters.
+     * @param bottom The bottom of the area, meters.
+     * @param right The right of the area, meters.
+     * @param top The top of the area, meters.
+     * @return {@code true} if it is out of it.
+     */
+    private boolean isOut(long id, double left, double bottom, double right, double top)
+    {
+        final Transformable transformable = actors.getTransformable(id);
+        return transformable.getX() > right
+               || actors.getRight(id) < left
+               || transformable.getY() < bottom
+               || actors.getBottom(id) > top;
     }
 
     /**

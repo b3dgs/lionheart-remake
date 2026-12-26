@@ -38,6 +38,7 @@ packaged one would be, with its name. Remove the folder to play the game as rele
 | `worlds/<world>/levels/<stage>/stage.json` | `lionheart.stage` 1 | The theme, the level, the difficulties, the actors, the rules (music, hero line) |
 | `worlds/<world>/levels/<stage>/level.json` | `lionengine.level` 1 | The tile layer `ground` over a tileset, the object layer `objects` with an entry (the start), checkpoints and exits |
 | `worlds/<world>/levels/<stage>/placement.json` | `lionheart.placement` 1 | The objects of the stage (optional) |
+| `worlds/<world>/levels/<stage>/waves.json` | `lionheart.waves` 1 | The waves of an arena, named by the member `arena` of its stage file ([battle](remake/battle.md)) |
 | `worlds/<world>/theme/<theme>.json` | `lionheart.theme` 1 | Sky, colours of the tiles by line, registers, layers, ground, water; its pictures beside it |
 | `playtests/<name>.json` | `lionengine.playtest` 1 | Input of a run from the start to the exit, with what is expected; its `level` is a stage file, or the level or the differences of one of its difficulties (`.../1-1/hard/level.json`, `.../1-2/hard.json`) |
 | `provenance.json` | `game.provenance` 1 | Author, source, licence and tools of each file of the folder |

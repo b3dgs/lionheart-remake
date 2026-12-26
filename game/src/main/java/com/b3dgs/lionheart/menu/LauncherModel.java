@@ -17,8 +17,10 @@
 package com.b3dgs.lionheart.menu;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
@@ -59,6 +61,8 @@ public final class LauncherModel
     private static final String BEST_KEY = "speedrun.best";
     /** Key of what the menu says of a stage without a best time. */
     private static final String NO_TIME_KEY = "speedrun.none";
+    /** Key of what to do in a mode held in an arena, without a time yet. */
+    private static final String HOLD_KEY = "launcher.hint.battle";
 
     /** The resources of the game. */
     private final Resources resources;
@@ -76,6 +80,8 @@ public final class LauncherModel
     private final LauncherSeed seed;
     /** The controls of the players. */
     private final LauncherControls controls;
+    /** The id of the own stage of the modes that have one, read when first asked. */
+    private final Map<GameMode, String> ownStages = new EnumMap<>(GameMode.class);
     /** The texts, in the language of the options. */
     private StringTable strings;
 
@@ -654,14 +660,46 @@ public final class LauncherModel
     }
 
     /**
-     * Get the best time of the stage chosen, in the story set and the difficulty chosen (docs/remake/speedrun.md).
+     * Get the story set the times of the mode are kept with: the id of a mode with its own stage, else the story set
+     * chosen.
      * 
-     * @return The text with the minutes, the seconds and the hundredths, or that there is no time yet.
+     * @return The name.
+     */
+    public String getTimeStory()
+    {
+        return getMode().hasOwnStage() ? getMode().getId() : getStory();
+    }
+
+    /**
+     * Get the stage the times of the mode are kept with: the start of the story of a mode with its own stage, else the
+     * stage chosen.
+     * 
+     * @return The id of the stage.
+     */
+    public String getTimeStage()
+    {
+        if (getMode().hasOwnStage())
+        {
+            return ownStages.computeIfAbsent(getMode(), mode -> StoryFile.load(resources, getStoryFile()).start());
+        }
+        return getStage();
+    }
+
+    /**
+     * Get the best time of what the mode plays in the difficulty chosen (docs/remake/speedrun.md,
+     * docs/remake/battle.md).
+     * 
+     * @return The text with the minutes, the seconds and the hundredths; without a time yet, that there is none, or
+     *         what to do in a mode held in an arena.
      */
     public String getBestText()
     {
-        final long best = saves.getBestTimes().get(getStory(), getStage(), getOptions().difficulty());
-        return best == BestTimes.NO_TIME ? text(NO_TIME_KEY) : text(BEST_KEY, LauncherValues.formatTime(best));
+        final long best = saves.getBestTimes().get(getTimeStory(), getTimeStage(), getOptions().difficulty());
+        if (best == BestTimes.NO_TIME)
+        {
+            return text(getMode().isHeld() ? HOLD_KEY : NO_TIME_KEY);
+        }
+        return text(BEST_KEY, LauncherValues.formatTime(best));
     }
 
     /**
