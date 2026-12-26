@@ -173,7 +173,8 @@ final class HostLink implements AutoCloseable
         session.readGuest(other);
         applyBeat(played, session.getBeat());
         final boolean moved;
-        if (waiting)
+        // The first step places what is drawn, the water among others.
+        if (waiting && played.getSteps() > 0)
         {
             played.hold(inputs);
             moved = false;
@@ -365,6 +366,16 @@ final class HostLink implements AutoCloseable
         session = null;
         writer = null;
         waiting = false;
+    }
+
+    /**
+     * Tell if the play waits for the guest.
+     * 
+     * @return {@code true} while he loads the stage or does not answer.
+     */
+    boolean isWaiting()
+    {
+        return waiting;
     }
 
     /**

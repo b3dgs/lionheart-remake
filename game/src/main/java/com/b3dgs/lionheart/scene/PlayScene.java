@@ -382,7 +382,7 @@ public final class PlayScene implements LoadScene
             current.getStage().step();
         }
         zoom.fit(play);
-        if (!flow.isLeaving())
+        if (!flow.isLeaving() && (link == null || !link.isWaiting()))
         {
             clock.step(play);
         }

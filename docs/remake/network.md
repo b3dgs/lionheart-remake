@@ -138,7 +138,8 @@ To the host: the buttons of the play, and 5 times per second a beat (`GuestBeat`
 | 2-1 | 0.097 ms | 0.119 ms | 0.020 ms |
 | 6-1 | 0.065 ms | 0.086 ms | 0.023 ms |
 
-A step has 20 ms. The number of the version takes about 0.2 s, once, when a panel opens the first session.
+A step has 20 ms. The number of the version takes about 0.2 s, once, when a panel opens the first session; the
+menu stands still meanwhile, longer on a phone.
 
 ## Mirror
 
@@ -172,6 +173,8 @@ round trip. On a local network it is hardly seen.
 | The guest quits | The same, at once | The launcher menu |
 | The host quits | The launcher menu | The launcher menu: The other player left the game |
 | The host pauses, or is asked to quit | Pause | Pause |
+
+While the play waits, neither the actors nor the clock run.
 
 Alone, the host goes on with the rules of the mode: in the co-op the hero of player 2 leaves the stage and never comes back, his stock waits
 in the save; in the versus the host wins. A guest cannot join again: the host starts another game, from the save in the co-op.
@@ -240,7 +243,7 @@ A refusal of the last one leaves the game without an answer. No permission for t
 | A player who left comes back | No |
 | Pause asked by the guest | Nothing: the host pauses |
 | View of 426 x 240 for both | Yes, with borders on a screen of 4:3 |
-| Desktop with Android | Allowed, same version. Not tried together |
+| Desktop with Android | Allowed, same version. A desktop host accepts the game of the Android emulator, which shows the duel and is then too slow to answer; not played with a phone |
 | The port cannot be changed | 19880 |
 | The code of a game, a password | None |
 | Texts `network.*` and `launcher.*` in fr, es, de, pt, it | Machine translations, to be reviewed by the owner |

@@ -61,6 +61,8 @@ public final class LauncherNetwork
     private String looked;
     /** <code>true</code> if the save looked for last exists. */
     private boolean found;
+    /** The own addresses, read once for each game hosted: the system takes a while to tell them. */
+    private List<String> own = List.of();
     /** The index of the own address shown. */
     private int shown;
     /** The address asked last. */
@@ -126,6 +128,7 @@ public final class LauncherNetwork
         looked = null;
         saved = true;
         lobby.host(kind);
+        own = lobby.getAddresses();
     }
 
     /**
@@ -141,7 +144,7 @@ public final class LauncherNetwork
      */
     void prepareAddress()
     {
-        final List<String> own = lobby.getAddresses();
+        own = lobby.getAddresses();
         final String[] parts = own.isEmpty() ? new String[0] : own.get(0).split("\\.");
         for (int i = 0; i < NUMBERS; i++)
         {
@@ -277,7 +280,6 @@ public final class LauncherNetwork
      */
     String getAddress()
     {
-        final List<String> own = lobby.getAddresses();
         return own.isEmpty() ? "-" : own.get(Math.floorMod(shown, own.size()));
     }
 

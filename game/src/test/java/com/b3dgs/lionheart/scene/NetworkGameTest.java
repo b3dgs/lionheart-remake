@@ -364,6 +364,31 @@ final class NetworkGameTest
     }
 
     /**
+     * Test the duel whose guest is long to load the arena: the host sees it placed, and neither he nor the clock runs.
+     */
+    @Test
+    void testVersusSlow()
+    {
+        host.getLobby().host(GameKind.VERSUS);
+        guest.getLobby().join("100::");
+        await(() -> host.getLobby().getHost().isGuestHere());
+        host.show(host.getNetwork().host(host.getLobby().takeHost(), DUEL, true));
+        for (int i = 0; i < 300; i++)
+        {
+            network.step();
+            host.update();
+            guest.getLobby().update();
+        }
+        final PlayScene scene = (PlayScene) host.getScene();
+        assertEquals("Waiting for player 2", scene.getLink().getText());
+        assertEquals(1, host.getPlay().getSteps());
+        assertTrue(scene.getResult() <= 1);
+        guest.show(guest.getNetwork().join(guest.getLobby().takeGuest()));
+        play();
+        assertTrue(host.getPlay().getSteps() > 10);
+    }
+
+    /**
      * Test the duel of a guest who leaves: the host wins.
      */
     @Test
