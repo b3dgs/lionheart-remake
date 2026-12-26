@@ -28,8 +28,7 @@ import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.WindowSize;
-import com.b3dgs.lionengine.platform.awt.AwtPlatform;
-import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
+import com.b3dgs.lionengine.platform.lwjgl.LwjglPlatform;
 import com.b3dgs.lionengine.resources.FileStorageProvider;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionheart.core.DataFolder;
@@ -46,7 +45,9 @@ import com.b3dgs.lionheart.view.ViewSize;
  * Borderless desktop launcher. Close with the system window shortcut: the scenes are left, then the sound line is
  * closed. The options and the saves go to the per-user data folder of the game, the screenshots of F12 to the pictures
  * folder of the user ({@link DesktopLaunch}); the folder {@code data} beside the application replaces and adds files
- * of the game; the argument {@value #DEBUG} adds the debug view to the game, the argument {@value #DEVELOPMENT} starts
+ * of the game. The window is drawn with OpenGL, its output filters and the effects of the cinematics on the graphics
+ * card; it is an AWT window, drawn by the processor, where OpenGL is not available or with the argument {@value #AWT}.
+ * The argument {@value #DEBUG} adds the debug view to the game, the argument {@value #DEVELOPMENT} starts
  * a development build, on the gallery (docs/decisions/0009-development-build.md).
  */
 public final class Desktop
@@ -63,6 +64,9 @@ public final class Desktop
      */
     public static final String ORIGINAL = "--original";
 
+    /** Argument of the AWT window, without trying OpenGL. */
+    public static final String AWT = "--awt";
+
     /** Width kept free on the screen around the original window, in pixels. */
     static final int MARGIN_WIDTH = 40;
     /** Height kept free on the screen around the original window, in pixels. */
@@ -71,8 +75,8 @@ public final class Desktop
     /**
      * Main function.
      * 
-     * @param args The arguments: none, or {@value #DEBUG}, {@value #DEVELOPMENT} and {@value #ORIGINAL}, in
-     *            any order.
+     * @param args The arguments: none, or {@value #DEBUG}, {@value #DEVELOPMENT}, {@value #ORIGINAL} and
+     *            {@value #AWT}, in any order.
      */
     public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
@@ -88,23 +92,33 @@ public final class Desktop
         final Options options = Game.readOptions(storage, log);
         final ViewSize frame = original ? Game.frameOriginal()
                                         : Game.frame(mode.getWidth(), mode.getHeight(), options);
-        final AwtPlatform platform = new AwtPlatform(frame.width(),
-                                                     frame.height(),
-                                                     original ? displayOriginal(mode.getWidth(),
-                                                                                     mode.getHeight())
-                                                              : Game.display(options),
-                                                     log.getSink());
-        final Launch launch = DesktopLaunch.create(platform,
+        final DisplayRequest display = original ? displayOriginal(mode.getWidth(), mode.getHeight())
+                                                : Game.display(options);
+        final DesktopWindow window = DesktopWindow.create(isOpenGl(log, args), frame, display, data, log);
+        final Launch launch = DesktopLaunch.create(window,
                                                    storage,
                                                    getDeveloperMode(args),
                                                    original,
                                                    getRefreshRate(original, mode),
                                                    log)
                                            .withDataFolder(data);
-        try (GameRun game = Game.create(platform, new AwtRenderBackend(platform), launch))
+        try (GameRun game = Game.create(window.platform(), window.renderer(), launch))
         {
             game.start();
         }
+    }
+
+    /**
+     * Check if the window is drawn with OpenGL: unless {@value #AWT} is given, when the system can, the reason logged
+     * otherwise.
+     * 
+     * @param log The log of the game.
+     * @param args The arguments.
+     * @return <code>true</code> for OpenGL, <code>false</code> for AWT.
+     */
+    static boolean isOpenGl(Log log, String... args)
+    {
+        return !Arrays.asList(args).contains(AWT) && LwjglPlatform.isAvailable(log.getSink());
     }
 
     /**

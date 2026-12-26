@@ -416,7 +416,7 @@ renderer at every start, with or without the option.
 
 | | On the GPU | On the CPU |
 |---|---|---|
-| Used by | A renderer with shaders: `GlRenderBackend`, Android | A renderer without: `AwtRenderBackend`, desktop |
+| Used by | A renderer with shaders: `GlRenderBackend`, Android and desktop | A renderer without: `AwtRenderBackend`, desktop without OpenGL or with `--awt` |
 | Version | `cinematics/effects/<name>.frag` | `cinematic.effect.<Name>Cpu`, on packed pixels |
 | Work | Every pixel tests every mote or streak | Each mote or streak is tested on the pixels around it only |
 | Precision | Single, or that of the device | Double, but `hash`, in single precision |
@@ -430,7 +430,7 @@ by more than 2 of 255 (`TOLERANCE`); up to 9 pixels of the 19200 may be far (`OU
 cases of the haze and the dust leave `side` and `wall` at their largest: they do not cover the sides of the hall. The
 test needs a display with OpenGL: `xvfb-run -a mvn -B -pl desktop -am verify -DshaderTest=true`. The builds skip it.
 
-**Android.** `GameActivity` gives `GlRenderBackend` the resources of the game (`Game.createResources`), where the renderer reads
+**Shader files.** `GameActivity` and `DesktopWindow` give `GlRenderBackend` the resources of the game (`Game.createPlayerResources`), where the renderer reads
 the shaders by their path.
 
 ## Events
