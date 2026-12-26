@@ -47,12 +47,13 @@ final class AmbienceEffects
      */
     private static final String THUNDER = "3_x 73 5 Pau52 4 43 1208 0 0 5828 38";
     /** The drop: the same columns, without sample; the volume is the one of its instrument. */
-    private static final String DROP = "underworld 74 10 drop  75 190 0 0  11";
+    private static final String DROP = "underworld 74 10 drop  75 190 0 0  6";
     /**
-     * The instrument of the drop: the waveform 3 (8 words), the volume 11 of {@code far}, the volume table 5 (17 steps
+     * The instrument of the drop: the waveform 3 (8 words), the volume 6, about half of the 11 that the score gives to
+     * {@code far}, since many drops fall (docs/remake/sound.md, "To be defined"), the volume table 5 (17 steps
      * of a tick), and a slow vibrato that goes up first, by three half tones: the note of a drop rises.
      */
-    private static final String INSTRUMENT = "underworld 10 drop 1 3 8 0 11 0 0 0 248 17 0 1 0 0"
+    private static final String INSTRUMENT = "underworld 10 drop 1 3 8 0 6 0 0 0 248 17 0 1 0 0"
                                              + " 5 1 17 0 0 0 0 0 0 0 1 ";
     /** Separator of the columns. */
     private static final String SEPARATOR = " ";

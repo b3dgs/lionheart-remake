@@ -49,8 +49,13 @@ final class AmbienceEffectsTest
     private static final String DROP = "sounds/underworld/synthetic-note-75.wav";
     /** The file of the explosion in the same module as the thunder. */
     private static final String EXPLOSION = "sounds/3-x/sample-11-note-33.wav";
-    /** Volume written at each tick of the drop: its table by the volume 11 of its instrument, over 64. */
-    private static final int[] VOLUMES = {10, 9, 9, 8, 7, 6, 6, 5, 4, 3, 3, 2, 1, 1};
+    /** Volume written at each tick of the drop: its table by the volume 6 of its instrument, over 64. */
+    private static final int[] VOLUMES = {5, 5, 4, 4, 4, 3, 3, 2, 2, 2, 1, 1};
+    /**
+     * Fewest times the power of a drop is under the one of the explosion, 19 dB: low, since there are a lot of them
+     * (owner, 2026-12-26).
+     */
+    private static final double SOFTER = 80.0;
     /** Milliseconds of a window of loudness. */
     private static final int WINDOW = 50;
     /** Milliseconds in a second. */
@@ -131,13 +136,13 @@ final class AmbienceEffectsTest
         new SoundConverter().convert(ORIGINAL, new Output(second));
 
         assertEffect(getEffect(folder, "3-x", 73), THUNDER, 1208, 1985);
-        assertEffect(getEffect(folder, "underworld", 74), DROP, 190, 282);
+        assertEffect(getEffect(folder, "underworld", 74), DROP, 190, 242);
         assertEquals(EXPLOSION, "sounds/" + getEffect(folder, "3-x", 12).get("file").asString());
         final double explosion = getLoudest(folder.resolve(EXPLOSION));
         final double thunder = getLoudest(folder.resolve(THUNDER));
         final double drop = getLoudest(folder.resolve(DROP));
         assertTrue(thunder <= explosion && thunder > 0.8 * explosion, thunder + " of " + explosion);
-        assertTrue(drop < explosion / 10.0 && drop > 0.0, drop + " of " + explosion);
+        assertTrue(drop < explosion / SOFTER && drop > 0.0, drop + " of " + explosion);
         for (final String file : new String[]
         {
             THUNDER, DROP

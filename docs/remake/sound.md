@@ -111,10 +111,10 @@ plays it (`convert.sound.AmbienceEffects`). They are two more rows of `sounds/so
 | | Thunder, effect 73 of `3-x` | Drop, effect 74 of `underworld` |
 |---|---|---|
 | Instrument | 5, `Pau52`: the kettledrum of the music of the town, sample 4 | 10, `drop`, new: waveform 3 and volume table 5 of the module of Underworld |
-| Volume of the instrument, of 64 | 38 | 11 |
+| Volume of the instrument, of 64 | 38 | 6 |
 | Note, period | 43, 1208 | 75, 190; the pitch goes up by up to three half tones |
 | Notes heard | 43, 45 or 47, by variant | 75 for the largest size, 78, 82; the smallest size is silent |
-| Length | 1.99, 1.77 or 1.58 s | 0.28, 0.24 or 0.19 s |
+| Length | 1.99, 1.77 or 1.58 s | 0.24, 0.20 or 0.16 s |
 | File | `3-x/sample-04.wav` | `underworld/synthetic-note-75.wav` |
 
 The instruments. `Pau52` is taken as it is: a rough stroke whose high tones go first, then a low roll down to silence. The other samples of the
@@ -129,10 +129,11 @@ How loud, measured on the files, and on two effects of the play in each module:
 | Thunder, note 43 | 1.99 s | -4.5 dB | -13.8 dB | -6.7 dB | 1.84 s | 274 Hz |
 | Explosion, effect 12 of `3-x` | 0.25 s | 0.0 dB | -9.5 dB | -6.5 dB | 0.25 s | 580 Hz |
 | Small potion, effect 4 of `3-x` | 0.19 s | 0.0 dB | -6.1 dB | -4.2 dB | 0.19 s | 438 Hz |
-| Drop, note 75 | 0.28 s | -16.7 dB | -24.0 dB | -20.2 dB | 0.27 s | 1457 Hz |
+| Drop, note 75 | 0.24 s | -22.7 dB | -29.3 dB | -26.0 dB | 0.24 s | 1455 Hz |
 | Small potion, effect 4 of `1-e` | 3.15 s | -0.9 dB | -14.5 dB | -4.0 dB | 1.69 s | 842 Hz |
 
-The quietest effect of the play has its loudest 50 ms at -11 dB: a drop is 9 dB under it. Picture: [sounds.png](../pictures/ambience/sounds.png).
+The quietest effect heard in the play, 46 of `4-x`, has its loudest 50 ms at -8.7 dB: a drop is 17 dB under it, and 15 dB under the effect 9,
+turned off, at -11 dB. Picture: [sounds.png](../pictures/ambience/sounds.png).
 
 When:
 
@@ -194,6 +195,6 @@ whose effects are those of `1-e`. In `u-1` and `u-2` the drops are the only effe
 | Pickups, bite of a plant | Effects of the hero: in the middle |
 | The other hero in a network game with one view by player | At his place in the view, not in the middle |
 | Thunder: instrument, notes, how loud | `Pau52` at 43, 45 and 47, at the volume 38: its loudest part as loud as the one of the explosion |
-| Drop: instrument, notes, how loud | A new one, at 75, 78 and 82, at the volume 11 that the module gives to its `far` |
+| Drop: instrument, notes, how loud | A new one, at 75, 78 and 82, at the volume 6, about half of the 11 that the module gives to its `far`: low, as there are a lot of them (owner, 2026-12-26) |
 | How sparse the drops are | The smallest silent, 1.2 s at least between two |
 | Drops in `u-e`, with the music and the effects of the boss | Heard as in the other stages, when no effect of the play sounds |
