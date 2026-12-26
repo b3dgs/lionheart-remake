@@ -49,7 +49,6 @@ import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.EdgeFade;
 import com.b3dgs.lionheart.view.PlayerView;
-import com.b3dgs.lionheart.view.StageCamera;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -247,12 +246,12 @@ final class PlayZoomTest
                     final long actor = actors.getOrdered(i);
                     if (play.getSimulation().getWorld().isAlive(actor) && known.add(Long.valueOf(actor)) && step > 0)
                     {
-                        final int record = actors.get(actor).getRecord().getRecord();
+                        final int number = actors.get(actor).getRecord().getRecord();
                         final float opacity = getOpacity(edges, view, actors, actor);
-                        if (record > 0 && calm && opacity < 1.0F)
+                        if (number > 0 && calm && opacity < 1.0F)
                         {
                             seen++;
-                            assertTrue(opacity <= FAINT, id + " record " + record + " " + opacity);
+                            assertTrue(opacity <= FAINT, id + " record " + number + " " + opacity);
                         }
                     }
                 }

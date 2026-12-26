@@ -45,7 +45,7 @@ final class WindDrawing implements AmbienceEffect
     /** Longest wait between two lines, seconds. */
     private static final double WAIT = 1.5;
     /** Largest height of the wave of a line, pixels. */
-    private static final double WAVE = 7.0;
+    private static final double WAVE_HEIGHT = 7.0;
     /** Shortest wave, pixels. */
     private static final double WAVE_SHORT = 110.0;
     /** Longest wave, pixels. */
@@ -53,13 +53,13 @@ final class WindDrawing implements AmbienceEffect
     /** Largest part added to the speed of a line. */
     private static final double SPREAD = 0.5;
     /** Largest opacity of a line. */
-    private static final double OPACITY = 0.5;
+    private static final double MOST_OPACITY = 0.5;
     /** Largest part taken from the opacity of a line. */
     private static final double FAINT = 0.5;
     /** A half. */
     private static final double HALF = 0.5;
     /** A turn. */
-    private static final double TURN = 2.0 * Math.PI;
+    private static final double FULL_TURN = 2.0 * Math.PI;
 
     /** The source of the lines. */
     private final RandomSource random;
@@ -142,9 +142,9 @@ final class WindDrawing implements AmbienceEffect
         life[index] = (int) Scale.toSteps(random.nextDouble(SHORTEST, LONGEST));
         speed[index] = 1.0 + random.nextDouble(0.0, SPREAD);
         length[index] = random.nextDouble(SHORT, LONG);
-        wave[index] = random.nextDouble(0.0, WAVE);
-        turn[index] = TURN / random.nextDouble(WAVE_SHORT, WAVE_LONG);
-        opacity[index] = OPACITY * (1.0 - random.nextDouble(0.0, FAINT));
+        wave[index] = random.nextDouble(0.0, WAVE_HEIGHT);
+        turn[index] = FULL_TURN / random.nextDouble(WAVE_SHORT, WAVE_LONG);
+        opacity[index] = MOST_OPACITY * (1.0 - random.nextDouble(0.0, FAINT));
         final double middle = air.getX() + (random.nextDouble() - HALF) * air.getDrawnWidth();
         x[index] = middle - air.getWind() * speed[index] * life[index] / 2.0 + side * length[index] / 2.0;
         previousX[index] = x[index];
@@ -209,7 +209,7 @@ final class WindDrawing implements AmbienceEffect
                 final double rise = wave[index] * Math.sin((head - back) * turn[index]);
                 final double part = Math.sin(Math.PI * (i + HALF) / count);
                 commands.add(pieces.get(0), 0, 0, 1, 1)
-                        .position(left, Math.round(air.getDrawnY(y[index] + rise, 1.0)))
+                        .position((float) left, (float) Math.round(air.getDrawnY(y[index] + rise, 1.0)))
                         .scale(PIECE, 1.0F)
                         .tint(tint)
                         .alpha((float) (strength * part))

@@ -166,7 +166,7 @@ record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String bas
      * @param key The member.
      * @return {@code true} if it is not taken from the base.
      */
-    private boolean isReplaced(JsonObject object, String key)
+    private static boolean isReplaced(JsonObject object, String key)
     {
         return object.has(ThemeMaker.SKY)
                && (AmigaLimits.DEPTH.equals(key)

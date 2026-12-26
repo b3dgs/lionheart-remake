@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.view;
 
 import com.b3dgs.lionengine.camera.CameraView;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.view.ambience.AmbienceView;
 
 /**
  * The opacity of the pictures of the actors at the edges of a view larger than the window of the logic, when the
@@ -58,7 +59,7 @@ public final class EdgeFade
      * @param window The window of the logic, now.
      * @param view The view.
      */
-    public void place(CameraView window, PlayerView view)
+    public void place(CameraView window, AmbienceView view)
     {
         wide = view.getWidth() > StageCamera.WINDOW.width() || view.getHeight() > StageCamera.WINDOW.height();
         if (wide)

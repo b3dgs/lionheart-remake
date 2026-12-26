@@ -463,7 +463,7 @@ final class AmbienceDrawingTest
                     assertFalse(isGround(tx, ty + 1) || isGround(tx, ty + 2), "a drop under a roof");
                 }
             }
-            for (int i = 0; i < field.getSplashCount(); i++)
+            for (int i = 0; i < RainField.SPLASH_COUNT; i++)
             {
                 splashes += field.getSplashPicture(i) < RainField.SPLASHES ? 1 : 0;
             }
@@ -548,7 +548,7 @@ final class AmbienceDrawingTest
         for (int i = 0; i < pixels.length; i++)
         {
             final int next = i % width == width - 1 ? i - width + 1 : i + 1;
-            assertEquals(pixels[i] >>> 24, pixels[next] >>> 24, 48, "at " + i);
+            assertEquals((float) (pixels[i] >>> 24), (float) (pixels[next] >>> 24), 48.0F, "at " + i);
             least = Math.min(least, pixels[i] >>> 24);
             most = Math.max(most, pixels[i] >>> 24);
         }

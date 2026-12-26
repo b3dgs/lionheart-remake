@@ -30,7 +30,7 @@ import com.b3dgs.lionheart.theme.ThemeAmbience;
 final class RainDrawing implements AmbienceEffect
 {
     /** Part of the drops that are between the tiles and the actors. */
-    private static final double NEAR = 0.4;
+    private static final double NEAR_PART = 0.4;
     /** Side of a cell of the texture, pixels: the longest drop. */
     private static final int CELL = 12;
     /** Largest lean of a drop on its length, pixels on each side. */
@@ -80,8 +80,8 @@ final class RainDrawing implements AmbienceEffect
         behind = setup.behind();
         among = setup.among();
         pieces = new Pieces(textures, List.of(() -> textures.create(CELL * CELLS, CELL, createPixels())));
-        far = new RainField(setup, theme.density() * (1.0 - NEAR), RainField.FAR, random);
-        near = new RainField(setup, theme.density() * NEAR, RainField.NEAR, random);
+        far = new RainField(setup, theme.density() * (1.0 - NEAR_PART), RainField.FAR, random);
+        near = new RainField(setup, theme.density() * NEAR_PART, RainField.NEAR, random);
     }
 
     /**
@@ -124,7 +124,7 @@ final class RainDrawing implements AmbienceEffect
     {
         renderDrops(commands, air, far, behind);
         renderDrops(commands, air, near, among);
-        for (int i = 0; i < near.getSplashCount(); i++)
+        for (int i = 0; i < RainField.SPLASH_COUNT; i++)
         {
             final int picture = near.getSplashPicture(i);
             if (picture < RainField.SPLASHES)
@@ -151,7 +151,7 @@ final class RainDrawing implements AmbienceEffect
     private void renderDrops(CommandBuffer commands, Air air, RainField field, int layer)
     {
         final RainField.Depth look = field.getLook();
-        final int lean = (int) Math.clamp(Math.round(field.getLean(air) * CELL), -LEAN, LEAN);
+        final int lean = Math.clamp(Math.round(field.getLean(air) * CELL), -LEAN, LEAN);
         final int height = air.getHeight();
         final int width = air.getDrawnWidth();
         for (int i = 0; i < field.getCount(); i++)
@@ -187,8 +187,10 @@ final class RainDrawing implements AmbienceEffect
                      double opacity,
                      int layer)
     {
+        final long left = Math.round(column) - CELL / 2;
+        final long top = Math.round(line) - length;
         commands.add(pieces.get(0), cell * CELL, CELL - length, CELL, length)
-                .position(Math.round(column) - CELL / 2, Math.round(line) - length)
+                .position((float) left, (float) top)
                 .tint(tint)
                 .alpha((float) opacity)
                 .layer(layer);

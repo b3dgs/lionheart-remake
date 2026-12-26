@@ -29,7 +29,7 @@ import com.b3dgs.lionheart.theme.ThemeAmbience;
 final class DustDrawing implements AmbienceEffect
 {
     /** Opacity of the thickest cloud. */
-    private static final double CLOUDS = 0.3;
+    private static final double CLOUDS_OPACITY = 0.3;
 
     /** The clouds. */
     private final FogDrawing clouds;
@@ -48,7 +48,7 @@ final class DustDrawing implements AmbienceEffect
         super();
 
         grains = new ParticleDrawing(theme, setup, random);
-        clouds = new FogDrawing(theme, CLOUDS, setup, random);
+        clouds = new FogDrawing(theme, CLOUDS_OPACITY, setup, random);
     }
 
     @Override

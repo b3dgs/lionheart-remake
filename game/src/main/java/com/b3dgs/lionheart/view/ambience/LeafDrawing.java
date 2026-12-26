@@ -110,12 +110,13 @@ final class LeafDrawing implements AmbienceEffect
      */
     private int createTexture(LeafPictures leaf)
     {
-        final int[] pixels = new int[leaf.slots().length];
+        final byte[] slots = leaf.getSlots();
+        final int[] pixels = new int[slots.length];
         for (int i = 0; i < pixels.length; i++)
         {
-            pixels[i] = leaf.slots()[i] == 0 ? 0 : ThemeColor.OPAQUE | WHITE;
+            pixels[i] = slots[i] == 0 ? 0 : ThemeColor.OPAQUE | WHITE;
         }
-        return textures.create(leaf.size(), leaf.size() * LeafPictures.COUNT, pixels);
+        return textures.create(leaf.getSize(), leaf.getSize() * LeafPictures.COUNT, pixels);
     }
 
     /**
@@ -126,7 +127,8 @@ final class LeafDrawing implements AmbienceEffect
      */
     private int createMap(LeafPictures leaf)
     {
-        return textures.createIndexMap(0, 0, leaf.size(), leaf.size() * LeafPictures.COUNT, TONES, leaf.slots());
+        final int size = leaf.getSize();
+        return textures.createIndexMap(0, 0, size, size * LeafPictures.COUNT, TONES, leaf.getSlots());
     }
 
     /**
@@ -173,7 +175,7 @@ final class LeafDrawing implements AmbienceEffect
      */
     private static int stretch(int value, double mean)
     {
-        return (int) Math.clamp(Math.round(mean + (value - mean) * VIVID), 0, BYTE);
+        return Math.clamp(Math.round(mean + (value - mean) * VIVID), 0, BYTE);
     }
 
     @Override
@@ -202,7 +204,7 @@ final class LeafDrawing implements AmbienceEffect
      */
     private void render(CommandBuffer commands, Air air, LeafField field, int index, int layer)
     {
-        final int size = leaves[index].size();
+        final int size = leaves[index].getSize();
         for (int i = 0; i < field.getCount(); i++)
         {
             final double opacity = field.getOpacity(air, i);
@@ -213,7 +215,7 @@ final class LeafDrawing implements AmbienceEffect
                 && Math.clamp(line, -size, air.getHeight()) == line)
             {
                 commands.add(pieces.get(index), 0, field.getPicture(i) * size, size, size)
-                        .position(column, line)
+                        .position((float) column, (float) line)
                         .alpha((float) opacity)
                         .layer(layer)
                         .raster(pieces.get(MAPS + index), pieces.get(PALETTE));

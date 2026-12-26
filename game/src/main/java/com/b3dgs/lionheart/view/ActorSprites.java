@@ -331,7 +331,10 @@ public final class ActorSprites implements AutoCloseable
     {
         if (edges.isWide())
         {
-            commands.alpha(edges.getOpacity(left, top, sheet.getCellWidth(cell), sheet.getCellHeight(cell)));
+            commands.alpha(edges.getOpacity((double) left,
+                                            (double) top,
+                                            sheet.getCellWidth(cell),
+                                            sheet.getCellHeight(cell)));
         }
     }
 

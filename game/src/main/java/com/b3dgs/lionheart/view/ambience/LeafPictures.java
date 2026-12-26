@@ -20,11 +20,8 @@ package com.b3dgs.lionheart.view.ambience;
  * The pictures of a leaf that swings, one below the other, by its tilt: from one lifted at the left to one lifted at
  * the right, thin and flat between them. A pointed shape with a stem, light on a side of its rib, darker on the other,
  * its lower edge in the shadow: it is read on a bright sky and on a dark tile.
- * 
- * @param size The side of a picture, pixels, odd.
- * @param slots The tone of each pixel, 0 for a transparent one.
  */
-record LeafPictures(int size, byte[] slots)
+final class LeafPictures
 {
     /** Number of pictures. */
     static final int COUNT = 9;
@@ -44,6 +41,25 @@ record LeafPictures(int size, byte[] slots)
     private static final double STEM_WIDTH = 0.5;
     /** Part of the half width of the leaf where the shadow starts. */
     private static final double EDGE = 0.55;
+
+    /** The side of a picture, pixels, odd. */
+    private final int size;
+    /** The tone of each pixel, 0 for a transparent one. */
+    private final byte[] slots;
+
+    /**
+     * Create the pictures of a leaf from their pixels.
+     * 
+     * @param size The side of a picture, pixels, odd.
+     * @param slots The tone of each pixel, 0 for a transparent one.
+     */
+    private LeafPictures(int size, byte[] slots)
+    {
+        super();
+
+        this.size = size;
+        this.slots = slots;
+    }
 
     /**
      * Create the pictures of a leaf.
@@ -104,5 +120,25 @@ record LeafPictures(int size, byte[] slots)
             tone = LIGHT;
         }
         return tone;
+    }
+
+    /**
+     * Get the side of a picture.
+     * 
+     * @return The side, pixels, odd.
+     */
+    int getSize()
+    {
+        return size;
+    }
+
+    /**
+     * Get the tone of each pixel.
+     * 
+     * @return A copy of the tones, line by line, 0 for a transparent pixel.
+     */
+    byte[] getSlots()
+    {
+        return slots.clone();
     }
 }

@@ -36,7 +36,7 @@ final class Air
     /** Largest way of a camera that follows the play in a step, pixels: more is a cut. */
     static final int CUT = 48;
     /** Lines from the top of the waves to the surface of the water: the middle of the waves. */
-    private static final int SURFACE = 8;
+    private static final int SURFACE_LINE = 8;
 
     /** The tiles of the stage. */
     private TileMap map;
@@ -125,7 +125,7 @@ final class Air
         }
         levelX = nextX;
         levelY = nextY;
-        surface = y - levelY - water + SURFACE;
+        surface = y - levelY - water + SURFACE_LINE;
         shownX = x;
         shownY = y;
     }

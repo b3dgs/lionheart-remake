@@ -53,8 +53,8 @@ simulation depends on the view. The views themselves are [decision 0003](../deci
 "Small rules", "Layers of a larger view" and "Playtests and the size of the view" of [game.md](../game.md). The camera of the
 original is camera-display.md, "Camera, horizontal" and "Camera, vertical"; its windows of the objects objects.md, "Windows".
 
-Package: `view` (`ViewMode`, `ViewSize`, `PlayerView`, `StageCamera`, `StagePicture`, `Copper`), with `actor` (`ActorSpawn`,
-`shooter.Shot`, the objects of `scroller`), `scene` and `panel`.
+Package: `view` (`ViewMode`, `ViewSize`, `PlayerView`, `StageCamera` with its `CameraLimits`, `StagePicture`, `Copper`), with
+`actor` (`ActorSpawn`, `shooter.Shot`, the objects of `scroller`), `scene` and `panel`.
 
 ## Constants and tables
 
@@ -120,9 +120,9 @@ Columns and lines a larger view shows around the picture of the original, the he
 | Camera of the logic | `screenX`, `screenY`, the dead zone, the vertical window, the forced scrolling, the flight and the limits are in the numbers of the original whatever the view; the view is placed from them | DONE | `view.StageCamera.step`; `StageCameraTest` (`testLimits`, `testDeadZone`, `testVertical`, `testForced`, `testFlightFree`, `testFlightVertical`) | |
 | Anchor of the hero (V3) | 150 of 280 and the hero line of 208 become the same proportion of the view | DONE | `PlayerView.getAnchorX/Y`, `ViewShift.getX/Y`, `place`; `PlayerViewTest.testProportions`, `StageCameraTest.testOrigin` | |
 | Start of a stage | The same `screenX`, `screenY` in every view (measured on every stage); the view kept inside the map | DONE | `StageCamera.startAtHero`; frames of the start of every stage at 280, 320 and 426 drawn | |
-| Left, top and right clamp of the view | A larger view starts at the column of the margin and the line 16 at the earliest and ends at the last column of the original at the latest (Decisions, 4): the blank first columns of 1-3, 2-1, 1-e, 5-e, 6-e and d-e are no longer shown. A map too small keeps the clamp inside the map (7-2 in the wide view). The window of the logic is clamped alike; the view of the original is unchanged | DONE | `StageCamera.place`, `getLow`, `getHigh`, `getTopLow`; `StageCameraTest.testClamp`, `testWindowHoldsTheViews`, `testWindowOfANarrowMap`, `StageClampTest` (1-3, 2-1) | |
-| Boss arenas | A wider view starts at the left limit plus the margin at a start; at the switch it does not jump there, its limit follows the camera (Decisions, 7) | DONE | `StageCamera.place`, `setLeftLimit`; `StageCameraTest.testLeftLimit`, `SwitchViewsTest.testSwitch` | |
-| Start of the ride and switch to the airship | Every view scrolls from the first step and goes on in the new map (Decisions, 7) | DONE | `StageCamera.setRide`, `enter`; `SwitchViewsTest.testRideStart`, `testSwitch` | |
+| Left, top and right clamp of the view | A larger view starts at the column of the margin and the line 16 at the earliest and ends at the last column of the original at the latest (Decisions, 4): the blank first columns of 1-3, 2-1, 1-e, 5-e, 6-e and d-e are no longer shown. A map too small keeps the clamp inside the map (7-2 in the wide view). The window of the logic is clamped alike; the view of the original is unchanged | DONE | `StageCamera.place`, `CameraLimits.getLow`, `getHigh`, `getTopLow`; `StageCameraTest.testClamp`, `testWindowHoldsTheViews`, `testWindowOfANarrowMap`, `StageClampTest` (1-3, 2-1) | |
+| Boss arenas | A wider view starts at the left limit plus the margin at a start; at the switch it does not jump there, its limit follows the camera (Decisions, 7) | DONE | `StageCamera.place`, `setLeftLimit`, `CameraLimits.follow`; `StageCameraTest.testLeftLimit`, `SwitchViewsTest.testSwitch` | |
+| Start of the ride and switch to the airship | Every view scrolls from the first step and goes on in the new map (Decisions, 7) | DONE | `StageCamera.setRide`, `enter`, `CameraLimits.follow`; `SwitchViewsTest.testRideStart`, `testSwitch` | |
 | Earthquake | The view kept in the map, moved, kept again: a taller view at the bottom still shakes upwards | DONE | `StageCamera.place`; `StageCameraTest.testEarthquakeAtBottom` | |
 | Forced scrolling (5-1, 6-1, 6-e, boss zones) | In the base and the wide views the hero is held by the edges of the view drawn; the view of the original keeps `screenX + 20` to `screenX + 230` (Decisions, 2). The play there depends on the larger view | DONE | `StageCamera.holdHero`; `StageCameraTest.testForcedByViewEdges`, `PlaytestViewsTest` (5-1, 5-e, 6-1, 6-e by view) | |
 | 7-1 in the wider views | Every view scrolls from the start with the camera of the logic | DONE | `scene.PlayCameras`, `StageCamera`; `World6ViewsTest.testScrollFromStart` | |

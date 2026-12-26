@@ -361,7 +361,8 @@ public final class LauncherLayout
      */
     private int getTitleBottom(LauncherPanel panel, boolean large)
     {
-        return panel.logo() ? getLogoY() + LOGO_HEIGHT : top + HEADING_Y + (large ? LARGE_LINES : LINES);
+        final int heading = large ? LARGE_LINES : LINES;
+        return panel.logo() ? getLogoY() + LOGO_HEIGHT : top + HEADING_Y + heading;
     }
 
     /**

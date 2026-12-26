@@ -40,7 +40,7 @@ final class RainField extends DriftField
     /** Steps of a picture of a splash. */
     private static final int SPLASH_STEPS = 3;
     /** Splashes held at once. */
-    private static final int SPLASH_COUNT = 48;
+    static final int SPLASH_COUNT = 48;
     /** Tiles above a drop that comes where a ground is a roof for it: more than a view. */
     private static final int ROOF = 18;
     /** Largest part added to the speed of a drop. */
@@ -191,16 +191,6 @@ final class RainField extends DriftField
                 splashSteps[i]++;
             }
         }
-    }
-
-    /**
-     * Get the number of splashes held.
-     * 
-     * @return The number, ended or not.
-     */
-    int getSplashCount()
-    {
-        return SPLASH_COUNT;
     }
 
     /**

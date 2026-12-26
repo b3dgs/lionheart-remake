@@ -105,7 +105,7 @@ final class FrameOffsetsTest
         play = new ActorFixture(1, set);
         play.solid(-40.0, 0.0, 100.0, 2.0);
         kind = set.getEnemies().values().stream().filter(one -> one.getType() == type).findFirst().orElseThrow();
-        final Placed record = PlacementFile.load(RESOURCES, file.getPlacement(null))
+        final Placed placement = PlacementFile.load(RESOURCES, file.getPlacement(null))
                                            .records()
                                            .stream()
                                            .filter(placed -> placed.getType() == type)
@@ -118,7 +118,7 @@ final class FrameOffsetsTest
                                                                        0,
                                                                        0,
                                                                        new int[1]));
-        id = play.getActors().create(kind, record, LEFT, TOP, 0, false);
+        id = play.getActors().create(kind, placement, LEFT, TOP, 0, false);
         play.getSimulation().getWorld().flush();
     }
 

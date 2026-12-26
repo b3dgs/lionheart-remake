@@ -58,7 +58,7 @@ final class FogDrawing implements AmbienceEffect
     /** Longest time of a change of a sheet, seconds. */
     private static final double LONGEST = 14.0;
     /** Lines a sheet goes up and down. */
-    private static final double RISE = 24.0;
+    private static final double RISE_LINES = 24.0;
 
     /** The sheets. */
     private final Pieces pieces;
@@ -125,7 +125,7 @@ final class FogDrawing implements AmbienceEffect
         {
             final double way = previousDrift[i] + (drift[i] - previousDrift[i]) * air.getAlpha();
             final int left = Math.floorMod(Math.round(air.getDrawnX(way, 1.0)), WIDTH) - WIDTH;
-            final int top = Math.floorMod(Math.round(air.getDrawnY(rise[i].get() * RISE, 1.0)), HEIGHT) - HEIGHT;
+            final int top = Math.floorMod(Math.round(air.getDrawnY(rise[i].get() * RISE_LINES, 1.0)), HEIGHT) - HEIGHT;
             final double thick = 1.0 - CHANGE + CHANGE * thickness[i].get();
             final float alpha = (float) (opacity * thick * air.getStrength() * air.getPart());
             for (int y = top; y < air.getHeight(); y += HEIGHT)
@@ -172,7 +172,7 @@ final class FogDrawing implements AmbienceEffect
         if (width > 0 && height > 0)
         {
             commands.add(sheet, left - x, top - y, width, height)
-                    .position(left, top)
+                    .position((float) left, (float) top)
                     .tint(tint)
                     .alpha(alpha)
                     .layer(layer);

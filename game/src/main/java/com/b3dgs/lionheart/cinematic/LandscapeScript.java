@@ -262,13 +262,13 @@ final class LandscapeScript implements Script
      */
     private void drawLandscape(Shot shot, Picture picture, int column, int right)
     {
-        final int left = -shot.getMargin();
-        final int start = Math.max(left, -column);
+        final int edge = -shot.getMargin();
+        final int start = Math.max(edge, -column);
         final int end = Math.min(right, picture.width() - column);
         shot.add(Draw.of(picture, 0, start, 0).source(column + start, 0, end - start, picture.height()));
-        if (start > left)
+        if (start > edge)
         {
-            drawBefore(shot, picture, left, start);
+            drawBefore(shot, picture, edge, start);
         }
         if (right > end)
         {
