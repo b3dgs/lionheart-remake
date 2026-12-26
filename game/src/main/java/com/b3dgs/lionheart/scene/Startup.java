@@ -39,7 +39,7 @@ import com.b3dgs.lionheart.gallery.AudioJukebox;
 import com.b3dgs.lionheart.gallery.GalleryScene;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.input.DeviceSet;
-import com.b3dgs.lionheart.input.SharedKeyboard;
+import com.b3dgs.lionheart.input.PlayerBindings;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -67,10 +67,9 @@ final class Startup
 
     /**
      * Wire the game on the platform, not started: the players with the bindings of the options, the devices of the
-     * launcher ({@link DeviceSet#assign}), the keyboard of the first player shared ({@link SharedKeyboard}), the
-     * audio at every start, then the launcher menu, or the gallery then the launcher menu in a development build. The
-     * introduction and the extro are given to the {@link MenuScenes} here, before the first scene, and again when the
-     * frame of the play changes with the view.
+     * launcher ({@link DeviceSet#assign}), the audio at every start, then the launcher menu, or the gallery then the
+     * launcher menu in a development build. The introduction and the extro are given to the {@link MenuScenes} here,
+     * before the first scene, and again when the frame of the play changes with the view.
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
@@ -97,7 +96,7 @@ final class Startup
                                                       log,
                                                       players.get(0).getState());
         final GameLoop loop = LoadSteps.createLoop(config, launch.clock(), log, scenes, render, render::step);
-        SharedKeyboard.bind(players, saves.getOptions().getBindingsOf(players.size()));
+        PlayerBindings.bind(players, saves.getOptions().getBindingsOf(players.size()));
         final DeviceSet devices = launch.devices().apply(loop.getInbox());
         devices.assign(players);
         platform.addLifecycleListener(saves);

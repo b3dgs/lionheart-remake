@@ -28,7 +28,7 @@ import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.runtime.Scene;
-import com.b3dgs.lionheart.input.SharedKeyboard;
+import com.b3dgs.lionheart.input.PlayerBindings;
 import com.b3dgs.lionheart.input.TouchLayout;
 import com.b3dgs.lionheart.menu.FrameResize;
 import com.b3dgs.lionheart.menu.GameMode;
@@ -686,7 +686,7 @@ public final class MenuScenes
      */
     void setBindings(List<Bindings> bindings)
     {
-        SharedKeyboard.bind(players, bindings);
+        PlayerBindings.bind(players, bindings);
     }
 
     /**

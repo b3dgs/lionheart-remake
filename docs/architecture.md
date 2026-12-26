@@ -21,7 +21,7 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | Package | Role | May call |
 |---|---|---|
 | `core` | `Simulation` (the one world of a play, its cameras), `Scale`, `Slots`, `Events`, `Marks` (of the cells), `CollisionLayers`, `DataFiles`, `Stock` (hearts, lives, sword, crystals of a player), `Sine` (the one table of the sine, on `StrictMath`: the same on a desktop and on Android), `OriginalRandom` (the generator of the original, for the bosses and the cinematics), `Rgb12` (the colour of 12 bits on 8 bits by component), `DataFolder` (the files of the player read before the packaged ones) | engine only |
-| `input` | Actions, default bindings and keys of each player (`PlayerBindings`), the keyboard they share (`SharedKeyboard`) | engine only |
+| `input` | Actions, default bindings and keys of each player (`PlayerBindings`), the devices given to the players, the keyboard shared (`DeviceSet`) | engine only |
 | `strings` | Texts in six languages; `StringsTest` checks the keys, the placeholders, the characters of the font of each key and its width (72 pixels for `hud.*`, 250 for the menus, 320 for the stories) | core |
 | `sound` | `SoundService`, effects and music | core |
 | `theme` | Tiles, parallax, colour effects, tints and ambience of a world | core |

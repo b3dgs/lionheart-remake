@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.input;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -97,8 +98,8 @@ final class DeviceSetTest
     }
 
     /**
-     * Test two players: the keyboard and the first gamepad to the first one, the second gamepad to the second one, the
-     * gamepads left to the first one.
+     * Test two players: the keyboard to both, the first gamepad to the first one, the second gamepad to the second one,
+     * the gamepads left to the first one.
      */
     @Test
     void testTwoPlayers()
@@ -111,7 +112,10 @@ final class DeviceSetTest
         {
             assertTrue(devices.get(index).isAttachedTo(players.get(0).getState()), "device " + index);
         }
+        assertTrue(devices.get(0).isAttachedTo(players.get(1).getState()));
         assertTrue(devices.get(2).isAttachedTo(players.get(1).getState()));
+        assertFalse(devices.get(2).isAttachedTo(players.get(0).getState()));
+        assertFalse(devices.get(3).isAttachedTo(players.get(1).getState()));
     }
 
     /**
