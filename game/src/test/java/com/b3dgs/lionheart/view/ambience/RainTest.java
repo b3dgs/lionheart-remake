@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.view.ambience;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -387,7 +388,7 @@ final class RainTest
                 for (final HeardEar.Heard thunder : heard)
                 {
                     assertTrue(thunder.thunder() && Math.abs(thunder.x()) <= 1.0 && Math.abs(thunder.y()) <= 1.0);
-                    assertTrue(thunder.variant() != last, "another variant");
+                    assertNotEquals(last, thunder.variant(), "another variant");
                     last = thunder.variant();
                     variants[last] = true;
                     thunders++;

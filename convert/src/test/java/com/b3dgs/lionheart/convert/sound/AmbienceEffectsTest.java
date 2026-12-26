@@ -132,7 +132,7 @@ final class AmbienceEffectsTest
 
         assertEffect(getEffect(folder, "3-x", 73), THUNDER, 1208, 1985);
         assertEffect(getEffect(folder, "underworld", 74), DROP, 190, 282);
-        assertEquals("sounds/" + getEffect(folder, "3-x", 12).get("file").asString(), EXPLOSION);
+        assertEquals(EXPLOSION, "sounds/" + getEffect(folder, "3-x", 12).get("file").asString());
         final double explosion = getLoudest(folder.resolve(EXPLOSION));
         final double thunder = getLoudest(folder.resolve(THUNDER));
         final double drop = getLoudest(folder.resolve(DROP));
