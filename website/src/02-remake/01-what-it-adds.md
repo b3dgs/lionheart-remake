@@ -59,11 +59,11 @@ actor or changes the play. The option "Original game" and the original display n
 |---|---|
 | Swamp | A few leaves fall from the trees |
 | Spider cave | Banks of fog here and there on the ground |
-| Ancient town | Showers, at times with lightning and short flashes |
+| Ancient town | Showers, at times with lightning, short flashes and thunder |
 | Lava | Puffs of dust over the lava |
 | Desert | Sand low over the ground, with breaths of wind |
 | Dragonfly | Breaths of wind |
-| Underworld | Drops of water fall from the ceilings |
+| Underworld | Drops of water fall from the ceilings, and you hear them |
 | Secret stage | A few wisps wander between the trees |
 
 ## A third spider cave

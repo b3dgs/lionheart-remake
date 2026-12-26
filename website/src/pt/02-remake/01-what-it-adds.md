@@ -59,11 +59,11 @@ tapa uma personagem nem muda o jogo. A opção "Jogo original" e a apresentaçã
 |---|---|
 | Pântano | Caem algumas folhas das árvores |
 | Caverna das aranhas | Bancos de nevoeiro aqui e ali no chão |
-| Cidade antiga | Aguaceiros, por vezes com relâmpagos e breves clarões |
+| Cidade antiga | Aguaceiros, por vezes com relâmpagos, breves clarões e trovões |
 | Lava | Baforadas de pó sobre a lava |
 | Deserto | Areia rente ao chão, com rajadas de vento |
 | Libélula | Rajadas de vento |
-| Underworld | Gotas de água caem dos tetos |
+| Underworld | Gotas de água caem dos tetos, e ouvem-se |
 | Fase secreta | Alguns fogos-fátuos vagueiam entre as árvores |
 
 ## Uma terceira caverna das aranhas

@@ -60,11 +60,11 @@ ne masque un personnage ni ne change le jeu. L'option « Jeu original » et l'af
 |---|---|
 | Marais | Quelques feuilles tombent des arbres |
 | Grotte des araignées | Des bancs de brume çà et là sur le sol |
-| Ville antique | Des averses, parfois avec des éclairs et de brèves lueurs |
+| Ville antique | Des averses, parfois avec des éclairs, de brèves lueurs et le tonnerre |
 | Lave | Des bouffées de poussière au-dessus de la lave |
 | Désert | Du sable au ras du sol, avec des souffles de vent |
 | Libellule | Des souffles de vent |
-| Underworld | Des gouttes d'eau tombent des plafonds |
+| Underworld | Des gouttes d'eau tombent des plafonds, et on les entend |
 | Niveau secret | Quelques feux follets errent entre les arbres |
 
 ## Une troisième grotte des araignées

@@ -59,11 +59,11 @@ verdeckt eine Figur oder ändert das Spiel. Die Option „Originalspiel“ und d
 |---|---|
 | Sumpf | Ein paar Blätter fallen von den Bäumen |
 | Spinnenhöhle | Hier und da Nebelbänke am Boden |
-| Alte Stadt | Regenschauer, manchmal mit Blitzen und kurzem Aufleuchten |
+| Alte Stadt | Regenschauer, manchmal mit Blitzen, kurzem Aufleuchten und Donner |
 | Lava | Staubwolken über der Lava |
 | Wüste | Sand dicht über dem Boden, mit Windstößen |
 | Libelle | Windstöße |
-| Underworld | Wassertropfen fallen von den Decken |
+| Underworld | Wassertropfen fallen von den Decken, und man hört sie |
 | Geheimes Level | Einige Irrlichter wandern zwischen den Bäumen |
 
 ## Eine dritte Spinnenhöhle

@@ -60,11 +60,11 @@ copre un personaggio o cambia il gioco. L'opzione "Gioco originale" e la visuali
 |---|---|
 | Palude | Qualche foglia cade dagli alberi |
 | Grotta dei ragni | Banchi di nebbia qua e là sul terreno |
-| Città antica | Acquazzoni, a volte con fulmini e brevi bagliori |
+| Città antica | Acquazzoni, a volte con fulmini, brevi bagliori e tuoni |
 | Lava | Sbuffi di polvere sopra la lava |
 | Deserto | Sabbia a filo del terreno, con folate di vento |
 | Libellula | Folate di vento |
-| Underworld | Gocce d'acqua cadono dai soffitti |
+| Underworld | Gocce d'acqua cadono dai soffitti, e si sentono |
 | Livello segreto | Alcuni fuochi fatui vagano tra gli alberi |
 
 ## Una terza grotta dei ragni

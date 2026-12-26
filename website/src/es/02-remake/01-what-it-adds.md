@@ -60,11 +60,11 @@ tapa a un personaje ni cambia el juego. La opción «Juego original» y la panta
 |---|---|
 | Pantano | Caen algunas hojas de los árboles |
 | Cueva de las arañas | Bancos de niebla aquí y allá en el suelo |
-| Ciudad antigua | Chaparrones, a veces con rayos y breves destellos |
+| Ciudad antigua | Chaparrones, a veces con rayos, breves destellos y truenos |
 | Lava | Bocanadas de polvo sobre la lava |
 | Desierto | Arena a ras de suelo, con ráfagas de viento |
 | Libélula | Ráfagas de viento |
-| Underworld | Gotas de agua caen de los techos |
+| Underworld | Gotas de agua caen de los techos, y se oyen |
 | Nivel secreto | Unos fuegos fatuos vagan entre los árboles |
 
 ## Una tercera cueva de las arañas
