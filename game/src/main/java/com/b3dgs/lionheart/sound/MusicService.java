@@ -20,7 +20,8 @@ import com.b3dgs.lionheart.sound.MusicTable.Entry;
 
 /**
  * The music of the game: plays the song of a case of {@link Tracks} through a {@link MusicOutput}, and tells the module
- * in use, which the effects follow. A song the file does not have is not played and stops the music before it.
+ * in use and the module of sounds it gives, which the effects follow. A song the file does not have is not played and
+ * stops the music before it.
  */
 public final class MusicService
 {
@@ -107,5 +108,15 @@ public final class MusicService
     public String getModule()
     {
         return playing == null ? null : playing.module();
+    }
+
+    /**
+     * Get the module of sounds of the effects, the one of the module in use ({@link MusicTable#getEffects(String)}).
+     * 
+     * @return The module of sounds, {@code null} if no song plays.
+     */
+    public String getEffects()
+    {
+        return playing == null ? null : table.getEffects(playing.module());
     }
 }

@@ -31,11 +31,15 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.core.DataFiles;
 
 /**
- * The modules of music and their songs, read from {@code music/music.json} ({@code lionheart.music}).
+ * The modules of music and their songs, read from {@code music/music.json} ({@code lionheart.music}). A module of the
+ * original holds the instruments of its effects, so its module of sounds has its name; a module written for the remake
+ * holds none, and names with {@code effects} the module of sounds heard while it plays (docs/remake/sound.md, "Effects
+ * of a stage").
  * 
  * <pre>
  * {"format": "lionheart.music", "version": 1, "player": "replay.bin", "modules": [{"module": "1-x", "file": "1-x.sa",
  *  "songs": [{"song": 0, "speed": 9, "rows": 16, "first": 0, "last": 50, "loop": 0, "tempo": 50, "track": 1}]},
+ *  {"module": "desert", "file": "desert.sa", "effects": "2-x", "songs": [...]},
  *  {"module": "intro", "file": "intro.sa", "songs": []}]}
  * </pre>
  */
@@ -111,6 +115,11 @@ public final class MusicTable
                                                                .description("Module, from the folder music/.")
                                                                .minLength(1)
                                                                .required();
+    /** Module of sounds of the effects heard while the module plays. */
+    private static final Parameter<String> EFFECTS = MODULE.text("effects")
+                                                           .description("Module of sounds of its effects, if another.")
+                                                           .minLength(1)
+                                                           .optional();
     /** Songs of the module. */
     private static final Parameter<List<Configuration>> SONGS = MODULE.object("songs", SONG)
                                                                       .description("Songs, none to play by number.")
@@ -142,6 +151,8 @@ public final class MusicTable
     private final Map<Track, Integer> ticks = new HashMap<>();
     /** The file of the modules that list no song, such as the intro: they play their songs by number. */
     private final Map<String, ResourceKey> plain = new HashMap<>();
+    /** The module of sounds of the modules that name one. */
+    private final Map<String, String> effects = new HashMap<>();
     /** Key of the player. */
     private final ResourceKey playerKey;
 
@@ -161,6 +172,10 @@ public final class MusicTable
         {
             final String name = NAME.read(module);
             final ResourceKey file = new ResourceKey(FOLDER + MODULE_FILE.read(module));
+            if (EFFECTS.isPresent(module))
+            {
+                effects.put(name, EFFECTS.read(module));
+            }
             final List<Configuration> songs = SONGS.read(module);
             if (songs.isEmpty())
             {
@@ -282,6 +297,17 @@ public final class MusicTable
     {
         final Integer count = ticks.get(track);
         return count == null ? 0 : count.intValue();
+    }
+
+    /**
+     * Get the module of sounds of the effects heard while a module of music plays.
+     * 
+     * @param module The module of music, such as {@code 1-x}.
+     * @return The module of sounds it names, else its own name.
+     */
+    public String getEffects(String module)
+    {
+        return effects.getOrDefault(module, module);
     }
 
     /**
