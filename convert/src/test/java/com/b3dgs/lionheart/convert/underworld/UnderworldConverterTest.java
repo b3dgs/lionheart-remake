@@ -56,6 +56,7 @@ import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.WorldFile;
 import com.b3dgs.lionheart.theme.ThemeColor;
 import com.b3dgs.lionheart.theme.ThemeFile;
+import com.b3dgs.lionheart.theme.ThemeList;
 import com.b3dgs.lionheart.theme.ThemeParts;
 import com.b3dgs.lionheart.theme.ThemeWater;
 
@@ -473,6 +474,77 @@ final class UnderworldConverterTest
         {
             assertNotEquals(0, parts.palette()[i], "register " + i);
         }
+    }
+
+    /**
+     * Test the gradation of the tiles: the registers of the list and no other, the colour of the top of each on a line
+     * of its own, then steps of one on one component, at most one change on a line, each colour of 12 bits at most one
+     * step by component from the one of the palette, other colours at the bottom than at the top.
+     * 
+     * @param stage The stage.
+     * @param height The height of its map.
+     * @param registers The registers of its list.
+     * @param last The colours they end with.
+     */
+    @ParameterizedTest
+    @CsvSource(
+    {
+        "u-1, 640, 1 3 6 9 11 12 15 17 18 21, 013 015 123 233 343 363 446 595 658 98a",
+        "u-1-small, 512, 1 3 6 9 11 12 15 17 18 21, 013 015 123 233 343 363 446 595 658 98a",
+        "u-2, 256, 8 14 20, 412 533 a65", "u-2-small, 256, 8 14 20, 412 533 a65",
+        "u-e, 208, 7 8 10 14 16 20, 323 411 433 642 654 a84", "u-e-small, 208, 7 8 10 14 16 20, 323 411 433 642 654 a84"
+    })
+    void testGradation(String stage, int height, String registers, String last)
+    {
+        final ThemeParts parts = ThemeParts.of(ThemeFile.read(read("theme/" + stage + ".json")));
+        assertEquals(0, parts.background().size());
+        final ThemeList list = parts.foreground();
+        final Map<Integer, Integer> colors = new TreeMap<>();
+        int before = -1;
+        for (int i = 0; i < list.size(); i++)
+        {
+            final Integer register = Integer.valueOf(list.getRegister(i));
+            final int color = list.getColor(i);
+            assertTrue(list.getLine(i) > before && list.getLine(i) < height, "one change on the line " + before);
+            before = list.getLine(i);
+            assertEquals(OldColours.convert(color), color, "12 bits");
+            final Integer previous = colors.put(register, Integer.valueOf(color));
+            if (previous == null)
+            {
+                assertEquals(i, list.getLine(i), "a line for the first colour of each register");
+            }
+            else
+            {
+                assertEquals(1, getDistance(previous.intValue(), color), "a step on the line " + before);
+            }
+            for (int shift = 0; shift < 24; shift += 8)
+            {
+                final int drawn = parts.palette()[register.intValue()] >> shift & 0xFF;
+                assertTrue(Math.abs(drawn - (color >> shift & 0xFF)) <= 0x11, "far from the palette: " + register);
+            }
+        }
+        assertEquals(registers, String.join(" ", colors.keySet().stream().map(String::valueOf).toList()));
+        assertEquals(last, String.join(" ", colors.values().stream().map(ThemeColor::name).toList()));
+        final int[] top = parts.palette().clone();
+        list.applyBefore(colors.size(), top);
+        colors.forEach((register, color) -> assertNotEquals(top[register.intValue()], color.intValue()));
+    }
+
+    /**
+     * Get the distance of two colours of 12 bits.
+     * 
+     * @param color A colour, {@code 0xRRGGBB}.
+     * @param other Another one.
+     * @return The sum of the differences of the components, in steps of 12 bits.
+     */
+    private static int getDistance(int color, int other)
+    {
+        int distance = 0;
+        for (int shift = 0; shift < 24; shift += 8)
+        {
+            distance += Math.abs((color >> shift & 0xFF) - (other >> shift & 0xFF)) / 0x11;
+        }
+        return distance;
     }
 
     /**

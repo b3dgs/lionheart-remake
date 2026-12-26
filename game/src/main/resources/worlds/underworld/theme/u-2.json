@@ -15,6 +15,68 @@
       }
     ]
   },
+  "gradation": {
+    "foreground": {
+      "8": [
+        {
+          "line": 0,
+          "color": "321"
+        },
+        {
+          "line": 76,
+          "color": "311"
+        },
+        {
+          "line": 152,
+          "color": "411"
+        },
+        {
+          "line": 187,
+          "color": "412"
+        }
+      ],
+      "14": [
+        {
+          "line": 1,
+          "color": "542"
+        },
+        {
+          "line": 94,
+          "color": "532"
+        },
+        {
+          "line": 164,
+          "color": "533"
+        }
+      ],
+      "20": [
+        {
+          "line": 2,
+          "color": "983"
+        },
+        {
+          "line": 58,
+          "color": "973"
+        },
+        {
+          "line": 112,
+          "color": "974"
+        },
+        {
+          "line": 141,
+          "color": "a74"
+        },
+        {
+          "line": 175,
+          "color": "a64"
+        },
+        {
+          "line": 198,
+          "color": "a65"
+        }
+      ]
+    }
+  },
   "tints": {
     "palette": [
       "000",
