@@ -53,8 +53,8 @@ import com.b3dgs.lionheart.view.ViewMode;
  * </pre>
  * 
  * <p>
- * The version 1 had one member for the dynamic effects of the cinematics, which gives the one of today, and one for the
- * ambience of the play, which is dropped.
+ * The version 1 had one member for the dynamic effects of the cinematics, off by default, and one for the ambience of
+ * the play, on by default: the one of today is on if either was, a missing one counting with its default.
  * </p>
  */
 public final class OptionsFile
@@ -65,9 +65,9 @@ public final class OptionsFile
     public static final int VERSION = 2;
     /** The steps from each older version to the next ({@link Migrations}). */
     public static final List<UnaryOperator<JsonObject>> MIGRATIONS = List.of(OptionsFile::mergeEffects);
-    /** The member of the version 1 that {@code dynamicEffects} takes the value of. */
+    /** The member of the version 1 for the effects of the cinematics, off by default. */
     private static final String FIRST_CINEMATIC_EFFECTS = "cinematicEffects";
-    /** The member of the version 1 that is dropped. */
+    /** The member of the version 1 for the ambience of the play, on by default. */
     private static final String FIRST_AMBIENCE = "ambience";
 
     /** Members of the root. */
@@ -260,8 +260,8 @@ public final class OptionsFile
     }
 
     /**
-     * Bring the members of the version 1 to the version 2: the two options of the effects become one, with the value of
-     * the one of the cinematics. A member of an object is not removed: the object is written again without it.
+     * Bring the members of the version 1 to the version 2: the two options of the effects become one, on if either was.
+     * A member of an object is not removed: the object is written again without the two.
      * 
      * @param root The root of a document of the version 1.
      * @return The root with the members of the version 2.
@@ -273,12 +273,14 @@ public final class OptionsFile
         for (int i = 0; i < root.size(); i++)
         {
             final String name = root.getKey(i);
-            if (!FIRST_AMBIENCE.equals(name))
+            if (!FIRST_CINEMATIC_EFFECTS.equals(name) && !FIRST_AMBIENCE.equals(name))
             {
-                writer.name(FIRST_CINEMATIC_EFFECTS.equals(name) ? DYNAMIC_EFFECTS.getName() : name)
-                      .value(root.getValue(i));
+                writer.name(name).value(root.getValue(i));
             }
         }
+        final boolean cinematics = root.has(FIRST_CINEMATIC_EFFECTS) && root.get(FIRST_CINEMATIC_EFFECTS).asBoolean();
+        final boolean ambience = !root.has(FIRST_AMBIENCE) || root.get(FIRST_AMBIENCE).asBoolean();
+        writer.name(DYNAMIC_EFFECTS.getName()).value(cinematics || ambience);
         writer.endObject();
         return new JsonReader().read(writer.toBytes(), root.getSource()).asObject();
     }

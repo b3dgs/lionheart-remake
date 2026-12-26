@@ -198,33 +198,36 @@ final class OptionsFileTest
     }
 
     /**
-     * Test a file of the version 1: the member of the cinematics gives the option, the one of the ambience is dropped,
-     * and the next save writes the new member only.
+     * Test a file of the version 1: the option is on if either old member was, a missing one counting with its default
+     * (cinematics off, ambience on), and the next save writes the new member only.
      * 
-     * @param cinematics The old member of the cinematics.
-     * @param ambience The old member of the ambience.
+     * @param members The old members of the file, separated by semicolons.
+     * @param on The option read.
      */
     @ParameterizedTest
-    @CsvSource(
+    @CsvSource(delimiter = '|', textBlock = """
+        "cinematicEffects": true, "ambience": true   | true
+        "cinematicEffects": true, "ambience": false  | true
+        "cinematicEffects": false, "ambience": true  | true
+        "cinematicEffects": false, "ambience": false | false
+        "cinematicEffects": true                     | true
+        "cinematicEffects": false                    | true
+        "ambience": true                             | true
+        "ambience": false                            | false
+        "seed": 0                                    | true
+        """, quoteCharacter = '\'')
+    void testFirstVersionEffects(String members, boolean on)
     {
-        "true, true", "true, false", "false, true", "false, false"
-    })
-    void testFirstVersionEffects(boolean cinematics, boolean ambience)
-    {
-        final Options options = read("{\"format\": \"lionheart.options\", \"version\": 1, \"cinematicEffects\": "
-                                     + cinematics
-                                     + ", \"ambience\": "
-                                     + ambience
+        final Options options = read("{\"format\": \"lionheart.options\", \"version\": 1, " + members
                                      + ", \"story\": \"other\"}");
 
-        assertEquals(Boolean.valueOf(cinematics), Boolean.valueOf(options.dynamicEffects()));
+        assertEquals(Boolean.valueOf(on), Boolean.valueOf(options.dynamicEffects()));
         assertEquals("other", options.story());
         final String text = new String(OptionsFile.write(options), StandardCharsets.UTF_8);
         assertTrue(text.contains("dynamicEffects"), text);
         assertFalse(text.contains("cinematicEffects") || text.contains("ambience"), text);
         assertThrows(DefinitionException.class,
-                     () -> read("{\"format\": \"lionheart.options\", \"version\": 2, \"ambience\": " + ambience
-                                + "}"));
+                     () -> read("{\"format\": \"lionheart.options\", \"version\": 2, \"ambience\": true}"));
     }
 
     /**

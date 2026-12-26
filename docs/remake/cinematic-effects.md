@@ -31,15 +31,16 @@ from the right; the waves of the formulas are in radians, with the clock in seco
 
 ## State
 
-**The option.** `dynamicEffects` in `options.json`, a boolean, `true` by default (`save.Options`, `save.OptionsFile`), changed by the
-row "Dynamic effects" of the display panel of the launcher menu ([launcher.md](launcher.md)). It is the one of the ambience of
-the play too ([themes.md](themes.md)): off, none of them anywhere. A file without it reads as `true`. A file of the version 1
-gives it the value of its member of the cinematics, its member of the ambience is dropped, and the next save writes the new
-member only. `scene.PlayServices.dynamicEffects` gives it, `false` without saves and in the original game.
-`scene.CinematicEffects.isShown`
-is true when there is a renderer and the choice is true; the choice of `scene.Startup` is "not the original display, and the
-option". It is read once, when the scene of a cinematic is entered (`scene.CinematicScene.enter`): a change shows at the next
-cinematic. The option `view` has no part in the choice.
+**The option.** `dynamicEffects` in `options.json`, a boolean, `true` by default (owner, 2026-12-26; `save.Options`,
+`save.OptionsFile`), changed by the row "Dynamic effects" of the display panel of the launcher menu
+([launcher.md](launcher.md)). It is the one of the ambience of the play too ([themes.md](themes.md)): off, none of them
+anywhere. The effects of the cinematics, off by default before, are on by default with it. A file without it reads as
+`true`. A file of the version 1 had a member for the cinematics, off by default, and one for the ambience, on by
+default: the option is on if either was on, off only if both were off, and the next save writes the new member only.
+`scene.PlayServices.dynamicEffects` gives it, `false` without saves and in the original game.
+`scene.CinematicEffects.isShown` is true when there is a renderer and the choice is true; the choice of `scene.Startup`
+is "not the original display, and the option". It is read once, when the scene of a cinematic is entered
+(`scene.CinematicScene.enter`): a change shows at the next cinematic. The option `view` has no part in the choice.
 
 **What is kept.** An effect keeps nothing from a step to the next. Its values are computed again for each shot, from the script
 of the scene and the step.
@@ -503,7 +504,7 @@ as the pictures of the cinematic. Several frames drawn in the same step show the
 | `desktop.EffectsParityTest#testShadersAndCpuVersions` | Shader and CPU version alike; run by hand |
 | `scene.CinematicSceneTest#testEffects` | The choice read at the entry, the renderer needed, none without saves |
 | `scene.GameTest#testCinematicEffects` | From `options.json` to the renderer; none once off, in the original game nor on the original display |
-| `save.OptionsFileTest#testDynamicEffects`, `#testFirstVersionEffects` | On by default, written and read again; the two members of a file of the version 1 |
+| `save.OptionsFileTest#testDynamicEffects`, `#testFirstVersionEffects` | On by default, written and read again; the old members of a file of the version 1, each combination |
 
 Not tested: the haze and the glow in a frame wider than 320, the shaders inside a part of
 the frame (the comparison uses the whole one), the effects on an Android device.

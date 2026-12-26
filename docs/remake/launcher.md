@@ -46,8 +46,10 @@ Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left
 | `touchLeftHanded` | boolean | false | | When a play starts |
 | `bindings` | list, a document per player | the default keys and buttons of each player (`input.Actions.createDefaultBindings`) | The menu changes the first two players; a key given to two is left to the first ([versus.md](versus.md)) | At once |
 
-The file is of the version 2. The version 1 had `cinematicEffects` and `ambience` instead of `dynamicEffects`: it takes the value
-of the first, the second is dropped (`save.OptionsFile.MIGRATIONS`).
+The file is of the version 2. The version 1 had `cinematicEffects`, off by default, and `ambience`, on by default, instead of
+`dynamicEffects`: the option is on if either was on, off only if both were off, a missing one counting with its default
+(`save.OptionsFile.MIGRATIONS`). The one option is on by default (owner, 2026-12-26), so the effects of the cinematics, off
+by default before, are now on by default.
 
 **When it is written.** A change goes at once to the options held in memory. The file is written, if its content changed:
 
