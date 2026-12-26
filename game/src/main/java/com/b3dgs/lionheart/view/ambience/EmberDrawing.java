@@ -73,11 +73,14 @@ final class EmberDrawing implements AmbienceEffect
         final long column = getColumn(air, field.getColumn(index, alpha));
         final long line = getLine(air, field.getLine(index, alpha));
         final double glow = field.getGlow(air, index, alpha);
+        final long top = line - size;
         if (glow > 0.0)
         {
             final int side = EmberPictures.SIDE;
+            final long glowColumn = column - EmberPictures.AROUND;
+            final long glowLine = top - EmberPictures.AROUND;
             pictures.add(commands, air, GLOWS, tone * side, 0, side, side)
-                    .position(column - EmberPictures.AROUND, line - size - EmberPictures.AROUND)
+                    .position(glowColumn, glowLine)
                     .alpha((float) (glow * air.getPart()))
                     .layer(layer);
         }
@@ -88,12 +91,12 @@ final class EmberDrawing implements AmbienceEffect
             {
                 // As wide as the heart next to it
                 final int width = i == 1 ? size : 1;
+                final long tailLine = line + i - 1;
                 addDot(commands, air, tone, width, 1, tail)
-                        .position((float) getColumn(air, field.getTailColumn(index, i, alpha)), line + i - 1);
+                        .position(getColumn(air, field.getTailColumn(index, i, alpha)), tailLine);
             }
         }
-        addDot(commands, air, tone, size, size, field.getOpacity(index, alpha)).position((float) column,
-                                                                                         line - size);
+        addDot(commands, air, tone, size, size, field.getOpacity(index, alpha)).position(column, top);
     }
 
     /**
