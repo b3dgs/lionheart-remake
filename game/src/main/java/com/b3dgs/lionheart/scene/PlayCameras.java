@@ -33,12 +33,16 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * The cameras of the original of a play ({@link StageCamera}), one per view: the view of an index is the one of the
  * player of this index, or the only one, which all the players share. A camera follows the hero of its view, or the
- * middle of the heroes who share it, who never go farther from each other than {@link #SPAN}: their start at the hero,
+ * middle of the heroes who share it, who never go farther from each other than {@link #SPAN}. Each view of its own
+ * follows its hero up and down, and from a side to the other too but on the ride and the flight, whose heroes scroll
+ * together ({@link StagePlay#isTogether()}): their cameras then have the same column at every step, that of a shared
+ * view. The cameras do their start at the hero,
  * the forced scrolling of the ride and of the flight, and their step after the stage rules, at
  * {@link StagePlay#CAMERA_SLOT}, which places the view of each player and, in the base and the wide views, his window
  * of the logic ({@link StageCamera#placeWindow(Camera, int)}, given to the simulation): the actors are created and
  * removed around it, the same in both (docs/remake/views.md, "Decisions", 1). In the view of the original mode the
- * window is the view itself, as before the larger views: nothing changes its play. It reads the play it belongs to.
+ * window is the view itself, as before the larger views: nothing changes its play. Views side by side always have the
+ * windows of the logic, one for each: the step does not depend on their size. It reads the play it belongs to.
  */
 final class PlayCameras implements GameSystem
 {
@@ -104,6 +108,7 @@ final class PlayCameras implements GameSystem
         final StageLevel stage = play.getStage();
         final StageCamera camera = new StageCamera(stage.getWidthPixels(), stage.getHeightPixels());
         cameras.add(camera);
+        camera.setApart(play.isApart());
         focus = new SharedFocus(play);
         final Camera window = new Camera(StageCamera.WINDOW.width(),
                                          StageCamera.WINDOW.height(),
@@ -191,13 +196,43 @@ final class PlayCameras implements GameSystem
     void start(int player)
     {
         final StageCamera camera = cameras.get(player);
-        if (play.isViewShared())
+        if (play.isTogether())
         {
             focus.start();
         }
         camera.startAtHero(getFocusX(player) >> FRACTION, getFocusY(player));
+        look(player);
         camera.snap(play.getView(player), play.getStage().getMargin());
         placeWindow(player);
+    }
+
+    /**
+     * Start the camera of a view after a hero was put at another place, with those that have the same column.
+     * 
+     * @param view The index of the view.
+     */
+    void restart(int view)
+    {
+        for (int other = 0; other < cameras.size(); other++)
+        {
+            if (other == view || play.isTogether())
+            {
+                start(other);
+            }
+        }
+    }
+
+    /**
+     * Show the hero of a view of its own, which may be narrower than the picture.
+     * 
+     * @param view The index of the view.
+     */
+    private void look(int view)
+    {
+        if (play.isApart())
+        {
+            cameras.get(view).lookAt(HeroPlace.getX(play.getPlace(play.getWatched(view))) >> FRACTION);
+        }
     }
 
     /**
@@ -216,14 +251,14 @@ final class PlayCameras implements GameSystem
 
     /**
      * Give the simulation the window of the logic of a player: in the base and the wide views the window of the widest
-     * view placed by his camera, in the view of the original mode the view itself.
+     * view placed by his camera, in the view of the original mode the view itself unless it is one of several.
      * 
      * @param player The index of the player.
      */
     private void placeWindow(int player)
     {
         final PlayerView view = play.getView(player);
-        if (view.isOriginal())
+        if (view.isOriginal() && !play.isApart())
         {
             play.getSimulation().setWindow(player, view.getCamera());
         }
@@ -251,10 +286,11 @@ final class PlayCameras implements GameSystem
     {
         final boolean snap = play.getBossSwitch().takeSnap();
         final StageLevel stage = play.getStage();
-        if (play.isViewShared())
+        if (play.isTogether())
         {
             focus.step();
         }
+        mounts.stepRiders();
         for (int player = 0; player < cameras.size(); player++)
         {
             final StageCamera camera = cameras.get(player);
@@ -266,6 +302,7 @@ final class PlayCameras implements GameSystem
                                             getClimbOffset(player),
                                             isWindow(player));
             carry(player, camera, carried - heroX);
+            look(player);
             if (snap)
             {
                 camera.snap(play.getView(player), stage.getMargin());
@@ -277,15 +314,15 @@ final class PlayCameras implements GameSystem
             placeWindow(player);
             setWindow(player);
         }
-        if (play.isViewShared())
+        if (play.isTogether())
         {
-            focus.watch(cameras.get(0));
+            focus.watch();
         }
-        mounts.tellScreen(play.getView(0), cameras.get(0));
+        mounts.tellScreen();
     }
 
     /**
-     * Get the place followed in a view that heroes share.
+     * Get the place followed by the cameras of heroes who scroll together.
      * 
      * @return The place.
      */
@@ -295,7 +332,8 @@ final class PlayCameras implements GameSystem
     }
 
     /**
-     * Carry the hero of a view, or each of those who share it, with the forced scrolling.
+     * Carry the hero of a view, or each of those who share it, with the forced scrolling. Heroes who scroll together
+     * are carried as the place they follow, each held in the picture.
      * 
      * @param view The index of the view.
      * @param camera Its camera.
@@ -303,14 +341,14 @@ final class PlayCameras implements GameSystem
      */
     private void carry(int view, StageCamera camera, int motion)
     {
-        if (!play.isViewShared())
+        if (!play.isTogether())
         {
             carry(view, play.isIn(view) ? motion : 0);
             return;
         }
         for (int player = 0; player < play.getPlayerCount(); player++)
         {
-            if (play.isIn(player))
+            if (play.isIn(player) && play.getViewIndex(player) == view)
             {
                 final int x = HeroPlace.getX(play.getPlace(player));
                 carry(player, camera.hold(x) - x);
@@ -346,14 +384,14 @@ final class PlayCameras implements GameSystem
     }
 
     /**
-     * Get the place the camera of a view follows: {@code heroX} of its hero, or the place of those who share it.
+     * Get the place the camera of a view follows: {@code heroX} of its hero, or the place of those who scroll together.
      * 
      * @param view The index of the view.
      * @return The place, 16.16 pixels.
      */
     private int getFocusX(int view)
     {
-        return play.isViewShared() ? focus.getX() : HeroPlace.getX(play.getPlace(play.getWatched(view)));
+        return play.isTogether() ? focus.getX() : HeroPlace.getX(play.getPlace(play.getWatched(view)));
     }
 
     /**
@@ -384,7 +422,7 @@ final class PlayCameras implements GameSystem
     }
 
     /**
-     * Tell if the heroes of a view have no horizontal speed.
+     * Tell if the heroes who move a view from a side to the other have no horizontal speed.
      * 
      * @param view The index of the view.
      * @return {@code true} if none has one.
@@ -394,7 +432,7 @@ final class PlayCameras implements GameSystem
         boolean rest = true;
         for (int player = 0; player < play.getPlayerCount(); player++)
         {
-            rest &= !play.isWatched(view, player)
+            rest &= !play.isFollowed(view, player)
                     || Math.abs(play.getHeroes().get(play.getHero(player)).getSpeedX()) <= 0.0;
         }
         return rest;

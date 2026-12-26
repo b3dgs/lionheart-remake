@@ -158,6 +158,10 @@ public final class OptionsFile
                                                          .min(Integer.valueOf(0))
                                                          .max(Integer.valueOf(Options.SEEDS - 1))
                                                          .defaultValue(Integer.valueOf(0));
+    /** The view for each player of the co-op. */
+    private static final Parameter<Boolean> SPLIT_SCREEN = SCHEMA.bool("splitScreen")
+                                                                 .description("A view for each player of the co-op.")
+                                                                 .defaultValue(Boolean.FALSE);
 
     static
     {
@@ -227,6 +231,7 @@ public final class OptionsFile
         final String mode = MODE.read(configuration);
         final String stage = STAGE.read(configuration);
         final int seed = SEED.readInt(configuration);
+        final boolean splitScreen = SPLIT_SCREEN.readBoolean(configuration);
         configuration.checkAllRead();
         return new Options(view,
                            originalGame,
@@ -247,7 +252,8 @@ public final class OptionsFile
                            ambience,
                            mode,
                            stage,
-                           seed);
+                           seed,
+                           splitScreen);
     }
 
     /**
@@ -282,6 +288,7 @@ public final class OptionsFile
         writer.name(MODE.getName()).value(options.mode());
         writer.name(STAGE.getName()).value(options.stage());
         writer.name(SEED.getName()).value(options.seed());
+        writer.name(SPLIT_SCREEN.getName()).value(options.splitScreen());
         writer.name(BINDINGS.getName()).beginArray();
         for (final Bindings bindings : options.bindings())
         {

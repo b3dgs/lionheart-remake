@@ -31,8 +31,8 @@ import com.b3dgs.lionheart.view.PlayerView;
 
 /**
  * The drawing of the panel of each player at the top of his view, its right group at the right border of the view, or
- * at his side of the view that the players share: it follows the border while the zoom of the picture changes the size
- * of the view.
+ * at his side of the view that the players share, or at the left of one of several views side by side: it follows the
+ * border while the zoom of the picture changes the size of the view.
  */
 final class PlayPanels implements AutoCloseable
 {
@@ -57,7 +57,7 @@ final class PlayPanels implements AutoCloseable
         super();
 
         this.play = play;
-        if (play.isViewShared())
+        if (play.getPlayerCount() > 1)
         {
             final HeroColors colors = HeroColors.load(resources);
             panel = new PanelView(cache,
@@ -82,15 +82,17 @@ final class PlayPanels implements AutoCloseable
      * 
      * @param view The view.
      * @param player The index of the player.
-     * @return The layout, his own part of a view that the players share.
+     * @return The layout, his own part of a view that the players share, or the same panel at the left
+     *         of a view of his own beside others, which has no room for the one of a whole view.
      */
     private PanelLayout getLayout(PlayerView view, int player)
     {
-        if (play.isViewShared())
+        if (play.getPlayerCount() > 1)
         {
+            final int place = play.isViewShared() ? player : 0;
             return play.getArena() == null
-                ? PanelLayout.ofStory(view.getWidth(), player)
-                : PanelLayout.ofShared(view.getWidth(), player);
+                ? PanelLayout.ofStory(view.getWidth(), place)
+                : PanelLayout.ofShared(view.getWidth(), place);
         }
         final int base = view.getBase().width();
         return PanelLayout.of(Game.VIEW, base).widen(view.getWidth() - base);

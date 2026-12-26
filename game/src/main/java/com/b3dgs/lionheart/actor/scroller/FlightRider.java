@@ -45,6 +45,8 @@ public final class FlightRider
     private boolean carried;
     /** The {@code dracheOffset} of the saddle, pixels. */
     private int drop;
+    /** Top of the screen ({@code screenY}) the rider is shown in, m, y upwards. */
+    private double screenTop;
     /** The saddle, {@link World#NO_OBJECT} for none. */
     private long saddle = World.NO_OBJECT;
 
@@ -66,6 +68,26 @@ public final class FlightRider
     {
         this.up = up;
         this.down = down;
+    }
+
+    /**
+     * Set the top of the screen ({@code screenY}) of the camera that shows him, after the cameras moved.
+     * 
+     * @param screenTop The top, m, y upwards.
+     */
+    public void setScreenTop(double screenTop)
+    {
+        this.screenTop = screenTop;
+    }
+
+    /**
+     * Get the top of the screen ({@code screenY}) of the camera that shows him.
+     * 
+     * @return The top, m, y upwards.
+     */
+    double getScreenTop()
+    {
+        return screenTop;
     }
 
     /**

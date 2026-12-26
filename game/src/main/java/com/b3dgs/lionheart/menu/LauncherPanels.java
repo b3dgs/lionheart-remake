@@ -51,8 +51,10 @@ public final class LauncherPanels
     private static final String CONTROLS = "launcher.controls";
     /** Key of the heading of the keys and of the row that opens them. */
     private static final String KEYS = "launcher.keys";
-    /** Key of what the first panel says of the story of two players. */
+    /** Key of what the first panel says of the story of two players on one view. */
     private static final String COOP = "launcher.hint.coop";
+    /** Key of what the first panel says of the story of two players, each with his view. */
+    private static final String COOP_SPLIT = "launcher.hint.coop-split";
     /** Key of what the panel says of a mode the game cannot play yet. */
     private static final String UNAVAILABLE = "launcher.hint.unavailable";
     /** Key of what the panel says of an option that the original display fixes. */
@@ -83,9 +85,9 @@ public final class LauncherPanels
 
     /**
      * Create the first panel: the mode, the story set, the difficulty, the stage of a stage mode or the seed of
-     * its level, the start, the options and the quit (when the platform can). A mode with its own stage shows neither
-     * the story set nor the stage. Under the rows it says that a mode cannot be played yet, or the
-     * best time of the speedrun and of the battle.
+     * its level, or the views of the co-op, the start, the options and the quit (when the platform can). A mode with
+     * its own stage shows neither the story set nor the stage. Under the rows it says that a mode cannot be played yet,
+     * or the best time of the speedrun and of the battle.
      * 
      * @param model The model.
      * @param navigator The navigator.
@@ -107,6 +109,14 @@ public final class LauncherPanels
                                               .shownWhen(() -> model.getMode().hasDifficulty())
                                               .hint(state));
         rows.add(level(model, state));
+        final BooleanSupplier split = () -> model.getOptions().splitScreen();
+        rows.add(row(model, "launcher.screens").value(pick(model,
+                                                           split,
+                                                           "launcher.screens.split",
+                                                           "launcher.screens.shared"))
+                                               .onChange(direction -> model.toggleSplitScreen())
+                                               .shownWhen(() -> model.getMode().isCoop())
+                                               .hint(state));
         final List<LauncherRow> actions = new ArrayList<>();
         actions.add(row(model, "menu.start").onActivate(model::start)
                                             .enabledWhen(() -> model.getMode().isAvailable())
@@ -171,7 +181,7 @@ public final class LauncherPanels
         }
         else if (model.getMode().isCoop())
         {
-            state = model.text(COOP);
+            state = model.text(model.getOptions().splitScreen() ? COOP_SPLIT : COOP);
         }
         else
         {

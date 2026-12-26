@@ -96,11 +96,15 @@ final class OptionsFileTest
                                                             .clear(Actions.LEFT)
                                                             .clear(Actions.JUMP)
                                                             .bind(Actions.JUMP, Key.UP)
-                                                            .build()));
+                                                            .build())).change()
+                                                                      .splitScreen(true)
+                                                                      .build();
 
         final byte[] bytes = OptionsFile.write(options);
         final Options read = OptionsFile.decode(KEY, bytes);
 
+        assertTrue(read.splitScreen());
+        assertFalse(Options.DEFAULT.splitScreen());
         assertArrayEquals(bytes, OptionsFile.write(read));
         assertEquals(ViewMode.BASE, read.view());
         assertTrue(read.originalGame());

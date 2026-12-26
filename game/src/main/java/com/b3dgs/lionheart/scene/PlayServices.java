@@ -439,7 +439,8 @@ public record PlayServices(Resources resources,
 
     /**
      * Create the play scene of a setup: the story and the difficulty the player chose in the menu, or a stage alone.
-     * Several players share one view.
+     * Several players share one view, or have one each in the co-op when they chose it
+     * ({@link com.b3dgs.lionheart.save.Options#splitScreen()}).
      * 
      * @param frame The frame to draw in.
      * @param size The logical size of the frame.
@@ -454,6 +455,7 @@ public record PlayServices(Resources resources,
                             boolean original,
                             PlaySetup setup)
     {
-        return new PlayScene(frame, size, players, this, setup, original, true);
+        final boolean split = players.size() > 1 && saves != null && saves.getOptions().splitScreen();
+        return new PlayScene(frame, size, players, this, setup, original, !split);
     }
 }

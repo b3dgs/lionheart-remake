@@ -373,7 +373,7 @@ final class CoopTest
         assertEquals(views == 1 ? x : origin, play.getPlace(1).getX(), 1.0);
         assertEquals(lives - 1, play.getStock(1).getLives());
         assertEquals(play.getStock(1).getHearts(), play.getStock(1).getHitPoints());
-        assertTrue(hero(1).getPushed() > 0 || views == 2, "Safe at first");
+        assertTrue(hero(1).getPushed() > 0, "Safe at first");
         hold(2, NONE, NONE);
         assertTrue(hero(1).isStanding());
         assertFalse(play.isGameOver());

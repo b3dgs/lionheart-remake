@@ -56,6 +56,8 @@ import com.b3dgs.lionheart.view.ViewMode;
  * @param mode The id of the mode of the game chosen in the launcher menu ({@code menu.GameMode}).
  * @param stage The id of the stage a stage mode plays, in the story chosen; empty for the first stage of the story.
  * @param seed The seed of the level of the mode that makes it from one, from 0 to {@link #SEEDS} - 1.
+ * @param splitScreen {@code true} for a view for each player of the co-op, side by side, {@code false} for
+ *             one that they share (docs/remake/coop.md, "Split screen").
  */
 public record Options(ViewMode view,
                       boolean originalGame,
@@ -76,7 +78,8 @@ public record Options(ViewMode view,
                       boolean ambience,
                       String mode,
                       String stage,
-                      int seed)
+                      int seed,
+                      boolean splitScreen)
 {
     /** The language of the system, the default. */
     public static final String SYSTEM_LANGUAGE = "system";
@@ -118,7 +121,8 @@ public record Options(ViewMode view,
                                                       true,
                                                       DEFAULT_MODE,
                                                       DEFAULT_STAGE,
-                                                      0);
+                                                      0,
+                                                      false);
 
     /**
      * Keep the values.
@@ -143,6 +147,7 @@ public record Options(ViewMode view,
      * @param mode The id of the mode of the game.
      * @param stage The id of the stage of the stage modes.
      * @param seed The seed of the levels made from one.
+     * @param splitScreen The view for each player of the co-op.
      * @throws IllegalArgumentException If the view is the one of the original, which only the option "Original game"
      *             gives, or if the size of the touch controls or the seed is out of its range.
      */
@@ -205,7 +210,8 @@ public record Options(ViewMode view,
              true,
              DEFAULT_MODE,
              DEFAULT_STAGE,
-             0);
+             0,
+             false);
     }
 
     /**

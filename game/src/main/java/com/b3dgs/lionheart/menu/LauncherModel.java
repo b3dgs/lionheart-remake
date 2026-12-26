@@ -239,6 +239,15 @@ public final class LauncherModel
     }
 
     /**
+     * Switch the views of the co-op: one for each player, side by side, or one that they share.
+     */
+    public void toggleSplitScreen()
+    {
+        final boolean split = !getOptions().splitScreen();
+        change(options -> options.splitScreen(split));
+    }
+
+    /**
      * Start the mode chosen, if the game can play it: the options are written first.
      */
     public void start()

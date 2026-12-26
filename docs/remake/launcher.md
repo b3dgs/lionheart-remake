@@ -30,6 +30,7 @@ Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left
 | `difficulty` | text, 1 character at least | `normal` | A file of `difficulties/`, without extension | When a mode starts |
 | `stage` | text | empty | An id of a stage of the story; empty or unknown is the member `start` of the story | When a stage mode starts |
 | `seed` | whole number | 0 | 0 to 9999 | When the random mode starts |
+| `splitScreen` | boolean | false | Read by the co-op only, its value kept | When a mode starts |
 | `language` | choice | `system` | `system`, `en`, `fr`, `es`, `de`, `pt`, `it` | At once |
 | `originalGame` | boolean | false | | When a mode starts |
 | `view` | choice | `wide` | `base`, `wide`: the view played when `originalGame` is false, kept while it is true | When a mode starts |
@@ -168,6 +169,7 @@ centred. "Link" is an action that opens a panel. The last actions of a panel, un
 | Difficulty | Value | `menu.difficulty` | The member `difficulties` of the story set | Hidden for the versus |
 | Stage | Value, repeats | `launcher.stage` | The ids of the stages of the story set, in its order | Shown for the speedrun only |
 | Seed | Value, repeats | `launcher.seed` | 0 to 9999, a ring | Shown for the random mode only |
+| Screen | Value | `launcher.screens` | Shared, Split (`launcher.screens.shared`, `launcher.screens.split`) | Shown for the co-op only |
 | | Space | | | |
 | Start game | Action | `menu.start` | | Disabled for a mode that cannot be played |
 | Options | Link | `menu.options` | | |
@@ -176,8 +178,9 @@ centred. "Link" is an action that opens a panel. The last actions of a panel, un
 The line under these rows, except the last two, says: "Not available yet" (`launcher.hint.unavailable`) for a mode that cannot be
 played; else, for the speedrun, the best time of what is chosen, "Best time m:ss.hh" (`speedrun.best`) or
 "No best time yet" (`speedrun.none`); for the battle, its best time or "Stay alive until the last wave"
-(`launcher.hint.battle`); for the versus and the co-op, `launcher.hint.versus` and `launcher.hint.coop`; else nothing. Under Seed it says "The same number makes the same level"
-(`launcher.hint.seed`). Stage and Seed are the same row of the panel, since no mode has both: it has 4 rows at most.
+(`launcher.hint.battle`); for the versus and the co-op, `launcher.hint.versus` and `launcher.hint.coop`,
+or `launcher.hint.coop-split` with a split screen; else nothing. Under Seed it says "The same number makes the same level"
+(`launcher.hint.seed`). Stage, Seed and Screen are the same row of the panel, since no mode has two of them: it has 4 rows at most.
 
 **Options** (`options`), heading `menu.options` "Options":
 
@@ -286,7 +289,7 @@ first player's. Its default keys are in [versus.md](versus.md), "Keys".
 | `SPEEDRUN` | `speedrun` | Speedrun | Yes: a stage mode, one stage at once, against the clock ([speedrun.md](speedrun.md)) |
 | `BATTLE` | `battle` | Battle | Yes: a stage mode with a stage of its own, the waves of an arena ([battle.md](battle.md)) |
 | `VERSUS` | `versus` | Versus | Yes: a stage mode with a stage of its own, two players in the arena ([versus.md](versus.md)) |
-| `COOP` | `coop` | Co-op | Yes: introduction, main menu, story, for two players on one screen, on its own save ([coop.md](coop.md)) |
+| `COOP` | `coop` | Co-op | Yes: introduction, main menu, story, for two players on one screen or a split one, on its own save ([coop.md](coop.md)) |
 | `NETWORK` | `network` | Network | No, listed only |
 
 The training, the random mode, the battle and the versus play the start of `stories/<id>/story.json`, a story set that `stories.json` does not list

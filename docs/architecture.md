@@ -96,7 +96,7 @@ The first scene is the launcher menu (`menu.LauncherScene`), in a logical frame 
 It chooses the mode (`menu.GameMode`), the story set, the difficulty and the options, in panels (`menu.LauncherPanels`). `scene.LauncherFlow`, wired at the start by `scene.LauncherStart`, starts the mode:
 
 - story: the introduction, the main menu of the original, the play of the story set, its end; the quit of the main menu comes back to the launcher menu;
-- co-op: the same for two players on one view, on a save of its own ([co-op](remake/coop.md));
+- co-op: the same for two players, on one view or on a half of the screen each (`save.Options.splitScreen`), on a save of its own ([co-op](remake/coop.md));
 - the speedrun: the stage chosen at once, alone, without introduction, menu nor loading picture (`PlayScene.alone`), then the launcher menu, after the time of the run ([speedrun](remake/speedrun.md)); the
   training, the random mode, the battle and the versus play a stage of their own; the battle tells the time held ([battle](remake/battle.md)), the versus its winner ([versus](remake/versus.md)). The random mode gives the play the files of its level, made from the seed (`PlayServices.withResources`).
 

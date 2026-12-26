@@ -70,6 +70,8 @@ final class PlayDrawing implements AutoCloseable
      * the picture at the borders, as the Amiga fetched its playfields beyond the window (lionengine ADR-0452).
      */
     static final int GUARD = WaterWobble.MAX_SHIFT;
+    /** Least width of the black line between two views side by side, over the columns no view draws. */
+    static final int SEPARATION = 2;
     /** Layer of the masks of the guard columns inside the frame: after the line scroll and the particles. */
     static final int LAYER_MASK = StagePicture.LAYER_AMBIENCE + 1;
     /** Colour of the masks: black, the colour outside the window of the play. */
@@ -649,6 +651,7 @@ final class PlayDrawing implements AutoCloseable
         for (int player = 0; player < pictures.size(); player++)
         {
             renderMasks(frame, play.getView(player));
+            renderSeparation(frame, player);
         }
         panels.render(frame);
     }
@@ -670,6 +673,24 @@ final class PlayDrawing implements AutoCloseable
         if (view.getGuardRight() > 0)
         {
             renderMask(frame, viewport.x() + viewport.width(), viewport.y(), view.getGuardRight(), viewport.height());
+        }
+    }
+
+    /**
+     * Draw the black line between a view and the one at its left ({@link #SEPARATION}).
+     * 
+     * @param frame The frame, with the viewport of the whole frame.
+     * @param player The player of the view, the first one has no line.
+     */
+    private void renderSeparation(CommandBuffer frame, int player)
+    {
+        if (player > 0)
+        {
+            final Viewport before = play.getView(player - 1).getView().getViewport();
+            final Viewport view = play.getView(player).getView().getViewport();
+            final int end = before.x() + before.width();
+            final int width = Math.max(SEPARATION, view.x() - end);
+            renderMask(frame, (end + view.x() - width) / 2, view.y(), width, view.height());
         }
     }
 

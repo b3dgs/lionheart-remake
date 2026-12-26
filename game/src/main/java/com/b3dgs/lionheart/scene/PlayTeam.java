@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import java.util.Arrays;
+
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.ActorGround;
@@ -30,9 +32,9 @@ import com.b3dgs.lionheart.hero.Hero;
 /**
  * The heroes of a play through their deaths (docs/remake/coop.md, "Deaths"). A hero alone starts again with the stage,
  * at the farthest checkpoint, as the original. With several, the death of one changes nothing for the others: he leaves
- * the play, then comes back beside one of them, or at the checkpoint in a view of his own, and no actor is created
- * again. The stage starts again when no hero is left in it. A player without a try waits for the next stage; the game
- * is over when none has one.
+ * the play, then comes back beside one of them, or at the checkpoint when each is free in a view of his own, and no
+ * actor is created again. The stage starts again when no hero is left in it. A player without a try waits for the next
+ * stage; the game is over when none has one.
  */
 final class PlayTeam
 {
@@ -69,6 +71,8 @@ final class PlayTeam
     private boolean gameOver;
     /** {@code true} from the start of a boss part until every hero is at its place. */
     private boolean gathering;
+    /** Heroes each free in the stage, out of the play until they are put at the place of the boss part. */
+    private final boolean[] joining;
 
     /**
      * Create the rules.
@@ -86,6 +90,7 @@ final class PlayTeam
         restarts = new int[players];
         waiting = new int[players];
         starts = new int[players];
+        joining = new boolean[players];
     }
 
     /**
@@ -252,20 +257,38 @@ final class PlayTeam
         play.getSimulation().setHero(player, World.NO_OBJECT);
         Meals.get(play.getActors()).release(player);
         waiting[player] = 0;
+        for (int view = 0; view < play.getViewCount() && !play.isTogether(); view++)
+        {
+            if (!play.isIn(view) && play.isIn(play.getWatched(view)))
+            {
+                cut(view);
+            }
+        }
     }
 
     /**
-     * Bring back the heroes who left, once their wait is over and a companion stands at a place for two; nobody after
-     * a victory over a boss.
+     * Show another place in a view of its own at once, its colours settled.
+     * 
+     * @param view The index of the view.
+     */
+    private void cut(int view)
+    {
+        cameras.start(view);
+        starts[view]++;
+    }
+
+    /**
+     * Bring back the heroes who left, once their wait is over and, for those who come back beside another one, once a
+     * companion stands at a place for two; nobody after a victory over a boss.
      */
     private void stepReturns()
     {
         for (int player = 0; player < restarts.length; player++)
         {
-            if (!play.isIn(player) && !isOut(player))
+            if (!play.isIn(player) && !isOut(player) && !joining[player])
             {
                 waiting[player]++;
-                final int companion = findSteady(player);
+                final int companion = isBeside() ? findSteady(player) : findIn();
                 if (waiting[player] >= RETURN && companion >= 0 && !getHero(companion).isProtected())
                 {
                     comeBack(player, companion);
@@ -275,11 +298,40 @@ final class PlayTeam
     }
 
     /**
-     * Bring back the hero lost by the camera of a shared view ({@link SharedFocus}).
+     * Tell if a hero who returns is put beside another one: heroes who scroll together, and a stage whose water rises,
+     * where the checkpoint may be under it. Else he is put at the checkpoint.
+     * 
+     * @return {@code true} if he is.
+     */
+    private boolean isBeside()
+    {
+        return play.isTogether() || WaterLine.get(play.getActors()).isRising();
+    }
+
+    /**
+     * Find a hero who is in the play.
+     * 
+     * @return The index of his player, {@link SharedFocus#NOBODY} for none.
+     */
+    private int findIn()
+    {
+        int found = SharedFocus.NOBODY;
+        for (int player = restarts.length - 1; player >= 0; player--)
+        {
+            if (play.isIn(player))
+            {
+                found = player;
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Bring back the hero lost by the camera of heroes who scroll together ({@link SharedFocus}).
      */
     private void stepLost()
     {
-        final int lost = play.isViewShared() ? cameras.getFocus().findLost() : SharedFocus.NOBODY;
+        final int lost = play.isTogether() ? cameras.getFocus().findLost() : SharedFocus.NOBODY;
         if (lost >= 0)
         {
             final int companion = findSteady(lost);
@@ -291,11 +343,23 @@ final class PlayTeam
     }
 
     /**
-     * Bring the heroes left behind to the place of a boss part when it starts in the map of the stage.
+     * Bring the heroes left behind to the place of a boss part when it starts in the map of the stage. Those each free
+     * in the stage may be anywhere in it, where the cage would put them in a wall or over a hole: they leave the play
+     * until one of them stands in the cage.
      */
     private void stepGathering()
     {
-        gathering |= play.getBossSwitch().takeCaged();
+        final boolean caged = play.getBossSwitch().takeCaged();
+        if (!play.isTogether())
+        {
+            if (caged)
+            {
+                callFar();
+            }
+            stepJoining();
+            return;
+        }
+        gathering |= caged;
         final int first = gathering ? findFirst() : SharedFocus.NOBODY;
         gathering &= first < 0;
         for (int player = 0; player < restarts.length && first >= 0; player++)
@@ -303,6 +367,47 @@ final class PlayTeam
             if (player != first && isFollowed(player) && isApart(player, first))
             {
                 bring(player, first);
+            }
+        }
+    }
+
+    /**
+     * Take out of the play the heroes too far from the one nearest to a boss, their hit points kept.
+     */
+    private void callFar()
+    {
+        int first = SharedFocus.NOBODY;
+        for (int player = 0; player < restarts.length; player++)
+        {
+            if (isFollowed(player)
+                && (first < 0 || play.getPlace(player).getX() > play.getPlace(first).getX()))
+            {
+                first = player;
+            }
+        }
+        for (int player = 0; player < restarts.length && first >= 0; player++)
+        {
+            if (player != first && isFollowed(player) && isApart(player, first))
+            {
+                joining[player] = true;
+                leave(player);
+            }
+        }
+    }
+
+    /**
+     * Put the heroes taken out by {@link #callFar()} beside the first companion who stands, as they were.
+     */
+    private void stepJoining()
+    {
+        for (int player = 0; player < restarts.length; player++)
+        {
+            final int companion = joining[player] ? findSteady(player) : SharedFocus.NOBODY;
+            if (companion >= 0)
+            {
+                joining[player] = false;
+                play.getSimulation().setHero(player, play.getHero(player));
+                bring(player, companion);
             }
         }
     }
@@ -380,22 +485,21 @@ final class PlayTeam
      * Put a hero back in the play after his death, his hit points full.
      * 
      * @param player The index of the player.
-     * @param companion The companion he comes back to, in the same view.
+     * @param companion The companion he comes back to, when he is put beside him ({@link #isBeside()}).
      */
     private void comeBack(int player, int companion)
     {
         play.getSimulation().setHero(player, play.getHero(player));
         play.getFights().restart(player);
-        if (play.isViewShared())
+        if (isBeside())
         {
             putBeside(player, companion);
         }
         else
         {
             putAtStart(player);
-            cameras.startRide(player);
-            cameras.start(player);
-            starts[player]++;
+            getHero(player).setPushed(SAFE);
+            cut(player);
         }
         createMount(player);
         play.getPanel(player).refresh();
@@ -437,14 +541,13 @@ final class PlayTeam
         }
         hero.setRight(beside.isRight());
         hero.setPushed(SAFE);
-        if (play.isViewShared())
+        if (play.isTogether())
         {
             cameras.getFocus().glide();
         }
         else
         {
-            cameras.start(player);
-            starts[player]++;
+            cut(player);
         }
     }
 
@@ -531,11 +634,11 @@ final class PlayTeam
     }
 
     /**
-     * Put the heroes who share a view side by side at the start of the stage, or at the checkpoint they are all at.
+     * Put the heroes who play together side by side at the start of the stage, or at the checkpoint they are all at.
      */
     void spread()
     {
-        if (!isShared() || !play.isViewShared())
+        if (!isShared())
         {
             return;
         }
@@ -562,6 +665,7 @@ final class PlayTeam
     {
         final Actors actors = play.getActors();
         final BossSwitch boss = play.getBossSwitch();
+        Arrays.fill(joining, false);
         for (int player = 0; player < restarts.length; player++)
         {
             if (play.getStock(player).getLives() >= 0)

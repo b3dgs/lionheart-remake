@@ -2,7 +2,7 @@
 
 Status: page of questions for batch G29 of [game-6-more.md](../batches/game-6-more.md). Owner, 2026-12-22: the default of each of
 the 28 questions is taken. Built: the speedrun ([speedrun.md](speedrun.md)), the battle ([battle.md](battle.md)), the versus
-([versus.md](versus.md)) and the co-op on one screen ([coop.md](coop.md)).
+([versus.md](versus.md)) and the co-op, on one screen and split ([coop.md](coop.md)).
 
 ## What the old remake had
 
@@ -37,14 +37,13 @@ mode: a stroke hurts another player and pushes him away.
 | | | Won at 176.7 s, lost when dead; clock on screen, longest time by difficulty in the menu |
 | Versus | Played | Two players on one keyboard in the arena, one view for both: 8 hearts, no life, one round |
 | | | Strokes between heroes by a rule of the stage, a colour and a panel for each, a potion every 20 s |
-| Co-op | Played | The whole story for two players on one keyboard and one view, on its own save |
+| Co-op | Played | The whole story for two players on one keyboard, on one view or split, on its own save |
 | | | A stock, a mount and a dragon for each; a death does nothing to the other |
-| | | Views side by side are in the play (`PlayTouch.split`), no menu offers them: 213 pixels of 426, 160 of 320 |
+| | | Split: a half of the screen, a camera and a panel for each, each free in the stage |
 | Network | Listed only | Steps of 1/50 s, seeded random, inputs given by player or recorded (`Simulation.step`). No dependency yet |
 
 Places written for one player:
 - One exit ends the stage for all. The farthest checkpoint is shared. Any player pauses or quits.
-- Ride and flight: the actors read the screen of the first player whose hero is there, also with a view for each.
 - The passage without interruption is for one player.
 - Every gamepad and the touch controls go to the first player; no gamepad on the desktop.
 
@@ -78,7 +77,7 @@ Built with the three defaults, and those of 1, 2 and 6 to 8: [versus.md](versus.
 17. What does a stroke do to a hero: hit points, push, time without a new hit? Default: 1 point, the throw of an enemy hit.
 18. The arena of the battle, with or without items? Default: the same arena, without monsters, one potion from time to time.
 ### Co-op on one screen, then split
-Built on one screen with the defaults of 1 to 8 and 19 to 22: [coop.md](coop.md).
+Both built with the defaults of 1 to 8 and 19 to 23: [coop.md](coop.md).
 
 19. The whole story, or stages alone? Default: the whole story, on its own save.
 20. Must both reach the exit? Today the first ends the stage. Default: the first ends it, the other follows with his own stock.
@@ -97,5 +96,5 @@ Built on one screen with the defaults of 1 to 8 and 19 to 22: [coop.md](coop.md)
 1. Speedrun: built, to be played by the owner before the next mode.
 2. Battle for one player: built, to be played by the owner. Its arena is also the one of the versus.
 3. Versus: built, to be played by the owner. Next for it: `input-sdl` of the engine for gamepads on the desktop (G34).
-4. Co-op on one screen: built, to be played by the owner. Then split. Engine: cameras and views, already there.
+4. Co-op, on one screen and split: built, to be played by the owner.
 5. Network, last. Engine: `network`, `multiplayer` (`Host`, prediction). The game describes each state sent and its objects.

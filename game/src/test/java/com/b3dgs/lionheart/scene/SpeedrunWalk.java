@@ -291,6 +291,16 @@ final class SpeedrunWalk
     }
 
     /**
+     * Choose the views of the co-op, before it starts.
+     * 
+     * @param split {@code true} for a view for each player.
+     */
+    void setSplitScreen(boolean split)
+    {
+        saves.setOptions(saves.getOptions().change().splitScreen(split).build());
+    }
+
+    /**
      * Start the co-op from the launcher menu: the main menu of the story, then a new game.
      * 
      * @param story The story set.

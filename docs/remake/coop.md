@@ -1,14 +1,15 @@
 # Co-op
 
-The story played by two heroes together on one screen and one keyboard. Each player has his own hearts, tries and crystals; the death of one does
+The story played by two heroes together on one keyboard, on one view for both or on a view for each. Each player has his own hearts, tries and crystals; the death of one does
 nothing to the other. It is a mode of the launcher menu, with a save of its own.
 
 ![Four moments of a co-op: the swamp, the ride, the flight, the boss of world 7](../pictures/coop/moments.png)
 
 ## Scope
 
-Covered: the mode Co-op of requirement G5 ([requirements.md](../requirements.md)) on one view for both, and the rules of a play with several
-heroes outside an arena. Elsewhere: the questions and their defaults ([modes.md](modes.md), 1 to 8, 19 to 22), the menu
+Covered: the mode Co-op of requirement G5 ([requirements.md](../requirements.md)) on one view for both and on a view for each
+("Split screen"), and the rules of a play with several heroes outside an arena. The sections from "View" to "Bosses" say the rules of
+one view; "Split screen" says what differs. Elsewhere: the questions and their defaults ([modes.md](modes.md), 1 to 8, 19 to 23), the menu
 ([launcher.md](launcher.md)), the keys, the colours and the arena of two players ([versus.md](versus.md)), the ride and the flight of one
 hero ([hero.md](../reference/specs/hero.md), "Ride, world 5" and "Flight, world 6").
 
@@ -17,7 +18,7 @@ Units: pixels of the picture of the original, y downwards, and steps of 1/50 sec
 Decided (owner, 2026-12-22, the defaults of modes.md): the whole story on its own save; a stock for each player; a death does nothing to the
 other; a player without a try waits for the next stage, and the game is over when both have none; the camera follows the middle and stops both at its
 edges; the first exit ends the stage for both; two mounts and one forced scrolling; the hit points of the bosses are unchanged; the strokes
-between heroes hurt nobody.
+between heroes hurt nobody; the split is a choice in the menu, side by side.
 
 ## State
 
@@ -30,6 +31,9 @@ between heroes hurt nobody.
 | Deaths, returns, starts of the stage | `scene.PlayTeam` | None |
 | Place the camera follows, its leader, steps of each hero out of the picture | `scene.SharedFocus` | The middle |
 | Orders and saddle of each rider | `actor.scroller.Flight`, one `FlightRider` by player | None |
+| Screen of the co-op, one or split | `save.Options.splitScreen`, read by `scene.PlayServices.createPlay` | One |
+| Camera of each player in a split screen | `scene.PlayCameras`, `view.StageCamera.setApart` | At his hero |
+| Heroes called to a boss, out of the play until they are put there | `scene.PlayTeam` | None |
 
 Every rule is by index of the player, from 0, and takes 4 players; the menu starts 2 (`menu.GameMode.getPlayers`). The save of a story
 of one player has no member `others` and is not touched by the co-op.
@@ -51,6 +55,8 @@ of one player has no member `others` and is not touched by the co-op.
 | `SharedFocus.LOST` | 100 | Steps out of the picture, or held at the edge, before a hero is brought back |
 | `SharedFocus.PATIENCE` | 50 | Steps in the air or without an order before the camera may leave a hero for another one |
 | `PanelLayout.STORY_WIDTH` | 132 pixels | Width of the panel of a player |
+| `PlayDrawing.SEPARATION` | 2 pixels | Width of the black line between the views of a split screen |
+| `StageCamera.SIGHT_SIDE` | 40 pixels | Least distance from a hero to a side of his view in a split screen |
 
 ## Placement
 
@@ -88,9 +94,6 @@ is measured in the picture of the original, so the same buttons give the same pl
    try, with the actors that lived.
 5. When no player has a try left, the game is over: the continue of the story, which gives the tries of the difficulty to each.
 
-In views of their own (`StagePlay` with one view for each player) the hero comes back at the checkpoint, and until then his view follows the
-other one.
-
 ## Ride and flight
 
 - **Mounts.** Each hero has his mount on the ride and his dragon on the flight. A dragon follows and obeys its own rider only, its fire balls take
@@ -106,6 +109,58 @@ other one.
 - In a map of its own (airship, metal dragon) both are moved by the same columns, and each has a new dragon where the boss part has one.
 - The hit points of the boss are those of one hero. The one of world 8 counts the best sword of the two.
 - After the victory both are protected and pose; a player who died before stays out until the next stage.
+
+## Split screen
+
+The row Screen of the launcher menu, "Shared" or "Split" ([launcher.md](launcher.md), "Panels"), kept with the options.
+
+![Four moments of a split screen: the swamp, the ride, the flight, the boss of world 1](../pictures/coop/split.png)
+
+**Views.** Two halves side by side, the first player at the left, with a black line of 2 pixels between them: 212 pixels each of 426, 159 of
+320. Each has its camera, its layers, its water, its ambience and its panel, at the left of its top: the panel of the story, with the face in the
+colours of the player.
+
+**Free heroes.** Each goes where he wants: no distance stops him, nobody is brought beside the other one. Each camera follows its hero by
+the rules of one player, in the picture of the original. The half shows the part of it that keeps the hero 40 pixels or more
+from its sides.
+
+**Actors.** Those near one of the cameras live: the window of the logic, 426 x 240, goes with each camera whatever the size of the
+view ([views.md](views.md)). The step reads no size of a view: the same buttons give the same play in the three views.
+
+**Deaths.** The hero comes back alone 50 steps after the end of his death, at the checkpoint, with all his hearts; he does not wait for the
+other one to stand. He comes back beside the other one where the checkpoint may be lost: in a stage whose water rises, on the
+ride and on the flight. While he is out, his half shows the other hero, and so it does until the next stage for a player without a
+try.
+
+**Ride and flight.** One scrolling: the two cameras are at the same column at every step, each at the height of its own hero, so two
+dragons may be at any height from each other. Both heroes are held by the edges of the picture of the original, wider than a half; each
+half goes with its hero inside that picture, and keeps him at its middle or left of it, to show what comes. The most distance on the ride, the lost
+hero and the return beside the other one are those of one view. The metal dragon and the monsters that turn read the screen of the hero they
+look at.
+
+**Bosses.** The point of a boss starts it for both.
+
+- In the map of the stage, each hero farther than 200 pixels from the one nearest to the boss leaves the play and is put
+  beside him as soon as he stands, his hearts and tries as they were. The cage then holds both, and both cameras.
+- If the hero in the arena dies before that, the stage starts again at its checkpoint for both; the called hero loses no try.
+- In a map of its own both start in it, as on one view.
+
+**Cost of a frame.** `scene.SplitMeasure` steps the play and draws it on the software renderer of the desktop without a window, as
+`scene.PassageMeasure` does ([passage.md](passage.md), "Budget"; the same commands with its name). The heroes walk to and fro, far from each
+other in 1-1; the third run of 1000 steps is kept, its first 100 left out. Time of the processor, median, then the one that 99 of 100 do not
+pass, 4 cores at 2.1 GHz:
+
+| Stage, view of 426 x 240 | One player | One screen for two | Split |
+|---|---|---|---|
+| Step, 1-1 | 0.03, 0.05 ms | 0.03, 0.06 ms | 0.05, 0.11 ms |
+| Step, 5-1, 6-1, 7-1 | 0.02 to 0.04, 0.14 ms | 0.02 to 0.05, 0.09 ms | 0.02 to 0.06, 0.09 ms |
+| Drawing, 1-1 | 1.09, 1.31 ms | 1.15, 1.65 ms | 1.13, 1.91 ms |
+| Drawing, 5-1 | 0.69, 1.01 ms | 0.72, 0.86 ms | 0.80, 0.94 ms |
+| Drawing, 6-1 | 0.49, 0.56 ms | 0.52, 0.59 ms | 0.57, 0.68 ms |
+| Drawing, 7-1 | 1.22, 4.57 ms | 1.19, 1.67 ms | 1.26, 1.78 ms |
+
+In 320 x 240 the drawing takes 0.38 to 0.89 ms for one player and 0.49 to 1.05 ms split. A frame at 60 pictures a second has 16.7 ms. Not
+measured: the window of a desktop, Android.
 
 ## End of a stage
 
@@ -141,6 +196,11 @@ Each hero is drawn between two steps from his own places. A hero put at another 
 
 | Test | What it asserts |
 |---|---|
+| `scene.SplitScreenTest#testViews`, `#testDrawing`, `#testChoice` | Two halves, their panels and the line between them; the choice of the menu |
+| `scene.SplitScreenTest#testFar`, `#testSizes` | Two heroes far apart, the actors near each; the same places in the three views |
+| `scene.SplitScreenTest#testDeath`, `#testDeathOverLava` | The return at the checkpoint, or beside the other one over lava; the view meanwhile |
+| `scene.SplitScreenTest#testBoss`, `#testCallThenDeath`, `#testOwnMap` | The hero called to a boss, the death before he is there, the maps of the bosses |
+| `scene.SplitScreenTest#testScrolling`, `#testThrough` | One column for both cameras on the ride and the flight; a stage of each world but the flight, to its end |
 | `scene.CoopTest#testStart`, `#testPanels` | Two heroes side by side at the start of the stages of the 8 worlds; the panels in the narrowest view |
 | `scene.CoopTest#testDeathOfOne`, `#testDeathOfBoth`, `#testWait` | Nothing changes for the other nor for the actors; the start again; the wait, the game over, the continue |
 | `scene.CoopTest#testEdge`, `#testBelow` | The edges, the hero brought back |
@@ -160,4 +220,9 @@ Each hero is drawn between two steps from his own places. A hero put at another 
 | Distance on the ground and in the air | 200 and 240 pixels |
 | Height between two dragons | 80 pixels |
 | Best sword for the boss of world 8 | The better one of the two |
-| Text `launcher.hint.coop` in fr, es, de, pt, it | Machine translation, to be reviewed by the owner |
+| Split: place of a return | The checkpoint, at once; beside the other one if the water rises, on the ride and on the flight |
+| Split: hero far from a boss when it starts | Put beside the other one, without a loss |
+| Split: ride and flight | One scrolling, held by the edges of the picture of the original, 200 pixels between the riders, any height between two dragons |
+| Split: half of a player who is out | Shows the other hero |
+| Split: line between the halves, screen by default | 2 black pixels; one screen |
+| Texts `launcher.hint.coop`, `launcher.hint.coop-split`, `launcher.screens` and its two values in fr, es, de, pt, it | Machine translation, to be reviewed by the owner |

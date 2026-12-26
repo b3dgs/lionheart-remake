@@ -212,19 +212,29 @@ final class LauncherPanelsTest
     }
 
     /**
-     * Test the first panel for the co-op: the rows of the story, and what it is.
+     * Test the first panel for the co-op: the rows of the story and the choice of the views, written with the options,
+     * and what it is.
      */
     @Test
     void testHomeCoop()
     {
         final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
         final LauncherPanel home = page.getPanel();
-        final List<String> story = labels(home);
+        final List<String> story = new ArrayList<>(labels(home));
 
         model.changeMode(6);
         assertEquals("Co-op", row(home, "Game mode").getValue());
+        story.add(3, "Screen");
         assertEquals(story, labels(home));
+        assertEquals("Shared", row(home, "Screen").getValue());
         assertEquals("Two players on one screen", row(home, "Start game").getHint());
+
+        row(home, "Screen").change(1);
+        assertTrue(model.getOptions().splitScreen());
+        assertEquals("Split", row(home, "Screen").getValue());
+        assertEquals("Two players, half of the screen each", row(home, "Start game").getHint());
+        row(home, "Screen").change(-1);
+        assertEquals("Shared", row(home, "Screen").getValue());
 
         confirm(page, "Start game");
         assertEquals(List.of("start"), fixture.asked);

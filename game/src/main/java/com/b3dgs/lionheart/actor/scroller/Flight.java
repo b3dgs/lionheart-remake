@@ -22,8 +22,7 @@ import java.util.stream.Stream;
 import com.b3dgs.lionheart.actor.Actors;
 
 /**
- * The flight of world 6: the facts of each rider ({@link FlightRider}), by player, and the screen they fly in. One per
- * play.
+ * The flight of world 6: the facts of each rider ({@link FlightRider}), by player. One per play.
  */
 public final class Flight
 {
@@ -32,8 +31,6 @@ public final class Flight
 
     /** The facts of each rider, by index of the player. */
     private final List<FlightRider> riders;
-    /** Top of the screen ({@code screenY}) of the first player whose hero is there, m, y upwards. */
-    private double screenTop;
 
     /**
      * Get the flight of a play.
@@ -70,22 +67,15 @@ public final class Flight
     }
 
     /**
-     * Set the top of the screen ({@code screenY}) of the first player whose hero is there, after the cameras moved.
+     * Get the top of the screen ({@code screenY}) an object flies in: the one of the hero it looks at
+     * ({@link Actors#findHero(long)}), since heroes in views of their own fly at any height, each in his screen.
      * 
-     * @param screenTop The top, m, y upwards.
+     * @param actors The actors of the play.
+     * @param id The object.
+     * @return The top, m, y upwards, the one of the first player while no hero is there.
      */
-    public void setScreenTop(double screenTop)
+    double getScreenTop(Actors actors, long id)
     {
-        this.screenTop = screenTop;
-    }
-
-    /**
-     * Get the top of the screen ({@code screenY}).
-     * 
-     * @return The top, m, y upwards.
-     */
-    public double getScreenTop()
-    {
-        return screenTop;
+        return riders.get(Math.max(0, actors.findPlayer(actors.findHero(id)))).getScreenTop();
     }
 }

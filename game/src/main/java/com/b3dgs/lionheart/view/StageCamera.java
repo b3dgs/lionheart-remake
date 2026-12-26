@@ -188,6 +188,8 @@ public final class StageCamera
     private int heroCenter = HERO_CENTER;
     /** {@code true} for the camera of the flight of world 6. */
     private boolean flight;
+    /** {@code true} if the view drawn is one of several side by side, a part of the picture. */
+    private boolean apart;
     /** Drop of the vertical camera of the flight: the {@code dracheOffset} of a flying hero, else 0. */
     private int drop;
     /** Width of the view drawn at its last place, pixels: the forced scrolling holds the hero by its edges. */
@@ -348,6 +350,32 @@ public final class StageCamera
     public void setRide(boolean ride)
     {
         limits.setRide(ride);
+    }
+
+    /**
+     * Draw a view of its own for each of several heroes, side by side, or not (docs/remake/coop.md, "Split screen").
+     * Such a view may be narrower than the picture of the original: it shows the part of it where its hero is. The
+     * forced scrolling holds him by the edges of the picture of the original, whatever the size of the view drawn: no
+     * step depends on it. On the ride and the flight he is never right of its middle: what comes is seen. No view
+     * starts left of the picture.
+     * 
+     * @param apart {@code true} for a view of several side by side.
+     */
+    public void setApart(boolean apart)
+    {
+        this.apart = apart;
+    }
+
+    /**
+     * Set the column a view narrower than the picture shows, when it is not the place followed: the hero of the view
+     * among several who scroll together. Call it between {@link #step(int, int, boolean, int, boolean)} and
+     * {@link #place(PlayerView, int)}.
+     * 
+     * @param heroX The horizontal place of the hero, pixels.
+     */
+    public void lookAt(int heroX)
+    {
+        heroColumn = heroX + HERO_MIDDLE;
     }
 
     /**
@@ -603,7 +631,8 @@ public final class StageCamera
      * of the camera and its update. The forced scrolling holds the hero by the edges of the view of its last place, of
      * its size without zoom ({@link PlayerView#getBase()}). A view made smaller by the zoom also follows the hero where
      * he would leave it ({@value #SIGHT_SIDE} columns at each side, {@value #SIGHT_TOP} lines over his feet and
-     * {@value #SIGHT_BOTTOM} under them; docs/remake/views.md, "Zoom").
+     * {@value #SIGHT_BOTTOM} under them; docs/remake/views.md, "Zoom"), and so does a view of several side by side
+     * ({@link #setApart(boolean)}).
      * 
      * @param view The view of the player.
      * @param margin The columns of the map left of the picture of the original: {@value #MARGIN_TWO} with two
@@ -613,15 +642,18 @@ public final class StageCamera
     {
         final int width = view.getWidth();
         final int height = view.getHeight();
-        heldWidth = view.getBase().width();
+        heldWidth = apart ? PlayerView.ORIGINAL_WIDTH : view.getBase().width();
         heldMargin = margin;
         int left = getStillLeft(width, margin);
         int top = getStillTop(height);
         if (width < heldWidth)
         {
-            left = Math.clamp(see(left, heroColumn - SIGHT_SIDE, heroColumn + SIGHT_SIDE - width),
-                              limits.getLow(width, margin),
-                              limits.getHigh(width, margin));
+            final int ahead = apart && (flight || limits.isRide()) ? width / 2 : SIGHT_SIDE;
+            final int high = limits.getHigh(width, margin);
+            final int low = limits.getLow(width, margin);
+            left = Math.clamp(see(left, heroColumn - SIGHT_SIDE, heroColumn + ahead - width),
+                              apart ? Math.clamp((long) screenX + margin, low, high) : low,
+                              high);
             top = Math.clamp(see(top, heroLine - SIGHT_TOP, heroLine + SIGHT_BOTTOM - height),
                              limits.getTopLow(height),
                              limits.getTopHigh(height));
@@ -751,13 +783,18 @@ public final class StageCamera
      * except in the flight, where it is {@value #FLIGHT_SHIFT} (docs/game.md, "World 6 and the boss maps"). The flight
      * starts at the left of the map and scrolls by itself, and no view starts left of the picture of the original
      * there: with a shift the view stood still until the camera of the logic had moved by it (2 columns in a picture,
-     * the owner saw it in 7_1); the columns added go to the right, ahead of the flight.
+     * the owner saw it in 7_1); the columns added go to the right, ahead of the flight. A view of several side by side
+     * that is narrower than the picture starts at its left too, to show what comes from the right.
      * 
      * @param width The width of the view, pixels.
      * @return The columns added left of the column of the original, 0 in the view of the original.
      */
     private int getViewShiftX(int width)
     {
+        if (apart && flight)
+        {
+            return FLIGHT_SHIFT;
+        }
         final int shift = ViewShift.getX(width);
         return Math.min(shift, flight ? FLIGHT_SHIFT : limits.getMostShift());
     }

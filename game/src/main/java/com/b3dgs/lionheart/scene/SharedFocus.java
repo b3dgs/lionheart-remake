@@ -24,10 +24,11 @@ import com.b3dgs.lionheart.view.ClimbOffset;
 import com.b3dgs.lionheart.view.StageCamera;
 
 /**
- * The place the camera of heroes who share a view follows (docs/remake/coop.md, "View"): the middle of the heroes
- * alive. Side by side they are always close enough ({@link PlayCameras#SPAN}). One above the other they may not be: the
- * camera then keeps one of them, the leader, and the other one who stays out of the picture is lost, as the one who
- * holds back another at the edge: the play brings him back.
+ * The place the camera of heroes who scroll together follows (docs/remake/coop.md, "View"): the middle of the heroes
+ * alive. In views of their own (the ride and the flight on a split screen) only its column is followed, each view
+ * keeps to the height of its hero. Side by side they are always close enough ({@link PlayCameras#SPAN}). One above the
+ * other they may not be: the camera then keeps one of them, the leader, and the other one who stays out of the picture
+ * is lost, as the one who holds back another at the edge: the play brings him back.
  * 
  * <p>
  * The place never jumps: when a hero dies, comes back or is moved, the camera glides to the new place. All is measured
@@ -263,14 +264,13 @@ final class SharedFocus
     }
 
     /**
-     * Count the steps of the heroes out of the picture and at the edge, after the move of the camera.
-     * 
-     * @param camera The camera.
+     * Count the steps of the heroes out of the picture of their camera and at the edge, after its move.
      */
-    void watch(StageCamera camera)
+    void watch()
     {
         for (int player = 0; player < away.length; player++)
         {
+            final StageCamera camera = play.getCamera(player);
             final boolean there = play.getTeam().isFollowed(player);
             away[player] = there && isOut(camera, player) ? away[player] + 1 : 0;
             final boolean holds = there && !camera.isForced() && isHeld(player);

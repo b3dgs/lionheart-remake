@@ -215,7 +215,7 @@ public final class StagePlay implements AutoCloseable
             createHero(player);
             final Panel panel = new Panel(simulation.getStock(player), strings);
             panel.setLivesVisible(arena == null);
-            if (isViewShared())
+            if (ids.length > 1)
             {
                 panel.showPlayer(player);
             }
@@ -227,7 +227,7 @@ public final class StagePlay implements AutoCloseable
             simulation.addCamera(views.get(view).getCamera());
             cameras.add(view);
         }
-        if (isViewShared())
+        if (isTogether())
         {
             heroes.setSpan(PlayCameras.SPAN, arena == null ? PlayCameras.JUMP : 0.0, arena != null);
         }
@@ -454,7 +454,7 @@ public final class StagePlay implements AutoCloseable
         place.setPreviousPosition(x, y);
         simulation.getMovables().get(id).setVelocity(0.0, 0.0);
         heroes.get(id).setSpeed(0.0, 0.0);
-        cameras.start(getViewIndex(player));
+        cameras.restart(getViewIndex(player));
     }
 
     /**
@@ -742,6 +742,28 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
+     * Tell if each of several players has a view of his own, side by side (docs/remake/coop.md, "Split screen").
+     * 
+     * @return {@code true} if they have.
+     */
+    public boolean isApart()
+    {
+        return views.size() > 1;
+    }
+
+    /**
+     * Tell if several heroes scroll together: they share a view, or the stage is the ride or the flight, whose forced
+     * scrolling is one for all, its boss part included. Their cameras then have the same column, and each of them comes
+     * back beside another one.
+     * 
+     * @return {@code true} if they do, {@code false} for a hero alone and for heroes each free in the stage.
+     */
+    boolean isTogether()
+    {
+        return isViewShared() || isApart() && (ride || flight);
+    }
+
+    /**
      * Tell if a view shows the place of the hero of a player: each hero of the play in a shared view, else its own one,
      * or a companion while he is not there.
      * 
@@ -752,6 +774,19 @@ public final class StagePlay implements AutoCloseable
     boolean isWatched(int view, int player)
     {
         return isIn(player) && (isViewShared() || getWatched(view) == player);
+    }
+
+    /**
+     * Tell if the hero of a player moves the camera of a view from a side to the other: each hero of the play when they
+     * scroll together, else the one it shows.
+     * 
+     * @param view The index of the view.
+     * @param player The index of the player.
+     * @return {@code true} if he does.
+     */
+    boolean isFollowed(int view, int player)
+    {
+        return isIn(player) && (isTogether() || isWatched(view, player));
     }
 
     /**
