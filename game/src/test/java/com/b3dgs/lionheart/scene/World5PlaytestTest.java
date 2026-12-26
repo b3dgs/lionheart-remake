@@ -267,7 +267,7 @@ final class World5PlaytestTest
             assertTrue(pose[1] > 0, "on the mount");
             assertTrue(pose[2] > 0, "on the deck");
             assertTrue(play.isEnded(), "the stage ends");
-            assertTrue(play.isBossVictory(), "the helmsman beaten");
+            assertTrue(play.getBossSwitch().isEnded(), "the helmsman beaten");
             assertFalse(play.isGameOver());
             assertEquals(0, play.getRestarts(0));
             assertEquals(VICTORY_POSE, pose[0], "the steps of the victory pose");

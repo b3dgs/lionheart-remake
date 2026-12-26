@@ -391,7 +391,7 @@ final class FlightFlyersTest
                                        kind,
                                        Integer.valueOf(SHOT_ENEMY),
                                        shot);
-        Flight.get(play.getActors()).setScreenTop(13.0);
+        Flight.get(play.getActors()).getRider(0).setScreenTop(13.0);
         play.hero(0, -20.0, -20.0);
         final long id = place(play, kind, 150, 12.0, 10.0);
         final TurningFireSpitter spitter = play.behaviour(id, TurningFireSpitter.class);
@@ -545,7 +545,7 @@ final class FlightFlyersTest
                                        kind,
                                        Integer.valueOf(SHOT_ENEMY),
                                        shot);
-        Flight.get(play.getActors()).setScreenTop(13.0);
+        Flight.get(play.getActors()).getRider(0).setScreenTop(13.0);
         final long id = place(play, kind, 150, 12.0, 10.0);
         final Transformable self = play.getActors().getTransformable(id);
         int steps = 0;

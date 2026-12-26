@@ -89,7 +89,7 @@ final class PlaySceneRun implements PlaytestRun
         values.number(PlayScenePlaytest.FEET, Scale.toPixels(place.getY() - place.getHeight() / 2.0));
         values.number(PlayScenePlaytest.HIT_POINTS, play.getSimulation().getStock(0).getHitPoints());
         values.number(PlayScenePlaytest.RESTARTS, play.getRestarts(0));
-        values.number(PlayScenePlaytest.PICKUPS, play.getPickups());
+        values.number(PlayScenePlaytest.PICKUPS, play.getLog().getPickups());
         values.flag(PlayScenePlaytest.CARRIED, play.isCarried(0));
         values.text(PlayScenePlaytest.POSE, play.getHeroes().getPose(play.getHeroes().get(play.getHero(0))));
         for (final PlaytestProbe probe : PlayScenePlaytest.PROBES)
@@ -113,7 +113,7 @@ final class PlaySceneRun implements PlaytestRun
     {
         if (probe.startsWith(PlayScenePlaytest.SFX))
         {
-            return play.isHeard(Integer.parseInt(probe.substring(PlayScenePlaytest.SFX.length())));
+            return play.getLog().isHeard(Integer.parseInt(probe.substring(PlayScenePlaytest.SFX.length())));
         }
         return poseChanged && probe.equals(PlayScenePlaytest.poseProbe(pose));
     }

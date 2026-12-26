@@ -183,7 +183,7 @@ final class MetalDragonTest
 
     /**
      * Test the beam: with the heading at 0 the counter of 100 starts the beam; the mouth opens 24 steps, the beam of
-     * type 98 comes, the state lasts 89 steps; the beam hurts from its 24th to its 41st step and lasts 66 steps; the
+     * type 98 comes with the sound 23, the state lasts 89 steps; the beam hurts from its 24th to its 41st step and lasts 66 steps; the
      * next counter is 50 + random 0 to 127.
      */
     @Test
@@ -200,8 +200,11 @@ final class MetalDragonTest
         assertEquals(NeckHead.BEAM, head.getState(), "100 steps");
         play.step(NeckHead.BEAM_OPEN - 1);
         assertEquals(0, play.count(WeakPointRegistry.HEAD_BEAM));
+        assertEquals(0, play.countEvents(EventKind.SOUND, NeckHead.SOUND_BEAM));
         play.step(1);
+        assertEquals(1, play.countEvents(EventKind.SOUND, NeckHead.SOUND_BEAM), "the sound 23 of requirement S6");
         play.step(1);
+        assertEquals(0, play.countEvents(EventKind.SOUND, NeckHead.SOUND_BEAM), "once");
         assertEquals(1, play.count(WeakPointRegistry.HEAD_BEAM), "24 steps of the open mouth");
         long beam = -1;
         for (int i = 0; i < play.getActors().getCount(); i++)
@@ -284,7 +287,7 @@ final class MetalDragonTest
         final long id = place(play, HEAD, HEAD_X, HEAD_Y);
         final NeckHead head = play.behaviour(id, NeckHead.class);
         play.step(10);
-        DragonFight.get(play.getActors()).setHero(true, false);
+        DragonFight.get(play.getActors()).setGrounded(0);
         play.step(1);
         assertEquals(NeckHead.ATTACK, head.getState());
         assertTrue(play.getActors().get(id).has(Actor.HITABLE), "it can be hit in its attack");
@@ -434,7 +437,7 @@ final class MetalDragonTest
         final long lantern = place(play, LANTERN, 512, 192);
         final WeakPoint weak = play.behaviour(lantern, WeakPoint.class);
         hero(play, 500, WeakPoint.HANG_LINE);
-        DragonFight.get(play.getActors()).setHero(false, true);
+        DragonFight.get(play.getActors()).setOnRope(0);
         play.step(1);
         assertTrue(weak.isGuarded());
         assertEquals("warn", play.getActors().get(lantern).getAnimation().getChunk());
@@ -459,7 +462,7 @@ final class MetalDragonTest
         final long id = place(play, HEAD, HEAD_X, HEAD_Y);
         final NeckHead head = play.behaviour(id, NeckHead.class);
         play.step(1);
-        DragonFight.get(play.getActors()).setHero(true, false);
+        DragonFight.get(play.getActors()).setGrounded(0);
         int steps = 0;
         while (steps < 60)
         {

@@ -66,9 +66,9 @@ final class SpeedrunWalk
     /** The saves. */
     private final Saves saves = createSaves();
     /** The players. */
-    private final List<Player> players = Actions.createPlayers(1);
-    /** The actions of a step. */
-    private final List<ActionFrame> inputs = List.of(new ActionFrame(Actions.LIST));
+    private final List<Player> players;
+    /** The actions of each player in a step. */
+    private final List<ActionFrame> inputs = new ArrayList<>();
     /** The frame. */
     private final CommandBuffer frame;
     /** The scenes of the menu. */
@@ -81,15 +81,42 @@ final class SpeedrunWalk
     private boolean paused;
 
     /**
-     * Create the game at the launcher menu.
+     * Create the game of one player at the launcher menu.
      * 
      * @param size The size of the frame of the play.
      * @param original {@code true} for the original display.
      */
     SpeedrunWalk(ViewSize size, boolean original)
     {
+        this(size, original, 1);
+    }
+
+    /**
+     * Create the game of a player at the launcher menu.
+     * 
+     * @param size The size of the frame of the play.
+     * @param original {@code true} for the original display.
+     * @param count The number of players.
+     */
+    SpeedrunWalk(ViewSize size, boolean original, int count)
+    {
+        this(size, original, count, DeveloperMode.OFF);
+    }
+
+    /**
+     * Create the game at the launcher menu.
+     * 
+     * @param size The size of the frame of the play.
+     * @param original {@code true} for the original display.
+     * @param count The number of players.
+     * @param developer What is added for a developer.
+     */
+    SpeedrunWalk(ViewSize size, boolean original, int count, DeveloperMode developer)
+    {
         super();
 
+        players = Actions.createPlayers(count);
+        players.forEach(player -> inputs.add(new ActionFrame(Actions.LIST)));
         saves.loadOptions();
         frame = new CommandBuffer(size.width(), size.height(), Game.COMMAND_CAPACITY);
         final PlayServices services = new PlayServices(RESOURCES,
@@ -98,8 +125,11 @@ final class SpeedrunWalk
                                                        AudioSetup.createSilent(RESOURCES),
                                                        null,
                                                        null,
-                                                       false,
-                                                       saves);
+                                                       developer,
+                                                       saves,
+                                                       null,
+                                                       null,
+                                                       null);
         menus = new MenuScenes(services, switched::add, new MenuScenes.Frame(frame, size, wanted ->
         {
             frame.resize(wanted.width(), wanted.height());
@@ -120,6 +150,14 @@ final class SpeedrunWalk
         {
             // Silent
         }));
+    }
+
+    /**
+     * Take the assisted jump off, as in the plays the routes of the arena are recorded in.
+     */
+    void setExactJump()
+    {
+        saves.setOptions(saves.getOptions().change().assistedJump(false).build());
     }
 
     /**
@@ -190,16 +228,47 @@ final class SpeedrunWalk
     }
 
     /**
+     * Get the players, with the devices of the first one.
+     * 
+     * @return The players.
+     */
+    List<Player> getPlayers()
+    {
+        return players;
+    }
+
+    /**
      * Run a step of the play with the actions pressed in it alone.
      * 
      * @param pressed The actions.
      */
     void step(Action... pressed)
     {
-        inputs.get(0).clear();
+        inputs.forEach(ActionFrame::clear);
         for (final Action action : pressed)
         {
             inputs.get(0).setDigital(action, true, true, false);
+        }
+        play.step(inputs);
+    }
+
+    /**
+     * Run a step of the play with the actions each player holds in it, pressed if he did not hold them in the step
+     * before.
+     * 
+     * @param held The actions of each player.
+     */
+    void hold(List<List<Action>> held)
+    {
+        for (int player = 0; player < inputs.size(); player++)
+        {
+            final ActionFrame input = inputs.get(player);
+            for (final Action action : Actions.LIST)
+            {
+                final boolean before = input.isDown(action);
+                final boolean now = held.get(player).contains(action);
+                input.setDigital(action, now, now && !before, before && !now);
+            }
         }
         play.step(inputs);
     }
@@ -233,6 +302,41 @@ final class SpeedrunWalk
         {
             step(Actions.ATTACK);
             steps++;
+        }
+        return play;
+    }
+
+    /**
+     * Choose the views of the co-op, before it starts.
+     * 
+     * @param split {@code true} for a view for each player.
+     */
+    void setSplitScreen(boolean split)
+    {
+        saves.setOptions(saves.getOptions().change().splitScreen(split).build());
+    }
+
+    /**
+     * Start the co-op from the launcher menu: the main menu of the story, then a new game.
+     * 
+     * @param story The story set.
+     * @param difficulty The difficulty.
+     * @param over {@code true} for a new game, {@code false} to go on from the save.
+     * @return The scene, its first stage loaded.
+     */
+    PlayScene startCoop(String story, String difficulty, boolean over)
+    {
+        saves.setOptions(saves.getOptions()
+                              .change()
+                              .mode(GameMode.COOP.getId())
+                              .story(story)
+                              .difficulty(difficulty)
+                              .build());
+        play = (PlayScene) (over ? menus.startGame() : menus.play());
+        play.enter();
+        for (int steps = 0; play.isLoading() && steps < LOADING; steps++)
+        {
+            step(Actions.ATTACK);
         }
         return play;
     }
@@ -295,6 +399,16 @@ final class SpeedrunWalk
             }
         }
         throw new IllegalArgumentException(name);
+    }
+
+    /**
+     * Get what the end of the run of the play tells.
+     * 
+     * @return The lines, {@code null} until the end.
+     */
+    String getEnd()
+    {
+        return play.getModeRun().getText();
     }
 
     /**

@@ -28,8 +28,10 @@ import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.runtime.Scene;
+import com.b3dgs.lionheart.input.PlayerBindings;
 import com.b3dgs.lionheart.input.TouchLayout;
 import com.b3dgs.lionheart.menu.FrameResize;
+import com.b3dgs.lionheart.menu.GameMode;
 import com.b3dgs.lionheart.menu.MenuContext;
 import com.b3dgs.lionheart.menu.MenuModel;
 import com.b3dgs.lionheart.menu.MenuNavigator;
@@ -39,6 +41,7 @@ import com.b3dgs.lionheart.menu.MenuScene;
 import com.b3dgs.lionheart.menu.MenuSound;
 import com.b3dgs.lionheart.menu.TouchSizes;
 import com.b3dgs.lionheart.save.Options;
+import com.b3dgs.lionheart.sound.SoundPan;
 import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.sound.Tracks;
 import com.b3dgs.lionheart.view.OriginalScreen;
@@ -82,6 +85,8 @@ public final class MenuScenes
     private final List<Player> players;
     /** {@code true} for the original display. */
     private final boolean original;
+    /** {@code true} if what follows leads back to the launcher menu instead of the title: after a network game. */
+    private boolean returning;
     /** The launcher's layout of the touch controls, {@code null} for none. */
     private final TouchLayout touch;
     /** What the platform offers. */
@@ -241,7 +246,16 @@ public final class MenuScenes
      */
     void applyView()
     {
-        final ViewSize wanted = sizer == null ? size : sizer.apply(services.saves().getOptions());
+        applyView(sizer == null ? size : sizer.apply(services.saves().getOptions()));
+    }
+
+    /**
+     * Give the frame a size of the play, the one of a network game (docs/remake/network.md, "View").
+     * 
+     * @param wanted The size.
+     */
+    void applyView(ViewSize wanted)
+    {
         if (!wanted.equals(size) && wanted.equals(resize.apply(wanted)))
         {
             size = wanted;
@@ -388,11 +402,21 @@ public final class MenuScenes
     }
 
     /**
+     * Make the menu that follows, a game over or an ending, lead back to the launcher menu instead of the title, which
+     * plays the story of this machine.
+     */
+    void returnToLauncher()
+    {
+        returning = true;
+    }
+
+    /**
      * Go to the launcher menu, or to the main menu when the game has none.
      */
     public void toLauncher()
     {
         stopTunes();
+        returning = false;
         switcher.accept(launcher != null ? launcher.get() : title());
     }
 
@@ -413,6 +437,11 @@ public final class MenuScenes
      */
     public Scene title()
     {
+        if (returning && launcher != null)
+        {
+            returning = false;
+            return launcher.get();
+        }
         if (model == null)
         {
             model = createModel();
@@ -488,12 +517,28 @@ public final class MenuScenes
      */
     public void askContinue(int credits, Consumer<Boolean> answer)
     {
+        askContinue(credits, answer, () ->
+        {
+            // Nothing else runs.
+        });
+    }
+
+    /**
+     * Show the question of the continue over the play, which stays as it is, while something else is kept.
+     * 
+     * @param credits The continues left.
+     * @param answer Told the answer.
+     * @param kept Run in each step of the question: the session of a network game.
+     * @throws IllegalStateException If the overlays are not set.
+     */
+    void askContinue(int credits, Consumer<Boolean> answer, Runnable kept)
+    {
         if (pusher == null)
         {
             throw new IllegalStateException("The continue needs the overlays");
         }
         ensureModel();
-        pusher.accept(MenuScene.continueScene(createContext(), model, credits, answer));
+        pusher.accept(MenuScene.continueScene(createContext(), model, credits, answer).withStep(kept));
     }
 
     /**
@@ -533,15 +578,16 @@ public final class MenuScenes
         services = services.withTouch(TouchSizes.layout(options, touch));
         if (services.development())
         {
-            return services.createPlay(frame, size, players, original);
+            return services.createPlay(frame, size, players.subList(0, Game.PLAYERS), original);
         }
+        final int count = launcher == null ? Game.PLAYERS : GameMode.of(options.mode()).getPlayers();
         final PlaySetup setup = StorySaves.setupOf(options);
         if (model.isStartOver())
         {
             model.setStartOver(false);
-            StorySaves.reset(services, setup);
+            StorySaves.reset(services, setup, count);
         }
-        return services.createPlay(frame, size, players, original, setup);
+        return services.createPlay(frame, size, players.subList(0, count), original, setup);
     }
 
     /**
@@ -641,10 +687,7 @@ public final class MenuScenes
      */
     void setBindings(List<Bindings> bindings)
     {
-        for (int i = 0; i < Math.min(bindings.size(), players.size()); i++)
-        {
-            players.get(i).getState().setBindings(bindings.get(i));
-        }
+        PlayerBindings.bind(players, bindings);
     }
 
     /**
@@ -714,7 +757,7 @@ public final class MenuScenes
                 pings = services.audio().createSounds();
                 pings.setEffects(Tracks.MENU);
             }
-            pings.getEffects().play(Tracks.MENU_PING, 0.0, 0.0);
+            pings.getEffects().play(Tracks.MENU_PING, SoundPan.CENTER);
             pings.step();
         }
     }

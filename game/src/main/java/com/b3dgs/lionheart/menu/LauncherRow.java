@@ -40,6 +40,8 @@ public final class LauncherRow
     private final Supplier<String> label;
     /** The value drawn at the right of the text, {@code null} for none. */
     private Supplier<String> value;
+    /** The text the columns keep room for, {@code null} for the value. */
+    private Supplier<String> reserved;
     /** The level of the bar drawn as the value, {@code null} for no bar. */
     private IntSupplier bar;
     /** The number of levels of the bar. */
@@ -50,6 +52,8 @@ public final class LauncherRow
     private IntConsumer change;
     /** What the confirmation does, {@code null} for nothing. */
     private Runnable activate;
+    /** What a digit typed does, {@code null} for nothing. */
+    private IntConsumer digit;
     /** Tells if the row can be chosen. */
     private BooleanSupplier enabled = ALWAYS;
     /** Tells if the row is shown. */
@@ -88,6 +92,18 @@ public final class LauncherRow
     public LauncherRow value(Supplier<String> text)
     {
         value = text;
+        return this;
+    }
+
+    /**
+     * Keep room for another text than the value, which stands in its place for a while: the columns do not move.
+     * 
+     * @param text The text.
+     * @return This row.
+     */
+    public LauncherRow reserve(Supplier<String> text)
+    {
+        reserved = text;
         return this;
     }
 
@@ -155,6 +171,18 @@ public final class LauncherRow
     }
 
     /**
+     * Set what a digit typed on the keyboard does.
+     * 
+     * @param action Given the digit, or {@link MenuInput#ERASE}.
+     * @return This row.
+     */
+    public LauncherRow onDigit(IntConsumer action)
+    {
+        digit = action;
+        return this;
+    }
+
+    /**
      * Tell when the row can be chosen: else it is drawn darker and the cursor skips it.
      * 
      * @param condition Tells if the row can be chosen.
@@ -196,6 +224,16 @@ public final class LauncherRow
     public String getValue()
     {
         return value == null ? null : value.get();
+    }
+
+    /**
+     * Get the text the columns keep room for.
+     * 
+     * @return The text, the value unless the row reserves another one, {@code null} if the row has none.
+     */
+    String getReserved()
+    {
+        return reserved == null ? getValue() : reserved.get();
     }
 
     /**
@@ -277,6 +315,26 @@ public final class LauncherRow
     public boolean isChoice()
     {
         return (activate != null || change != null) && (hint != null || isEnabled());
+    }
+
+    /**
+     * Tell if the row takes the digits typed.
+     * 
+     * @return {@code true} if it does.
+     */
+    public boolean isTyped()
+    {
+        return digit != null && isEnabled();
+    }
+
+    /**
+     * Type a digit.
+     * 
+     * @param typed The digit, or {@link MenuInput#ERASE}.
+     */
+    void type(int typed)
+    {
+        digit.accept(typed);
     }
 
     /**

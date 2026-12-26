@@ -20,7 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The best times of the player, one for each stage, story set and difficulty he ended (docs/remake/speedrun.md).
+ * The best times of the player, one for each stage, story set and difficulty he ended (docs/remake/speedrun.md)
+ * or held in (docs/remake/battle.md).
  * 
  * @param times The times, one at most for each stage of a story set in a difficulty.
  */
@@ -71,10 +72,29 @@ public record BestTimes(List<BestTime> times)
     public BestTimes with(BestTime time)
     {
         final long best = get(time.story(), time.stage(), time.difficulty());
-        if (best != NO_TIME && time.steps() >= best)
-        {
-            return this;
-        }
+        return best == NO_TIME || time.steps() < best ? replace(time) : this;
+    }
+
+    /**
+     * Get the times once a stage where the hero holds as long as he can was ended (docs/remake/battle.md): its time
+     * takes the place of the best one only if it is longer.
+     * 
+     * @param time The time held.
+     * @return The times, these ones if the time is not a new best.
+     */
+    public BestTimes withLongest(BestTime time)
+    {
+        return time.steps() > get(time.story(), time.stage(), time.difficulty()) ? replace(time) : this;
+    }
+
+    /**
+     * Get the times with the one of a run in the place of its time before.
+     * 
+     * @param time The time of the run.
+     * @return The times.
+     */
+    private BestTimes replace(BestTime time)
+    {
         final List<BestTime> changed = new ArrayList<>(times);
         changed.removeIf(time::isSameRun);
         changed.add(time);

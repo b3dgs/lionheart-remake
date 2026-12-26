@@ -17,12 +17,14 @@
 package com.b3dgs.lionheart.scene;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.core.Stock;
+import com.b3dgs.lionheart.network.SessionEnd;
 import com.b3dgs.lionheart.stage.DifficultyFile;
 import com.b3dgs.lionheart.stage.Passage;
 import com.b3dgs.lionheart.stage.StageFile;
@@ -32,7 +34,7 @@ import com.b3dgs.lionheart.stage.StoryStage;
 
 /**
  * What follows the steps of a {@link PlayScene}: the flow of its story or the end of its stage alone, the cheat mode
- * keys that load a stage, the quit, the game over with its continue, and the end of a run of the speedrun.
+ * keys that load a stage, the quit, the game over with its continue, and the end of a run whose time counts.
  */
 final class PlayFlow
 {
@@ -58,8 +60,10 @@ final class PlayFlow
     private StageStart alone;
     /** Told when the stage of a stage mode ends or is quit, {@code null} outside a stage mode. */
     private Runnable told;
-    /** The run of the speedrun, {@code null} outside this mode. */
-    private Speedrun speedrun;
+    /** The run of a mode whose time counts, {@code null} outside them. */
+    private ModeRun modeRun;
+    /** The network of the player who hosts, {@code null} for a game on this machine only. */
+    private HostLink link;
 
     /**
      * Create the flow.
@@ -92,12 +96,13 @@ final class PlayFlow
     {
         if (setup.isStory())
         {
-            run = StorySaves.start(services, setup);
+            run = StorySaves.start(services, setup, players.size());
             StorySaves.keep(services.saves(), setup, run, false);
             loadStory();
         }
         else
         {
+            announce(startAlone(), null);
             current.load(startAlone(), null);
         }
     }
@@ -120,13 +125,23 @@ final class PlayFlow
     }
 
     /**
-     * Make the stage of the stage mode a run of the speedrun.
+     * Make the play the one of the host of a network game.
+     * 
+     * @param network The network of the host.
+     */
+    void setLink(HostLink network)
+    {
+        link = network;
+    }
+
+    /**
+     * Make the stage of the stage mode a run whose time counts.
      * 
      * @param against The run.
      */
-    void setSpeedrun(Speedrun against)
+    void setModeRun(ModeRun against)
     {
-        speedrun = against;
+        modeRun = against;
     }
 
     /**
@@ -178,27 +193,39 @@ final class PlayFlow
     }
 
     /**
-     * Tell if the run of the speedrun is ended: what its end tells is shown over the last picture of the play.
+     * Tell if the run of the mode is ended: what its end tells is shown over the last picture of the play.
      * 
      * @return {@code true} from the end of its stage.
      */
     boolean isRunEnded()
     {
-        return speedrun != null && speedrun.isEnded();
+        return modeRun != null && modeRun.isEnded();
     }
 
     /**
-     * Run a step of the end of the speedrun: the play stands still, its sounds go on, and a button leaves the scene.
+     * Run a step of the end of the run: the play stands still, its sounds go on, and a button leaves the scene.
      * 
-     * @param input The actions of the player.
+     * @param inputs The actions of each player.
      */
-    void stepRunEnd(ActionFrame input)
+    void stepRunEnd(List<ActionFrame> inputs)
     {
         current.getPlay().getMusic().awaitJingle();
-        if (speedrun.step(input))
+        if (modeRun.step(inputs))
         {
+            tell(SessionEnd.FINISHED);
             leave(told);
         }
+    }
+
+    /**
+     * Get the stock of each player of the play: each keeps his own to the next stage.
+     * 
+     * @return The stocks, by index of the player.
+     */
+    private List<Stock> getStocks()
+    {
+        final StagePlay play = current.getPlay();
+        return IntStream.range(0, play.getPlayerCount()).mapToObj(play::getStock).toList();
     }
 
     /**
@@ -232,7 +259,7 @@ final class PlayFlow
         else if (run != null && current.getPlay().getProgress().getOrder() != run.getCheckpoint())
         {
             run.setCheckpoint(current.getPlay().getProgress().getOrder());
-            run.take(current.getPlay().getStock(0));
+            run.take(getStocks());
             StorySaves.keep(services.saves(), setup, run, false);
         }
     }
@@ -270,7 +297,7 @@ final class PlayFlow
         }
         else
         {
-            run.take(current.getPlay().getStock(0));
+            run.take(getStocks());
             run.jump(id);
             StorySaves.keep(services.saves(), setup, run, false);
             loadStory();
@@ -283,7 +310,8 @@ final class PlayFlow
      */
     private void extro()
     {
-        final boolean amulet = current.getPlay().getStock(0).hasAmulet();
+        final boolean amulet = getStocks().stream().anyMatch(Stock::hasAmulet);
+        tell(amulet ? SessionEnd.FINISHED_AMULET : SessionEnd.FINISHED);
         if (told != null)
         {
             leave(told);
@@ -311,7 +339,7 @@ final class PlayFlow
         }
         else if (services.menus() != null)
         {
-            leave(services.menus()::toTitle);
+            leave(link == null ? services.menus()::toTitle : services.menus()::toLauncher);
         }
         else if (services.quit() != null)
         {
@@ -344,7 +372,7 @@ final class PlayFlow
      */
     private void follow(StoryLink link)
     {
-        run.take(current.getPlay().getStock(0));
+        run.take(getStocks());
         run.follow(link);
         StorySaves.keep(services.saves(), setup, run, true);
     }
@@ -360,20 +388,19 @@ final class PlayFlow
     {
         if (run == null)
         {
-            endAlone();
+            endAlone(true);
             return;
         }
-        final StoryLink link;
-        if (current.getPlay().isBossVictory())
+        run.take(getStocks());
+        final StoryLink followed;
+        if (current.getPlay().getBossSwitch().isEnded())
         {
-            run.take(current.getPlay().getStock(0));
-            link = run.followBossVictory();
+            followed = run.followBossVictory();
         }
         else
         {
-            run.take(current.getPlay().getStock(current.getPlay().getProgress().getExitPlayer()));
-            link = run.chooseLink(exit.level(), this::getLevelOf);
-            run.follow(link);
+            followed = run.chooseLink(exit.level(), this::getLevelOf);
+            run.follow(followed);
         }
         final boolean ended = run.isEnded();
         final boolean amulet = run.hasAmulet();
@@ -385,26 +412,30 @@ final class PlayFlow
         if (ended && services.menus() != null)
         {
             final MenuScenes menus = services.menus();
+            tell(amulet ? SessionEnd.FINISHED_AMULET : SessionEnd.FINISHED);
             leave(run.getStory().ending() ? () -> menus.end(amulet) : menus::toLauncher);
         }
         else
         {
-            loadStory(ended ? null : link.passage());
+            loadStory(ended ? null : followed.passage());
         }
     }
 
     /**
-     * End a stage played alone: a run of the speedrun that has a time tells it first; the scene of a stage mode is
-     * left, its steps kept; else the stage starts again.
+     * End a stage played alone: a run that has a time tells it first; the scene of a stage mode is left, its steps
+     * kept; else the stage starts again.
+     * 
+     * @param won {@code true} at the end of the stage, {@code false} at the defeat in an arena.
      */
-    private void endAlone()
+    private void endAlone(boolean won)
     {
-        if (speedrun != null && clock.hasTime() && !leaving)
+        if (modeRun != null && clock.hasTime() && !leaving)
         {
-            speedrun.end(clock.getSteps());
+            modeRun.end(clock.getSteps(), won);
         }
         else if (told != null)
         {
+            tell(SessionEnd.FINISHED);
             leave(told);
         }
         else
@@ -444,11 +475,16 @@ final class PlayFlow
     }
 
     /**
-     * Go on after a game over: a continue, or a new game. A stage alone gives the tries of a new game back.
+     * Go on after a game over: a continue, or a new game. An arena is lost (docs/remake/battle.md,
+     * "Defeat"); another stage alone gives the tries of a new game back.
      */
     private void gameOver()
     {
-        if (run == null)
+        if (run == null && current.getPlay().getArena() != null)
+        {
+            endAlone(false);
+        }
+        else if (run == null)
         {
             for (int player = 0; player < players.size(); player++)
             {
@@ -480,7 +516,7 @@ final class PlayFlow
     {
         for (int player = 0; player < players.size(); player++)
         {
-            run.give(current.getPlay().getStock(player));
+            run.give(player, current.getPlay().getStock(player));
             current.getPlay().getPanel(player).refresh();
         }
         current.getPlay().continueGame();
@@ -505,11 +541,52 @@ final class PlayFlow
             asking = true;
             covered = true;
             current.silence();
-            menus.askContinue(run.getContinues(), yes -> answerContinue(menus, yes.booleanValue()));
+            menus.askContinue(run.getContinues(),
+                              yes -> answerContinue(menus, yes.booleanValue()),
+                              this::keepLink);
         }
         else
         {
             answerContinue(menus, false);
+        }
+    }
+
+    /**
+     * Keep the guest of a network game while the question is shown.
+     */
+    private void keepLink()
+    {
+        if (link != null)
+        {
+            link.ask(current.getPlay());
+        }
+    }
+
+    /**
+     * Tell the guest of a network game why it ends; the menu that follows leads to the launcher menu.
+     * 
+     * @param end The reason.
+     */
+    private void tell(SessionEnd end)
+    {
+        if (link != null)
+        {
+            link.end(end);
+            services.menus().returnToLauncher();
+        }
+    }
+
+    /**
+     * Tell the guest of a network game the stage about to be loaded.
+     * 
+     * @param start How it starts.
+     * @param passage How it follows the last one, {@code null} for a loading picture.
+     */
+    private void announce(StageStart start, Passage passage)
+    {
+        if (link != null)
+        {
+            link.announce(start, passage);
         }
     }
 
@@ -539,6 +616,7 @@ final class PlayFlow
         }
         else
         {
+            tell(SessionEnd.GAME_OVER);
             menus.gameOver();
         }
     }
@@ -559,14 +637,14 @@ final class PlayFlow
     private void loadStory(Passage passage)
     {
         final DifficultyFile difficulty = run.getDifficulty();
-        current.load(new StageStart(run.getStage().stage(),
-                            difficulty.levels(),
-                            difficulty.strength(),
-                            run.getCheckpoint(),
-                            true,
-                            setup.story(),
-                            run.isAtReturn()),
-             run,
-             passage);
+        final StageStart start = new StageStart(run.getStage().stage(),
+                                                difficulty.levels(),
+                                                difficulty.strength(),
+                                                run.getCheckpoint(),
+                                                link == null,
+                                                setup.story(),
+                                                run.isAtReturn());
+        announce(start, passage);
+        current.load(start, run, passage);
     }
 }

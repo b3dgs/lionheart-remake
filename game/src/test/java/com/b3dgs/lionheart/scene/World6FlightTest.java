@@ -60,6 +60,8 @@ final class World6FlightTest
     private static final Resources RESOURCES = Game.createResources();
     /** Steps to land on the saddle. */
     private static final int LAND = 30;
+    /** The effect of the dragon of the hero who spits (audio.md, "Which instrument"). */
+    private static final int DRAGON_SPITS = 57;
     /** Steps before the switch, at most. */
     private static final int SWITCH_STEPS = 400;
     /** The first picture of the flight. */
@@ -274,7 +276,8 @@ final class World6FlightTest
     }
 
     /**
-     * Test the fire balls of the dragon in a stage: one each {@value #SHOT_STEPS} steps.
+     * Test the fire balls of the dragon in a stage: one each {@value #SHOT_STEPS} steps, each with the sound 57
+     * (requirement S6).
      */
     @Test
     void testFireBalls()
@@ -283,17 +286,23 @@ final class World6FlightTest
         {
             final Set<Long> balls = new HashSet<>();
             final List<Integer> shots = new ArrayList<>();
+            final List<Integer> heard = new ArrayList<>();
             for (int i = 0; i < 100; i++)
             {
                 final int before = balls.size();
                 step(play, 1, null);
                 findFireBalls(play.getActors(), balls);
+                if (play.getLog().isHeard(DRAGON_SPITS))
+                {
+                    heard.add(Integer.valueOf(i));
+                }
                 if (balls.size() > before)
                 {
                     shots.add(Integer.valueOf(i));
                 }
             }
             assertTrue(shots.size() >= 4, "fire balls shot: " + shots);
+            assertEquals(shots, heard);
             for (int i = 1; i < shots.size(); i++)
             {
                 assertEquals(SHOT_STEPS, shots.get(i).intValue() - shots.get(i - 1).intValue(), "shots " + shots);

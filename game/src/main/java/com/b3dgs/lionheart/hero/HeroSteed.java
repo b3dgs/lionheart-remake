@@ -124,4 +124,15 @@ public final class HeroSteed
     {
         return hero.counters.mounted ? HeroRide.getOffset(hero.counters.mount) : 0;
     }
+
+    /**
+     * Tell whether his last hit came while he flew on his dragon: he then blinks while he is invincible, thrown off
+     * his saddle and back on it, whatever the rule of the stage (owner).
+     * 
+     * @return {@code true} if hit on his dragon.
+     */
+    public boolean isHurtFlying()
+    {
+        return hero.hurt.flying;
+    }
 }

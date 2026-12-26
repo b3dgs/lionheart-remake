@@ -280,6 +280,28 @@ public final class PlayerView implements AmbienceView
     }
 
     /**
+     * Get the whole column where an object is drawn.
+     * 
+     * @param place The object.
+     * @return The column, pixels from the left of the level.
+     */
+    public static int getColumn(Transformable place)
+    {
+        return (int) getColumn(Scale.toPixels(place.getX()));
+    }
+
+    /**
+     * Get the whole line where an object is drawn.
+     * 
+     * @param place The object.
+     * @return The line, pixels from the bottom of the level, y upwards.
+     */
+    public static int getLine(Transformable place)
+    {
+        return (int) getLine(Scale.toPixels(place.getY()));
+    }
+
+    /**
      * Get the whole column of a place: its pixel without the fraction.
      * 
      * @param pixels The place, pixels from the left of the level.

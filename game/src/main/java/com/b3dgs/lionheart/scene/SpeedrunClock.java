@@ -26,6 +26,8 @@ final class SpeedrunClock
 {
     /** The steps counted, {@link PlayScene#NOT_ENDED} for a play without time. */
     private long steps;
+    /** The fight of the arena of the play is decided, never in a stage that is no arena: the time stands. */
+    private boolean decided;
 
     /**
      * Create the clock, at zero.
@@ -47,7 +49,8 @@ final class SpeedrunClock
 
     /**
      * Follow a step of the play, once it was run: a step under a prompt (the pause, the question of the quit) does not
-     * count. The cheat mode ends the count for good: its keys change the stage and the hero.
+     * count, nor one after the step the fight of an arena is decided in ({@link PlayArena#isDecided()}). The cheat
+     * mode ends the count for good: its keys change the stage and the hero.
      * 
      * @param play The play.
      */
@@ -57,9 +60,10 @@ final class SpeedrunClock
         {
             cancel();
         }
-        else if (hasTime() && play.getPrompt() == Prompt.NONE)
+        else if (hasTime() && play.getPrompt() == Prompt.NONE && !decided)
         {
             steps++;
+            decided = play.getArena() != null && play.getArena().isDecided();
         }
     }
 
@@ -89,5 +93,15 @@ final class SpeedrunClock
     long getSteps()
     {
         return steps;
+    }
+
+    /**
+     * Show the time of the host of a network game.
+     * 
+     * @param shown The steps counted, {@link PlayScene#NOT_ENDED} for a play without time.
+     */
+    void show(long shown)
+    {
+        steps = shown;
     }
 }

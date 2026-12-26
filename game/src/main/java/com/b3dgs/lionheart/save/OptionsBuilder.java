@@ -66,6 +66,8 @@ public final class OptionsBuilder
     private String stage;
     /** The seed of the levels made from one. */
     private int seed;
+    /** The view for each player of the co-op. */
+    private boolean splitScreen;
 
     /**
      * Create the builder.
@@ -96,6 +98,7 @@ public final class OptionsBuilder
         mode = options.mode();
         stage = options.stage();
         seed = options.seed();
+        splitScreen = options.splitScreen();
     }
 
     /**
@@ -328,6 +331,18 @@ public final class OptionsBuilder
     }
 
     /**
+     * Set the views of the co-op.
+     * 
+     * @param splitScreen {@code true} for a view for each player, {@code false} for one that they share.
+     * @return This builder.
+     */
+    public OptionsBuilder splitScreen(boolean splitScreen)
+    {
+        this.splitScreen = splitScreen;
+        return this;
+    }
+
+    /**
      * Set the stage of the stage modes.
      * 
      * @param stage The id of the stage in the story, empty for its first stage.
@@ -366,6 +381,7 @@ public final class OptionsBuilder
                            ambience,
                            mode,
                            stage,
-                           seed);
+                           seed,
+                           splitScreen);
     }
 }

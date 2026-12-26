@@ -103,7 +103,7 @@ final class SpriteWaterTest
              SpriteWater water = sprites.createWater(backend, FADE, FRAME))
         {
             water.update(WATER);
-            sprites.render(commands, 100.0, 160.0, PICTURE, true, 1, PICTURE, StagePicture.LAYER_HERO, water);
+            sprites.render(commands, 0, 100.0, 160.0, PICTURE, true, 1, PICTURE, StagePicture.LAYER_HERO, water);
             sprites.render(commands, 100.0, 160.0, PICTURE, true, 1, HeroSprites.NO_TRAIL, StagePicture.LAYER_HERO);
             backend.present(commands);
             final List<RecordedCommand> frame = backend.getLastFrame();

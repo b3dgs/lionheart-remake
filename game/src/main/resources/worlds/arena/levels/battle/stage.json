@@ -1,0 +1,41 @@
+{
+  "format": "lionheart.stage",
+  "version": 1,
+  "theme": "worlds/world-1/theme/1-1.json",
+  "level": "worlds/arena/levels/battle/level.json",
+  "difficulties": [
+    {
+      "levels": "normal"
+    }
+  ],
+  "actors": {
+    "3": "worlds/world-1/sprites/slope-walker-type.json",
+    "5": "worlds/world-1/sprites/pickup-2-type.json",
+    "13": "worlds/world-1/sprites/explosion-2-type.json",
+    "14": "worlds/world-1/sprites/explosion-3-type.json",
+    "15": "worlds/world-1/sprites/checkpoint-type.json",
+    "23": "worlds/world-1/sprites/shot-2-type.json",
+    "25": "worlds/world-1/sprites/jumping-shooter-type.json",
+    "30": "worlds/world-1/sprites/straight-flyer-type.json",
+    "35": "worlds/world-1/sprites/explosion-4-type.json",
+    "36": "worlds/arena/sprites/egg-type.json",
+    "37": "worlds/arena/sprites/hatchling-type.json"
+  },
+  "objects": {
+    "explosion-big": "worlds/world-1/sprites/explosion-2-type.json",
+    "explosion-small": "worlds/world-1/sprites/explosion-3-type.json",
+    "crystal-stars": "worlds/world-1/sprites/explosion-4-type.json"
+  },
+  "rules": {
+    "world": 1,
+    "music": "1-e",
+    "song": 0,
+    "water": 48,
+    "victoryMusic": "1-e",
+    "victorySong": 2
+  },
+  "arena": {
+    "hearts": 8,
+    "waves": "worlds/arena/levels/battle/waves.json"
+  }
+}

@@ -56,15 +56,16 @@ Sous Windows, utilisez `android/gradlew.bat`.
 
 ## Commandes
 
-| Action | Clavier | Manette (Android) | Tactile |
+| Action | Clavier | Manette | Tactile |
 |---|---|---|---|
-| Se déplacer, s'agenouiller, grimper | Flèches | Croix | Croix à gauche |
+| Se déplacer, s'agenouiller, grimper | Flèches | Croix, stick gauche | Croix à gauche |
 | Saut | Space, ou Up avec l'option « 1 bouton » | A | Bouton |
 | Épée | Control gauche ou droit | X | Bouton |
 | Pause | P | Start | |
 | Retour au menu | Escape | Back | |
 | Capture d'écran | F12 | | |
 
-Vous réglez les touches du premier joueur dans le menu du launcher (Options, Commandes, Touches). Les options sont
+Vous réglez les touches et les boutons de manette de chaque joueur dans le menu du launcher (Options, Commandes,
+Touches). Dans les modes à deux joueurs, la seconde manette est pour le second joueur. Les options sont
 conservées dans `options.json`, dans votre dossier de données utilisateur (`~/.local/share/lionheart-remake/` sous
 Linux, `%APPDATA%\lionheart-remake\` sous Windows).

@@ -1,0 +1,9 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "coop/pennant.png",
+  "cellWidth": 9,
+  "cellHeight": 10,
+  "columns": 4,
+  "rows": 1
+}

@@ -366,6 +366,18 @@ public final class WaterLine
     }
 
     /**
+     * Show the line and the waves of the host of a network game, in a play that is never stepped.
+     * 
+     * @param shownLine The line of the wave ({@link #getRealLine()}).
+     * @param shownCounter The place in the sine table ({@link #getCounter()}).
+     */
+    public void show(int shownLine, int shownCounter)
+    {
+        real = shownLine;
+        counter = shownCounter;
+    }
+
+    /**
      * Get the place in the sine table ({@code waveCounter}).
      * 
      * @return The place, from 0 to {@value #SINE_ENTRIES} excluded.

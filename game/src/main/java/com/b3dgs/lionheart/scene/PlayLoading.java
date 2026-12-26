@@ -168,6 +168,16 @@ final class PlayLoading implements AutoCloseable
     }
 
     /**
+     * Tell if the player let the stage start.
+     * 
+     * @return {@code true} from his press on.
+     */
+    boolean isReleased()
+    {
+        return fade.getPhase().compareTo(LoadingFade.Phase.WAIT) > 0;
+    }
+
+    /**
      * Draw the picture, centred in the frame at its logical size.
      * 
      * @param frame The frame.

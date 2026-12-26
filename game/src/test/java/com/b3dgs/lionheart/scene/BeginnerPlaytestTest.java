@@ -133,7 +133,7 @@ final class BeginnerPlaytestTest
             assertFalse(play.isGameOver());
             assertEquals(0, play.getRestarts(0));
             assertTrue(run.getStep() <= script.get("steps").asInt());
-            assertEquals(end == End.VICTORY, play.isBossVictory());
+            assertEquals(end == End.VICTORY, play.getBossSwitch().isEnded());
             assertEquals(next, end == End.EXIT ? play.getExit().level().path().replace("level.json", "") : "");
             World1PlaytestTest.assertExpectations(script, run.getSeen());
         }

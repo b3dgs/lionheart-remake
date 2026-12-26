@@ -93,7 +93,7 @@ public final class LauncherPlan
      */
     public int getValueWidth()
     {
-        return large ? LauncherLayout.LARGE_VALUE_WIDTH : LauncherLayout.VALUE_WIDTH;
+        return columns.room();
     }
 
     /**
@@ -320,10 +320,11 @@ public final class LauncherPlan
      * @param label The left of the texts of the rows that have a value.
      * @param value The left of the values: the place of their left arrow.
      * @param arrow The room from the left arrow of a value to its text, pixels.
+     * @param room The widest a value is between its arrows, pixels.
      * @param block The width of the two columns together, from the texts to the right arrow of a value, pixels.
      * @param span The width of the widest row, where the pointer chooses a row, pixels.
      */
-    record Columns(int center, int label, int value, int arrow, int block, int span)
+    record Columns(int center, int label, int value, int arrow, int room, int block, int span)
     {
         // Record
     }

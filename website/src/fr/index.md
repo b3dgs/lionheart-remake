@@ -82,9 +82,9 @@ Vous pouvez jouer en six langues : anglais, français, allemand, espagnol, portu
 | Image du héros | Affichée aussitôt, sans le retard de deux steps |
 | Scintillement | Aucun par défaut : tout ce qui alterne, les couleurs du ciel et les vagues de l'eau et de la lave, est affiché en moyenne. L'option « Jeu original » rétablit l'original sur un écran à 50 Hz |
 | Explosions et débris | Les effets d'un Amiga rapide partout, et un arc de feu avec deux fois plus d'éléments |
-| Extras | Un menu de launcher, l'option « Jeu original », une difficulté Débutant, un saut assisté, un mode Speedrun des effets dynamiques dans les cinématiques et une ambiance des mondes |
+| Extras | Un menu de launcher, l'option « Jeu original », une difficulté Débutant, un saut assisté, les modes Speedrun, Combat, Versus, Coopération et Réseau, des effets dynamiques dans les cinématiques et une ambiance des mondes |
 
 ::: tip Ce qui n'est pas encore fait
-Pas de manette sur ordinateur, une histoire sauvegardée ne peut pas être reprise une fois le jeu quitté, et certains
+Une histoire sauvegardée ne peut pas être reprise une fois le jeu quitté, et certains
 textes de l'intro et des crédits sont uniquement en anglais.
 :::

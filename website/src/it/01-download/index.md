@@ -56,15 +56,16 @@ Su Windows, usa `android/gradlew.bat`.
 
 ## Comandi
 
-| Azione | Tastiera | Gamepad (Android) | Touch |
+| Azione | Tastiera | Gamepad | Touch |
 |---|---|---|---|
-| Muoversi, inginocchiarsi, arrampicarsi | Frecce | Croce direzionale | Croce direzionale a sinistra |
+| Muoversi, inginocchiarsi, arrampicarsi | Frecce | Croce direzionale, levetta sinistra | Croce direzionale a sinistra |
 | Salto | Space, o Up con l'opzione "1 pulsante" | A | Pulsante |
 | Spada | Control sinistro o destro | X | Pulsante |
 | Pausa | P | Start | |
 | Tornare al menu | Escape | Back | |
 | Screenshot | F12 | | |
 
-Imposti i tasti del primo giocatore nel menu del launcher (Opzioni, Comandi, Tasti). Le opzioni sono salvate in
+Imposti i tasti e i pulsanti del gamepad di ogni giocatore nel menu del launcher (Opzioni, Comandi, Tasti). Nelle
+modalità a due giocatori il secondo gamepad è per il secondo giocatore. Le opzioni sono salvate in
 `options.json` nella tua cartella dei dati utente (`~/.local/share/lionheart-remake/` su Linux,
 `%APPDATA%\lionheart-remake\` su Windows).

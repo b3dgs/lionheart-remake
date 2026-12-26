@@ -41,6 +41,7 @@ import com.b3dgs.lionengine.level.LevelCheckpoint;
 import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.RenderCommand;
+import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
@@ -581,7 +582,13 @@ final class PlayDebugTest
         {
             final CommandBuffer frame = frame(size);
             final PlayScene scene = create(FIRST, Actions.createPlayers(players), frame, size, true);
-            final int width = size.width() / players;
+            final List<Viewport> views = new ArrayList<>();
+            for (int player = 0; player < players; player++)
+            {
+                views.add(scene.getPlay().getView(player).getView().getViewport());
+            }
+            final int width = views.get(0).width();
+            assertEquals(size.width() / players, width, 1.0);
             int inView = 0;
             for (final RenderCommand command : draw(scene, frame, EnumSet.allOf(DebugFamily.class)))
             {
@@ -590,13 +597,16 @@ final class PlayDebugTest
                 final int left = command.getViewportX() - frame.getGuard();
                 if (command.getViewportWidth() == width)
                 {
-                    assertEquals(0, left % width, where);
+                    assertTrue(views.stream().anyMatch(view -> view.x() == left), where);
                     inView++;
                 }
                 final int cell = left + (int) command.getX();
                 assertTrue(!text
-                           || cell >= cell / width * width
-                              && cell + command.getSourceWidth() <= (cell / width + 1) * width, where);
+                           || cell >= size.width()
+                           || views.stream()
+                                   .anyMatch(view -> cell >= view.x()
+                                                     && cell + command.getSourceWidth() <= view.x() + width),
+                           where);
                 assertTrue(!text
                            || command.getY() >= 0.0F
                               && command.getY() + command.getSourceHeight() <= size.height(), where);

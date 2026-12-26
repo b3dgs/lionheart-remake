@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.debug;
 
 import java.util.Locale;
 
+import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Scale;
@@ -69,8 +70,11 @@ final class StateDrawing
         int y = top;
         for (int player = 0; player < play.simulation().getPlayerCount(); player++)
         {
-            describe(play.fights().get(player), player);
-            y = text.drawWrapped(frame, x, y, width, COLOR);
+            if (play.simulation().getHero(player) != World.NO_OBJECT)
+            {
+                describe(play.fights().get(player), player);
+                y = text.drawWrapped(frame, x, y, width, COLOR);
+            }
         }
         return y;
     }

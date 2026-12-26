@@ -67,6 +67,8 @@ public final class ActorAnimation
     private int steps;
     /** Way of a ping-pong animation: 1 forwards, -1 backwards. */
     private int way = 1;
+    /** The frame without an animation. */
+    private int shown = NO_FRAME;
     /** {@code true} once the part ended. */
     private boolean ended;
     /** {@code true} when the part is played from its last frame to its first one. */
@@ -112,6 +114,7 @@ public final class ActorAnimation
      */
     public void clear()
     {
+        shown = NO_FRAME;
         chunk = null;
         part = 0;
         name = null;
@@ -471,9 +474,19 @@ public final class ActorAnimation
     {
         if (animation == null)
         {
-            return NO_FRAME;
+            return shown;
         }
         return animation.getFrame(index);
+    }
+
+    /**
+     * Show a frame without an animation, the one of the host of a network game.
+     * 
+     * @param frame The cell of the sheet.
+     */
+    public void show(int frame)
+    {
+        shown = frame;
     }
 
     /**

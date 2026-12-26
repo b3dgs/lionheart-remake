@@ -69,6 +69,8 @@ public final class MenuScene implements Scene, MenuNavigator
     private Consumer<Boolean> answered;
     /** What a confirmation does on the game over, {@code null} on another screen. */
     private Runnable exit;
+    /** Run in each step, {@code null} for none. */
+    private Runnable stepped;
     /** The place of the pointer at the last step, to see it move. */
     private double lastX = Double.NaN;
     /** The place of the pointer at the last step. */
@@ -130,6 +132,18 @@ public final class MenuScene implements Scene, MenuNavigator
     public MenuScene withExit(Runnable action)
     {
         exit = action;
+        return this;
+    }
+
+    /**
+     * Run something in each step of the scene.
+     * 
+     * @param action What is run.
+     * @return This scene.
+     */
+    public MenuScene withStep(Runnable action)
+    {
+        stepped = action;
         return this;
     }
 
@@ -228,6 +242,10 @@ public final class MenuScene implements Scene, MenuNavigator
     @Override
     public void update(double stepSeconds)
     {
+        if (stepped != null)
+        {
+            stepped.run();
+        }
         context.input().advance();
         input.read(context.input());
         fade.step();

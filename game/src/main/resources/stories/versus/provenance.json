@@ -1,0 +1,15 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "story.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "The story set of the versus: the arena the mode plays, not listed in stories.json"
+    }
+  }
+}

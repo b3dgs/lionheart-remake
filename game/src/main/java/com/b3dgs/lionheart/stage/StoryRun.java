@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.stage;
 
+import java.util.List;
 import java.util.function.Function;
 
 import com.b3dgs.lionengine.composition.level.LevelProgress;
@@ -75,7 +76,9 @@ import com.b3dgs.lionheart.core.Stock;
  * 
  * <p>
  * The deaths are counted by the fight in the {@link Stock} of the player ({@code numLives}, tries - 1); the stock is
- * given to the play of each stage by {@link #give(Stock)} and taken back by {@link #take(Stock)}.
+ * given to the play of each stage by {@link #give(int, Stock)} and taken back by {@link #take(List)}. Each player has
+ * his own tries, hearts, crystals and sword ({@link StockKept}); the stage, the checkpoint, the continues, the points
+ * and the amulet are those of all.
  */
 public final class StoryRun
 {
@@ -90,16 +93,10 @@ public final class StoryRun
     private String stage;
     /** The order of the farthest checkpoint of the stage, {@link LevelProgress#NO_ORDER} for its start. */
     private int checkpoint;
-    /** The most hearts. */
-    private int hearts;
-    /** The tries left. */
-    private int tries;
+    /** What each player keeps, by index. */
+    private final StockKept[] players;
     /** The continues left. */
     private int continues;
-    /** The crystals. */
-    private int crystals;
-    /** The sword level. */
-    private int sword;
     /** The points. */
     private long points;
     /** {@code true} with the amulet. */
@@ -110,7 +107,7 @@ public final class StoryRun
     private boolean ended;
 
     /**
-     * Start a new game.
+     * Start a new game of one player.
      * 
      * @param story The story, played with the chain of the levels of the difficulty
      *            ({@link StoryFile#getChain(String)}).
@@ -118,15 +115,29 @@ public final class StoryRun
      */
     public StoryRun(StoryFile story, DifficultyFile difficulty)
     {
+        this(story, difficulty, 1);
+    }
+
+    /**
+     * Start a new game.
+     * 
+     * @param story The story, played with the chain of the levels of the difficulty
+     *            ({@link StoryFile#getChain(String)}).
+     * @param difficulty The difficulty.
+     * @param players The count of players.
+     */
+    public StoryRun(StoryFile story, DifficultyFile difficulty, int players)
+    {
         super();
 
         this.story = story.getChain(difficulty.levels());
         this.difficulty = difficulty;
+        this.players = new StockKept[players];
         newGame();
     }
 
     /**
-     * Go on from a saved game (requirement P2).
+     * Go on from a saved game of one player (requirement P2).
      * 
      * @param story The story.
      * @param difficulty The difficulty.
@@ -149,19 +160,48 @@ public final class StoryRun
                                   long points)
     {
         final StoryRun run = new StoryRun(story, difficulty);
-        if (run.story.getStage(stage) != null)
+        if (run.resume(stage, checkpoint, continues, points))
         {
-            run.stage = stage;
-            run.checkpoint = checkpoint;
-            run.hearts = Math.clamp(stock.getHearts(), 1, DifficultyFile.MAX_HEARTS);
-            run.sword = stock.getSword();
-            run.crystals = stock.getCrystals();
-            run.amuletKept = stock.hasAmulet();
-            run.tries = Math.max(1, tries);
-            run.continues = Math.max(0, continues);
-            run.points = points;
+            run.resume(0, stock, tries);
         }
         return run;
+    }
+
+    /**
+     * Go on from the values of a saved game that are those of all the players.
+     * 
+     * @param stage The id of the stage reached; a stage the story does not have leaves the new game.
+     * @param checkpoint The order of the farthest checkpoint of the stage, {@link LevelProgress#NO_ORDER} for its
+     *            start.
+     * @param continues The continues left.
+     * @param points The points.
+     * @return {@code true} if the story has the stage: each player goes on then with {@link #resume(int, Stock, int)}.
+     */
+    public boolean resume(String stage, int checkpoint, int continues, long points)
+    {
+        final boolean found = story.getStage(stage) != null;
+        if (found)
+        {
+            this.stage = stage;
+            this.checkpoint = checkpoint;
+            this.continues = Math.max(0, continues);
+            this.points = points;
+        }
+        return found;
+    }
+
+    /**
+     * Go on from what a player keeps in a saved game.
+     * 
+     * @param player The index of the player.
+     * @param stock The stock saved: most hearts, sword, crystals, amulet; the lives are not read.
+     * @param tries The tries left, at least 1.
+     */
+    public void resume(int player, Stock stock, int tries)
+    {
+        players[player].take(stock, tries);
+        players[player].hearts = Math.clamp(stock.getHearts(), 1, DifficultyFile.MAX_HEARTS);
+        amuletKept |= stock.hasAmulet();
     }
 
     /**
@@ -171,11 +211,11 @@ public final class StoryRun
     {
         stage = story.start();
         checkpoint = LevelProgress.NO_ORDER;
-        hearts = difficulty.hearts();
-        tries = difficulty.tries();
+        for (int player = 0; player < players.length; player++)
+        {
+            players[player] = new StockKept(difficulty, story.sword());
+        }
         continues = difficulty.continues();
-        crystals = 0;
-        sword = story.sword();
         points = 0L;
         amuletKept = false;
         returned = false;
@@ -183,33 +223,54 @@ public final class StoryRun
     }
 
     /**
-     * Give the values of the game to the stock of a player at the start of a stage, or after a continue: the hit
-     * points full.
+     * Give the values of the game to the stock of the first player.
      * 
      * @param stock The stock of the player in the play.
      */
     public void give(Stock stock)
     {
-        stock.setHearts(hearts);
-        stock.setHitPoints(hearts);
-        stock.setLives(tries - 1);
-        stock.setSword(sword);
-        stock.setCrystals(crystals);
+        give(0, stock);
+    }
+
+    /**
+     * Give the values of the game to the stock of a player at the start of a stage, or after a continue: the hit
+     * points full.
+     * 
+     * @param player The index of the player.
+     * @param stock The stock of the player in the play.
+     */
+    public void give(int player, Stock stock)
+    {
+        players[player].give(stock);
         stock.setAmulet(amuletKept);
     }
 
     /**
-     * Take back the values of the stock of a player: at a checkpoint and at the end of a stage.
+     * Take back the values of the stock of a game of one player.
      * 
      * @param stock The stock of the player in the play.
      */
     public void take(Stock stock)
     {
-        hearts = stock.getHearts();
-        tries = Math.max(1, stock.getLives() + 1);
-        sword = stock.getSword();
-        crystals = stock.getCrystals();
-        amuletKept = stock.hasAmulet();
+        take(List.of(stock));
+    }
+
+    /**
+     * Take back the values of the stocks of the players: at a checkpoint and at the end of a stage. The amulet of one
+     * is the amulet of all. A player without a try left has one again: he plays the next stage.
+     * 
+     * @param stocks The stock of each player in the play, by index.
+     */
+    public void take(List<Stock> stocks)
+    {
+        boolean amulet = false;
+        for (int player = 0; player < players.length; player++)
+        {
+            final Stock stock = stocks.get(player);
+            players[player].take(stock, stock.getLives() + 1);
+            amulet |= stock.hasAmulet();
+        }
+        amuletKept = amulet;
     }
 
     /**
@@ -238,8 +299,11 @@ public final class StoryRun
         if (used)
         {
             continues--;
-            crystals = 0;
-            tries = difficulty.tries();
+            for (final StockKept player : players)
+            {
+                player.crystals = 0;
+                player.tries = difficulty.tries();
+            }
             checkpoint = LevelProgress.NO_ORDER;
         }
         else
@@ -409,23 +473,46 @@ public final class StoryRun
     }
 
     /**
-     * Get the most hearts.
+     * Get the count of players.
+     * 
+     * @return The count.
+     */
+    public int getPlayers()
+    {
+        return players.length;
+    }
+
+    /**
+     * Get what a player keeps, as a stock.
+     * 
+     * @param player The index of the player.
+     * @return A new stock, as {@link #give(int, Stock)} fills it.
+     */
+    public Stock getStock(int player)
+    {
+        final Stock stock = Stock.createNewGame();
+        give(player, stock);
+        return stock;
+    }
+
+    /**
+     * Get the most hearts of the first player.
      * 
      * @return The hearts.
      */
     public int getHearts()
     {
-        return hearts;
+        return players[0].hearts;
     }
 
     /**
-     * Get the tries left.
+     * Get the tries left of the first player.
      * 
      * @return The tries, at least 1.
      */
     public int getTries()
     {
-        return tries;
+        return players[0].tries;
     }
 
     /**
@@ -439,23 +526,23 @@ public final class StoryRun
     }
 
     /**
-     * Get the crystals.
+     * Get the crystals of the first player.
      * 
      * @return The crystals.
      */
     public int getCrystals()
     {
-        return crystals;
+        return players[0].crystals;
     }
 
     /**
-     * Get the sword level.
+     * Get the sword level of the first player.
      * 
      * @return The sword, from 1.
      */
     public int getSword()
     {
-        return sword;
+        return players[0].sword;
     }
 
     /**

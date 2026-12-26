@@ -16,11 +16,13 @@
  */
 package com.b3dgs.lionheart.save;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.b3dgs.lionengine.input.Bindings;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.input.PlayerBindings;
 import com.b3dgs.lionheart.view.ViewMode;
 
 /**
@@ -55,6 +57,8 @@ import com.b3dgs.lionheart.view.ViewMode;
  * @param mode The id of the mode of the game chosen in the launcher menu ({@code menu.GameMode}).
  * @param stage The id of the stage a stage mode plays, in the story chosen; empty for the first stage of the story.
  * @param seed The seed of the level of the mode that makes it from one, from 0 to {@link #SEEDS} - 1.
+ * @param splitScreen {@code true} for a view for each player of the co-op, side by side, {@code false} for
+ *             one that they share (docs/remake/coop.md, "Split screen").
  */
 public record Options(ViewMode view,
                       boolean originalGame,
@@ -75,7 +79,8 @@ public record Options(ViewMode view,
                       boolean ambience,
                       String mode,
                       String stage,
-                      int seed)
+                      int seed,
+                      boolean splitScreen)
 {
     /** The language of the system, the default. */
     public static final String SYSTEM_LANGUAGE = "system";
@@ -117,7 +122,8 @@ public record Options(ViewMode view,
                                                       true,
                                                       DEFAULT_MODE,
                                                       DEFAULT_STAGE,
-                                                      0);
+                                                      0,
+                                                      false);
 
     /**
      * Keep the values.
@@ -142,6 +148,7 @@ public record Options(ViewMode view,
      * @param mode The id of the mode of the game.
      * @param stage The id of the stage of the stage modes.
      * @param seed The seed of the levels made from one.
+     * @param splitScreen The view for each player of the co-op.
      * @throws IllegalArgumentException If the view is the one of the original, which only the option "Original game"
      *             gives, or if the size of the touch controls or the seed is out of its range.
      */
@@ -204,7 +211,8 @@ public record Options(ViewMode view,
              true,
              DEFAULT_MODE,
              DEFAULT_STAGE,
-             0);
+             0,
+             false);
     }
 
     /**
@@ -249,7 +257,24 @@ public record Options(ViewMode view,
         {
             return bindings.get(player);
         }
-        return Actions.createDefaultBindings();
+        return Actions.createDefaultBindings(player);
+    }
+
+    /**
+     * Get the bindings the first players play with: those of the options, but no key plays for two of them
+     * ({@link PlayerBindings#separate(List, Bindings)}).
+     * 
+     * @param players The number of players.
+     * @return The bindings of each player, by index, a new list.
+     */
+    public List<Bindings> getBindingsOf(int players)
+    {
+        final List<Bindings> all = new ArrayList<>(players);
+        for (int player = 0; player < players; player++)
+        {
+            all.add(PlayerBindings.separate(all, getBindings(player)));
+        }
+        return all;
     }
 
     /**

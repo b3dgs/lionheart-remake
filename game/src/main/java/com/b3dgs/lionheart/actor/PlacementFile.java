@@ -170,6 +170,16 @@ public record PlacementFile(double cameraX, double cameraY, double cameraWidth, 
     }
 
     /**
+     * Get the schema of a record, for the files that hold records too (the waves of an arena).
+     * 
+     * @return The closed schema.
+     */
+    public static Schema getRecordSchema()
+    {
+        return RECORD;
+    }
+
+    /**
      * Load a placement file, or its override.
      * 
      * @param resources The resources of the game.
@@ -210,10 +220,11 @@ public record PlacementFile(double cameraX, double cameraY, double cameraWidth, 
     /**
      * Read a record.
      * 
-     * @param object The record.
+     * @param object The record, read with {@link #getRecordSchema()}.
      * @return The record read.
+     * @throws com.b3dgs.lionengine.DefinitionException If the record is refused.
      */
-    private static Placed readRecord(Configuration object)
+    public static Placed readRecord(Configuration object)
     {
         final List<Double> area = AREA.read(object);
         final List<Integer> params = PARAMS.read(object);

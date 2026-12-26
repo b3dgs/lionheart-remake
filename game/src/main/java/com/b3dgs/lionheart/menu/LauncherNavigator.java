@@ -33,6 +33,14 @@ public interface LauncherNavigator
     void open(Supplier<LauncherPanel> panel);
 
     /**
+     * Open a panel with something to end when the player goes back from it.
+     * 
+     * @param panel Creates the panel.
+     * @param left Called when the panel is left by the way back, <code>null</code> for nothing.
+     */
+    void open(Supplier<LauncherPanel> panel, Runnable left);
+
+    /**
      * Go back to the panel that opened the current one; on the first panel, nothing happens.
      */
     void back();

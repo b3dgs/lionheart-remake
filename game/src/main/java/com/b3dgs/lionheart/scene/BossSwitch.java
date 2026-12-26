@@ -41,6 +41,7 @@ import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.core.Slots;
 import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.sound.Track;
+import com.b3dgs.lionheart.stage.Arrivals;
 import com.b3dgs.lionheart.stage.BossLinks;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.StoryFile;
@@ -124,6 +125,12 @@ final class BossSwitch
     static final String WHOLE_FIGHT = "wholeFight";
     /** No hero line of the boss part: the one of the stage. */
     static final int NO_LINE = -1;
+    /** Way a fight starts: the boss part of another file. */
+    private static final int PART = 1;
+    /** Way a fight starts: a point of the stage. */
+    private static final int IN_PLACE = 2;
+    /** Way a fight starts: the whole stage. */
+    private static final int WHOLE = 3;
 
     /**
      * Get the stage a play loads: the stage of the start, or the stage a boss part played alone comes from
@@ -160,6 +167,8 @@ final class BossSwitch
     private boolean ownMap;
     /** {@code true} when the views must jump to their cameras in this step, after the switch of the map. */
     private boolean snap;
+    /** {@code true} from the start of a boss part in the map of the stage until the play looks out of the cage. */
+    private boolean caged;
     /** {@code true} if the stage switches to its boss part in place, at a point {@value Checkpoint#IN_PLACE}. */
     private final boolean inPlace;
     /** {@code true} for a secret stage, ended by the amulet. */
@@ -182,6 +191,8 @@ final class BossSwitch
     private final BossVictory victory;
     /** The map of a boss part that has one of its own. */
     private final BossMap map;
+    /** The wait for every hero at the point, {@code null} for a player alone. */
+    private BossWait wait;
     /** The music of the boss part. */
     private Track music;
 
@@ -265,14 +276,43 @@ final class BossSwitch
     }
 
     /**
-     * Tell if the stage has rules of a boss part: a boss part, a switch in place, a secret stage or the whole fight of
-     * a boss.
+     * Wait for every hero at the point of the boss (docs/remake/coop.md, "Bosses"), for several players.
+     * 
+     * @param arrivals Who reached the point.
+     */
+    void await(Arrivals arrivals)
+    {
+        if (simulation.getPlayerCount() > 1 && (bossPart != null || inPlace))
+        {
+            wait = new BossWait(simulation,
+                                heroes,
+                                actors,
+                                arrivals,
+                                stage,
+                                inPlace ? Checkpoint.IN_PLACE : Checkpoint.BOSS);
+        }
+    }
+
+    /**
+     * Get the height of the point where the heroes wait for each other.
+     * 
+     * @return The bottom of the lowest one, meters, y upwards, 0 when nobody waits.
+     */
+    double getPointLine()
+    {
+        return wait == null ? 0.0 : wait.getLine();
+    }
+
+    /**
+     * Tell if the stage has rules of a boss part: a boss part, a switch in place, a secret stage, the whole fight of a
+     * boss or an arena, won as after a boss ({@link #win(int)}).
      * 
      * @return {@code true} if its rules run at each step.
      */
     boolean isActive()
     {
-        return bossPart != null || inPlace || secret || wholeFight;
+        final boolean fight = bossPart != null || inPlace || wholeFight;
+        return fight || secret || stage.getFile().arena() != null;
     }
 
     /**
@@ -427,6 +467,68 @@ final class BossSwitch
     }
 
     /**
+     * Take the start of a boss part in the map of the stage, which closes a cage around the heroes: one who went away
+     * from its point meanwhile is out of it.
+     * 
+     * @return {@code true} once after the switch.
+     */
+    boolean takeCaged()
+    {
+        final boolean taken = caged;
+        caged = false;
+        return taken;
+    }
+
+    /**
+     * Get how the boss part started, for the guest of a network game.
+     * 
+     * @return The way, 0 before it starts.
+     */
+    int getStarted()
+    {
+        final int started;
+        if (!switched)
+        {
+            started = 0;
+        }
+        else if (bossPart != null)
+        {
+            started = PART;
+        }
+        else
+        {
+            started = inPlace ? IN_PLACE : WHOLE;
+        }
+        return started;
+    }
+
+    /**
+     * Start the boss part as the host of a network game did, in a play that is never stepped. Its actors are those the
+     * host shows, none of this play.
+     * 
+     * @param started The way ({@link #getStarted()}).
+     */
+    void showStarted(int started)
+    {
+        if (started == getStarted())
+        {
+            return;
+        }
+        if (started == PART && bossPart != null)
+        {
+            startPart();
+        }
+        else if (started == IN_PLACE && inPlace)
+        {
+            startInPlace();
+        }
+        else if (started == WHOLE && wholeFight)
+        {
+            startWholeFight();
+        }
+    }
+
+    /**
      * Tell if the stage ended by the victory over the boss and the pose of the end.
      * 
      * @return {@code true} once ended.
@@ -450,6 +552,21 @@ final class BossSwitch
     }
 
     /**
+     * Win the stage without a boss, as after one: the jingle of the defeat of a boss, no object hurts any more, then
+     * the pose of the end and the end of the stage (docs/remake/battle.md, "Victory").
+     * 
+     * @param pose The length of the pose of the end, steps.
+     */
+    void win(int pose)
+    {
+        if (victory.request < 0)
+        {
+            victory.request = pose;
+            victory.song = getFile().rules().victoryMusic();
+        }
+    }
+
+    /**
      * Get the music of the boss part.
      * 
      * @return The music, {@code null} before the switch.
@@ -470,25 +587,60 @@ final class BossSwitch
         }
         if (switched)
         {
+            endWait();
             stepPart();
         }
         victory.step(getFile());
     }
 
     /**
+     * Tell if the boss part may start, its point reached: a hero is on the ground, or every one of several was there.
+     * 
+     * @return {@code true} if it may.
+     */
+    private boolean isEverybodyThere()
+    {
+        return wait == null ? isHeroOnGround() : wait.step();
+    }
+
+    /**
+     * Tell if the boss of a stage that switches in place may start: one of its points reached, or itself created; with
+     * several heroes, once every one was there.
+     * 
+     * @return {@code true} if it may.
+     */
+    private boolean isPlaceReached()
+    {
+        final boolean reached = isPointReached(Checkpoint.IN_PLACE);
+        return wait == null ? reached || actors.exists(BossPart.get(actors).getBoss()) : reached && wait.step();
+    }
+
+    /**
+     * End the wait for every hero, once the boss part started.
+     */
+    private void endWait()
+    {
+        if (wait != null)
+        {
+            wait.end();
+            wait = null;
+        }
+    }
+
+    /**
      * Switch when its point is reached: the boss point with a hero on the ground, or in place a point
-     * {@value Checkpoint#IN_PLACE} or the boss created.
+     * {@value Checkpoint#IN_PLACE} or the boss created; with several players, once they all reached it.
      */
     private void trySwitch()
     {
         if (bossPart != null)
         {
-            if (isPointReached(Checkpoint.BOSS) && isHeroOnGround())
+            if (isPointReached(Checkpoint.BOSS) && isEverybodyThere())
             {
                 startPart();
             }
         }
-        else if (inPlace && (isPointReached(Checkpoint.IN_PLACE) || actors.exists(BossPart.get(actors).getBoss())))
+        else if (inPlace && isPlaceReached())
         {
             startInPlace();
         }
@@ -604,6 +756,7 @@ final class BossSwitch
         victory.song = music;
         zone.heroLine = boss.getInt(HERO_LINE, NO_LINE);
         switched = true;
+        caged = true;
         createBoss();
     }
 

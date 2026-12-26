@@ -39,6 +39,7 @@ import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.input.DeviceSet;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -68,6 +69,8 @@ final class GameRunTest
     private final RecordingBackend renderer = new RecordingBackend();
     /** The audio backends opened by the start. */
     private final List<FakeAudioBackend> opened = new ArrayList<>();
+    /** What was released of the devices. */
+    private final List<String> released = new ArrayList<>();
     /** The time of the clock, nanoseconds. */
     private long nanos;
 
@@ -80,7 +83,7 @@ final class GameRunTest
     {
         final GameRun run = Game.start(platform,
                                        renderer,
-                                       new Launch(inbox -> List.of(),
+                                       new Launch(inbox -> new DeviceSet(List.of(), () -> released.add("devices")),
                                                   inbox ->
                                                   {
                                                       final FakeAudioBackend backend = new FakeAudioBackend(inbox);
@@ -154,8 +157,8 @@ final class GameRunTest
     }
 
     /**
-     * Test the end of the game: the scene shown has released its textures, and the audio backend is closed; ended twice,
-     * nothing more happens.
+     * Test the end of the game: the scene shown has released its textures, and the audio backend and the devices are closed;
+     * ended twice, nothing more happens.
      */
     @Test
     void testClose()
@@ -163,6 +166,7 @@ final class GameRunTest
         final GameRun run = start();
         assertEquals(1, opened.size());
         assertFalse(opened.get(0).isClosed());
+        assertEquals(List.of(), released);
         assertTrue(countAlive() > 0, "the launcher menu is shown");
 
         run.close();
@@ -170,6 +174,7 @@ final class GameRunTest
         assertTrue(opened.get(0).isClosed());
         run.close();
         assertEquals(1, opened.size());
+        assertEquals(List.of("devices"), released);
     }
 
     /**
@@ -186,7 +191,7 @@ final class GameRunTest
         final GameRun run = GameRun.of(platform, loop, scenes, () ->
         {
             // No sound of the menu
-        }, audio);
+        }, audio::close);
         run.start();
         frames(2);
 

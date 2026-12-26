@@ -142,6 +142,39 @@ final class ActorSpawnTest
     }
 
     /**
+     * Test the actors kept in the whole level: one 40 m left of the view, that the window of the view removes, stays;
+     * one more than the margin out of the level is removed.
+     */
+    @Test
+    void testWholeLevel()
+    {
+        assertEquals(List.of(Boolean.FALSE, Boolean.FALSE), keep(false));
+        assertEquals(List.of(Boolean.TRUE, Boolean.FALSE), keep(true));
+    }
+
+    /**
+     * Create an actor in a level of 60 m by 20 m and one right of it, the view 40 m right of the first.
+     * 
+     * @param whole {@code true} to keep the actors of the whole level.
+     * @return For each one, whether it is alive after a step.
+     */
+    private static List<Boolean> keep(boolean whole)
+    {
+        final ActorFixture play = new ActorFixture(target());
+        final ActorSpawn spawn = play.getActors().getSpawn();
+        if (whole)
+        {
+            spawn.setWholeLevel(60.0, 20.0);
+        }
+        play.view(0, 41.0, 0.0);
+        final long inside = spawn.generate(ActorFixture.placed(1, TARGET, 1.0, 5.0, 0, 0), true);
+        final long outside = spawn.generate(ActorFixture.placed(2, TARGET, 80.0, 5.0, 0, 0), true);
+        play.step(4);
+        return List.of(Boolean.valueOf(play.getActors().exists(inside)),
+                       Boolean.valueOf(play.getActors().exists(outside)));
+    }
+
+    /**
      * Create a record in view, then move the view to {@link #FLIGHT_VIEW} with the window of the original on it and
      * tell if the record was removed.
      * 

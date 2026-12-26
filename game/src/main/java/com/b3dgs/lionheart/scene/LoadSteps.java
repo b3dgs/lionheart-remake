@@ -98,7 +98,7 @@ final class LoadSteps implements UpdateCallback, RenderCallback
      */
     private void dropLoad()
     {
-        if (scenes.getActive() instanceof final PlayScene play && play.takeLoaded() && loop != null)
+        if (scenes.getActive() instanceof final LoadScene play && play.takeLoaded() && loop != null)
         {
             loop.dropLag();
         }

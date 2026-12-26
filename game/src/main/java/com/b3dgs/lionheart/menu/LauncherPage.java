@@ -150,7 +150,13 @@ public final class LauncherPage implements LauncherNavigator
     @Override
     public void open(Supplier<LauncherPanel> next)
     {
-        stack.push(new LauncherPage.Opened(panel, cursor, scroll));
+        open(next, null);
+    }
+
+    @Override
+    public void open(Supplier<LauncherPanel> next, Runnable left)
+    {
+        stack.push(new LauncherPage.Opened(panel, cursor, scroll, left));
         panel = next.get();
         cursor = first(panel.getShown());
         scroll = 0;
@@ -165,6 +171,10 @@ public final class LauncherPage implements LauncherNavigator
             panel = opened.panel();
             cursor = opened.cursor();
             scroll = opened.scroll();
+            if (opened.left() != null)
+            {
+                opened.left().run();
+            }
             if (closed != null)
             {
                 closed.run();
@@ -251,6 +261,10 @@ public final class LauncherPage implements LauncherNavigator
         if (capture != null)
         {
             capture(input);
+        }
+        else if (cursor != null && cursor.isTyped() && input.getDigit() != MenuInput.NO_DIGIT)
+        {
+            cursor.type(input.getDigit());
         }
         else if (input.isBack())
         {
@@ -343,7 +357,7 @@ public final class LauncherPage implements LauncherNavigator
         else if (row != null && row.isChoice())
         {
             moveTo(row);
-            if (!row.hasChange() || !plan.isDecrease(x) || !row.change(-1))
+            if (!row.hasChange() || x < plan.getValueX() || !row.change(plan.isDecrease(x) ? -1 : 1))
             {
                 row.activate();
             }
@@ -416,8 +430,9 @@ public final class LauncherPage implements LauncherNavigator
      * @param panel The panel.
      * @param cursor The row of its cursor.
      * @param scroll The first row it drew.
+     * @param left Called when the panel opened over it is left, {@code null} for nothing.
      */
-    private record Opened(LauncherPanel panel, LauncherRow cursor, int scroll)
+    private record Opened(LauncherPanel panel, LauncherRow cursor, int scroll, Runnable left)
     {
         // Record
     }

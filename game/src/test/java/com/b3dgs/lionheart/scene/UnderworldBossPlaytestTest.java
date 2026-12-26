@@ -65,7 +65,7 @@ final class UnderworldBossPlaytestTest
             }
             final StagePlay play = run.getPlay();
             assertTrue(BossPart.get(play.getActors()).isVictory());
-            assertTrue(play.isBossVictory());
+            assertTrue(play.getBossSwitch().isEnded());
             assertEquals(0, play.getRestarts(0));
             assertEquals(play.getStock(0).getHearts(), play.getStock(0).getHitPoints(), "no heart lost");
             assertTrue(play.getSimulation().getStepCount() <= script.get("steps").asInt());

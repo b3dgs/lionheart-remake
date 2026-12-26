@@ -27,8 +27,11 @@ import java.util.function.BiFunction;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.input.GamepadAxis;
+import com.b3dgs.lionengine.input.GamepadButton;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.BestTime;
 import com.b3dgs.lionheart.save.BestTimes;
 import com.b3dgs.lionheart.strings.Strings;
@@ -40,12 +43,14 @@ import com.b3dgs.lionheart.view.ViewSize;
 final class LauncherPanelsTest
 {
     /** The panels, by their factory. */
-    private static final List<BiFunction<LauncherModel, LauncherNavigator, LauncherPanel>> PANELS = List.of(LauncherPanels::home,
-                                                                                                           LauncherPanels::options,
-                                                                                                           LauncherPanels::display,
-                                                                                                           LauncherPanels::sound,
-                                                                                                           LauncherPanels::controls,
-                                                                                                           LauncherPanels::keys);
+    private static final List<BiFunction<LauncherModel, LauncherNavigator, LauncherPanel>> PANELS =
+            List.of(LauncherPanels::home,
+                    LauncherPanels::options,
+                    LauncherPanels::display,
+                    LauncherPanels::sound,
+                    LauncherPanels::controls,
+                    (launcher, navigator) -> LauncherPanels.keys(launcher, navigator, 0),
+                    (launcher, navigator) -> LauncherPanels.keys(launcher, navigator, 1));
     /** A measure of 12 pixels per character in the large font and 7 in the small one. */
     private static final LauncherLayout.Measure MEASURE = (text, large) -> text.length() * (large ? 12 : 7);
     /** The layout of the frame of the base view. */
@@ -171,6 +176,74 @@ final class LauncherPanelsTest
     }
 
     /**
+     * Test the first panel for the battle: no story set nor stage, what to do before a first time, then the longest
+     * time held in the difficulty chosen.
+     */
+    @Test
+    void testHomeBattle()
+    {
+        final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
+        final LauncherPanel home = page.getPanel();
+
+        model.changeMode(4);
+        assertEquals("Battle", row(home, "Game mode").getValue());
+        assertEquals(List.of("Game mode", "Difficulty", "Start game", "Options", "Quit"), labels(home));
+        assertEquals("Stay alive until the last wave", row(home, "Game mode").getHint());
+        fixture.saves.setBestTimes(BestTimes.NONE.with(new BestTime("battle", "battle", "normal", 1900L)));
+        assertEquals("Best time 0:38.00", row(home, "Start game").getHint());
+
+        confirm(page, "Start game");
+        assertEquals(List.of("start"), fixture.asked);
+    }
+
+    /**
+     * Test the first panel for the versus: the mode alone, no difficulty, and what decides it.
+     */
+    @Test
+    void testHomeVersus()
+    {
+        final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
+        final LauncherPanel home = page.getPanel();
+
+        model.changeMode(5);
+        assertEquals("Versus", row(home, "Game mode").getValue());
+        assertEquals(List.of("Game mode", "Start game", "Options", "Quit"), labels(home));
+        assertEquals("Two players: the last one alive wins", row(home, "Start game").getHint());
+
+        confirm(page, "Start game");
+        assertEquals(List.of("start"), fixture.asked);
+    }
+
+    /**
+     * Test the first panel for the co-op: the rows of the story and the choice of the views, written with the options,
+     * and what it is.
+     */
+    @Test
+    void testHomeCoop()
+    {
+        final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
+        final LauncherPanel home = page.getPanel();
+        final List<String> story = new ArrayList<>(labels(home));
+
+        model.changeMode(6);
+        assertEquals("Co-op", row(home, "Game mode").getValue());
+        story.add(3, "Screen");
+        assertEquals(story, labels(home));
+        assertEquals("Shared", row(home, "Screen").getValue());
+        assertEquals("Two players on one screen", row(home, "Start game").getHint());
+
+        row(home, "Screen").change(1);
+        assertTrue(model.getOptions().splitScreen());
+        assertEquals("Split", row(home, "Screen").getValue());
+        assertEquals("Two players, half of the screen each", row(home, "Start game").getHint());
+        row(home, "Screen").change(-1);
+        assertEquals("Shared", row(home, "Screen").getValue());
+
+        confirm(page, "Start game");
+        assertEquals(List.of("start"), fixture.asked);
+    }
+
+    /**
      * Test the first panel for a mode the game cannot play yet: it cannot be started and the panel says so. A platform
      * that cannot quit has no such row.
      */
@@ -180,10 +253,10 @@ final class LauncherPanelsTest
         final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
         final LauncherPanel home = page.getPanel();
 
-        model.changeMode(4);
-        assertEquals("Battle", row(home, "Game mode").getValue());
+        model.changeMode(7);
+        assertEquals("Network", row(home, "Game mode").getValue());
         assertFalse(row(home, "Start game").isEnabled());
-        assertEquals("Not available yet", row(home, "Start game").getHint());
+        assertEquals("Not with the original display", row(home, "Start game").getHint());
         row(home, "Start game").activate();
         assertTrue(fixture.asked.isEmpty());
 
@@ -192,7 +265,8 @@ final class LauncherPanelsTest
     }
 
     /**
-     * Test the options: the language, the level of the sword, a space, then a row per subject that opens its panel, and the way back.
+     * Test the options: the language, the level of the sword, a space, then a row per subject that opens its panel, and
+     * the way back.
      */
     @Test
     void testOptions()
@@ -232,13 +306,13 @@ final class LauncherPanelsTest
         assertTrue(fixture.options().swordLevel());
         assertEquals("On", sword.getValue());
 
-        model.toggleOriginalGame();
+        model.getPicture().toggleOriginalGame();
         assertEquals("Off", sword.getValue(), "never in the original game");
         assertFalse(sword.isEnabled());
         assertEquals("Set by Original game", sword.getHint());
-        model.toggleSwordLevel();
+        model.getPicture().toggleSwordLevel();
         assertTrue(fixture.options().swordLevel(), "the choice is kept");
-        model.toggleOriginalGame();
+        model.getPicture().toggleOriginalGame();
         assertEquals("On", sword.getValue());
         sword.activate();
         assertFalse(fixture.options().swordLevel());
@@ -359,7 +433,15 @@ final class LauncherPanelsTest
     {
         final LauncherPanel panel = LauncherPanels.controls(model, new LauncherPage(LauncherPanels.first(model)));
 
-        assertEquals(List.of("Joystick", "Assisted jump", "Touch size", "Touch pad", "", "Keys", "Done"), labels(panel));
+        assertEquals(List.of("Joystick",
+                             "Assisted jump",
+                             "Touch size",
+                             "Touch pad",
+                             "",
+                             "Keys",
+                             "Keys of player 2",
+                             "Done"),
+                     labels(panel));
         assertEquals("1 Button", row(panel, "Joystick").getValue());
         assertEquals("Up jumps, as in the original", row(panel, "Joystick").getHint());
         row(panel, "Joystick").change(1);
@@ -377,38 +459,110 @@ final class LauncherPanelsTest
                                                                                              true,
                                                                                              "en"),
                                                                   true);
-        assertEquals(List.of("Joystick", "Assisted jump", "", "Keys", "Done"),
+        assertEquals(List.of("Joystick", "Assisted jump", "", "Keys", "Keys of player 2", "Done"),
                      labels(LauncherPanels.controls(desktop, new LauncherPage(LauncherPanels.first(desktop)))));
     }
 
     /**
-     * Test the keys: a row per action with its keys; its confirmation waits for a key, the panel says so, and the key
-     * pressed is given to the action; the keys of a first start.
+     * Test the keys of the second player: the actions of the play only, on keys that the first one does not have; a
+     * key of the first one given to him goes to the first one in exchange, and the keys of a first start.
+     */
+    @Test
+    void testKeysOfSecondPlayer()
+    {
+        final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
+        page.open(() -> LauncherPanels.controls(model, page));
+        assertTrue(row(page.getPanel(), "Keys of player 2").activate());
+        final LauncherPanel panel = page.getPanel();
+
+        assertEquals("Keys of player 2", panel.heading().get());
+        assertEquals(List.of("Left", "Right", "Up", "Down", "Jump", "Sword", "Default keys", "Done"), labels(panel));
+        assertEquals("Z / PAD LEFT", row(panel, "Left").getValue());
+        assertEquals("V / A", row(panel, "Jump").getValue());
+
+        confirm(page, "Jump");
+        page.update(input.clear().code(Key.SPACE), LAYOUT.plan(panel, MEASURE));
+        assertEquals("SPACE / A", row(panel, "Jump").getValue());
+        final LauncherPanel first = LauncherPanels.keys(model, page, 0);
+        assertEquals("V / A", row(first, "Jump").getValue(), "exchanged");
+
+        assertTrue(row(panel, "Default keys").activate());
+        assertEquals("Q / A", row(panel, "Jump").getValue(), "the first player keeps V");
+        assertTrue(row(first, "Default keys").activate());
+        assertEquals("SPACE / A", row(first, "Jump").getValue());
+        assertTrue(row(panel, "Default keys").activate());
+        assertEquals("V / A", row(panel, "Jump").getValue());
+    }
+
+    /**
+     * Test the keys: a row per action with its keys and its buttons; its confirmation waits for one, the panel says so,
+     * and the key or the button pressed is given to the action, the other one kept; the keys of a first start.
      */
     @Test
     void testKeys()
     {
         final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
-        page.open(() -> LauncherPanels.keys(model, page));
+        page.open(() -> LauncherPanels.keys(model, page, 0));
         final LauncherPanel panel = page.getPanel();
 
         assertEquals(List.of("Left", "Right", "Up", "Down", "Jump", "Sword", "Pause", "Quit", "Default keys", "Done"),
                      labels(panel));
-        assertEquals("SPACE", row(panel, "Jump").getValue());
+        assertEquals("Keys", panel.heading().get());
+        assertEquals("SPACE / A", row(panel, "Jump").getValue());
         assertNull(row(panel, "Jump").getHint());
 
         confirm(page, "Jump");
         assertTrue(page.isCapturing());
         assertEquals("...", row(panel, "Jump").getValue());
-        assertEquals("LEFT", row(panel, "Left").getValue());
-        assertEquals("Press a key", row(panel, "Jump").getHint());
+        assertEquals("LEFT / PAD LEFT", row(panel, "Left").getValue());
+        assertEquals("Press a key or a pad button", row(panel, "Jump").getHint());
         page.update(input.clear().code(Key.J), LAYOUT.plan(panel, MEASURE));
         assertFalse(page.isCapturing());
-        assertEquals("J", row(panel, "Jump").getValue());
-        assertEquals(List.of("bindings 1"), fixture.asked);
+        assertEquals("J / A", row(panel, "Jump").getValue());
+        assertEquals(List.of("bindings 2"), fixture.asked);
+
+        confirm(page, "Jump");
+        page.update(input.clear().code(GamepadAxis.RIGHT_TRIGGER), LAYOUT.plan(panel, MEASURE));
+        assertEquals("J / RT", row(panel, "Jump").getValue());
 
         confirm(page, "Default keys");
-        assertEquals("SPACE", row(panel, "Jump").getValue());
+        assertEquals("SPACE / A", row(panel, "Jump").getValue());
+    }
+
+    /**
+     * Test the longest names of a key and of a button given to an action, in every language: the panel keeps all its rows
+     * and the value stays inside the frame picture; the columns do not move while the key is waited for.
+     */
+    @Test
+    void testLongestKeysFit()
+    {
+        final ViewSize play = new ViewSize(320, 240);
+        final LauncherLayout layout = LauncherLayout.of(MenuFrame.doubled(play), play);
+        final LauncherScreen screen = new LauncherScreen(LauncherFixture.RESOURCES, new RecordingBackend(), layout);
+        for (final String language : Strings.LANGUAGES)
+        {
+            final LauncherModel translated = new LauncherFixture().model(new LauncherModel.Features(filter -> true,
+                                                                                                    true,
+                                                                                                    true,
+                                                                                                    language),
+                                                                         true);
+            LauncherKeys.give(translated, 0, Actions.LEFT, Key.NUMPAD_SUBTRACT);
+            LauncherKeys.give(translated, 0, Actions.LEFT, GamepadButton.DPAD_DOWN);
+            LauncherKeys.give(translated, 0, Actions.JUMP, Key.CONTROL_RIGHT);
+            final LauncherPage page = new LauncherPage(LauncherPanels.first(translated));
+            page.open(() -> LauncherPanels.keys(translated, page, 0));
+            final LauncherPlan plan = screen.plan(page.getPanel());
+            final String value = page.getPanel().rows().get(0).getValue();
+            assertEquals("NUM SUBTRACT / PAD DOWN", value);
+            assertTrue(plan.getValueTextX() + screen.getWidth(value, plan.isLarge())
+                       <= layout.getBoxX() + layout.getBoxWidth() - LauncherLayout.EDGE, language);
+            assertEquals(page.getPanel().getShown().size(), plan.getRows(), language);
+
+            page.getPanel().rows().get(0).activate();
+            assertEquals("...", page.getPanel().rows().get(0).getValue());
+            assertEquals(plan.getValueX(), screen.plan(page.getPanel()).getValueX(), language);
+        }
+        screen.close();
     }
 
     /**
@@ -443,10 +597,13 @@ final class LauncherPanelsTest
                     translated.changeMode(modes);
                     if (modes == 0)
                     {
-                        translated.toggleOriginalGame();
+                        translated.getPicture().toggleOriginalGame();
                     }
                     final LauncherPage page = new LauncherPage(LauncherPanels.first(translated));
-                    for (final BiFunction<LauncherModel, LauncherNavigator, LauncherPanel> factory : PANELS)
+                    final List<BiFunction<LauncherModel, LauncherNavigator, LauncherPanel>> panels =
+                                                                                                   new ArrayList<>(PANELS);
+                    panels.addAll(ShownNetwork.createPanels().values());
+                    for (final BiFunction<LauncherModel, LauncherNavigator, LauncherPanel> factory : panels)
                     {
                         final LauncherPanel panel = factory.apply(translated, page);
                         final LauncherPlan plan = screen.plan(panel);

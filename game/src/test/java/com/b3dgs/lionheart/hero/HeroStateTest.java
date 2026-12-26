@@ -30,6 +30,9 @@ import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.sound.EffectService;
+import com.b3dgs.lionheart.sound.SoundBank;
 
 /**
  * The states of the hero (docs/reference/specs/hero.md, "Landing", "Wobble", "3. Eaten or drowned", "14. Ground",
@@ -171,8 +174,8 @@ final class HeroStateTest
     }
 
     /**
-     * Water 64 pixels over the feet: the sound 13 once, the pictures 103 to 105, drowned after 50 steps. Shallower
-     * water does nothing.
+     * Water 64 pixels over the feet: the sound 13 once, then the sound 9 as he sinks (requirement S6), the pictures 103
+     * to 105, drowned after 50 steps. Shallower water does nothing.
      */
     @Test
     void testWater()
@@ -187,16 +190,19 @@ final class HeroStateTest
             }
         });
         stage.heroes().setWaterLine(Scale.toMeters(PIT + DROWN));
+        int steps = 0;
         for (final int[] picture : DROWNING)
         {
             for (int step = 0; step < picture[1]; step++)
             {
                 stage.step(1);
+                steps++;
+                assertEquals(steps < HeroSystem.SINK_STEP ? 1 : 2, sounds.size(), "At the step " + steps);
                 assertEquals(picture[0], stage.hero().getPicture());
             }
         }
         assertTrue(stage.hero().isDrowned());
-        assertEquals(List.of(Integer.valueOf(HeroSystem.SOUND_WATER)), sounds);
+        assertEquals(List.of(Integer.valueOf(HeroSystem.SOUND_WATER), Integer.valueOf(HeroSystem.SOUND_SINK)), sounds);
 
         final TestStage shallow = new TestStage(TestStage.MOVES, PIT_X, PIT);
         shallow.heroes().setWaterLine(Scale.toMeters(PIT + DROWN - 1.0));
@@ -206,6 +212,42 @@ final class HeroStateTest
         assertEquals(Hero.STAND, shallow.hero().getPicture());
         stage.close();
         shallow.close();
+    }
+
+    /**
+     * The sound 9 of the hero who sinks passes the priority and the lock of the sound 13 that starts the drowning, so
+     * both are heard with one voice as with four; a hero eaten by a plant does not sink in the water.
+     */
+    @Test
+    void testSinkHeard()
+    {
+        final TestStage stage = new TestStage(TestStage.MOVES, PIT_X, PIT);
+        final List<Integer> heard = new ArrayList<>();
+        final EffectService sounds = new EffectService(SoundBank.load(Game.createResources()),
+                                                       (effect, notes, pan) -> heard.add(Integer.valueOf(effect.effect())));
+        sounds.setModule("1-x");
+        stage.simulation().getEvents().addListener(sounds);
+        stage.heroes().setWaterLine(Scale.toMeters(PIT + DROWN));
+        for (int step = 0; step < DROWNED; step++)
+        {
+            stage.step(1);
+            sounds.step();
+        }
+        assertEquals(List.of(Integer.valueOf(HeroSystem.SOUND_WATER), Integer.valueOf(HeroSystem.SOUND_SINK)), heard);
+        stage.close();
+
+        heard.clear();
+        final TestStage eaten = new TestStage(TestStage.MOVES, PIT_X, PIT);
+        eaten.simulation().getEvents().addListener(sounds);
+        eaten.hero().startEaten();
+        for (int step = 0; step < DROWNED; step++)
+        {
+            eaten.step(1);
+            sounds.step();
+        }
+        assertTrue(eaten.hero().isDrowned());
+        assertEquals(List.of(), heard);
+        eaten.close();
     }
 
     /**

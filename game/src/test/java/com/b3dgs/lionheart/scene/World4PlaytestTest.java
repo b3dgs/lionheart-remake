@@ -139,7 +139,7 @@ final class World4PlaytestTest
             }
             assertTrue(play.getBossSwitch().isSwitched(), "Reached x " + Scale.toPixels(play.getPlace(0).getX()));
             assertTrue(play.isEnded());
-            assertTrue(play.isBossVictory());
+            assertTrue(play.getBossSwitch().isEnded());
             assertTrue(BossPart.get(play.getActors()).isVictory());
             assertNull(play.getExit(), "not the secret exit");
             assertFalse(play.isGameOver());

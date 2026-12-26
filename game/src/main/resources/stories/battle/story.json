@@ -1,0 +1,23 @@
+{
+  "format": "lionheart.story",
+  "version": 1,
+  "title": "launcher.mode.battle",
+  "difficulties": [
+    "difficulties/beginner.json",
+    "difficulties/normal.json",
+    "difficulties/hard.json",
+    "difficulties/lionhard.json"
+  ],
+  "start": "battle",
+  "stages": [
+    {
+      "id": "battle",
+      "stage": "worlds/arena/levels/battle/stage.json",
+      "links": [
+        {
+          "kind": "next"
+        }
+      ]
+    }
+  ]
+}

@@ -27,6 +27,7 @@ import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.input.TouchLayout;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
+import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.view.PictureOptions;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -381,6 +382,18 @@ public record PlayServices(Resources resources,
     }
 
     /**
+     * Create the sounds of a play: the effects of the remake, or those of the original in the original game
+     * (docs/remake/sound.md).
+     * 
+     * @param display {@code true} for a play in the original display.
+     * @return The sounds.
+     */
+    Sounds createSounds(boolean display)
+    {
+        return audio.createSounds(display || saves != null && isOriginalGame());
+    }
+
+    /**
      * Tell if the panel shows the level of the sword (requirement S1).
      * 
      * @return {@code true} if the player chose it, {@code false} without saves and in the original game.
@@ -439,6 +452,8 @@ public record PlayServices(Resources resources,
 
     /**
      * Create the play scene of a setup: the story and the difficulty the player chose in the menu, or a stage alone.
+     * Several players share one view, or have one each in the co-op when they chose it
+     * ({@link com.b3dgs.lionheart.save.Options#splitScreen()}).
      * 
      * @param frame The frame to draw in.
      * @param size The logical size of the frame.
@@ -453,6 +468,7 @@ public record PlayServices(Resources resources,
                             boolean original,
                             PlaySetup setup)
     {
-        return new PlayScene(frame, size, players, this, setup, original);
+        final boolean split = players.size() > 1 && saves != null && saves.getOptions().splitScreen();
+        return new PlayScene(frame, size, players, this, setup, original, split ? ScreenPlan.SPLIT : ScreenPlan.SHARED);
     }
 }

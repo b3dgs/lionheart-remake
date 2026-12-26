@@ -16,7 +16,11 @@
  */
 package com.b3dgs.lionheart.panel;
 
+import java.util.List;
+
 import com.b3dgs.lionengine.graphics.BitmapFont;
+import com.b3dgs.lionengine.graphics.ColorMapping;
+import com.b3dgs.lionengine.graphics.ColorTransform;
 import com.b3dgs.lionengine.graphics.FontLoader;
 import com.b3dgs.lionengine.graphics.Image;
 import com.b3dgs.lionengine.graphics.ImageCache;
@@ -67,15 +71,15 @@ public final class PanelView implements AutoCloseable
     private final Image crystalIcon;
     /** The icon of the amulet. */
     private final Image amuletIcon;
-    /** The face. */
-    private final Image faceImage;
+    /** The face of each player, in his colours. */
+    private final Image[] faceImages;
     /** The font. */
     private final BitmapFont bitmapFont;
     /** The style of the texts. */
     private final TextStyle textStyle = new TextStyle().layer(LAYER);
 
     /**
-     * Load the sheets, the pictures and the font.
+     * Load the sheets, the pictures and the font, the face in the colours of the original.
      * 
      * @param cache The cache of the pictures.
      * @param resources The resources of the game.
@@ -83,6 +87,20 @@ public final class PanelView implements AutoCloseable
      * @throws com.b3dgs.lionengine.DefinitionException If a file is refused.
      */
     public PanelView(ImageCache cache, Resources resources)
+    {
+        this(cache, resources, List.of(ColorMapping.NONE));
+    }
+
+    /**
+     * Load the sheets, the pictures and the font.
+     * 
+     * @param cache The cache of the pictures.
+     * @param resources The resources of the game.
+     * @param faces The change of the colours of the face of each player.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If a file cannot be read.
+     * @throws com.b3dgs.lionengine.DefinitionException If a file is refused.
+     */
+    public PanelView(ImageCache cache, Resources resources, List<ColorMapping> faces)
     {
         super();
 
@@ -93,7 +111,13 @@ public final class PanelView implements AutoCloseable
         swordSheet = sheets.load(group, SWORD_KEY);
         crystalIcon = cache.load(CRYSTAL_KEY);
         amuletIcon = cache.load(AMULET_KEY);
-        faceImage = cache.load(FACE_KEY);
+        faceImages = new Image[faces.size()];
+        final Image face = cache.load(FACE_KEY);
+        for (int i = 0; i < faceImages.length; i++)
+        {
+            faceImages[i] = cache.bake(face, ColorTransform.NONE.withMapping(faces.get(i)));
+        }
+        face.release();
         bitmapFont = new FontLoader(resources).load(group, FONT_KEY);
     }
 
@@ -110,8 +134,8 @@ public final class PanelView implements AutoCloseable
     {
         for (final Piece piece : panel.getPieces(layout))
         {
-            final int left = x + piece.x();
-            final int top = y + piece.y();
+            final int left = x + layout.getLeft() + piece.x();
+            final int top = y + layout.getTop() + piece.y();
             switch (piece.kind())
             {
                 case HEART -> cell(frame, heartSheet, piece.value(), left, top);
@@ -119,7 +143,7 @@ public final class PanelView implements AutoCloseable
                 case CRYSTAL_ICON -> picture(frame, crystalIcon, left, top);
                 case SWORD -> cell(frame, swordSheet, piece.value() - 1, left, top);
                 case AMULET -> picture(frame, amuletIcon, left, top);
-                case FACE -> picture(frame, faceImage, left, top);
+                case FACE -> picture(frame, faceImages[piece.value()], left, top);
                 case TEXT -> text(frame, piece.text(), panel.isFlashWhite() ? WHITE : BLACK, left, top);
                 default -> throw new IllegalStateException("Piece of " + piece.kind());
             }
@@ -172,7 +196,10 @@ public final class PanelView implements AutoCloseable
     {
         crystalIcon.release();
         amuletIcon.release();
-        faceImage.release();
+        for (final Image face : faceImages)
+        {
+            face.release();
+        }
         group.release();
     }
 }

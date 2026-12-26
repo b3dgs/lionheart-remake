@@ -148,6 +148,7 @@ final class SpeedrunDrawingTest
         final PlayScene cheated = walk.start(GameMode.SPEEDRUN, "custom", "dusk", "normal");
         walk.step();
         assertFalse(draw(walk, ClockView.LAYER).isEmpty());
+        cheated.getPlay().getCheats().allow(cheated.getPlay(), true);
         cheated.getPlay().getCheats().toggle(cheated.getPlay());
         walk.step();
         assertTrue(draw(walk, ClockView.LAYER).isEmpty(), "the cheat mode");

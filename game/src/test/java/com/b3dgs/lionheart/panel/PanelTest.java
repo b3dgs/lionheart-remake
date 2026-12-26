@@ -110,6 +110,24 @@ final class PanelTest
     }
 
     /**
+     * Test the panel of an arena: neither the face nor the lives, the rest as before.
+     */
+    @Test
+    void testNoLives()
+    {
+        final Panel panel = new Panel(Stock.createNewGame(), STRINGS);
+        final PanelLayout layout = PanelLayout.of(ViewMode.ORIGINAL, 280);
+        final int all = panel.getPieces(layout).size();
+        panel.setLivesVisible(false);
+
+        final List<Piece> pieces = panel.getPieces(layout);
+        assertEquals(all - 3, pieces.size());
+        assertTrue(of(pieces, PieceKind.FACE).isEmpty());
+        assertTrue(of(pieces, PieceKind.LIVES_DIGIT).isEmpty());
+        assertEquals(2, of(pieces, PieceKind.CRYSTAL_DIGIT).size());
+    }
+
+    /**
      * Test the numbers at each value: two digits, "00" for 0.
      */
     @Test

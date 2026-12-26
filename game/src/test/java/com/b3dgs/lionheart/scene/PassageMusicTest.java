@@ -28,6 +28,7 @@ import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.audio.FakeAudioBackend;
 import com.b3dgs.lionheart.core.Events;
 import com.b3dgs.lionheart.sound.AudioSetup;
+import com.b3dgs.lionheart.sound.SoundPan;
 import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.sound.Track;
 
@@ -50,7 +51,7 @@ final class PassageMusicTest
     {
         final List<String> logged = new ArrayList<>();
         final Log log = new Log((level, message, error) -> logged.add(message.toString()));
-        final PlayMusic music = new PlayMusic(new Events(), FIRST);
+        final PlayMusic music = new PlayMusic(new Events(), FIRST, SoundPan.CENTERED);
         try (Sounds sounds = AudioSetup.create(new FakeAudioBackend(new PassageInbox()), Game.createResources(), log)
                                        .createSounds())
         {

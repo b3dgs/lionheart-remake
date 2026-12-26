@@ -58,6 +58,8 @@ public final class GameActivity extends Activity
     /** Boolean extra of the intent of the debug view, read by a debuggable build only. */
     public static final String DEBUG = "debug";
 
+    /** The permission of the player to reach the local network. */
+    private final LocalNetwork localNetwork = new LocalNetwork(this);
     /** The game, {@code null} until started. */
     private GameRun game;
 
@@ -96,8 +98,8 @@ public final class GameActivity extends Activity
                                          false,
                                          null,
                                          Devices.getRefreshRate(this),
-                                         log,
-                                         data);
+                                         log).withDataFolder(data)
+                                              .withLocalNetwork(localNetwork);
         game = Game.start(platform, new GlRenderBackend(platform, Game.createPlayerResources(data)), launch);
     }
 
@@ -113,6 +115,13 @@ public final class GameActivity extends Activity
         {
             game.close();
         }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults)
+    {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        localNetwork.answer();
     }
 
     /**

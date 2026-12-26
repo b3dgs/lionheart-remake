@@ -188,6 +188,6 @@ final class PlayZoom
     private void resize(StagePlay play, ViewSize wanted)
     {
         size = wanted;
-        play.resizeView(0, wanted);
+        play.getViews().resizeView(0, wanted);
     }
 }

@@ -24,15 +24,16 @@ import com.b3dgs.lionheart.panel.ClockView;
 import com.b3dgs.lionheart.panel.HintView;
 
 /**
- * The drawing of the speedrun over the play: the clock in the view of the player ({@link ClockView}), then what the
- * end of the run tells ({@link HintView}). It decides nothing. Call {@link #close()} when the stage is left.
+ * The drawing of a run whose time counts (the speedrun, the battle) over the play: the clock in the view of the player
+ * ({@link ClockView}), then what the end of the run tells ({@link HintView}). It decides nothing. Call {@link
+ * #close()} when the stage is left.
  */
 final class SpeedrunDrawing implements AutoCloseable
 {
     /** The play. */
     private final StagePlay play;
     /** The run. */
-    private final Speedrun run;
+    private final ModeRun run;
     /** The clock. */
     private final SpeedrunClock clock;
     /** The drawing of the clock. */
@@ -53,7 +54,7 @@ final class SpeedrunDrawing implements AutoCloseable
      * @param services The services of the launcher.
      * @param cache The images of the scene.
      */
-    SpeedrunDrawing(StagePlay play, Speedrun run, SpeedrunClock clock, PlayServices services, ImageCache cache)
+    SpeedrunDrawing(StagePlay play, ModeRun run, SpeedrunClock clock, PlayServices services, ImageCache cache)
     {
         super();
 

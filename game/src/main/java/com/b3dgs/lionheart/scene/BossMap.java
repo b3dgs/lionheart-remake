@@ -127,10 +127,15 @@ final class BossMap
         place.setCenter(values.getInts(BossSwitch.HERO_CENTER), cameras);
         final int screen = values.getInt(BossSwitch.SCREEN, 0);
         place.leftLimit = readLeftLimit(file);
-        for (int player = 0; player < cameras.size(); player++)
+        final boolean shared = cameras.size() < simulation.getPlayerCount();
+        for (int view = 0; view < cameras.size(); view++)
         {
-            cameras.get(player).setLeftLimit(place.leftLimit);
-            move(player, screen, place.mapHeight - oldHeight);
+            cameras.get(view).setLeftLimit(place.leftLimit);
+            final double columns = move(cameras.get(view), screen, place.mapHeight - oldHeight);
+            for (int player = shared ? 0 : view; player < (shared ? simulation.getPlayerCount() : view + 1); player++)
+            {
+                move(player, columns);
+            }
         }
         startFlight(set);
         place.heroLine = file.rules().heroLine();
@@ -167,27 +172,37 @@ final class BossMap
     }
 
     /**
-     * Move the camera and the hero of a player to the map of the boss part: the screen at {@code screenX mod 16} plus
-     * its columns, the hero by the same columns, his height over the bottom of the map kept, so that the new tiles
-     * fall on the old ones.
+     * Move a camera to the map of the boss part: the screen at {@code screenX mod 16} plus its columns.
      * 
-     * @param player The player.
+     * @param camera The camera.
      * @param screen The columns added to {@code screenX mod 16}.
      * @param lines The lines added to the map, at its top.
+     * @return The columns the screen moved to the left, m, for the heroes of its view.
      */
-    private void move(int player, int screen, int lines)
+    private double move(StageCamera camera, int screen, int lines)
     {
-        final StageCamera camera = cameras.get(player);
         final int oldX = camera.getScreenX();
         final int newX = Math.floorMod(oldX, TILE) + screen;
         camera.setMap(place.mapWidth, place.mapHeight);
         camera.setForced(camera.isForced(), place.force);
         camera.enter(newX, camera.getScreenY() + lines);
+        return Scale.toMeters((double) oldX - newX);
+    }
+
+    /**
+     * Move the hero of a player to the map of the boss part by the columns of his camera, his height over the bottom
+     * of the map kept, so that the new tiles fall on the old ones.
+     * 
+     * @param player The player.
+     * @param columns The columns to the left, m.
+     */
+    private void move(int player, double columns)
+    {
         final long id = simulation.getHero(player);
         if (id != World.NO_OBJECT && simulation.getWorld().isAlive(id))
         {
             final Transformable body = simulation.getTransformables().get(id);
-            final double x = body.getX() - Scale.toMeters((double) oldX - newX);
+            final double x = body.getX() - columns;
             body.setPosition(x, body.getY());
             body.setPreviousPosition(x, body.getY());
             restartFeet = body.getY() - body.getHeight() / 2.0;

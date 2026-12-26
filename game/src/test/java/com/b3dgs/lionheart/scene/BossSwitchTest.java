@@ -259,7 +259,7 @@ final class BossSwitchTest
                     pose++;
                 }
             }
-            assertTrue(play.isBossVictory());
+            assertTrue(play.getBossSwitch().isEnded());
             assertTrue(end <= 200, () -> "the pose of 200 steps once the hero stands: " + play.isEnded());
             final int poseSteps = pose;
             assertTrue(poseSteps > 0 && poseSteps <= 200, () -> "the picture 108 to the end: " + poseSteps);

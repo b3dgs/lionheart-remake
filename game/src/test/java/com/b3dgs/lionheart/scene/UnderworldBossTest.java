@@ -310,7 +310,7 @@ final class UnderworldBossTest
                 assertEquals(line, water.getRealLine());
             }
             assertTrue(happy, "his pose");
-            assertTrue(play.isBossVictory());
+            assertTrue(play.getBossSwitch().isEnded());
             assertNull(play.getExit());
             assertEquals(lives, stock.getLives());
             assertEquals(0, play.getRestarts(0));
@@ -337,7 +337,7 @@ final class UnderworldBossTest
             {
                 step(play, 1);
             }
-            assertTrue(play.isBossVictory());
+            assertTrue(play.getBossSwitch().isEnded());
             assertEquals(1, play.getRestarts(0));
             assertEquals(lives, play.getStock(0).getLives());
             assertEquals(List.of(), find(play, DeepRegistry.PIT_BOSS));

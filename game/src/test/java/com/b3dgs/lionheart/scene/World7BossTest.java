@@ -288,7 +288,7 @@ final class World7BossTest
             assertEquals(hearts, stock.getHitPoints());
             assertEquals(lives, stock.getLives());
         }
-        assertTrue(play.isBossVictory(), "the pose taken, the stage ended");
+        assertTrue(play.getBossSwitch().isEnded(), "the pose taken, the stage ended");
         assertTrue(steps >= PhasedBoss.HAPPY_STEPS - 1);
         assertEquals(restarts, play.getRestarts(0));
         assertEquals(Stock.LIVES_NEW_GAME, stock.getLives());
@@ -378,7 +378,7 @@ final class World7BossTest
                 step(play, 1);
                 end++;
             }
-            assertTrue(play.isBossVictory());
+            assertTrue(play.getBossSwitch().isEnded());
             final int pose = end + 2;
             assertTrue(pose >= PhasedBoss.HAPPY_STEPS && pose <= PhasedBoss.HAPPY_STEPS + 50,
                        () -> "the pose of 400 steps once the hero stands: " + pose);

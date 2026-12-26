@@ -662,7 +662,7 @@ public final class PlaytestSearch
             }
             for (int effect = 0; effect < StagePlay.EFFECTS; effect++)
             {
-                if (play.isHeard(effect))
+                if (play.getLog().isHeard(effect))
                 {
                     seen.putIfAbsent("sfx" + effect, Integer.valueOf(step));
                 }
@@ -671,7 +671,7 @@ public final class PlaytestSearch
             {
                 seen.putIfAbsent("carried", Integer.valueOf(step));
             }
-            if (play.getPickups() > 0)
+            if (play.getLog().getPickups() > 0)
             {
                 seen.putIfAbsent("pickups", Integer.valueOf(step));
             }
@@ -881,7 +881,7 @@ public final class PlaytestSearch
      */
     private void follow(StagePlay play, Track track)
     {
-        if (play.isHeard(SOUND_EXPLOSION))
+        if (play.getLog().isHeard(SOUND_EXPLOSION))
         {
             track.explosions++;
         }

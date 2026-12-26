@@ -58,9 +58,9 @@ public final class LauncherLayout
     public static final int LARGE_LINES = 22;
     /** Widest text of a row in the small font, pixels: a wider one would reach the values. */
     public static final int LABEL_WIDTH = 160;
-    /** Room of a value in the small font, pixels, between its two arrows. */
+    /** Least room of a value in the small font, pixels, between its two arrows. */
     public static final int VALUE_WIDTH = 140;
-    /** Room of a value in the large font, pixels, between its two arrows. */
+    /** Least room of a value in the large font, pixels, between its two arrows. */
     public static final int LARGE_VALUE_WIDTH = 210;
     /** Widest heading, pixels. */
     public static final int HEADING_WIDTH = 150;
@@ -298,9 +298,9 @@ public final class LauncherLayout
 
     /**
      * Place the columns of the rows of a panel in a font: the texts of the rows that have a value in a column as wide
-     * as the widest of them, the values in a column of the room of a value. The two are centred together as if the
-     * values took half their room, as most do, so that the rows look centred; a wide text is put further left, to keep
-     * the whole room of the values inside the box.
+     * as the widest of them, the values in a column of the room of a value, or of the widest one shown if it needs
+     * more. The two are centred together as if the values took half their room, as most do, so that the rows look
+     * centred; a wide text is put further left, to keep the whole room of the values inside the box.
      * 
      * @param panel The panel.
      * @param measure Gives the width of a text in each font.
@@ -312,19 +312,21 @@ public final class LauncherLayout
         final int font = large ? 1 : 0;
         int label = 0;
         int centred = 0;
+        int room = large ? LARGE_VALUE_WIDTH : VALUE_WIDTH;
         for (final LauncherRow row : panel.getAll())
         {
             final int rowWidth = measure.getWidth(row.getLabel(), large);
             if (row.hasValue())
             {
                 label = Math.max(label, rowWidth);
+                final String value = row.isShown() ? row.getReserved() : null;
+                room = Math.max(room, value == null ? 0 : measure.getWidth(value, large));
             }
             else
             {
                 centred = Math.max(centred, rowWidth);
             }
         }
-        final int room = large ? LARGE_VALUE_WIDTH : VALUE_WIDTH;
         final int block = label + GAP[font] + ARROW[font] * 2 + room;
         final int usable = full ? boxWidth - SIDE * 2 : boxWidth;
         final int lowest = getCenterX() - usable / 2;
@@ -334,6 +336,7 @@ public final class LauncherLayout
                                         labelX,
                                         labelX + label + GAP[font],
                                         ARROW[font],
+                                        room,
                                         block,
                                         Math.max(block, centred));
     }

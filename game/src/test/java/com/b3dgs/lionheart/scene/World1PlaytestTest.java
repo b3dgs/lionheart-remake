@@ -194,7 +194,7 @@ final class World1PlaytestTest
     {
         try (StagePlay play = run("playtests/stage-1-e.json", "worlds/world-1/levels/1-e/stage.json", StagePlay::isEnded))
         {
-            assertTrue(play.isBossVictory());
+            assertTrue(play.getBossSwitch().isEnded());
             assertTrue(BossPart.get(play.getActors()).isVictory());
             assertNull(play.getExit());
         }

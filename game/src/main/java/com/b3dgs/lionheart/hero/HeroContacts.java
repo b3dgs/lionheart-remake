@@ -173,7 +173,10 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
         for (int i = 0; i < query.getCount(); i++)
         {
             final long id = query.getId(i);
-            step(id, heroes.get(id), transformables.get(id));
+            if (control.isIn(id, heroes.get(id)))
+            {
+                step(id, heroes.get(id), transformables.get(id));
+            }
         }
     }
 
@@ -230,7 +233,8 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
     }
 
     /**
-     * Stop a hero at a ceiling, at a wall and at the limits of the cage of a boss part, which hold him as walls.
+     * Stop a hero at a ceiling, at a wall and at the limits of the cage of a boss part and of the distance
+     * between the heroes, which hold him as walls.
      * 
      * @param hero The hero.
      * @param transformable His position.
@@ -242,7 +246,7 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
             hero.speedY = -CEILING_SPEED;
             hero.jumpPower = 0.0;
         }
-        if (control.cage(transformable) || hero.step.wall)
+        if (control.cage(hero, transformable) || hero.step.wall)
         {
             hero.speedX = 0.0;
         }

@@ -30,6 +30,8 @@ final class HeroHurt
     boolean flying;
     /** Steps since he drowned, 0: not drowned. */
     int eaten;
+    /** {@link #eaten} counts a drowning, not a meal of a plant. */
+    boolean sinking;
     /** Steps of the death left, 0: alive ({@code dead} of hero-fight.md, "State"). */
     int dead;
     /** He does not move while dying ({@code freeze}). */
@@ -41,6 +43,8 @@ final class HeroHurt
      * {@link #reset()}: a restart does not end it.
      */
     boolean safe;
+    /** His death does not end: he stays on the ground and does not come back ({@link Hero#setOut(boolean)}). */
+    boolean out;
 
     /**
      * Create the harm of the start of a life: none.
@@ -59,8 +63,10 @@ final class HeroHurt
         pushedFlag = false;
         flying = false;
         eaten = 0;
+        sinking = false;
         dead = 0;
         freeze = false;
         reallyDead = false;
+        out = false;
     }
 }

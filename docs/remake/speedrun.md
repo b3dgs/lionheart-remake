@@ -19,7 +19,7 @@ the time goes on; a clock on the screen, a best time by stage and difficulty, th
 | What | Where | Default |
 |---|---|---|
 | Time of the play, in steps | `scene.SpeedrunClock`, held by `scene.PlayScene` for every play; read by this mode and by the end of a random level | 0 |
-| Run: story set, stage, difficulty, what its end tells | `scene.Speedrun`, given to the play by `scene.LauncherFlow` for this mode only | None |
+| Run: story set, stage, difficulty, what its end tells | `scene.Speedrun`, a `scene.ModeRun` as the battle ([battle.md](battle.md)), given to the play by `scene.LauncherFlow` for this mode only | None |
 | Best times | `times.json` of the user data folder (`save.BestTimes`, held by `save.Saves`), beside `options.json` | No time |
 
 The file, format `lionheart.times`, version 1 (`save.BestTimesFile`):
@@ -86,7 +86,7 @@ difficulty chosen, or "No best time yet" (`speedrun.none`). It follows each chan
 
 1. The first step of the play is the first one of the time: a stage alone starts at once, without the wait nor the black steps of a load, and
    the hero answers in its first step.
-2. The play makes its step. If the cheat mode is on after it, the play has no time any more, for good.
+2. The play makes its step. If the cheat mode, which only the debug view opens here, is on after it, the play has no time any more, for good.
 3. Else, if no prompt is shown after it, one is added to the time. So a step of the time is a step of the play: under the pause and the
    question of the quit nothing moves and nothing counts, and the step whose button ends the prompt is played and counts.
 4. The step where the stage ends counts, and it is the last: the exit is taken, or the pose of the victory over the boss is over.
@@ -102,14 +102,15 @@ The clock of the machine is never read. The play has its usual seed, so the same
 | Game over | 2 lives are given back and the stage starts again from its start. The time goes on |
 | Exit, or victory over the boss | The best time replaced if the new one is shorter, and written at once. Then the end of the run, until jump, sword, pause or quit is pressed; then the launcher menu |
 | Quit | Launcher menu, nothing kept nor told |
-| End of the stage without a time (cheat mode) | Launcher menu at once, nothing kept nor told |
+| End of the stage without a time (cheat mode, with the debug view) | Launcher menu at once, nothing kept nor told |
 
 ## Edge cases
 
 - **Same time.** Not a new best: nothing is written.
 - **Last stage of the story.** It ends as the others, with its time and without the extro. The extro pose of the cheat mode (key 5) ends the stage
   too, without time since the cheat mode is on.
-- **Cheat mode.** One step with it on is enough, even switched off again: the clock disappears and the run keeps no time. A stage reached by a
+- **Cheat mode.** Its keys answer nothing (requirement P13; `scene.CheatRule`): the time goes on and counts. With the debug view (`--debug`) or in a
+  development build the mode is there: one step with it on is enough, even switched off again: the clock disappears and the run keeps no time. A stage reached by a
   stage key can only be reached this way, so it never has a time. A play without time stays so over the load of another stage.
 - **Boss part chosen as a stage.** The run starts from the stage that holds it, and its time is kept under the stage chosen.
 - **Stage that meets another** ([passage.md](passage.md)). Played alone, it ends at its exit.
@@ -117,6 +118,7 @@ The clock of the machine is never read. The play has its usual seed, so the same
 - **Game left during the end of a run.** The best time is already written.
 - **Time of a story set or stage that the game has no more.** Kept in the file, never shown.
 - **Same stage twice in the file.** Its shortest time counts.
+- **Battle.** The same clock, end of a run and file, but the longest time is the best ([battle.md](battle.md)).
 - **Training and random mode.** No clock, no time told, no time kept.
 
 ## Display between steps
@@ -132,6 +134,7 @@ last step: nothing moves between two steps.
 | `scene.SpeedrunTest#testPause`, `#testQuestion` | A pause of 500 steps in the middle of a route changes nothing; the question of the quit |
 | `scene.SpeedrunTest#testDeath` | A death, then a game over: every step counts |
 | `scene.SpeedrunTest#testLastStage` | 7-2 to the victory over its boss: its time, then the launcher menu |
+| `scene.CheatRuleTest` | The modes with and without the cheat mode, by its real keys, with and without the debug view; the time kept after them |
 | `scene.SpeedrunTest#testCheats`, `#testQuit`, `#testBest` | No time kept; first, worse and better time, with the lines of the end |
 | `scene.SpeedrunDrawingTest` | Place of the clock in the three views and in the original display; none in the random mode, in the story, after the cheat mode; place of the end |
 | `save.BestTimesTest` | Best time by story set, stage and difficulty; format, files refused, backup |

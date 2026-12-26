@@ -75,6 +75,19 @@ public final class Events
     }
 
     /**
+     * Post a sound effect of a hero, heard in the middle by his player (docs/remake/sound.md, "Stereo").
+     * 
+     * @param player The index of the player.
+     * @param effect The number of the effect (docs/reference/specs/audio.md).
+     * @param x The horizontal place of the source, in meters.
+     * @param y The vertical place of the source, in meters, y upwards.
+     */
+    public void heroSound(int player, int effect, double x, double y)
+    {
+        post(EventKind.SOUND, player, World.NO_OBJECT, World.NO_OBJECT, effect, x, y);
+    }
+
+    /**
      * Post a change of the note of the sound effect that waits for the end of the step.
      * 
      * @param notes The change, in half tones.

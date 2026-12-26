@@ -21,15 +21,16 @@ import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.panel.Prompt;
 
 /**
- * The pause and the prompt to quit of a play, for every player: {@link Actions#PAUSE} shows or ends the pause,
- * {@link Actions#BACK} asks to quit; while asked, {@link Actions#ATTACK} quits and {@link Actions#JUMP},
- * {@link Actions#BACK} or {@link Actions#PAUSE} go back to the play.
+ * The pause and the prompt to quit of a play, which belong to the first player in every mode
+ * (docs/remake/versus.md, "Keys"): {@link Actions#PAUSE} shows or ends the pause, {@link Actions#BACK} asks to quit;
+ * while asked, {@link Actions#ATTACK} quits and {@link Actions#JUMP}, {@link Actions#BACK} or {@link Actions#PAUSE} go
+ * back to the play. The buttons of the other players answer nothing.
  */
 public final class PlayPrompts
 {
     /** The prompt shown. */
     private Prompt prompt = Prompt.NONE;
-    /** A player confirmed to quit. */
+    /** The first player confirmed to quit. */
     private boolean quit;
 
     /**
@@ -43,23 +44,19 @@ public final class PlayPrompts
     /**
      * Read the actions of a step.
      * 
-     * @param inputs The actions of the step of each player.
+     * @param input The actions of the first player.
      * @return {@code true} if the prompt changed.
      */
-    public boolean update(Iterable<ActionFrame> inputs)
+    public boolean update(ActionFrame input)
     {
-        Prompt next = prompt;
-        for (final ActionFrame input : inputs)
-        {
-            next = next(next, input);
-        }
+        final Prompt next = next(prompt, input);
         final boolean changed = next != prompt;
         prompt = next;
         return changed;
     }
 
     /**
-     * Get the prompt after the actions of a player.
+     * Get the prompt after the actions of the first player.
      * 
      * @param shown The prompt shown.
      * @param input The actions of the player.
@@ -129,7 +126,7 @@ public final class PlayPrompts
     }
 
     /**
-     * Tell whether a player confirmed to quit.
+     * Tell whether the first player confirmed to quit.
      * 
      * @return {@code true} once confirmed.
      */

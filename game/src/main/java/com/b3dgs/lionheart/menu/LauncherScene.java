@@ -184,6 +184,7 @@ public final class LauncherScene implements Scene
         context.input().advance();
         input.read(context.input());
         fade.step();
+        model.getNetwork().update(!left && pending == null);
         if (pending != null)
         {
             if (fade.getState() == MenuFade.State.BLACK)
@@ -242,6 +243,7 @@ public final class LauncherScene implements Scene
     @Override
     public void exit()
     {
+        model.getNetwork().leave();
         context.resize().apply(play.get());
         if (screen != null)
         {

@@ -339,4 +339,47 @@ final class CameraLimits
     {
         return mapHeight;
     }
+
+    /**
+     * Get the left limit of a view wider than the original.
+     * 
+     * @return The limit, in pixels.
+     */
+    int getViewLimit()
+    {
+        return viewLimit;
+    }
+
+    /**
+     * Check if a value is in a range.
+     * 
+     * @param value The value.
+     * @param low The lowest one.
+     * @param high The highest one.
+     * @return {@code true} if it is.
+     */
+    private static boolean isIn(int value, int low, int high)
+    {
+        return value >= low && value <= high;
+    }
+
+    /**
+     * Show the limits of another camera.
+     * 
+     * @param left The left limit, in pixels.
+     * @param view The left limit of a wider view, in pixels.
+     * @param shift The most a wider view is shifted, in pixels.
+     * @throws IllegalStateException If no view can be placed between them in this map.
+     */
+    void show(int left, int view, int shift)
+    {
+        final boolean inside = isIn(left, 0, Math.max(0, getRightLimit())) && isIn(view, -WIDEST_SHIFT, left);
+        if (!inside || !isIn(shift, 0, WIDEST_SHIFT))
+        {
+            throw new IllegalStateException("Not of this stage: camera " + left + " (" + view + ") + " + shift);
+        }
+        leftLimit = left;
+        viewLimit = view;
+        mostShift = shift;
+    }
 }

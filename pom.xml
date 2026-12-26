@@ -61,6 +61,16 @@
             </dependency>
             <dependency>
                 <groupId>com.b3dgs.lionengine</groupId>
+                <artifactId>lionengine-multiplayer</artifactId>
+                <version>${lionengine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.b3dgs.lionengine</groupId>
+                <artifactId>lionengine-network</artifactId>
+                <version>${lionengine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.b3dgs.lionengine</groupId>
                 <artifactId>lionengine-traits</artifactId>
                 <version>${lionengine.version}</version>
             </dependency>

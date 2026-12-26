@@ -79,7 +79,9 @@ final class LauncherPictureTest
         panels.put("display", LauncherPanels::display);
         panels.put("sound", LauncherPanels::sound);
         panels.put("controls", LauncherPanels::controls);
-        panels.put("keys", LauncherPanels::keys);
+        panels.put("keys", (model, navigator) -> LauncherPanels.keys(model, navigator, 0));
+        panels.put("keys-second", (model, navigator) -> LauncherPanels.keys(model, navigator, 1));
+        panels.putAll(ShownNetwork.createPanels());
         return panels;
     }
 

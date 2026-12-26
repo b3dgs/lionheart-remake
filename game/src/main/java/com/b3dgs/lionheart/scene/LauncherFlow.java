@@ -40,7 +40,7 @@ import com.b3dgs.lionheart.stage.DifficultyFile;
  * <li>a stage mode plays the stage chosen, or its own ({@link LauncherModel#getStageFile()}), at once, without
  * introduction, menu nor loading picture, in the levels and with the strength of the difficulty chosen, and comes back
  * here when the stage ends or is quit; the speedrun shows its clock and the time at its end
- * ({@link Speedrun}).</li>
+ * ({@link Speedrun}), the battle the time held ({@link Battle}).</li>
  * </ul>
  * 
  * <p>
@@ -69,6 +69,8 @@ final class LauncherFlow
     };
     /** The data folder of the player, read after the files of a level made from a seed, {@code null} for none. */
     private DataFolder dataFolder;
+    /** The start of the network games, {@code null} without a network. */
+    private NetworkStart network;
     /** The model of the panels, created with the first scene. */
     private LauncherModel model;
     /** The launcher menu shown, {@code null} before the first. */
@@ -119,6 +121,16 @@ final class LauncherFlow
     }
 
     /**
+     * Set the start of the network games, before the model is created.
+     * 
+     * @param start The start.
+     */
+    void setNetwork(NetworkStart start)
+    {
+        network = start;
+    }
+
+    /**
      * Get the model of the panels.
      * 
      * @return The model, created with the first scene.
@@ -139,6 +151,10 @@ final class LauncherFlow
      */
     LauncherScene create()
     {
+        if (network != null)
+        {
+            network.restoreView();
+        }
         scene = new LauncherScene(menus.createContext(), getModel(), menus::getSceneSize);
         return scene;
     }
@@ -162,12 +178,17 @@ final class LauncherFlow
                                                                            menus::setBindings,
                                                                            options -> display.accept(options),
                                                                            this::applyVolumes);
-        return new LauncherModel(services.resources(),
+        final LauncherModel created = new LauncherModel(services.resources(),
                                  services.saves(),
                                  services.strings(),
                                  features,
                                  requests,
                                  menus.sound());
+        if (network != null)
+        {
+            created.getNetwork().setLobby(network.getLobby());
+        }
+        return created;
     }
 
     /**
@@ -186,13 +207,18 @@ final class LauncherFlow
      */
     private void start()
     {
+        if (model.getMode().isNetwork())
+        {
+            switcher.accept(network.create(model, this::create));
+            return;
+        }
         menus.applyView();
         switcher.accept(model.getMode().isStage() ? createStage() : menus.story());
     }
 
     /**
      * Create the play of the stage of a stage mode, a run against the clock or not, which comes back to the launcher
-     * menu.
+     * menu. The players of the mode share its view.
      * 
      * @return The scene.
      */
@@ -201,13 +227,22 @@ final class LauncherFlow
         final StageStart start = getStageStart();
         final PlayScene play = new PlayScene(frame,
                                              menus.getSize(),
-                                             players,
+                                             players.subList(0, model.getMode().getPlayers()),
                                              prepare(),
                                              new PlaySetup(start.stage(), null, null),
-                                             original);
+                                             original,
+                                             ScreenPlan.SHARED);
         if (model.getMode().isTimed())
         {
             play.against(Speedrun.of(menus.getServices(), model));
+        }
+        else if (model.getMode().isHeld())
+        {
+            play.against(Battle.of(menus.getServices(), model));
+        }
+        else if (model.getMode().isDuel())
+        {
+            play.against(Versus.of(menus.getServices(), model));
         }
         return play.alone(start, () -> endStage(play.getResult()));
     }

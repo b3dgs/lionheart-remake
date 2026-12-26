@@ -163,14 +163,27 @@ public final class AudioSetup
     }
 
     /**
-     * Create the sounds of a play.
+     * Create the sounds of a scene that is no play: its effects, if any, on one voice in the middle.
      * 
      * @return The sounds.
      * @throws ResourceException If a data file cannot be read.
      */
     public Sounds createSounds()
     {
-        return new Sounds(this, resources);
+        return createSounds(true);
+    }
+
+    /**
+     * Create the sounds of a play.
+     * 
+     * @param original {@code true} for the effects of the original game: one voice, in the middle; {@code false} for
+     *            those of the remake (docs/remake/sound.md).
+     * @return The sounds.
+     * @throws ResourceException If a data file cannot be read.
+     */
+    public Sounds createSounds(boolean original)
+    {
+        return new Sounds(this, resources, original);
     }
 
     /**

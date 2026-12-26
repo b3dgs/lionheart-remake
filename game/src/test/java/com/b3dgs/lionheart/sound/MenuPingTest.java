@@ -55,11 +55,11 @@ final class MenuPingTest
         final FakeAudioBackend backend = new FakeAudioBackend(new NoInbox());
         try (Sounds sounds = new AudioSetup(backend, null, Game.createResources()).createSounds())
         {
-            sounds.getEffects().play(Tracks.MENU_PING, 0.0, 0.0);
+            sounds.getEffects().play(Tracks.MENU_PING, SoundPan.CENTER);
             sounds.step();
             assertEquals(0, backend.getPlayingCount(), "no module");
             sounds.setEffects(Tracks.MENU);
-            sounds.getEffects().play(Tracks.MENU_PING, 0.0, 0.0);
+            sounds.getEffects().play(Tracks.MENU_PING, SoundPan.CENTER);
             sounds.step();
             assertEquals(1, backend.getPlayingCount());
         }

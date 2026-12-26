@@ -27,7 +27,8 @@ import com.b3dgs.lionheart.core.Scale;
  * Type 47: the hatchling of an egg (docs/reference/specs/bosses.md, "Objects of boss 1"). It hurts, has the hit points
  * of its type file (10) and is not pushed when hit. It looks at the hero once, when created, and jumps as the egg; on
  * its ground line ({@code ground}, 1088) it stays there and walks {@value #WALK} pixel per step in its direction. It is
- * erased out of {@code limits} (x below 9100 or above 9800). Its chunk {@code move}: part 0 (object 6) to the right,
+ * erased out of {@code limits} (x below 9100 or above 9800), unless {@code turns} of its type file is not 0: it then
+ * turns at them (docs/remake/battle.md, "Actors"). Its chunk {@code move}: part 0 (object 6) to the right,
  * part 1 (object 5, the mirror of object 6) to the left; the owner's playtest of 2026-12-20 saw the other order walk
  * backwards.
  */
@@ -37,6 +38,8 @@ public final class Hatchling implements ActorBehaviour
     public static final String GROUND = "ground";
     /** Name of the value of the type file: the leftmost and rightmost x, pixels. */
     public static final String LIMITS = "limits";
+    /** Name of the value of the type file: 1 to turn at the limits, 0 (or none) to be erased out of them. */
+    public static final String TURNS = "turns";
     /** Walk per step, pixels. */
     public static final int WALK = 1;
     /** Part of the chunk {@code move} facing right: object 6. */
@@ -81,14 +84,33 @@ public final class Hatchling implements ActorBehaviour
             actor.getAnimation().advance();
             final int[] place = Brood.place(actors, id);
             final int[] limits = actor.getKind().getInts(LIMITS);
-            if (limits.length == 2 && (place[0] < limits[0] || place[0] > limits[1]))
+            final boolean out = limits.length == 2 && (place[0] < limits[0] || place[0] > limits[1]);
+            if (out && actor.getKind().getInt(TURNS, 0) == 0)
             {
                 actors.erase(id);
             }
             else
             {
+                turn(actor, limits, place[0]);
                 walk(actors, id, actor, place);
             }
+        }
+    }
+
+    /**
+     * Turn back to the inside of the limits when out of them.
+     * 
+     * @param actor The trait of the object.
+     * @param limits The leftmost and rightmost x, pixels, empty for none.
+     * @param x The x of the object, pixels.
+     */
+    private void turn(Actor actor, int[] limits, int x)
+    {
+        final int side = way == Actor.RIGHT ? 1 : 0;
+        if (limits.length == 2 && (x - limits[side]) * way > 0)
+        {
+            way = -way;
+            actor.getAnimation().start(Chunks.MOVE, way == Actor.RIGHT ? PART_RIGHT : PART_LEFT);
         }
     }
 

@@ -215,8 +215,8 @@ final class CheatFlight
     }
 
     /**
-     * Read the mouse of a player: on a desktop the mouse of the first player is held in the window while his hero
-     * flies by it and no prompt is shown ({@link PlayPointer}; the pause and the quit dialogue free it), and its
+     * Read the mouse of the first player, the other ones have none: on a desktop it is held in the window while his
+     * hero flies by it and no prompt is shown ({@link PlayPointer}; the pause and the quit dialogue free it), and its
      * motion moves the hero; else its place.
      *
      * @param play The play.
@@ -235,7 +235,7 @@ final class CheatFlight
         {
             setMotion(player, pointer.takeX(), pointer.takeY());
         }
-        else
+        else if (player == 0)
         {
             setPointer(player, state.getPointerX(0), state.getPointerY(0));
         }

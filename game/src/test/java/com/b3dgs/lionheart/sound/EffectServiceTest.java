@@ -58,31 +58,30 @@ final class EffectServiceTest
                                                             this::keep);
 
     /**
-     * Keep an effect played: its file, its place, and its change of note when not 0.
+     * Keep an effect played: its file, where it is heard, and its change of note when not 0.
      * 
      * @param effect The effect.
      * @param notes The change of its note.
-     * @param x The horizontal place.
-     * @param y The vertical place.
+     * @param pan Where it is heard.
      */
-    private void keep(SoundEffect effect, int notes, double x, double y)
+    private void keep(SoundEffect effect, int notes, double pan)
     {
-        played.add(effect.file().path() + " " + x + " " + y + (notes == 0 ? "" : " " + notes));
+        played.add(effect.file().path() + " " + pan + (notes == 0 ? "" : " " + notes));
     }
 
     /**
-     * Test that the effect with the highest priority of a step is the only one played, with its place.
+     * Test that the effect with the highest priority of a step is the only one played, on its side.
      */
     @Test
     void testOneEffectPerStep()
     {
         service.setModule("a");
-        service.play(2, 1.0, 1.0);
-        service.play(1, 3.0, 4.0);
-        service.play(2, 5.0, 6.0);
+        service.play(2, 0.1);
+        service.play(1, 0.3);
+        service.play(2, 0.5);
         service.step();
 
-        assertEquals(List.of("sounds/a/one.wav 3.0 4.0"), played);
+        assertEquals(List.of("sounds/a/one.wav 0.3"), played);
     }
 
     /**
@@ -92,9 +91,9 @@ final class EffectServiceTest
     void testLockAcrossSteps()
     {
         service.setModule("a");
-        service.play(1, 0.0, 0.0);
+        service.play(1, 0.0);
         service.step();
-        service.play(2, 0.0, 0.0);
+        service.play(2, 0.0);
         service.step();
 
         assertEquals(1, played.size());
@@ -107,17 +106,17 @@ final class EffectServiceTest
     void testSyntheticAndModule()
     {
         service.setModule("a");
-        service.play(3, 0.0, 0.0);
+        service.play(3, 0.0);
         service.step();
         assertTrue(played.isEmpty());
 
         service.setModule("b");
-        service.play(1, 0.0, 0.0);
+        service.play(1, 0.0);
         service.step();
-        assertEquals(List.of("sounds/b/one.wav 0.0 0.0"), played);
+        assertEquals(List.of("sounds/b/one.wav 0.0"), played);
 
         service.setModule(null);
-        service.play(1, 0.0, 0.0);
+        service.play(1, 0.0);
         service.step();
         assertEquals(1, played.size());
     }
@@ -131,36 +130,38 @@ final class EffectServiceTest
     {
         service.setModule("a");
         service.shift(1);
-        service.play(1, 0.0, 0.0);
+        service.play(1, 0.0);
         service.shift(-2);
         service.step();
-        assertEquals(List.of("sounds/a/one.wav 0.0 0.0 -2"), played);
+        assertEquals(List.of("sounds/a/one.wav 0.0 -2"), played);
 
         played.clear();
         service.setModule("a");
-        service.play(1, 0.0, 0.0);
-        service.play(2, 0.0, 0.0);
+        service.play(1, 0.0);
+        service.play(2, 0.0);
         service.shift(1);
         service.step();
-        assertEquals(List.of("sounds/a/one.wav 0.0 0.0 1"), played, "the refused effect changes the kept one");
+        assertEquals(List.of("sounds/a/one.wav 0.0 1"), played, "the refused effect changes the kept one");
 
         played.clear();
         service.setModule("a");
-        service.play(2, 0.0, 0.0);
+        service.play(2, 0.0);
         service.shift(-1);
-        service.play(2, 0.0, 0.0);
+        service.play(2, 0.0);
         service.step();
-        assertEquals(List.of("sounds/a/two.wav 0.0 0.0"), played, "a new effect has its own note");
+        assertEquals(List.of("sounds/a/two.wav 0.0"), played, "a new effect has its own note");
     }
 
     /**
-     * Test that the events of a step reach the service as listener, and the effect is played after the dispatch.
+     * Test that the events of a step reach the service as listener, and the effect is played after the dispatch,
+     * where the play of the events hears it.
      */
     @Test
     void testListenerOfTheSimulation()
     {
         final Simulation simulation = new Simulation(Simulation.DEFAULT_SEED, Actions.createPlayers(1));
         service.setModule("a");
+        service.setPan((player, x, y) -> x / 10.0);
         simulation.getEvents().addListener(service);
         simulation.getWorld().addSystem(step ->
         {
@@ -172,7 +173,7 @@ final class EffectServiceTest
         assertTrue(played.isEmpty());
         service.step();
 
-        assertEquals(List.of("sounds/a/one.wav 2.0 2.0"), played);
+        assertEquals(List.of("sounds/a/one.wav 0.2"), played);
     }
 
     /**

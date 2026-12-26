@@ -146,6 +146,17 @@ final class BossPoints
     }
 
     /**
+     * Tell if a kind is the boss of a stage that switches in place: the one that gives the line of the hero.
+     * 
+     * @param kind The kind.
+     * @return {@code true} if it has a {@value BossSwitch#HERO_LINE}.
+     */
+    static boolean isInPlaceBoss(ActorKind kind)
+    {
+        return kind.getInt(BossSwitch.HERO_LINE, BossSwitch.NO_LINE) != BossSwitch.NO_LINE;
+    }
+
+    /**
      * Not instantiable.
      */
     private BossPoints()

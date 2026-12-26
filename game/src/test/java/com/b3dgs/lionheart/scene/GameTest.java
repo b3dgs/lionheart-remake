@@ -52,6 +52,7 @@ import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.input.DeviceSet;
 import com.b3dgs.lionheart.menu.MenuFade;
 import com.b3dgs.lionheart.menu.MenuScreen;
 import com.b3dgs.lionheart.save.Options;
@@ -237,7 +238,7 @@ final class GameTest
 
         Game.start(platform,
                    backend,
-                   new Launch(inbox -> List.of(),
+                   new Launch(inbox -> DeviceSet.of(),
                               inbox -> new SilentAudioBackend(),
                               storage,
                               developer,
@@ -357,7 +358,7 @@ final class GameTest
         final Keys keys = new Keys();
         Game.start(platform,
                    backend,
-                   new Launch(inbox -> List.of(keys),
+                   new Launch(inbox -> DeviceSet.of(keys),
                               inbox -> new SilentAudioBackend(),
                               storage,
                               DeveloperMode.OFF,
@@ -401,9 +402,9 @@ final class GameTest
             Key.DOWN, Key.DOWN, Key.DOWN, Key.SPACE
         })
         {
-            keys.state.press(key);
+            keys.states.forEach(state -> state.press(key));
             frame.run();
-            keys.state.release(key);
+            keys.states.forEach(state -> state.release(key));
             frame.run();
         }
         for (int i = 0; i < MenuFade.STEPS + 2; i++)
@@ -454,7 +455,7 @@ final class GameTest
 
         Game.start(platform,
                    backend,
-                   new Launch(inbox -> List.of(),
+                   new Launch(inbox -> DeviceSet.of(),
                               inbox -> new SilentAudioBackend(),
                               new MemoryProvider(),
                               DeveloperMode.OFF,
@@ -483,8 +484,8 @@ final class GameTest
      */
     private static final class Keys implements InputDevice
     {
-        /** The state of the player, {@code null} until attached. */
-        private InputState state;
+        /** The states of the players it is given to. */
+        private final List<InputState> states = new ArrayList<>();
 
         /**
          * Create the keyboard.
@@ -497,25 +498,38 @@ final class GameTest
         @Override
         public void attach(InputState player)
         {
-            state = player;
+            states.clear();
+            states.add(player);
+        }
+
+        @Override
+        public void share(InputState player)
+        {
+            states.add(player);
+        }
+
+        @Override
+        public void detach(InputState player)
+        {
+            states.remove(player);
         }
 
         @Override
         public void detach()
         {
-            state = null;
+            states.clear();
         }
 
         @Override
         public boolean isAttached()
         {
-            return state != null;
+            return !states.isEmpty();
         }
 
         @Override
         public boolean isAttachedTo(InputState player)
         {
-            return state == player;
+            return states.contains(player);
         }
 
         @Override

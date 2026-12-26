@@ -28,8 +28,11 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.input.Action;
+import com.b3dgs.lionengine.input.Bindings;
+import com.b3dgs.lionengine.input.GamepadAxis;
 import com.b3dgs.lionengine.input.GamepadButton;
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.input.Actions;
@@ -288,44 +291,44 @@ final class LauncherModelTest
     @Test
     void testDisplay()
     {
-        assertEquals("Wide", model.getViewText());
-        model.changeView(1);
+        assertEquals("Wide", model.getPicture().getViewText());
+        model.getPicture().changeView(1);
         assertEquals(ViewMode.BASE, fixture.options().view(), "Base and Wide only, as a ring");
-        model.changeView(-1);
+        model.getPicture().changeView(-1);
         assertEquals(ViewMode.WIDE, fixture.options().view());
-        model.changeView(-1);
+        model.getPicture().changeView(-1);
         assertEquals(ViewMode.BASE, fixture.options().view());
 
-        assertEquals(5, model.getFilters().size());
-        assertEquals("None", model.getFilterText());
-        model.changeFilter(-1);
+        assertEquals(5, model.getPicture().getFilters().size());
+        assertEquals("None", model.getPicture().getFilterText());
+        model.getPicture().changeFilter(-1);
         assertEquals(OutputFilter.CRT.id(), fixture.options().filter());
-        assertEquals("CRT", model.getFilterText());
-        model.toggleScaling();
+        assertEquals("CRT", model.getPicture().getFilterText());
+        model.getPicture().toggleScaling();
         assertEquals(List.of("display lionengine:crt false", "display lionengine:crt true"), fixture.asked);
 
-        model.toggleCinematicEffects();
+        model.getPicture().toggleCinematicEffects();
         assertTrue(fixture.options().cinematicEffects());
-        assertTrue(model.isCinematicEffectsShown());
-        assertTrue(model.isAmbienceShown(), "on at a first start");
-        model.toggleAmbience();
+        assertTrue(model.getPicture().isCinematicEffectsShown());
+        assertTrue(model.getPicture().isAmbienceShown(), "on at a first start");
+        model.getPicture().toggleAmbience();
         assertFalse(fixture.options().ambience());
-        assertFalse(model.isAmbienceShown());
+        assertFalse(model.getPicture().isAmbienceShown());
 
         final LauncherFixture plain = new LauncherFixture();
         final LauncherModel fixed = plain.model(new LauncherModel.Features(filter -> false, false, false, "en"), false);
-        fixed.changeView(1);
-        fixed.toggleOriginalGame();
-        fixed.toggleCinematicEffects();
+        fixed.getPicture().changeView(1);
+        fixed.getPicture().toggleOriginalGame();
+        fixed.getPicture().toggleCinematicEffects();
         assertFalse(plain.options().cinematicEffects(), "never on the original display");
-        fixed.toggleAmbience();
+        fixed.getPicture().toggleAmbience();
         assertTrue(plain.options().ambience(), "not written");
-        assertFalse(fixed.isAmbienceShown(), "never on the original display");
+        assertFalse(fixed.getPicture().isAmbienceShown(), "never on the original display");
         assertEquals(Options.DEFAULT_VIEW, plain.options().view(), "fixed by the display");
         assertFalse(plain.options().originalGame(), "not written");
-        assertTrue(fixed.isOriginalGame(), "forced by the original display");
-        assertEquals("Original", fixed.getViewText());
-        assertEquals(List.of(OutputFilter.NONE.id()), fixed.getFilters());
+        assertTrue(fixed.getPicture().isOriginalGame(), "forced by the original display");
+        assertEquals("Original", fixed.getPicture().getViewText());
+        assertEquals(List.of(OutputFilter.NONE.id()), fixed.getPicture().getFilters());
         assertNull(fixed.getRequests().quit());
         assertTrue(plain.pings.isEmpty());
     }
@@ -338,30 +341,30 @@ final class LauncherModelTest
     void testOriginalGame()
     {
         final LauncherModel played = fixture.model();
-        played.toggleCinematicEffects();
-        assertFalse(played.isOriginalGame());
-        assertTrue(played.isViewChosen());
+        played.getPicture().toggleCinematicEffects();
+        assertFalse(played.getPicture().isOriginalGame());
+        assertTrue(played.getPicture().isViewChosen());
 
-        played.toggleOriginalGame();
+        played.getPicture().toggleOriginalGame();
         assertTrue(fixture.options().originalGame());
-        assertTrue(played.isOriginalGame());
-        assertFalse(played.isViewChosen(), "set by the original game");
+        assertTrue(played.getPicture().isOriginalGame());
+        assertFalse(played.getPicture().isViewChosen(), "set by the original game");
         assertEquals(ViewMode.ORIGINAL, fixture.options().playedView());
-        assertEquals("Original", played.getViewText());
-        assertFalse(played.isCinematicEffectsShown(), "none in the original game");
-        assertFalse(played.isAmbienceShown(), "none in the original game");
-        played.toggleAmbience();
+        assertEquals("Original", played.getPicture().getViewText());
+        assertFalse(played.getPicture().isCinematicEffectsShown(), "none in the original game");
+        assertFalse(played.getPicture().isAmbienceShown(), "none in the original game");
+        played.getPicture().toggleAmbience();
         assertTrue(fixture.options().ambience(), "kept for the way back");
-        played.changeView(1);
-        played.toggleCinematicEffects();
+        played.getPicture().changeView(1);
+        played.getPicture().toggleCinematicEffects();
         assertEquals(Options.DEFAULT_VIEW, fixture.options().view(), "set by the original game");
         assertTrue(fixture.options().cinematicEffects(), "kept for the way back");
 
-        played.toggleOriginalGame();
+        played.getPicture().toggleOriginalGame();
         assertFalse(fixture.options().originalGame());
         assertEquals(Options.DEFAULT_VIEW, fixture.options().playedView(), "the view chosen again");
-        assertTrue(played.isCinematicEffectsShown());
-        assertTrue(played.isAmbienceShown());
+        assertTrue(played.getPicture().isCinematicEffectsShown());
+        assertTrue(played.getPicture().isAmbienceShown());
     }
 
     /**
@@ -409,26 +412,54 @@ final class LauncherModelTest
     }
 
     /**
-     * Test the keys: a key given to an action of the first player, who has it at once; a button of the pad changes
-     * nothing; the keys of a first start.
+     * Test the keys: a key then a button of the gamepad given to an action of the first player, who has them at once; a
+     * button of the pointer and a stick change nothing; the keys and buttons of a first start.
      */
     @Test
     void testKeys()
     {
         assertEquals("SPACE", keys(Actions.JUMP));
-        LauncherKeys.give(model, Actions.JUMP, Key.W);
+        LauncherKeys.give(model, 0, Actions.JUMP, Key.W);
         assertEquals("W", keys(Actions.JUMP));
-        assertEquals(List.of("bindings 1"), fixture.asked);
+        assertEquals(List.of("bindings 2"), fixture.asked);
         assertArrayEquals(new int[]
         {
             GamepadButton.A, Key.W
         }, fixture.options().getBindings(0).getCodes(Actions.JUMP));
 
-        LauncherKeys.give(model, Actions.JUMP, GamepadButton.B);
+        LauncherKeys.give(model, 0, Actions.JUMP, PointerButton.RIGHT);
+        LauncherKeys.give(model, 0, Actions.JUMP, GamepadAxis.LEFT_X);
         assertEquals(1, fixture.asked.size());
-        LauncherKeys.reset(model);
+        LauncherKeys.give(model, 0, Actions.JUMP, GamepadButton.B);
+        assertArrayEquals(new int[]
+        {
+            Key.W, GamepadButton.B
+        }, fixture.options().getBindings(0).getCodes(Actions.JUMP));
+        LauncherKeys.reset(model, 0);
         assertEquals("SPACE", keys(Actions.JUMP));
-        assertEquals(2, fixture.asked.size());
+        assertEquals(3, fixture.asked.size());
+    }
+
+    /**
+     * Test the buttons of the second player: his own, kept in the options, and not taken from the first player, as each
+     * has his gamepad; his keys are exchanged with those of the first player.
+     */
+    @Test
+    void testButtonsOfTheSecondPlayer()
+    {
+        LauncherKeys.give(model, 1, Actions.ATTACK, GamepadButton.A);
+        LauncherKeys.give(model, 1, Actions.JUMP, Key.SPACE);
+        final Bindings second = fixture.options().getBindings(1);
+        assertEquals("G / A", LauncherKeys.getFullText(second, Actions.ATTACK));
+        assertEquals("SPACE / -", LauncherKeys.getFullText(second, Actions.JUMP));
+        final Bindings first = fixture.options().getBindings(0);
+        assertEquals("V / A", LauncherKeys.getFullText(first, Actions.JUMP));
+        assertEquals("CONTROL / X", LauncherKeys.getFullText(first, Actions.ATTACK));
+
+        LauncherKeys.reset(model, 0);
+        LauncherKeys.reset(model, 1);
+        assertEquals("V / A", LauncherKeys.getFullText(fixture.options().getBindings(1), Actions.JUMP));
+        assertEquals("G / X", LauncherKeys.getFullText(fixture.options().getBindings(1), Actions.ATTACK));
     }
 
     /**

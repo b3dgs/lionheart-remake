@@ -71,7 +71,7 @@ final class PassageRules implements GameSystem
                                  play.getHeroes(),
                                  play.getFights().getHeroBody(),
                                  play.getStage().getLevel(),
-                                 amulet).withKinds(play.getActors().getSet());
+                                 amulet).withKinds(play.getActors().getSet()).withArrivals(play.getArrivals());
     }
 
     /**

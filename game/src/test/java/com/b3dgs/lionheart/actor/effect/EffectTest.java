@@ -122,7 +122,7 @@ final class EffectTest
         final ActorFixture play = explosions(null);
         final List<String> heard = new ArrayList<>();
         final EffectService sounds = new EffectService(SoundBank.load(Game.createResources()),
-                                                       (effect, notes, x, y) -> heard.add(effect.effect()
+                                                       (effect, notes, pan) -> heard.add(effect.effect()
                                                                                           + " "
                                                                                           + notes));
         sounds.setModule("1-x");

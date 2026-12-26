@@ -141,7 +141,7 @@ final class World8PlaytestTest
             assertTrue(play.getStock(0).hasAmulet(), "Reached x " + Scale.toPixels(play.getPlace(0).getX()));
             assertTrue(Scale.toPixels(play.getPlace(0).getX()) >= AMULET_X);
             assertTrue(play.isEnded());
-            assertTrue(play.isBossVictory(), "ended by the amulet");
+            assertTrue(play.getBossSwitch().isEnded(), "ended by the amulet");
             assertNull(play.getExit(), "no exit");
             assertFalse(play.isGameOver());
             assertEquals(0, play.getRestarts(0));

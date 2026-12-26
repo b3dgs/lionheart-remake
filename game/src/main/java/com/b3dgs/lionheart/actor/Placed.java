@@ -118,6 +118,24 @@ public final class Placed
     }
 
     /**
+     * Get this record at another place of its line, for an object whose place is drawn.
+     * 
+     * @param left The left of its area, meters.
+     * @return The record, the same but for the left of its area.
+     */
+    public Placed movedTo(double left)
+    {
+        return new Placed(number,
+                          enemy,
+                          type,
+                          new PlacedArea(left, area.y(), area.width(), area.height()),
+                          attached,
+                          delay,
+                          flags,
+                          params);
+    }
+
+    /**
      * Get the number of the record in its file.
      * 
      * @return The number, from 1, {@link #NO_RECORD} for a record made by the code.

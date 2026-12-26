@@ -212,7 +212,7 @@ final class World7StagesTest
             while (!hero.isEaten() && steps < 1000)
             {
                 step(play, 1);
-                heard |= play.isHeard(SOUND_WATER);
+                heard |= play.getLog().isHeard(SOUND_WATER);
                 steps++;
             }
             assertTrue(hero.isEaten(), "drowned");

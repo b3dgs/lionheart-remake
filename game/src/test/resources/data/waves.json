@@ -1,0 +1,14 @@
+{
+  "format": "lionheart.waves",
+  "version": 1,
+  "end": 60.0,
+  "most": 8,
+  "waves": [
+    {
+      "time": 1.0,
+      "objects": [
+        {"record": 1, "enemy": 3, "type": 7, "area": [-1.0, 27.0, 3.0, 3.0], "params": [80, 1, 15]}
+      ]
+    }
+  ]
+}

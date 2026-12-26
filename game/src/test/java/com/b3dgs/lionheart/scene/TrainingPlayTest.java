@@ -104,7 +104,7 @@ final class TrainingPlayTest
             met.removeIf(String::isEmpty);
             assertEquals(walk.play().getStage().getFile().hints().stream().map(StageHint::text).toList(), met);
             assertEquals(0, walk.play().getRestarts(0));
-            assertTrue(walk.play().getPickups() >= 3, "the crystals");
+            assertTrue(walk.play().getLog().getPickups() >= 3, "the crystals");
         }
     }
 

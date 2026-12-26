@@ -61,7 +61,7 @@ final class DesertBossPlaytestTest
             }
             final StagePlay play = run.getPlay();
             assertTrue(BossPart.get(play.getActors()).isVictory());
-            assertTrue(play.isBossVictory());
+            assertTrue(play.getBossSwitch().isEnded());
             assertTrue(play.isEnded());
             assertEquals(0, play.getRestarts(0));
             assertTrue(play.getSimulation().getStepCount() <= script.get("steps").asInt());

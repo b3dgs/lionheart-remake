@@ -170,6 +170,27 @@ final class BossDrawing implements AutoCloseable
     }
 
     /**
+     * Check if the bank has a picture, for the boss shown to the guest of a network game.
+     * 
+     * @param kind The kind of the boss.
+     * @param picture The column of the picture in the bank, {@link BossBody#NO_PICTURE} for none.
+     * @return {@code true} if the picture is in the map, or if none is drawn.
+     */
+    boolean hasPicture(ActorKind kind, int picture)
+    {
+        final int[] area = kind.getInts(BossBody.BANK);
+        if (picture == BossBody.NO_PICTURE || area.length != BANK_VALUES)
+        {
+            return true;
+        }
+        if (bank == null)
+        {
+            load(play.getBossSwitch());
+        }
+        return picture >= 0 && area[0] + picture + area[BANK_COLUMNS] <= bank.getWidth();
+    }
+
+    /**
      * Load the bank: the tile layer of the level of the boss part, in the difficulty played.
      * 
      * @param boss The switch.

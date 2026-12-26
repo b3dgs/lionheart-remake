@@ -253,7 +253,7 @@ public final class StageLevel implements AutoCloseable
      * 
      * @return The cells.
      */
-    Cells getCells()
+    StageCells getCells()
     {
         return cells;
     }

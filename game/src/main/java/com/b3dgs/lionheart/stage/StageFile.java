@@ -57,7 +57,8 @@ import com.b3dgs.lionheart.view.Copper;
  *  "actors": {"0": "worlds/swamp/sprites/eater-type.json"},
  *  "objects": {"explosion-big": "worlds/swamp/sprites/explosion.json"}, "rules": {"ride": false, "water": 48},
  *  "hints": [{"from": 10, "to": 24, "text": "training.walk", "actions": ["left", "right"]}],
- *  "themeChange": {"theme": "worlds/custom/theme/dawn.json", "from": 44}}
+ *  "themeChange": {"theme": "worlds/custom/theme/dawn.json", "from": 44},
+ *  "arena": {"hearts": 8, "waves": "worlds/arena/levels/battle/waves.json"}}
  * </pre>
  * 
  * <p>
@@ -74,6 +75,7 @@ import com.b3dgs.lionheart.view.Copper;
  * @param rules The rules of the stage.
  * @param hints The hints shown along the stage, in the order they are looked for, empty for none.
  * @param change The other theme of a part of the stage, {@code null} for none.
+ * @param arena The rules of an arena, {@code null} for a stage that is none.
  */
 public record StageFile(ResourceKey theme,
                         ResourceKey level,
@@ -83,7 +85,8 @@ public record StageFile(ResourceKey theme,
                         Map<String, ResourceKey> objects,
                         StageRules rules,
                         List<StageHint> hints,
-                        ThemeChange change)
+                        ThemeChange change,
+                        StageArena arena)
 {
     /** Name of the placement file beside a level file. */
     public static final String PLACEMENT_FILE = "placement.json";
@@ -259,6 +262,10 @@ public record StageFile(ResourceKey theme,
     private static final Parameter<Configuration> CHANGE_MEMBER = SCHEMA.object("themeChange", ThemeChange.getSchema())
                                                                         .description("Another theme in a part of it.")
                                                                         .optional();
+    /** Arena. */
+    private static final Parameter<Configuration> ARENA_MEMBER = SCHEMA.object("arena", StageArena.getSchema())
+                                                                       .description("Rules of an arena.")
+                                                                       .optional();
 
     static
     {
@@ -277,6 +284,7 @@ public record StageFile(ResourceKey theme,
      * @param rules The rules of the stage.
      * @param hints The hints shown along the stage.
      * @param change The other theme of a part of the stage, {@code null} for none.
+     * @param arena The rules of an arena, {@code null} for a stage that is none.
      */
     public StageFile
     {
@@ -364,6 +372,9 @@ public record StageFile(ResourceKey theme,
                                               HINTS_MEMBER.read(configuration).stream().map(StageHint::read).toList(),
                                               CHANGE_MEMBER.isPresent(configuration)
                                               ? ThemeChange.read(CHANGE_MEMBER.read(configuration))
+                                              : null,
+                                              ARENA_MEMBER.isPresent(configuration)
+                                              ? StageArena.read(ARENA_MEMBER.read(configuration))
                                               : null);
         configuration.checkAllRead();
         return stage;

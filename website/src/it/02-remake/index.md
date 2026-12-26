@@ -27,7 +27,7 @@ l'asse y verso l'alto, e secondi. Una sola classe, `core.Scale`, fa tutte le con
 | Modulo | Contiene | Distribuito |
 |---|---|---|
 | `game` | Tutta la logica, il disegno e le risorse, indipendenti dalla piattaforma | In entrambi i launcher |
-| `desktop` | Il launcher AWT: finestra, tastiera e mouse | Sì |
+| `desktop` | Il launcher AWT: finestra, tastiera, mouse e gamepad | Sì |
 | `android` | La build Gradle di `game` con la sua activity | Sì |
 | `editor` | L'editor dei dati, con i playtest | Mai |
 | `convert` | I convertitori dai file originali alle risorse | Mai |

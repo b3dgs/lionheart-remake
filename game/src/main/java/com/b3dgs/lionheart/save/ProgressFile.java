@@ -105,6 +105,12 @@ public final class ProgressFile
                                                              .description("The stage was entered by the way back of "
                                                                           + "a secret stage.")
                                                              .defaultValue(Boolean.FALSE);
+    /** What the players after the first one keep: absent for a game of one player. */
+    private static final Parameter<List<Configuration>> OTHERS = SCHEMA.object("others", OtherPlayers.SCHEMA)
+                                                                       .description("What each player after the "
+                                                                                    + "first one keeps, in a co-op.")
+                                                                       .list()
+                                                                       .optional();
 
     static
     {
@@ -158,7 +164,10 @@ public final class ProgressFile
                                                SWORD.readInt(configuration),
                                                POINTS.readLong(configuration),
                                                AMULET.readBoolean(configuration),
-                                               RETURNED.readBoolean(configuration));
+                                               RETURNED.readBoolean(configuration),
+                                               OTHERS.isPresent(configuration)
+                                               ? OtherPlayers.read(OTHERS.read(configuration))
+                                               : List.of());
         configuration.checkAllRead();
         return progress;
     }
@@ -186,6 +195,11 @@ public final class ProgressFile
         writer.name(POINTS.getName()).value(progress.points());
         writer.name(AMULET.getName()).value(progress.amulet());
         writer.name(RETURNED.getName()).value(progress.returned());
+        if (!progress.others().isEmpty())
+        {
+            writer.name(OTHERS.getName());
+            OtherPlayers.write(writer, progress.others());
+        }
         writer.endObject();
         return writer.toBytes();
     }

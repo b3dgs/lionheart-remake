@@ -61,8 +61,8 @@ final class DrawnStage implements AutoCloseable
     private final AwtRenderBackend backend;
     /** The stage. */
     private final PlayStage stage;
-    /** The actions of the player, none pressed. */
-    private final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
+    /** The actions of each player, none pressed. */
+    private final List<ActionFrame> inputs = new ArrayList<>();
 
     /**
      * Load a stage in its normal levels.
@@ -85,11 +85,29 @@ final class DrawnStage implements AutoCloseable
      */
     DrawnStage(ResourceKey key, ViewSize size, UnaryOperator<PlayServices> change)
     {
+        this(key, size, change, 1, 1);
+    }
+
+    /**
+     * Load a stage in its normal levels for several players.
+     * 
+     * @param key The key of its stage file.
+     * @param size The size of the frame.
+     * @param change The change of the services of the play, which have no saves.
+     * @param players The players.
+     * @param count The views, one that they share or one for each.
+     */
+    DrawnStage(ResourceKey key, ViewSize size, UnaryOperator<PlayServices> change, int players, int count)
+    {
         super();
 
-        final List<PlayerView> views = PlayTouch.split(size, 1);
-        zoom = new PlayZoom(views, size, true);
-        final ViewSize largest = views.get(0).getLargest();
+        for (int player = 0; player < players; player++)
+        {
+            inputs.add(new ActionFrame(Actions.LIST));
+        }
+        final List<PlayerView> views = PlayTouch.split(size, count);
+        zoom = new PlayZoom(views, size, players == 1);
+        final ViewSize largest = count == 1 ? views.get(0).getLargest() : size;
         platform = new HeadlessPlatform(largest.width(), largest.height(), Game.display(), new Log().getSink());
         platform.setLogicalSize(new LogicalSize(size.width(), size.height()));
         final Canvas canvas = new Canvas();
@@ -105,7 +123,7 @@ final class DrawnStage implements AutoCloseable
                                                        false);
         stage = new PlayStage(change.apply(services),
                               new StageStart(key, StageStart.NORMAL, 1.0, LevelProgress.NO_ORDER, false),
-                              Actions.createPlayers(1),
+                              Actions.createPlayers(players),
                               views,
                               size);
     }
@@ -138,6 +156,17 @@ final class DrawnStage implements AutoCloseable
     ActionFrame getInput()
     {
         return inputs.get(0);
+    }
+
+    /**
+     * Get the actions of a player in the next steps.
+     * 
+     * @param player The index of the player.
+     * @return The actions.
+     */
+    ActionFrame getInput(int player)
+    {
+        return inputs.get(player);
     }
 
     /**
@@ -198,6 +227,19 @@ final class DrawnStage implements AutoCloseable
         final CommandBuffer commands = new CommandBuffer(getSize().width(), getSize().height(), CAPACITY);
         stage.render(commands, alpha);
         return capture(commands);
+    }
+
+    /**
+     * Draw a frame without reading it back: what the game does.
+     * 
+     * @param commands The buffer of the frame, of its size.
+     * @param alpha The part of a step elapsed since the last step.
+     */
+    void present(CommandBuffer commands, double alpha)
+    {
+        commands.clear();
+        stage.render(commands, alpha);
+        backend.present(commands);
     }
 
     /**

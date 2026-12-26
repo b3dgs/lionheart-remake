@@ -20,6 +20,7 @@ import java.util.Objects;
 
 import com.b3dgs.lionheart.core.Events;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.sound.SoundPan;
 import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.stage.StageFile;
@@ -34,10 +35,16 @@ final class PlayMusic
 {
     /** The events of the play, heard by the effects. */
     private final Events events;
+    /** Tells where the effects are heard. */
+    private final SoundPan pan;
     /** The music of the stage, then of its boss part. */
     private Track music;
     /** The sounds, {@code null} until set. */
     private Sounds sounds;
+    /** The song played last, {@code null} once stopped. */
+    private Track played;
+    /** The songs started and stopped, whether sounds are set or not. */
+    private int changes;
     /** The steps of the jingle left to its first end, 0 for none. */
     private int jingle;
 
@@ -46,13 +53,16 @@ final class PlayMusic
      * 
      * @param events The events of the play.
      * @param music The music of the stage.
+     * @param pan Tells where the effects are heard.
      */
-    PlayMusic(Events events, Track music)
+    PlayMusic(Events events, Track music, SoundPan pan)
     {
         super();
 
         this.events = events;
+        this.pan = pan;
         this.music = music;
+        played = music;
     }
 
     /**
@@ -60,11 +70,12 @@ final class PlayMusic
      * 
      * @param events The events of the play.
      * @param file The stage file.
+     * @param pan Tells where the effects are heard.
      * @return The music.
      */
-    static PlayMusic create(Events events, StageFile file)
+    static PlayMusic create(Events events, StageFile file, SoundPan pan)
     {
-        return new PlayMusic(events, PlaySetup.getMusic(file));
+        return new PlayMusic(events, PlaySetup.getMusic(file), pan);
     }
 
     /**
@@ -75,6 +86,7 @@ final class PlayMusic
     void setSounds(Sounds sounds)
     {
         this.sounds = sounds;
+        sounds.setPan(pan);
         events.addListener(sounds.getEffects());
         sounds.play(music);
     }
@@ -125,6 +137,8 @@ final class PlayMusic
             {
                 music = song;
             }
+            played = song;
+            changes++;
             if (sounds != null)
             {
                 sounds.play(song);
@@ -172,6 +186,8 @@ final class PlayMusic
     void play()
     {
         jingle = 0;
+        played = music;
+        changes++;
         if (sounds != null)
         {
             sounds.play(music);
@@ -184,9 +200,59 @@ final class PlayMusic
     void stop()
     {
         jingle = 0;
+        played = null;
+        changes++;
         if (sounds != null)
         {
             sounds.stop();
+        }
+    }
+
+    /**
+     * Get the song played last.
+     * 
+     * @return The song, {@code null} without music.
+     */
+    Track getPlayed()
+    {
+        return played;
+    }
+
+    /**
+     * Get the number of times a song was started or stopped after the first one.
+     * 
+     * @return The number.
+     */
+    int getChanges()
+    {
+        return changes;
+    }
+
+    /**
+     * Step the sounds of a play that only shows the one of the host of a network game, and play its song.
+     * 
+     * @param song The song, {@code null} for none.
+     * @param change The changes of the host ({@link #getChanges()}): the song is started when they are not those of
+     *            this play.
+     */
+    void show(Track song, int change)
+    {
+        if (change != changes)
+        {
+            changes = change;
+            played = song;
+            if (sounds != null && song == null)
+            {
+                sounds.stop();
+            }
+            else if (sounds != null)
+            {
+                sounds.play(song);
+            }
+        }
+        if (sounds != null)
+        {
+            sounds.step();
         }
     }
 }
