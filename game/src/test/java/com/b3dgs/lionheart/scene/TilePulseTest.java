@@ -118,7 +118,7 @@ final class TilePulseTest
         final MemoryProvider storage = new MemoryProvider();
         try (OutputStream output = storage.openWrite(Saves.OPTIONS_KEY))
         {
-            final String text = "{\"format\": \"lionheart.options\", \"version\": 1, " + option + "}";
+            final String text = "{\"format\": \"lionheart.options\", \"version\": 2, " + option + "}";
             output.write(text.getBytes(StandardCharsets.UTF_8));
         }
         catch (final IOException exception)
@@ -147,7 +147,7 @@ final class TilePulseTest
      */
     private static DrawnStage load(ViewMode mode)
     {
-        return load("\"ambience\": false", mode.size(PlayerView.ORIGINAL_WIDTH, PlayerView.ORIGINAL_HEIGHT));
+        return load("\"dynamicEffects\": false", mode.size(PlayerView.ORIGINAL_WIDTH, PlayerView.ORIGINAL_HEIGHT));
     }
 
     /**
@@ -233,7 +233,7 @@ final class TilePulseTest
     @ParameterizedTest
     @CsvSource(
     {
-        "ambience, true, WIDE", "ambience, false, BASE", "originalGame, true, ORIGINAL"
+        "dynamicEffects, true, WIDE", "dynamicEffects, false, BASE", "originalGame, true, ORIGINAL"
     })
     void testTiles(String option, boolean value, ViewMode mode)
     {

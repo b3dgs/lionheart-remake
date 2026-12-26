@@ -129,7 +129,7 @@ final class Startup
         menus.setOverlay(scenes::push, scenes::pop);
         final CinematicEffects effects = new CinematicEffects(renderer,
                                                               () -> !launch.original()
-                                                                    && menus.getServices().cinematicEffects());
+                                                                    && menus.getServices().dynamicEffects());
         LauncherStart.wire(menus,
                            DisplayFilters.start(platform, renderer, log, loop.getInbox()),
                            launch,

@@ -354,8 +354,8 @@ public record PlayServices(Resources resources,
      * Get the options of the pictures of the option "Original game" (requirements V4 and V5,
      * {@link MenuScenes#isOriginalGame()}): with it the 25 pictures per second of the flight, and the flicker of the
      * original on a display of 50 hertz or a multiple of it, never when the rate is not known or without menus; without
-     * it the mean of the alternating elements, the rate of the screen and the ambience if the player chose it. The
-     * default ones without saves.
+     * it the mean of the alternating elements, the rate of the screen and the ambience if the player chose the dynamic
+     * effects. The default ones without saves.
      * 
      * @return The options of the pictures.
      */
@@ -367,7 +367,7 @@ public record PlayServices(Resources resources,
         }
         final boolean original = isOriginalGame();
         final boolean flicker = original && menus != null && menus.getFeatures().flicker();
-        return PictureOptions.of(flicker, original, saves.getOptions().ambience() && !original);
+        return PictureOptions.of(flicker, original, dynamicEffects());
     }
 
     /**
@@ -412,14 +412,15 @@ public record PlayServices(Resources resources,
     }
 
     /**
-     * Tell if the player chose the dynamic effects of the remake in the cinematics, out of the option "Original game".
+     * Tell if the dynamic effects of the remake are shown: chosen, never in the original game, which the original
+     * display forces.
      * 
-     * @return {@code true} if the player chose them without the original game, {@code false} with it or without saves:
-     *         the pictures of the original alone.
+     * @return {@code true} if the player chose them out of the original game, {@code false} in it or without saves: the
+     *         pictures of the original alone.
      */
-    public boolean cinematicEffects()
+    public boolean dynamicEffects()
     {
-        return saves != null && saves.getOptions().showsCinematicEffects();
+        return saves != null && saves.getOptions().showsDynamicEffects() && !isOriginalGame();
     }
 
     /**

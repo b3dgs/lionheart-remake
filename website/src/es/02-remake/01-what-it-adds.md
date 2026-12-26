@@ -36,9 +36,9 @@ no usa ningún servidor nuestro y no abre nada antes de que usted cree una parti
 
 ## Efectos dinámicos en las cinemáticas
 
-Una opción, desactivada por defecto, añade luz en movimiento, polvo, niebla y viento a la introducción y al vuelo de la secuencia final. Las imágenes,
-los textos, los colores y los tiempos siguen siendo los del original. La opción «Juego original» y la pantalla original
-nunca los muestran.
+La opción «Efectos dinámicos», activada por defecto, añade luz en movimiento, polvo, niebla y viento a la introducción y
+al vuelo de la secuencia final. Las imágenes, los textos, los colores y los tiempos siguen siendo los del original. La
+opción «Juego original» y la pantalla original nunca los muestran.
 
 | Efecto | Lo que se ve |
 |---|---|
@@ -53,8 +53,9 @@ nunca los muestran.
 
 ## Ambiente de los mundos
 
-Una opción, activada por defecto, añade a los mundos efectos lentos y aleatorios, en los colores de sus tiles. Ninguno
-tapa a un personaje ni cambia el juego. La opción «Juego original» y la pantalla original nunca los muestran.
+La misma opción añade también a los mundos efectos lentos y aleatorios, en los colores de sus tiles. Ninguno tapa a un
+personaje ni cambia el juego. Desactivada, no hay efectos dinámicos en ninguna parte. La opción «Juego original» y la
+pantalla original nunca los muestran.
 
 | Mundo | Lo que se ve |
 |---|---|

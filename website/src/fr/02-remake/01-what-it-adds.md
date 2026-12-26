@@ -36,9 +36,9 @@ réseau n'utilise aucun serveur à nous et n'ouvre rien avant que vous hébergie
 
 ## Effets dynamiques dans les cinématiques
 
-Une option, désactivée par défaut, ajoute à l'intro et au vol de l'extro de la lumière animée, de la poussière, du brouillard et du vent.
-Les images, les textes, les couleurs et le rythme restent ceux de l'original. L'option « Jeu original » et l'affichage
-original ne les montrent jamais.
+L'option « Effets dynamiques », activée par défaut, ajoute à l'intro et au vol de l'extro de la lumière animée, de la
+poussière, du brouillard et du vent. Les images, les textes, les couleurs et le rythme restent ceux de l'original.
+L'option « Jeu original » et l'affichage original ne les montrent jamais.
 
 | Effet | Ce que vous voyez |
 |---|---|
@@ -53,8 +53,9 @@ original ne les montrent jamais.
 
 ## Ambiance des mondes
 
-Une option, activée par défaut, ajoute aux mondes des effets lents et aléatoires, dans les couleurs de leurs tiles. Aucun
-ne masque un personnage ni ne change le jeu. L'option « Jeu original » et l'affichage original ne les montrent jamais.
+La même option ajoute aussi aux mondes des effets lents et aléatoires, dans les couleurs de leurs tiles. Aucun ne masque
+un personnage ni ne change le jeu. Désactivée, il n'y a aucun effet dynamique nulle part. L'option « Jeu original » et
+l'affichage original ne les montrent jamais.
 
 | Monde | Ce que vous voyez |
 |---|---|

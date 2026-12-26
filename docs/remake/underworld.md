@@ -229,7 +229,7 @@ Owner, 2026-12-26: "add a gradation of the tile colours for Underworld (as Swamp
 old remake has none: this one is made for the game, in the member `gradation.foreground` of the six themes
 (`convert.underworld.TileGradation`).
 It is the list `.FOR` of the original ([colors.md](../reference/formats/colors.md)): a tile has the colours of its line of the map,
-wherever the camera is. It belongs to the theme, so every view and the original game show it, whatever the option "Ambience" says.
+wherever the camera is. It belongs to the theme, so every view and the original game show it, whatever the option "Dynamic effects" says.
 The sky stays black.
 
 1. The main registers of the tiles of a stage have a colour at each of its places, the lines below. One of the places has the

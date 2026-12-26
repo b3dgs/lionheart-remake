@@ -37,8 +37,9 @@ nutzt keinen Server von uns und öffnet nichts, bevor Sie ein Spiel eröffnen od
 
 ## Dynamische Effekte in den Zwischensequenzen
 
-Eine Option, standardmäßig aus, fügt dem Intro und dem Flug des Outros bewegtes Licht, Staub, Nebel und Wind hinzu. Die Bilder, Texte, Farben
-und das Timing bleiben die des Originals. Die Option „Originalspiel“ und die Originalanzeige zeigen sie nie.
+Die Option „Dynamische Effekte“, standardmäßig an, fügt dem Intro und dem Flug des Outros bewegtes Licht, Staub, Nebel
+und Wind hinzu. Die Bilder, Texte, Farben und das Timing bleiben die des Originals. Die Option „Originalspiel“ und die
+Originalanzeige zeigen sie nie.
 
 | Effekt | Was Sie sehen |
 |---|---|
@@ -53,8 +54,9 @@ und das Timing bleiben die des Originals. Die Option „Originalspiel“ und die
 
 ## Atmosphäre der Welten
 
-Eine Option, standardmäßig an, fügt den Welten langsame, zufällige Effekte in den Farben ihrer Tiles hinzu. Keiner
-verdeckt eine Figur oder ändert das Spiel. Die Option „Originalspiel“ und die Originalanzeige zeigen sie nie.
+Dieselbe Option fügt auch den Welten langsame, zufällige Effekte in den Farben ihrer Tiles hinzu. Keiner verdeckt eine
+Figur oder ändert das Spiel. Ist sie aus, gibt es nirgends dynamische Effekte. Die Option „Originalspiel“ und die
+Originalanzeige zeigen sie nie.
 
 | Welt | Was Sie sehen |
 |---|---|

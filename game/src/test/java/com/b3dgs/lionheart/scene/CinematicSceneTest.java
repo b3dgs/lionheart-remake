@@ -150,7 +150,7 @@ final class CinematicSceneTest
         assertFalse(CinematicEffects.NONE.isShown());
         assertFalse(new CinematicEffects(null, () -> true).isShown());
         assertTrue(new CinematicEffects(chosen, () -> true).isShown());
-        assertFalse(new PlayServices(RESOURCES, chosen, null, AudioSetup.createSilent(RESOURCES), null, null, false, null).cinematicEffects());
+        assertFalse(new PlayServices(RESOURCES, chosen, null, AudioSetup.createSilent(RESOURCES), null, null, false, null).dynamicEffects());
     }
 
     /**

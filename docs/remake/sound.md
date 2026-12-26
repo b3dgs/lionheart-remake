@@ -216,7 +216,7 @@ The voice. These are sounds of the picture, not of the play:
 The side is the place of the bolt or of the splash in its view, 50 % at most. With two views on one machine, one sound is played for both: of
 those asked in a step, the one nearest to the middle of its view ("Two players").
 
-They come and go with the ambience: none with the option "Ambience" off, in the original game or on the original display. The volume of the
+They come and go with the ambience: none with the option "Dynamic effects" off, in the original game or on the original display. The volume of the
 effects applies. They are not events of the play: no rule reads them, and they are never sent in a network game, where each machine plays those
 of its own view. Their three files are read at the load of the stage. A stage left stops them.
 
@@ -260,7 +260,7 @@ whose effects are those of `2-x` ([Effects of a stage](#effects-of-a-stage)): th
 | `view.ambience.DropFieldTest#testTold` | Each drop that ends in the view, in the step of its splash, with its size and its place |
 | `sound.AmbientSoundsTest` | The voice: never over an effect of the play, cut by each one, no lock, the same effects of the play with and without; thunder over drop, drop over splash; most drops in a second; the rest after a splash; the nearest of two views |
 | `scene.PlayAmbienceTest` | 3-1, `u-1`, `u-2`, 7-1: what is heard is what is seen, on its side; most splashes in a second of a drizzle and of a downpour, none in a dry time; split screen; the events of the play; the end of a stage; a network game sends none |
-| `scene.OptionsPictureTest#testAmbienceSounds` | None without the ambience nor in the original game |
+| `scene.OptionsPictureTest#testAmbienceSounds` | None without the dynamic effects nor in the original game |
 | `scene.PlaytestViewsTest` | The routes of the original game: the same play, step by step |
 
 ## To be defined

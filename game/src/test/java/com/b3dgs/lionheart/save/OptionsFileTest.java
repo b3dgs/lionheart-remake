@@ -26,6 +26,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.JsonObject;
@@ -139,8 +141,8 @@ final class OptionsFileTest
         assertTrue(read.originalGame());
         assertEquals(ViewMode.BASE, read.view(), "the view chosen, kept for the way back");
         assertEquals(ViewMode.ORIGINAL, read.playedView());
-        assertFalse(read.change().cinematicEffects(true).build().showsCinematicEffects(), "none in the original game");
-        assertTrue(read.change().originalGame(false).cinematicEffects(true).build().showsCinematicEffects());
+        assertFalse(read.change().dynamicEffects(true).build().showsDynamicEffects(), "none in the original game");
+        assertTrue(read.change().originalGame(false).dynamicEffects(true).build().showsDynamicEffects());
         final OptionsBuilder originalView = Options.DEFAULT.change().view(ViewMode.ORIGINAL);
         assertThrows(IllegalArgumentException.class, originalView::build);
         final byte[] refused = "{\"format\": \"lionheart.options\", \"version\": 1, \"view\": \"original\"}"
@@ -179,37 +181,50 @@ final class OptionsFileTest
     }
 
     /**
-     * Test the dynamic effects of the cinematics: off at a first start and in a file written before them, written and
-     * read again once chosen.
+     * Test the dynamic effects: on at a first start and in a file without them, written and read again once off.
      */
     @Test
-    void testCinematicEffects()
+    void testDynamicEffects()
     {
-        assertFalse(Options.DEFAULT.cinematicEffects());
-        assertFalse(read("{\"format\": \"lionheart.options\", \"version\": 1}").cinematicEffects());
+        assertTrue(Options.DEFAULT.dynamicEffects());
+        assertTrue(read("{\"format\": \"lionheart.options\", \"version\": 2}").dynamicEffects());
+        assertTrue(read("{\"format\": \"lionheart.options\", \"version\": 1}").dynamicEffects());
 
-        final Options options = Options.DEFAULT.change().cinematicEffects(true).build();
+        final Options options = Options.DEFAULT.change().dynamicEffects(false).build();
         final Options read = OptionsFile.decode(KEY, OptionsFile.write(options));
-        assertTrue(read.cinematicEffects());
+        assertFalse(read.dynamicEffects());
         assertArrayEquals(OptionsFile.write(options), OptionsFile.write(read));
-        assertFalse(read.change().cinematicEffects(false).build().cinematicEffects());
+        assertTrue(read.change().dynamicEffects(true).build().dynamicEffects());
     }
 
     /**
-     * Test the ambience of the themes: on at a first start and in a file written before it, written and read again once
-     * off, never in the original game.
+     * Test a file of the version 1: the member of the cinematics gives the option, the one of the ambience is dropped,
+     * and the next save writes the new member only.
+     * 
+     * @param cinematics The old member of the cinematics.
+     * @param ambience The old member of the ambience.
      */
-    @Test
-    void testAmbience()
+    @ParameterizedTest
+    @CsvSource(
     {
-        assertTrue(Options.DEFAULT.ambience());
-        assertTrue(read("{\"format\": \"lionheart.options\", \"version\": 1}").ambience());
+        "true, true", "true, false", "false, true", "false, false"
+    })
+    void testFirstVersionEffects(boolean cinematics, boolean ambience)
+    {
+        final Options options = read("{\"format\": \"lionheart.options\", \"version\": 1, \"cinematicEffects\": "
+                                     + cinematics
+                                     + ", \"ambience\": "
+                                     + ambience
+                                     + ", \"story\": \"other\"}");
 
-        final Options options = Options.DEFAULT.change().ambience(false).build();
-        final Options read = OptionsFile.decode(KEY, OptionsFile.write(options));
-        assertFalse(read.ambience());
-        assertArrayEquals(OptionsFile.write(options), OptionsFile.write(read));
-        assertTrue(read.change().ambience(true).build().ambience());
+        assertEquals(Boolean.valueOf(cinematics), Boolean.valueOf(options.dynamicEffects()));
+        assertEquals("other", options.story());
+        final String text = new String(OptionsFile.write(options), StandardCharsets.UTF_8);
+        assertTrue(text.contains("dynamicEffects"), text);
+        assertFalse(text.contains("cinematicEffects") || text.contains("ambience"), text);
+        assertThrows(DefinitionException.class,
+                     () -> read("{\"format\": \"lionheart.options\", \"version\": 2, \"ambience\": " + ambience
+                                + "}"));
     }
 
     /**
@@ -388,7 +403,7 @@ final class OptionsFileTest
     void testRefusals()
     {
         assertThrows(DefinitionException.class, () -> read("{\"format\": \"lionheart.save\", \"version\": 1}"));
-        assertThrows(DefinitionException.class, () -> read("{\"format\": \"lionheart.options\", \"version\": 2}"));
+        assertThrows(DefinitionException.class, () -> read("{\"format\": \"lionheart.options\", \"version\": 3}"));
         assertThrows(DefinitionException.class,
                      () -> read("{\"format\": \"lionheart.options\", \"version\": 1, \"musicVolume\": 2.0}"));
         assertThrows(DefinitionException.class,
@@ -398,6 +413,6 @@ final class OptionsFileTest
         assertThrows(DefinitionException.class,
                      () -> read("{\"format\": \"lionheart.options\", \"version\": 1, \"bindings\": [{}]}"));
         assertThrows(DefinitionException.class, () -> read("not json"));
-        assertEquals(0, OptionsFile.MIGRATIONS.size(), "One step per older version");
+        assertEquals(1, OptionsFile.MIGRATIONS.size(), "One step per older version");
     }
 }

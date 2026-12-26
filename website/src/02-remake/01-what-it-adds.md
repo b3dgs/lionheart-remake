@@ -36,8 +36,9 @@ ours and opens nothing before you host or join.
 
 ## Dynamic effects in the cinematics
 
-An option, off by default, adds moving light, dust, fog and wind to the intro and to the flight of the extro. The pictures, texts, colours and timing
-stay those of the original. The option "Original game" and the original display never show them.
+The option "Dynamic effects", on by default, adds moving light, dust, fog and wind to the intro and to the flight of
+the extro. The pictures, texts, colours and timing stay those of the original. The option "Original game" and the original
+display never show them.
 
 | Effect | What you see |
 |---|---|
@@ -52,8 +53,9 @@ stay those of the original. The option "Original game" and the original display 
 
 ## Ambience of the worlds
 
-An option, on by default, adds slow and random effects to the worlds, in the colours of their tiles. None hides an
-actor or changes the play. The option "Original game" and the original display never show them.
+The same option also adds slow and random effects to the worlds, in the colours of their tiles. None hides an actor or
+changes the play. Off, there is no dynamic effect anywhere. The option "Original game" and the original display never show
+them.
 
 | World | What you see |
 |---|---|

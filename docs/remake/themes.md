@@ -21,8 +21,9 @@ Units: pixels, y downwards, steps of 1/50 second, but for the ambience: meters (
 
 ## State
 
-Nothing is kept in a save. The only option is `ambience` of `options.json` (`save.Options`, `true` by default): the row "Ambience"
-of the display panel of the launcher menu ([launcher.md](launcher.md)). With `false`, and always in the original game, no ambience is
+Nothing is kept in a save. The only option is `dynamicEffects` of `options.json` (`save.Options`, `true` by default), one for the
+ambience and the effects of the cinematics: the row "Dynamic effects" of the display panel of the launcher menu
+([launcher.md](launcher.md)). With `false`, and always in the original game, no ambience is
 created (`view.PictureOptions.ambience`). A theme is read once, when its stage is loaded (`theme.ThemeFile`, then
 `theme.ThemeParts`). A member with a wrong type, out of its bounds or unknown in a new object is refused: the stage is not
 loaded, the message has the file, the line and the member.
@@ -530,7 +531,7 @@ What the ambience moves is drawn between its two last places, as the actors, and
 | `ThemeFileTest`, `ThemeGroupsTest`, `ThemeSkyTest`, `ThemePartsTest`, `ThemeWaterTest`, `ThemeAmbienceTest` | Each member read, its default, its refusals; the filled sky; the list of the marsh |
 | `ThemePulseTest` | Each of the 128 places of the pulse of 7-2, the counter of 1.25, five pulses in 512 steps, the length of each level; the reading, the refusals; no other theme of the game has one |
 | `PulsePictureTest` | The pulse with a tint, the depth of its colours, a slide and a list |
-| `scene.TilePulseTest` | 7-2 in two pulses while the lava rises, with the ambience, without it and in the original game: each register of each line over and under the lava; the figure of the throne in both sets of colours; the pause; both machines of a network game |
+| `scene.TilePulseTest` | 7-2 in two pulses while the lava rises, with the dynamic effects, without them and in the original game: each register of each line over and under the lava; the figure of the throne in both sets of colours; the pause; both machines of a network game |
 | `scene.World7BossFramesTest` | The start of 7-2 against the picture of the emulator, the red included |
 | `GroupTintsTest` | Each group alone takes its tint, the rest keeps its pixels |
 | `WaterLineTest.testPeriod` | The wave at another period |

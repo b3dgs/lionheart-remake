@@ -37,8 +37,9 @@ nenhum servidor nosso e não abre nada antes de criar um jogo ou de entrar nele.
 
 ## Efeitos dinâmicos nas cinemáticas
 
-Uma opção, desligada por predefinição, acrescenta à intro e ao voo da extro luz em movimento, pó, nevoeiro e vento. As imagens, os textos,
-as cores e os tempos continuam a ser os do original. A opção "Jogo original" e a apresentação original nunca os mostram.
+A opção "Efeitos dinâmicos", ligada por predefinição, acrescenta à intro e ao voo da extro luz em movimento, pó,
+nevoeiro e vento. As imagens, os textos, as cores e os tempos continuam a ser os do original. A opção "Jogo original" e a
+apresentação original nunca os mostram.
 
 | Efeito | O que vê |
 |---|---|
@@ -53,8 +54,9 @@ as cores e os tempos continuam a ser os do original. A opção "Jogo original" e
 
 ## Ambiente dos mundos
 
-Uma opção, ligada por predefinição, acrescenta aos mundos efeitos lentos e aleatórios, nas cores dos seus tiles. Nenhum
-tapa uma personagem nem muda o jogo. A opção "Jogo original" e a apresentação original nunca os mostram.
+A mesma opção acrescenta também aos mundos efeitos lentos e aleatórios, nas cores dos seus tiles. Nenhum tapa uma
+personagem nem muda o jogo. Desligada, não há nenhum efeito dinâmico em lado nenhum. A opção "Jogo original" e a
+apresentação original nunca os mostram.
 
 | Mundo | O que vê |
 |---|---|

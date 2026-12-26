@@ -71,7 +71,7 @@ final class OptionsPictureTest
     private static final double LATE = 0.9;
 
     /**
-     * Load a stage with an options file, on a display, without the ambience of its theme.
+     * Load a stage with an options file, on a display, without the dynamic effects.
      * 
      * @param id The stage.
      * @param option The member of the options file.
@@ -80,7 +80,7 @@ final class OptionsPictureTest
      */
     private static DrawnStage load(String id, String option, int refreshRate)
     {
-        return loadWith(id, option + ", \"ambience\": false", refreshRate);
+        return loadWith(id, option + ", \"dynamicEffects\": false", refreshRate);
     }
 
     /**
@@ -96,7 +96,7 @@ final class OptionsPictureTest
         final MemoryProvider storage = new MemoryProvider();
         try (OutputStream output = storage.openWrite(Saves.OPTIONS_KEY))
         {
-            output.write(("{\"format\": \"lionheart.options\", \"version\": 1, " + option + "}")
+            output.write(("{\"format\": \"lionheart.options\", \"version\": 2, " + option + "}")
                                                                                                .getBytes(StandardCharsets.UTF_8));
         }
         catch (final IOException exception)
@@ -208,16 +208,16 @@ final class OptionsPictureTest
     }
 
     /**
-     * Test the ambience of the themes (requirement S10): drawn at a first start, not once it is off nor with the option
+     * Test the ambience of the themes (requirement S10), of the dynamic effects: drawn at a first start, not once it is off nor with the option
      * "Original game"; the play is the same.
      */
     @Test
     void testAmbience()
     {
         try (DrawnStage first = loadWith("1-1", "\"originalGame\": false", 60);
-             DrawnStage off = loadWith("1-1", "\"ambience\": false", 60);
-             DrawnStage original = loadWith("1-1", "\"originalGame\": true, \"ambience\": true", 60);
-             DrawnStage plain = loadWith("1-1", "\"originalGame\": true, \"ambience\": false", 60))
+             DrawnStage off = loadWith("1-1", "\"dynamicEffects\": false", 60);
+             DrawnStage original = loadWith("1-1", "\"originalGame\": true, \"dynamicEffects\": true", 60);
+             DrawnStage plain = loadWith("1-1", "\"originalGame\": true, \"dynamicEffects\": false", 60))
         {
             for (final DrawnStage stage : List.of(first, off, original, plain))
             {
@@ -233,14 +233,14 @@ final class OptionsPictureTest
     }
 
     /**
-     * Test the thunder of the first storm of 3-1: heard with the ambience, never without it nor in the original game.
+     * Test the thunder of the first storm of 3-1: heard with the dynamic effects, never without them nor in the original game.
      */
     @Test
     void testAmbienceSounds()
     {
         assertTrue(countSounds("\"originalGame\": false") > 0);
-        assertEquals(0, countSounds("\"ambience\": false"));
-        assertEquals(0, countSounds("\"originalGame\": true, \"ambience\": true"));
+        assertEquals(0, countSounds("\"dynamicEffects\": false"));
+        assertEquals(0, countSounds("\"originalGame\": true, \"dynamicEffects\": true"));
     }
 
     /**

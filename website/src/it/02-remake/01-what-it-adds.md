@@ -36,9 +36,9 @@ non usa alcun server nostro e non apre nulla prima che tu ospiti una partita o t
 
 ## Effetti dinamici nei filmati
 
-Un'opzione, disattivata in modo predefinito, aggiunge all'intro e al volo dell'extro luce in movimento, polvere, nebbia e vento. Le immagini,
-i testi, i colori e i tempi restano quelli dell'originale. L'opzione "Gioco originale" e la visualizzazione originale
-non li mostrano mai.
+L'opzione "Effetti dinamici", attivata in modo predefinito, aggiunge all'intro e al volo dell'extro luce in movimento,
+polvere, nebbia e vento. Le immagini, i testi, i colori e i tempi restano quelli dell'originale. L'opzione "Gioco
+originale" e la visualizzazione originale non li mostrano mai.
 
 | Effetto | Che cosa vedi |
 |---|---|
@@ -53,8 +53,9 @@ non li mostrano mai.
 
 ## Atmosfera dei mondi
 
-Un'opzione, attivata in modo predefinito, aggiunge ai mondi effetti lenti e casuali, nei colori delle loro tile. Nessuno
-copre un personaggio o cambia il gioco. L'opzione "Gioco originale" e la visualizzazione originale non li mostrano mai.
+La stessa opzione aggiunge anche ai mondi effetti lenti e casuali, nei colori delle loro tile. Nessuno copre un
+personaggio o cambia il gioco. Disattivata, non c'è alcun effetto dinamico da nessuna parte. L'opzione "Gioco originale"
+e la visualizzazione originale non li mostrano mai.
 
 | Mondo | Che cosa vedi |
 |---|---|
