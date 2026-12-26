@@ -16,7 +16,6 @@
  */
 package com.b3dgs.lionheart.view.ambience;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -69,6 +68,8 @@ final class AmbienceDrawingTest
     private static final int READY = 10;
     /** Steps of the longest test. */
     private static final int STEPS = 1000;
+    /** Steps in which every ambience is seen at least once. */
+    private static final int LONGEST = 10 * STEPS;
     /** Layer behind the tiles. */
     private static final int BEHIND = 2;
     /** Layer between the tiles and the actors. */
@@ -266,8 +267,9 @@ final class AmbienceDrawingTest
         try (AmbienceDrawing first = create(kind, -2.0, 0.5); AmbienceDrawing second = create(kind, -2.0, 0.5))
         {
             assertTrue(draw(first, 1.0).isEmpty(), "nothing before the first step");
-            for (int i = 0; i < STEPS; i++)
+            for (int i = 0; i < STEPS || draw(first, 0.5).isEmpty(); i++)
             {
+                assertTrue(i < LONGEST, "something is seen");
                 first.step(view, Double.NEGATIVE_INFINITY);
                 second.step(view, Double.NEGATIVE_INFINITY);
             }
@@ -383,10 +385,11 @@ final class AmbienceDrawingTest
     /**
      * Test a camera that jumps to another place, as at a boss part or a restart: the air goes on, nothing jumps.
      * 
-     * @param kind The kind, without those whose drops end on the ground of the level.
+     * @param kind The kind, without those that are over the ground of the level: the drops of a rain end on it, a fog
+     *            comes on it ({@link FogFieldTest}).
      */
     @ParameterizedTest
-    @EnumSource(value = Kind.class, names = {"RAIN"}, mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(value = Kind.class, names = {"RAIN", "FOG", "DUST"}, mode = EnumSource.Mode.EXCLUDE)
     void testCut(Kind kind)
     {
         final PlacedView still = new PlacedView(LEFT, TOP, WIDTH, HEIGHT);
@@ -422,8 +425,9 @@ final class AmbienceDrawingTest
         final RenderCommand command = new RenderCommand();
         try (AmbienceDrawing drawing = create(kind, -2.0, 0.0))
         {
-            for (int i = 0; i < STEPS; i++)
+            for (int i = 0; i < STEPS || draw(drawing, 1.0).isEmpty(); i++)
             {
+                assertTrue(i < LONGEST, "something is seen");
                 drawing.step(view, Double.NEGATIVE_INFINITY);
             }
             drawing.render(commands, view, 1.0, PALETTE);
@@ -655,8 +659,9 @@ final class AmbienceDrawingTest
     {
         try (AmbienceDrawing drawing = create(kind, -2.0, 0.0))
         {
-            for (int i = 0; i < STEPS; i++)
+            for (int i = 0; i < STEPS || draw(drawing, 1.0).isEmpty(); i++)
             {
+                assertTrue(i < LONGEST, "something is seen");
                 drawing.step(view, Double.NEGATIVE_INFINITY);
             }
             final int whole = draw(drawing, 1.0).stream().mapToInt(entry -> entry[4]).sum();
@@ -686,27 +691,5 @@ final class AmbienceDrawingTest
             most = Math.max(most, swell.get());
         }
         assertTrue(least >= 0.0 && least < 0.1 && most > 0.9 && most <= 1.0, least + " " + most);
-    }
-
-    /**
-     * Test the banks of a fog: from clear to thick, going on from an edge to the opposite one.
-     */
-    @Test
-    void testBanks()
-    {
-        final int width = 128;
-        final int height = 64;
-        final byte[] pixels = FogBanks.create(width, height, 4, 4, new RandomSource(5L));
-        int least = 0xFF;
-        int most = 0;
-        for (int i = 0; i < pixels.length; i++)
-        {
-            final int next = i % width == width - 1 ? i - width + 1 : i + 1;
-            assertEquals(pixels[i] & 0xFF, pixels[next] & 0xFF, 48.0, "at " + i);
-            least = Math.min(least, pixels[i] & 0xFF);
-            most = Math.max(most, pixels[i] & 0xFF);
-        }
-        assertTrue(least < 0x20 && most > 0xA0, least + " " + most);
-        assertArrayEquals(pixels, FogBanks.create(width, height, 4, 4, new RandomSource(5L)));
     }
 }

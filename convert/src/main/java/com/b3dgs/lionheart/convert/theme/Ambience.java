@@ -37,8 +37,8 @@ public final class Ambience
                                                                  List.of(7, 6, 4, 3, 2, 1),
                                                                  0.8,
                                                                  0.5);
-    /** Fog of the colour of the stones. */
-    private static final ThemeAmbience CAVE = new ThemeAmbience(Kind.FOG, 0.3, List.of(8), 0.0, 0.3);
+    /** Banks of fog in the light tone of the stones. */
+    private static final ThemeAmbience CAVE = new ThemeAmbience(Kind.FOG, 0.4, List.of(2), 0.0, 0.3);
     /** Rain by showers. */
     private static final ThemeAmbience TOWN = new ThemeAmbience(Kind.RAIN, 0.8, List.of(1), -4.0, 0.6);
     /** Warm dust. */

@@ -25,50 +25,16 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
- * Sheets of fog that drift over the tiles, behind the actors, each one at its own speed and growing thicker and
- * thinner at its own time: their banks never meet twice the same way.
+ * Banks of fog here and there over the ground ({@link FogField}), between the tiles and the actors, clear air between
+ * them.
  */
 final class FogDrawing implements AmbienceEffect
 {
-    /** Width of a sheet, pixels: more than a view, so a bank is seen once. */
-    private static final int WIDTH = 512;
-    /** Height of a sheet, pixels. */
-    private static final int HEIGHT = 256;
-    /** Columns and lines of the first grid of the banks of each sheet: wider than high. */
-    private static final int[][] GRIDS =
-    {
-        {4, 4}, {5, 6}
-    };
-    /** Speed of each sheet without wind, pixels by step. */
-    private static final double[] SPEEDS =
-    {
-        0.09, -0.13
-    };
-    /** Part of the wind that carries each sheet. */
-    private static final double[] WINDS =
-    {
-        0.6, 1.0
-    };
-    /** Part of the opacity that comes and goes. */
-    private static final double CHANGE = 0.6;
-    /** Shortest time of a change of a sheet, seconds. */
-    private static final double SHORTEST = 6.0;
-    /** Longest time of a change of a sheet, seconds. */
-    private static final double LONGEST = 14.0;
-    /** Lines a sheet goes up and down. */
-    private static final double RISE_LINES = 24.0;
-
-    /** The sheets. */
+    /** The pictures of the clouds. */
     private final TilePictures pictures;
-    /** The way of each sheet in the air. */
-    private final double[] drift = new double[GRIDS.length];
-    /** The way of each sheet at the start of the step. */
-    private final double[] previousDrift = new double[GRIDS.length];
-    /** The strength of each sheet. */
-    private final Swell[] thickness = new Swell[GRIDS.length];
-    /** The height of each sheet. */
-    private final Swell[] rise = new Swell[GRIDS.length];
-    /** The opacity of the thickest fog. */
+    /** The clouds. */
+    private final FogField field;
+    /** The opacity of a cloud where it is the thickest. */
     private final double opacity;
     /** The layer. */
     private final int layer;
@@ -77,7 +43,7 @@ final class FogDrawing implements AmbienceEffect
      * Create the fog.
      * 
      * @param theme The ambience of the theme.
-     * @param opacity The opacity of the thickest fog, from 0 to 1.
+     * @param opacity The opacity of a cloud where it is the thickest, from 0 to 1.
      * @param setup What the ambience is drawn from.
      * @param random The source of the ambience.
      */
@@ -86,91 +52,45 @@ final class FogDrawing implements AmbienceEffect
         super();
 
         final int register = theme.getRegister(0, 1);
-        final List<Supplier<TilePicture>> sheets = new ArrayList<>();
+        final List<Supplier<TilePicture>> clouds = new ArrayList<>();
+        for (int i = 0; i < FogBanks.COUNT; i++)
+        {
+            final long seed = random.nextLong();
+            clouds.add(() -> TilePicture.shaded(FogBanks.WIDTH,
+                                                FogBanks.HEIGHT,
+                                                register,
+                                                FogBanks.create(new RandomSource(seed))));
+        }
         this.opacity = opacity;
         layer = setup.among();
-        for (int i = 0; i < GRIDS.length; i++)
-        {
-            final int[] grid = GRIDS[i];
-            sheets.add(() -> TilePicture.shaded(WIDTH,
-                                                HEIGHT,
-                                                register,
-                                                FogBanks.create(WIDTH, HEIGHT, grid[0], grid[1], random)));
-            thickness[i] = new Swell(random, SHORTEST, LONGEST);
-            rise[i] = new Swell(random, SHORTEST, LONGEST);
-        }
-        pictures = new TilePictures(setup.textures(), sheets);
+        pictures = new TilePictures(setup.textures(), clouds);
+        field = new FogField(random);
     }
 
     @Override
     public void step(Air air)
     {
-        for (int i = 0; i < drift.length; i++)
-        {
-            previousDrift[i] = drift[i];
-            drift[i] += SPEEDS[i] + WINDS[i] * air.getWind();
-            thickness[i].step();
-            rise[i].step();
-        }
+        field.step(air);
     }
 
     @Override
     public void render(CommandBuffer commands, Air air)
     {
-        for (int i = 0; i < drift.length; i++)
+        for (int i = 0; i < FogField.COUNT; i++)
         {
-            final double way = previousDrift[i] + (drift[i] - previousDrift[i]) * air.getAlpha();
-            final int left = Math.floorMod(Math.round(air.getDrawnX(way, 1.0)), WIDTH) - WIDTH;
-            final int top = Math.floorMod(Math.round(air.getDrawnY(rise[i].get() * RISE_LINES, 1.0)), HEIGHT) - HEIGHT;
-            final double thick = 1.0 - CHANGE + CHANGE * thickness[i].get();
-            final float alpha = (float) (opacity * thick * air.getStrength() * air.getPart());
-            for (int y = top; y < air.getHeight(); y += HEIGHT)
+            final double shown = opacity * field.getOpacity(air, i);
+            final long column = Math.round(field.getDrawnX(air, i)) - FogBanks.WIDTH / 2;
+            final long line = Math.round(field.getDrawnY(air, i)) - FogBanks.GROUND;
+            if (field.isHere(i)
+                && shown > 0.0
+                && Math.clamp(column, -FogBanks.WIDTH, air.getDrawnWidth()) == column
+                && Math.clamp(line, -FogBanks.HEIGHT, air.getHeight()) == line)
             {
-                renderRow(commands, air, i, left, y, alpha);
+                pictures.add(commands, air, field.getPicture(i), 0, 0, FogBanks.WIDTH, FogBanks.HEIGHT)
+                        .position((float) column, (float) line)
+                        .alpha((float) shown)
+                        .layer(layer);
             }
-        }
-    }
-
-    /**
-     * Draw a sheet again and again across the view.
-     * 
-     * @param commands The buffer.
-     * @param air The air.
-     * @param sheet The index of the sheet.
-     * @param left The left of the first one.
-     * @param top The top of the sheets.
-     * @param alpha The opacity.
-     */
-    private void renderRow(CommandBuffer commands, Air air, int sheet, int left, int top, float alpha)
-    {
-        for (int x = left; x < air.getDrawnWidth(); x += WIDTH)
-        {
-            renderPart(commands, air, sheet, x, top, alpha);
-        }
-    }
-
-    /**
-     * Draw the part of a sheet in the view, if any.
-     * 
-     * @param commands The buffer.
-     * @param air The air.
-     * @param sheet The index of the sheet.
-     * @param x The left of the sheet.
-     * @param y The top of the sheet.
-     * @param alpha The opacity.
-     */
-    private void renderPart(CommandBuffer commands, Air air, int sheet, int x, int y, float alpha)
-    {
-        final int left = Math.max(0, x);
-        final int top = Math.max(0, y);
-        final int width = Math.min(air.getDrawnWidth(), x + WIDTH) - left;
-        final int height = Math.min(air.getHeight(), y + HEIGHT) - top;
-        if (width > 0 && height > 0)
-        {
-            pictures.add(commands, air, sheet, left - x, top - y, width, height)
-                    .position((float) left, (float) top)
-                    .alpha(alpha)
-                    .layer(layer);
         }
     }
 

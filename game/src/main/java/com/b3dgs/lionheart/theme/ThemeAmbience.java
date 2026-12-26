@@ -35,7 +35,8 @@ import com.b3dgs.lionengine.JsonValue;
  * 
  * @param kind The kind.
  * @param density The particles by square meter, a square meter being a tile, above 0 to {@value #MAX_DENSITY}.
- *            For leaves, how many are in the view on average; for a fog, its opacity where it is the thickest.
+ *            For leaves, how many are in the view on average; for a fog, the opacity of a cloud where it is the
+ *            thickest.
  * @param registers The registers of the palette of the tiles that it is drawn with, from the darkest tone to the
  *            lightest: what it draws has the colours of the tiles on its lines, whatever changes them.
  * @param wind The speed of the air, meters per second, positive to the right, at most {@value #MAX_WIND} on both sides,
@@ -184,7 +185,7 @@ public record ThemeAmbience(Kind kind, double density, List<Integer> registers, 
         DUST,
         /** Leaves of the trees that fall now and then, from side to side: a forest. */
         LEAVES,
-        /** Sheets of fog that drift over the tiles, the density being their opacity: a cave. */
+        /** Banks of fog on the ground, here and there, the density being their opacity: a cave. */
         FOG,
         /** Drops behind the tiles, and before them where no roof is: a town. */
         RAIN,
