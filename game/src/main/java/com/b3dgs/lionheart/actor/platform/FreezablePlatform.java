@@ -90,6 +90,7 @@ public final class FreezablePlatform implements ActorBehaviour
         {
             actor.setFlashSteps(actor.getFlashSteps() - 1);
         }
+        actor.setFrameOffset(0.0);
     }
 
     /**

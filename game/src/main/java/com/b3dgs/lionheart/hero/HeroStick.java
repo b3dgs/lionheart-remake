@@ -32,6 +32,8 @@ public final class HeroStick
     boolean up;
     /** The stick and fire are read as released in this step: pushed without control or dying. */
     boolean released;
+    /** Fire is read as released until it is: another use of its button took the press. */
+    private boolean fireTaken;
     /**
      * The stick pushed up jumps, as the original with one button ({@code sega} = 0, menu.md "What the values change in
      * the game"); else only the jump button jumps. An option of the player, kept by a reset.
@@ -115,6 +117,35 @@ public final class HeroStick
     public boolean isDown()
     {
         return down;
+    }
+
+    /**
+     * Take the press of fire for another use of its button (the key of the flight of the cheat mode, by default a key
+     * of the stroke): fire is read as released until the button is.
+     */
+    public void takeFire()
+    {
+        fireTaken = true;
+    }
+
+    /**
+     * Read the button of fire in this step, before his moves and his strokes.
+     * 
+     * @param down {@code true} if held.
+     */
+    void readFire(boolean down)
+    {
+        fireTaken &= down;
+    }
+
+    /**
+     * Tell whether the press of fire held was taken by another use of its button ({@link #takeFire()}).
+     * 
+     * @return {@code true} until the button is released.
+     */
+    public boolean isFireTaken()
+    {
+        return fireTaken;
     }
 
     /**

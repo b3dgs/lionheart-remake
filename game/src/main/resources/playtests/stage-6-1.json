@@ -5120,6 +5120,16 @@
       "down": false
     },
     {
+      "step": 11885,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 11888,
+      "action": "jump",
+      "down": false
+    },
+    {
       "step": 11904,
       "action": "down",
       "down": true
@@ -5135,14 +5145,34 @@
       "down": true
     },
     {
-      "step": 11976,
-      "action": "up",
+      "step": 11973,
+      "action": "left",
       "down": true
     },
     {
-      "step": 11976,
+      "step": 11973,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 11973,
       "action": "down",
       "down": false
+    },
+    {
+      "step": 11982,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 11982,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 11982,
+      "action": "up",
+      "down": true
     },
     {
       "step": 11988,
@@ -8515,6 +8545,26 @@
       "down": true
     },
     {
+      "step": 20670,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 20670,
+      "action": "attack",
+      "down": true
+    },
+    {
+      "step": 20671,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 20671,
+      "action": "attack",
+      "down": false
+    },
+    {
       "step": 20676,
       "action": "left",
       "down": false
@@ -9242,6 +9292,11 @@
       "always": true
     },
     {
+      "probe": "sfx6",
+      "equals": true,
+      "by": 22095
+    },
+    {
       "probe": "sfx12",
       "equals": true,
       "by": 22095
@@ -9268,6 +9323,11 @@
     },
     {
       "probe": "becameFly",
+      "equals": true,
+      "by": 22095
+    },
+    {
+      "probe": "becameFlyAttack",
       "equals": true,
       "by": 22095
     },

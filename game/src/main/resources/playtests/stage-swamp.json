@@ -6415,22 +6415,12 @@
       "down": false
     },
     {
-      "step": 8103,
-      "action": "left",
-      "down": true
-    },
-    {
-      "step": 8107,
-      "action": "left",
-      "down": false
-    },
-    {
-      "step": 8107,
+      "step": 8109,
       "action": "right",
       "down": true
     },
     {
-      "step": 8107,
+      "step": 8109,
       "action": "jump",
       "down": true
     },

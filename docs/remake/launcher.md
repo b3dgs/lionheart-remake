@@ -253,7 +253,7 @@ kept (`menu.TouchSizes`). From the layout of Android (`input.TouchLayout.DEFAULT
 
 **Keys** (`keys`), heading `launcher.keys`: a row per action, a space, Default keys (`launcher.keys-reset`), Done. A row shows the
 keys of its action, joined by ", ", or "-" for none (`menu.LauncherKeys`). A key shows as its engine name without `KEY_`, its
-words apart. Its confirmation waits for a key; left and right do nothing.
+words apart; the left and the right Control of an action are the one name CONTROL. Its confirmation waits for a key; left and right do nothing.
 
 | Row | Key of the text | Action | Default key shown |
 |---|---|---|---|
@@ -262,7 +262,7 @@ words apart. Its confirmation waits for a key; left and right do nothing.
 | Up | `launcher.key.up` | `UP` | UP |
 | Down | `launcher.key.down` | `DOWN` | DOWN |
 | Jump | `launcher.key.jump` | `JUMP` | SPACE |
-| Sword | `launcher.key.attack` | `ATTACK` | CONTROL LEFT |
+| Sword | `launcher.key.attack` | `ATTACK` | CONTROL |
 | Pause | `launcher.key.pause` | `PAUSE` | P |
 | Quit | `launcher.key.back` | `BACK` | ESCAPE |
 
@@ -382,7 +382,7 @@ Read once per step from the first player (`menu.MenuInput`). Nothing acts during
 |---|---|---|
 | Up, down | Arrows, pad | Cursor to the next row that can take it. One row per press, no repeat. Stops at both ends |
 | Left, right | Arrows, pad | Value before, next value. The action of a row without value ignores them |
-| Jump, attack or pause | Space, left control, P; pad buttons A, X, start | Runs the action of the row, else its next value |
+| Jump, attack or pause | Space, a control key, P; pad buttons A, X, start | Runs the action of the row, else its next value |
 | Back | Escape; pad button back | Leaves the panel. Nothing on the first panel |
 
 These are the actions of the play: keys changed in the panel of the keys act on the menu at once. The desktop launcher attaches

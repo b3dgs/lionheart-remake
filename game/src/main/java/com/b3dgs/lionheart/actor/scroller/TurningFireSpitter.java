@@ -145,6 +145,7 @@ public final class TurningFireSpitter implements ActorBehaviour
             case TURN_MODE -> turn(actors, actor);
             default -> actor.setMotion(ScreenUnits.screen(actors, -FLEE * ActorUnits.ONE), 0.0);
         }
+        actor.setFrameOffset(0.0);
     }
 
     /**

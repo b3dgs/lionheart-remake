@@ -47,6 +47,10 @@ public final class LauncherKeys
     public static final String NONE = "-";
     /** Between two keys of an action. */
     private static final String SEPARATOR = ", ";
+    /** End of the name of a key that has a twin on the right. */
+    private static final String LEFT = " LEFT";
+    /** End of the name of its twin. */
+    private static final String RIGHT = " RIGHT";
 
     /**
      * Create the helper, never used.
@@ -80,7 +84,8 @@ public final class LauncherKeys
     }
 
     /**
-     * Get the keys of an action as the panel shows them.
+     * Get the keys of an action as the panel shows them; the left and the right key of a name, both given, as this name
+     * alone ("CONTROL").
      * 
      * @param bindings The bindings of the player.
      * @param action The action.
@@ -99,7 +104,30 @@ public final class LauncherKeys
                 }
             }
         }
+        joinSides(names);
         return names.isEmpty() ? NONE : String.join(SEPARATOR, names);
+    }
+
+    /**
+     * Replace the names of the left and the right key of one name by this name, at the place of the first.
+     * 
+     * @param names The names, changed.
+     */
+    private static void joinSides(List<String> names)
+    {
+        for (int i = 0; i < names.size(); i++)
+        {
+            final String name = names.get(i);
+            final boolean left = name.endsWith(LEFT);
+            if (left || name.endsWith(RIGHT))
+            {
+                final String stem = name.substring(0, name.length() - (left ? LEFT : RIGHT).length());
+                if (names.remove(stem + (left ? RIGHT : LEFT)))
+                {
+                    names.set(i, stem);
+                }
+            }
+        }
     }
 
     /**

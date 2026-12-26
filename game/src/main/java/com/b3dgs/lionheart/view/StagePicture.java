@@ -244,7 +244,7 @@ public final class StagePicture implements AutoCloseable
         mapHeight = map.getHeight() * map.getTileHeight();
         scenery = new ThemeScenery(setup, view, options, textures, given);
         copper = scenery.getCopper();
-        water = createWater(line, view.getHeight(), frameHeight);
+        water = createWater(line, view.getLargest().height(), frameHeight);
 
         sky = given.getSky();
         skyPalette = given.getSkyPalette();
@@ -274,7 +274,7 @@ public final class StagePicture implements AutoCloseable
                                  setup.folder(),
                                  setup.map().getTileset().getSheet().getImage().copyToBuffer(),
                                  setup.tileRegisters(),
-                                 view.getDrawnSize(),
+                                 view.getLargestDrawn(),
                                  frameHeight,
                                  key -> read(cache, key),
                                  setup.change() == null ? ThemeGroups.NONE : setup.change().parts().groups());
@@ -295,7 +295,7 @@ public final class StagePicture implements AutoCloseable
                                  setup.change().folder(),
                                  null,
                                  setup.tileRegisters(),
-                                 view.getDrawnSize(),
+                                 view.getLargestDrawn(),
                                  frameHeight,
                                  key -> read(cache, key));
     }
@@ -324,7 +324,7 @@ public final class StagePicture implements AutoCloseable
      * Create the water of the picture, if the theme has some.
      * 
      * @param line The line of the water of the play, {@code null} for a line of its own.
-     * @param lines The height of the view.
+     * @param lines The largest height of the view.
      * @param frameHeight The height of the logical frame.
      * @return The water, {@code null} without water in the theme.
      */

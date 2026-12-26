@@ -98,6 +98,8 @@ public final class ActorSprites implements AutoCloseable
      */
     public static final String BEHIND_TILES = "behindTiles";
 
+    /** The opacity of the pictures out of the window of the logic. */
+    private final EdgeFade edges = new EdgeFade();
     /** The sheets of the actors, as they are drawn. */
     private final ActorSheets sheets;
     /** The actors. */
@@ -225,6 +227,7 @@ public final class ActorSprites implements AutoCloseable
         final int count = actors.copyDrawn(drawn);
         final double alpha = frame.getAlpha();
         updateBoss();
+        edges.place(actors.getSimulation().getWindow(view.getPlayer()), view);
         for (int i = 0; i < count; i++)
         {
             final long id = drawn[i];
@@ -296,6 +299,10 @@ public final class ActorSprites implements AutoCloseable
             renderClipped(commands, shown, sheet, cell, shownLayer, left, top, rows);
         }
         final int map = raster(commands, key, shown, flash, !boss && commands.size() == before + 1, palette);
+        if (commands.size() > before)
+        {
+            fade(commands, sheets.getSheet(key), cell, left, top);
+        }
         if (Double.isInfinite(clip))
         {
             WideBeam.render(commands,
@@ -308,6 +315,23 @@ public final class ActorSprites implements AutoCloseable
                             top,
                             map,
                             palette);
+        }
+    }
+
+    /**
+     * Give the picture just drawn its opacity: whole in the window of the logic ({@link EdgeFade}).
+     * 
+     * @param commands The buffer of the view.
+     * @param sheet Its sheet.
+     * @param cell Its cell.
+     * @param left Its left, pixels.
+     * @param top Its top, pixels.
+     */
+    private void fade(CommandBuffer commands, SpriteSheet sheet, int cell, long left, long top)
+    {
+        if (edges.isWide())
+        {
+            commands.alpha(edges.getOpacity(left, top, sheet.getCellWidth(cell), sheet.getCellHeight(cell)));
         }
     }
 

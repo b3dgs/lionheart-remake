@@ -158,7 +158,8 @@ public final class Shot implements ActorBehaviour
     }
 
     /**
-     * Tell if it is in a wall: any ground in the cell under its position, from the 11th step on (point 4).
+     * Tell if it is in a wall: any ground in the cell under its position, from the 11th step on (point 4); on the ride
+     * also the invented ground of the objects ({@code realFakeGround}, {@link ActorGround#getRide()}) under its base.
      * 
      * @param actors The actors of the play.
      * @param id The object.
@@ -175,7 +176,22 @@ public final class Shot implements ActorBehaviour
         final Transformable transformable = actors.getTransformable(id);
         final double y = transformable.getY() - Scale.toMeters(WALL_LINE);
         final ActorGround ground = actors.getGround();
-        return wallDelay < 0 && ground.find(transformable.getX(), y, 1);
+        return wallDelay < 0
+               && (ground.find(transformable.getX(), y, 1) || isUnderRide(actors, id, ground.getRide()));
+    }
+
+    /**
+     * Tell if its base reached the ground of the ride ({@code y + b >= realFakeGround}).
+     * 
+     * @param actors The actors of the play.
+     * @param id The object.
+     * @param ride The line of the ground of the ride, m, y upwards, {@link Double#NaN} for none.
+     * @return {@code true} if it is on this ground or under it, {@code false} without ride.
+     */
+    private static boolean isUnderRide(Actors actors, long id, double ride)
+    {
+        final double base = actors.get(id).getKind().getFile().baseLine();
+        return actors.getTransformable(id).getY() - base <= ride;
     }
 
     /**

@@ -44,7 +44,9 @@ import com.b3dgs.lionengine.input.PointerButton;
  * {@link #HELP} and {@link #CONTROL} also switch it on and off during a pause, and {@link #SKY} works without it, as in
  * the original. {@link #SCREENSHOT} (F12, which the
  * original does not have) works in every scene. The actions of the debug view (requirement G8,
- * docs/remake/debug-view.md) are read with the debug view only, on keys that nothing else uses.
+ * docs/remake/debug-view.md) are read with the debug view only, on keys that nothing else uses. The zoom of the
+ * picture ({@link #ZOOM_IN}, {@link #ZOOM_OUT}, {@link #ZOOM_RESET}, docs/remake/views.md, "Zoom") is on the wheel of
+ * the mouse.
  */
 public final class Actions
 {
@@ -119,6 +121,12 @@ public final class Actions
     /** Debug view: switches the statistics of the frames (F). */
     public static final Action DEBUG_STATISTICS = new Action(DEBUG_WINDOW.id() + 1,
                                                              "debug-statistics", ActionKind.DIGITAL);
+    /** Zoom of the picture of the play in, one notch (wheel of the mouse away from the player). */
+    public static final Action ZOOM_IN = new Action(DEBUG_STATISTICS.id() + 1, "zoom-in", ActionKind.DIGITAL);
+    /** Zoom of the picture of the play out, one notch (wheel of the mouse toward the player). */
+    public static final Action ZOOM_OUT = new Action(ZOOM_IN.id() + 1, "zoom-out", ActionKind.DIGITAL);
+    /** The picture of the play back at its own size (middle button of the mouse). */
+    public static final Action ZOOM_RESET = new Action(ZOOM_OUT.id() + 1, "zoom-reset", ActionKind.DIGITAL);
     /** Every action, by id. */
     public static final List<Action> LIST = List.copyOf(createList());
     /** The keys of the stages of the cheat mode: F1 to F10, then 1 to 4. */
@@ -130,8 +138,8 @@ public final class Actions
 
     /**
      * Create the bindings of a player before the options give his own: the arrows and the pad, space and A to jump,
-     * control and X to strike, P and start to pause, escape and back to leave, back on a pad and on an Android device,
-     * where a back key bound to no action closes the game, and the keys of the original for the cheat mode.
+     * either control and X to strike, P and start to pause, escape and back to leave, back on a pad and on an Android
+     * device, where a back key bound to no action closes the game, and the keys of the original for the cheat mode.
      * 
      * @return The default bindings.
      */
@@ -148,6 +156,7 @@ public final class Actions
                                                              .bind(JUMP, Key.SPACE)
                                                              .bind(JUMP, GamepadButton.A)
                                                              .bind(ATTACK, Key.CONTROL_LEFT)
+                                                             .bind(ATTACK, Key.CONTROL_RIGHT)
                                                              .bind(ATTACK, GamepadButton.X)
                                                              .bind(PAUSE, Key.P)
                                                              .bind(PAUSE, GamepadButton.START)
@@ -156,6 +165,7 @@ public final class Actions
                                                              .bind(BACK, GamepadButton.BACK)
                                                              .bind(HELP, Key.PAGE_DOWN)
                                                              .bind(CONTROL, Key.CONTROL_LEFT)
+                                                             .bind(CONTROL, Key.CONTROL_RIGHT)
                                                              .bind(POSE, Key.DIGIT_5);
         for (int i = 0; i < STAGE_COUNT; i++)
         {
@@ -183,6 +193,9 @@ public final class Actions
                            .bind(DEBUG_MARKERS, Key.K)
                            .bind(DEBUG_WINDOW, Key.W)
                            .bind(DEBUG_STATISTICS, Key.F)
+                           .bind(ZOOM_IN, PointerButton.WHEEL_UP)
+                           .bind(ZOOM_OUT, PointerButton.WHEEL_DOWN)
+                           .bind(ZOOM_RESET, PointerButton.MIDDLE)
                            .build();
     }
 
@@ -223,7 +236,10 @@ public final class Actions
                             DEBUG_BOXES,
                             DEBUG_MARKERS,
                             DEBUG_WINDOW,
-                            DEBUG_STATISTICS));
+                            DEBUG_STATISTICS,
+                            ZOOM_IN,
+                            ZOOM_OUT,
+                            ZOOM_RESET));
         return list;
     }
 

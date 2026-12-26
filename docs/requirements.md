@@ -86,6 +86,7 @@ Modes after the story: training first, then speedrun, battle, versus, co-op, and
 | V8 | Under water each line of a sprite, the hero included, moves with the wobble of its own group of 8 lines, as the tiles. The original moves the hero as a whole by the group of his feet (camera-display.md "Edge cases") | Owner, 2026-12-19 |
 | V9 | The original view (`--original`) shows the play in 280 x 208 at its place on a screen of 320 x 240, in a window; the other screens use the whole 320 x 240 | Owner, 2026-12-19 |
 | V10 | The base and the wide views play alike: one window of the logic of 426 x 240 creates and removes the actors, ends the shots and gives the sounds and the edges of the objects of world 6 and of the fire balls; the forced scrolling holds the hero by the edges of the view drawn; a view starts at the column of the margin and the line 16 at the earliest and ends at the last column of the original. The view of the original mode keeps the play and the timings of before at every step (docs/remake/views.md, "Decisions") | Owner, 2026-12-24 |
+| V11 | The mouse wheel zooms the picture of the play in and out by notches (270, 240, 216, 180, 160 lines) in the base and the wide views of one player. It changes the drawing only, and never shows the outside of the map nor an actor appear. A press of the wheel gives the own size back | Owner, 2026-12-26; the range, **(default)** |
 
 **What 240 lines ask for.** The original only made pictures for 208:
 

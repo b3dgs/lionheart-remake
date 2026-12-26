@@ -32,6 +32,7 @@ import com.b3dgs.lionheart.hero.HeroSteed;
 import com.b3dgs.lionheart.view.ClimbOffset;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.StageCamera;
+import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * The cameras of the original of the players of a play ({@link StageCamera}), one per player: their start at the hero,
@@ -180,6 +181,20 @@ final class PlayCameras implements GameSystem
         camera.startAtHero(HeroPlace.getX(place) >> FRACTION, getHeroY(place));
         camera.snap(play.getView(player), play.getStage().getMargin());
         placeWindow(player);
+    }
+
+    /**
+     * Change the size of the view of a player (docs/remake/views.md, "Zoom"), at its place of the last step. Neither
+     * the camera of the logic nor its window change.
+     * 
+     * @param player The index of the player.
+     * @param size The size of the view, pixels.
+     */
+    void resize(int player, ViewSize size)
+    {
+        final PlayerView view = play.getView(player);
+        view.resize(size);
+        cameras.get(player).snap(view, play.getStage().getMargin());
     }
 
     /**

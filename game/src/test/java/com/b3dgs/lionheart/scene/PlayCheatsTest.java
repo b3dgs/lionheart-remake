@@ -37,6 +37,7 @@ import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Bindings;
+import com.b3dgs.lionengine.input.GamepadButton;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.level.LevelExit;
@@ -92,6 +93,8 @@ final class PlayCheatsTest
     private static final double APPROACH = 24.0;
     /** Move of the flight in a step, m. */
     private static final double FLIGHT_STEP = 0.25;
+    /** Steps longer than a stroke. */
+    private static final int STROKE = 40;
     /** Precision of a place, meters. */
     private static final double PRECISION = 1.0E-9;
     /** Vertical offsets of the picture after the switch, pixels, Y down: 11 steps of shake, then still. */
@@ -451,6 +454,74 @@ final class PlayCheatsTest
     }
 
     /**
+     * Hold or release the control key: the stroke and the control of the cheat mode, both on it by default.
+     *
+     * @param held {@code true} to hold it.
+     */
+    private void holdControl(boolean held)
+    {
+        down[Actions.CONTROL.id()] = held;
+        down[Actions.ATTACK.id()] = held;
+    }
+
+    /**
+     * Tell if the hero does not draw his sword nor strike in a number of steps.
+     *
+     * @param count The number of steps.
+     * @return {@code true} if no step counts the button of the stroke.
+     */
+    private boolean isStill(int count)
+    {
+        boolean still = true;
+        for (int i = 0; i < count; i++)
+        {
+            step();
+            still &= play.getFights().get(0).getType() == 0 && play.getFights().get(0).getCounter() == 0;
+        }
+        return still;
+    }
+
+    /**
+     * Test that the control key only switches (owner): in the pause the mode, on the play the flight, on and off, long
+     * or short, no stroke comes from its press, during it nor after it; its next press strikes when it does not switch.
+     */
+    @Test
+    void testSwitchStartsNoStroke()
+    {
+        create();
+        down[Actions.DOWN.id()] = true;
+        steps(KNEEL);
+        tap(Actions.PAUSE);
+        holdControl(true);
+        step();
+        down[Actions.HELP.id()] = true;
+        step();
+        assertTrue(play.getCheats().isOn());
+        down[Actions.HELP.id()] = false;
+        assertTrue(isStill(STROKE), "the switch of the mode, the key held");
+        holdControl(false);
+        down[Actions.DOWN.id()] = false;
+        assertTrue(isStill(STROKE));
+
+        for (final int held : new int[] { 1, STROKE })
+        {
+            holdControl(true);
+            assertTrue(isStill(held), "the switch of the flight on");
+            assertTrue(play.getCheats().getFlight().isFlying(0));
+            holdControl(false);
+            assertTrue(isStill(STROKE));
+            holdControl(true);
+            assertTrue(isStill(held), "the switch of the flight off");
+            assertFalse(play.getCheats().getFlight().isFlying(0));
+            holdControl(false);
+            assertTrue(isStill(LAND));
+        }
+
+        down[Actions.ATTACK.id()] = true;
+        assertFalse(isStill(STROKE), "a stroke on a key that does not switch");
+    }
+
+    /**
      * Test that a hero takes no pickup while flying by the mouse (owner, 2026-12-21): the flight ends the step of the
      * hero before his contacts (game-loop.md, "Each frame", the hero step, 3; collisions.md, "Each frame", point 7); once the
      * flight ended on a crystal of 1-1 he takes it, the mode still on (owner, 2026-12-21: pickup off only while
@@ -678,7 +749,10 @@ final class PlayCheatsTest
     {
         final Bindings bindings = Actions.createDefaultBindings();
         assertArrayEquals(new int[] { Key.PAGE_DOWN }, bindings.getCodes(Actions.HELP));
-        assertArrayEquals(new int[] { Key.CONTROL_LEFT }, bindings.getCodes(Actions.CONTROL));
+        final int[] controls = { Key.CONTROL_LEFT, Key.CONTROL_RIGHT };
+        assertArrayEquals(controls, bindings.getCodes(Actions.CONTROL));
+        assertArrayEquals(new int[] { Key.CONTROL_LEFT, Key.CONTROL_RIGHT, GamepadButton.X },
+                          bindings.getCodes(Actions.ATTACK));
         assertArrayEquals(new int[] { Key.DIGIT_5 }, bindings.getCodes(Actions.POSE));
         assertArrayEquals(new int[] { Key.F1 }, bindings.getCodes(Actions.STAGES.get(0)));
         assertArrayEquals(new int[] { Key.F10 }, bindings.getCodes(Actions.STAGES.get(9)));

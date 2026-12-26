@@ -29,6 +29,7 @@ import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionengine.Parameter;
 import com.b3dgs.lionengine.Schema;
+import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.Bindings;
 import com.b3dgs.lionengine.input.BindingsBuilder;
 import com.b3dgs.lionengine.input.Key;
@@ -288,7 +289,8 @@ public final class OptionsFile
      * Read the bindings of a player. An action the document does not hold, as the actions of the cheat mode in a file
      * written before them, takes its default bindings ({@link Actions#createDefaultBindings()}). Such a file may also
      * be older than the back key of an Android device ({@link Key#BACK}): its back action takes it, since unbound it
-     * closes the game.
+     * closes the game; and older than the stroke on the right control key ({@link Key#CONTROL_RIGHT}): the stroke and
+     * the control of the cheat mode take it where they hold the left one, unless the player gave it to an action.
      * 
      * @param player The bindings document of the player.
      * @return The bindings of every action.
@@ -297,11 +299,41 @@ public final class OptionsFile
     static Bindings readBindings(JsonValue player)
     {
         final Bindings read = Bindings.read(player, Actions.createDefaultBindings());
-        if (isPartial(player) && IntStream.of(read.getCodes(Actions.BACK)).noneMatch(code -> code == Key.BACK))
+        if (!isPartial(player))
         {
-            return new BindingsBuilder(read).bind(Actions.BACK, Key.BACK).build();
+            return read;
         }
-        return read;
+        final BindingsBuilder builder = new BindingsBuilder(read);
+        if (!hasCode(read, Actions.BACK, Key.BACK))
+        {
+            builder.bind(Actions.BACK, Key.BACK);
+        }
+        final JsonObject actions = player.asObject().get(Bindings.ACTIONS).asObject();
+        if (Actions.LIST.stream().noneMatch(action -> actions.has(action.name())
+                                                      && hasCode(read, action, Key.CONTROL_RIGHT)))
+        {
+            for (final Action action : List.of(Actions.ATTACK, Actions.CONTROL))
+            {
+                if (hasCode(read, action, Key.CONTROL_LEFT) && !hasCode(read, action, Key.CONTROL_RIGHT))
+                {
+                    builder.bind(action, Key.CONTROL_RIGHT);
+                }
+            }
+        }
+        return builder.build();
+    }
+
+    /**
+     * Tell if an action has a button.
+     * 
+     * @param bindings The bindings.
+     * @param action The action.
+     * @param button The code of the button.
+     * @return {@code true} if the button is one of the action.
+     */
+    private static boolean hasCode(Bindings bindings, Action action, int button)
+    {
+        return IntStream.of(bindings.getCodes(action)).anyMatch(code -> code == button);
     }
 
     /**

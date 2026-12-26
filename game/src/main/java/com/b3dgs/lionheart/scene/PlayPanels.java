@@ -1,0 +1,104 @@
+/*
+ * Copyright (C) 2013-2026 Byron 3D Games Studio (www.b3dgs.com) Pierre-Alexandre (contact@b3dgs.com)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.b3dgs.lionheart.scene;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.b3dgs.lionengine.graphics.ImageCache;
+import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.Viewport;
+import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionheart.panel.PanelLayout;
+import com.b3dgs.lionheart.panel.PanelView;
+import com.b3dgs.lionheart.view.PlayerView;
+
+/**
+ * The drawing of the panel of each player at the top of his view, its right group at the right border of the view: it
+ * follows the border while the zoom of the picture changes the size of the view.
+ */
+final class PlayPanels implements AutoCloseable
+{
+    /** The play. */
+    private final StagePlay play;
+    /** The panels. */
+    private final PanelView panel;
+    /** The layout of the panel of each view. */
+    private final List<PanelLayout> layouts = new ArrayList<>();
+    /** The width of the view of each layout. */
+    private final int[] widths;
+
+    /**
+     * Create the panels.
+     * 
+     * @param play The play.
+     * @param cache The images of the scene.
+     * @param resources The resources of the game.
+     */
+    PlayPanels(StagePlay play, ImageCache cache, Resources resources)
+    {
+        super();
+
+        this.play = play;
+        panel = new PanelView(cache, resources);
+        widths = new int[play.getPlayerCount()];
+        for (int player = 0; player < widths.length; player++)
+        {
+            final PlayerView view = play.getView(player);
+            layouts.add(getLayout(view));
+            widths[player] = view.getWidth();
+        }
+    }
+
+    /**
+     * Get the layout of the panel of a view of its present size.
+     * 
+     * @param view The view.
+     * @return The layout.
+     */
+    private static PanelLayout getLayout(PlayerView view)
+    {
+        final int base = view.getBase().width();
+        return PanelLayout.of(Game.VIEW, base).widen(view.getWidth() - base);
+    }
+
+    /**
+     * Draw the panels.
+     * 
+     * @param frame The frame, with the viewport of the whole frame.
+     */
+    void render(CommandBuffer frame)
+    {
+        for (int player = 0; player < widths.length; player++)
+        {
+            final PlayerView view = play.getView(player);
+            if (widths[player] != view.getWidth())
+            {
+                layouts.set(player, getLayout(view));
+                widths[player] = view.getWidth();
+            }
+            final Viewport viewport = view.getView().getViewport();
+            panel.render(frame, play.getPanel(player), layouts.get(player), viewport.x(), viewport.y());
+        }
+    }
+
+    @Override
+    public void close()
+    {
+        panel.close();
+    }
+}

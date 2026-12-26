@@ -438,7 +438,7 @@ final class CurrentStage
         {
             speedrun.open(play, clock, services, stage.getCache());
         }
-        stage.startPassage(services, game, sounds, size.height());
+        stage.startPassage(services, game, sounds, PlayStage.getFrameHeight(views, size));
         loads.end();
     }
 

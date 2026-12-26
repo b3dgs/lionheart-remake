@@ -41,7 +41,8 @@ import com.b3dgs.lionheart.core.Scale;
  * Parameter 1: the steps between two shots; 2: the speed of a shot, in hundredths; 3: the hit points. Values of the
  * type file: {@code shotEnemy} the object of the set of a shot, {@code shotSound} its effect, {@code shotX} and
  * {@code shotY} the place of a shot from the position for each of the 8 phases, pixels. Parts: {@code move} 0 (far
- * left) to 7 (far right), {@code dead} the stump.
+ * left) to 7 (far right), {@code dead} the stump. Its picture and its box take the offset of the part shown: the four
+ * parts to the right are 12 pixels right of its place in world 1.
  */
 public final class TimedShooter implements ActorBehaviour
 {
@@ -194,6 +195,7 @@ public final class TimedShooter implements ActorBehaviour
         {
             aim(actors, id, actor);
         }
+        actor.setFrameOffset(0.0);
     }
 
     /**

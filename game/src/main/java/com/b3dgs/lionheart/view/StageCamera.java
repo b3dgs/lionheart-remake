@@ -151,6 +151,14 @@ public final class StageCamera
     private static final int FRACTION = 16;
     /** Mask of the fraction of a position of 16.16. */
     private static final int FRACTION_MASK = 0xFFFF;
+    /** Middle of the hero from the left of his picture, pixels. */
+    private static final int HERO_MIDDLE = 16;
+    /** Columns kept beside the middle of the hero in a view smaller than the one of the logic (the zoom), pixels. */
+    private static final int SIGHT_SIDE = 40;
+    /** Lines kept over the feet of the hero in such a view: his height and the panel, pixels. */
+    private static final int SIGHT_TOP = 72;
+    /** Lines kept under the feet of the hero in such a view, pixels. */
+    private static final int SIGHT_BOTTOM = 24;
 
     /** Width of the map, in pixels. */
     private int mapWidth;
@@ -184,6 +192,10 @@ public final class StageCamera
     private int heldWidth = PlayerView.ORIGINAL_WIDTH;
     /** Columns of the map left of the picture of the original at the last place of the view drawn. */
     private int heldMargin = MARGIN_ONE;
+    /** Column of the middle of the hero at the last step, pixels of the map. */
+    private int heroColumn;
+    /** Line of the feet of the hero at the last step, pixels of the map, downwards. */
+    private int heroLine;
 
     /**
      * Create the camera of a map.
@@ -227,6 +239,8 @@ public final class StageCamera
         screenX -= columns;
         realScreenX -= columns << FRACTION;
         screenY -= lines;
+        heroColumn -= columns;
+        heroLine -= lines;
         leftLimit = 0;
     }
 
@@ -255,6 +269,8 @@ public final class StageCamera
     public void startAtHero(int heroX, int heroY)
     {
         start(heroX - START_X, heroY - START_Y);
+        heroColumn = heroX + HERO_MIDDLE;
+        heroLine = heroY;
     }
 
     /**
@@ -384,6 +400,8 @@ public final class StageCamera
         }
         screenX = Math.max(leftLimit, camera);
         screenY = limitY(vertical(heroY, yWindow)) + climbOffset;
+        heroColumn = (hero >> FRACTION) + HERO_MIDDLE;
+        heroLine = heroY;
         return hero;
     }
 
@@ -553,7 +571,10 @@ public final class StageCamera
      * the left limit ({@link #setLeftLimit(int)}, 0 or the arena of a boss part), at the line {@value #TOP} at the
      * earliest, and ends at the last column the original shows: a wider view never shows what the original hides at
      * the edges of the map. The earthquake then keeps it inside the map, as the original. Call it between the capture
-     * of the camera and its update. The forced scrolling holds the hero by the edges of the view of its last place.
+     * of the camera and its update. The forced scrolling holds the hero by the edges of the view of its last place, of
+     * its size without zoom ({@link PlayerView#getBase()}). A view made smaller by the zoom also follows the hero where
+     * he would leave it ({@value #SIGHT_SIDE} columns at each side, {@value #SIGHT_TOP} lines over his feet and
+     * {@value #SIGHT_BOTTOM} under them; docs/remake/views.md, "Zoom").
      * 
      * @param view The view of the player.
      * @param margin The columns of the map left of the picture of the original: {@value #MARGIN_TWO} with two
@@ -561,9 +582,50 @@ public final class StageCamera
      */
     public void place(PlayerView view, int margin)
     {
-        heldWidth = view.getWidth();
+        final int width = view.getWidth();
+        final int height = view.getHeight();
+        heldWidth = view.getBase().width();
         heldMargin = margin;
-        place(view.getCamera(), view.getWidth(), view.getHeight(), margin);
+        int left = getStillLeft(width, margin);
+        int top = getStillTop(height);
+        if (width < heldWidth)
+        {
+            left = Math.clamp((long) see(left, heroColumn - SIGHT_SIDE, heroColumn + SIGHT_SIDE - width),
+                              getLow(width, margin),
+                              getHigh(width, margin));
+            top = Math.clamp((long) see(top, heroLine - SIGHT_TOP, heroLine + SIGHT_BOTTOM - height),
+                             getTopLow(height),
+                             getTopHigh(height));
+        }
+        place(view.getCamera(), width, height, margin, left, top);
+    }
+
+    /**
+     * Keep a side of a view between the farthest places that show the hero.
+     * 
+     * @param side The side, pixels of the map.
+     * @param most The highest place.
+     * @param least The lowest place.
+     * @return The side.
+     */
+    private static int see(int side, int most, int least)
+    {
+        return Math.max(least, Math.min(most, side));
+    }
+
+    /**
+     * Tell if a view larger than the one of the logic has its room: the map is at least as large, and the view keeps
+     * inside what the original can show where the view of the logic does (the arena of a boss part).
+     * 
+     * @param view The view of the player.
+     * @param size The size asked for.
+     * @return {@code true} if it shows nothing that the view of the logic hides.
+     */
+    public boolean hasRoom(PlayerView view, ViewSize size)
+    {
+        return size.width() <= mapWidth
+               && size.height() <= mapHeight
+               && (fitsWidth(size.width()) || !fitsWidth(view.getBase().width()));
     }
 
     /**
@@ -577,26 +639,26 @@ public final class StageCamera
      */
     public void placeWindow(Camera window, int margin)
     {
-        place(window, WINDOW.width(), WINDOW.height(), margin);
+        final int width = WINDOW.width();
+        final int height = WINDOW.height();
+        place(window, width, height, margin, getStillLeft(width, margin), getStillTop(height));
     }
 
     /**
-     * Give a camera of a size its place for this step, as {@link #place(PlayerView, int)}.
+     * Give a camera of a size its place for this step: moved by the earthquake, kept inside the map.
      * 
      * @param camera The camera.
      * @param width The width of its view, pixels.
      * @param height The height of its view, pixels.
      * @param margin The columns of the map left of the picture of the original.
+     * @param stillLeft The left of the view without the earthquake, pixels of the map.
+     * @param stillTop The top of the view without the earthquake, pixels of the map, downwards.
      */
-    private void place(Camera camera, int width, int height, int margin)
+    private void place(Camera camera, int width, int height, int margin, int stillLeft, int stillTop)
     {
         final int mapLow = getMapLow(margin);
         final int mapRight = Math.max(mapLow, mapWidth - width);
         final int mapBottom = Math.max(0, mapHeight - height);
-        final int stillLeft = getStillLeft(width, margin);
-        final int stillTop = Math.clamp((long) screenY + TOP - ViewShift.getY(height, heroCenter),
-                                        getTopLow(height),
-                                        getTopHigh(height));
         final int left = Math.clamp((long) stillLeft + earthquake.getOffsetX(), mapLow, mapRight);
         final int top = Math.clamp((long) stillTop + earthquake.getOffsetY(), 0, mapBottom);
         camera.setPosition(Scale.toMeters(left + width / 2.0), Scale.toMeters(mapHeight - top - height / 2.0));
@@ -765,6 +827,19 @@ public final class StageCamera
         return Math.clamp((long) screenX + margin - getViewShiftX(width),
                           getLow(width, margin),
                           getHigh(width, margin));
+    }
+
+    /**
+     * Get the top of a view of a height in this step, without the earthquake.
+     * 
+     * @param height The height of the view, pixels.
+     * @return The top, pixels of the map, downwards.
+     */
+    private int getStillTop(int height)
+    {
+        return Math.clamp((long) screenY + TOP - ViewShift.getY(height, heroCenter),
+                          getTopLow(height),
+                          getTopHigh(height));
     }
 
     /**

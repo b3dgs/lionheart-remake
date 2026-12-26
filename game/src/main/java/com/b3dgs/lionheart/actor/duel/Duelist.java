@@ -235,7 +235,7 @@ public final class Duelist implements ActorBehaviour
             actor.set(Actor.HITABLE);
         }
         jump(actors, id);
-        actor.setOffset(0.0, -Scale.toMeters(h >> HEIGHT_SHIFT));
+        actor.setFrameOffset(-Scale.toMeters(h >> HEIGHT_SHIFT));
         actor.setMotion(Scale.toMeters(speed), 0.0);
     }
 

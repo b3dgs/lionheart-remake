@@ -105,8 +105,8 @@ final class ThemeScenery
         copper = new Copper(parts,
                             setup.map().getWidth() * size,
                             setup.map().getHeight() * setup.map().getTileHeight(),
-                            view.getWidth(),
-                            view.getHeight(),
+                            view.getLargest().width(),
+                            view.getLargest().height(),
                             setup.heroLine());
         tints = new LineTints(parts.groups(), given);
         counters = new LayerCounters(parts.layers());

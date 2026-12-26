@@ -245,16 +245,16 @@ those of the file, not of the first search described below:
 
 | Playtest | Steps | Playtest | Steps |
 |---|---|---|---|
-| 1-1 | 2815 | 4-1 | 12700 |
-| 1-1-pickups | 4135 | 5-1 | 2795 (the switch) |
-| 1-2 | 7335 | 5-e | 16060 |
-| 1-3 | 12015 (the switch) | 6-1 | 22239 (the switch) |
-| 1-e | 2277 | 6-e | 2932 |
-| 2-1 | 1366 | 7-1 | 3204 |
-| 2-2 | 4363 | 7-2 | 18089 |
-| 3-1 | 4706 | 8-1 | 4884 |
-| 3-2 | 5066 | u-1, u-2, u-e | 2243, 1439, 1075 |
-| 3-3 | 9116 | dusk, meet-1, training | 700, 900, 2568 |
+| 1-1 | 2840 | 4-1 | 14160 |
+| 1-1-pickups | 3922 | 5-1 | 2789 (the switch) |
+| 1-2 | 7952 | 5-e | 18315 |
+| 1-3 | 12151 (the switch) | 6-1 | 22095 (the switch) |
+| 1-e | 2277 | 6-e | 2860 |
+| 2-1 | 2433 | 7-1 | 3204 |
+| 2-2 | 4430 | 7-2 | 18089 |
+| 3-1 | 4985 | 8-1 | 4864 |
+| 3-2 | 5683 | u-1, u-2, u-e | 2243, 1439, 1075 |
+| 3-3 | 9514 | dusk, meet-1, training | 700, 900, 2568 |
 
 How each was searched, to search it again:
 
@@ -373,6 +373,9 @@ step.
   longer hold at each divergence.
 - A swing keeps its own phase from its creation: splice waits into the old route at the swings, or board and leave them at their
   phase (3-2, 3-3, 5-e). A duelist or a big spider is beaten by a beam scored by its hit points before the route goes on.
+- Try first the edits that keep the number of steps: a hold replaced shortly before the first hurt that the old trace does not have,
+  until the hero is back on the old trace within 0.3 m for some steps. The rest of the old keys then plays as recorded (1-3, 6-1 and
+  the airship). A swing missed is pumped again by kneeling while it goes down, then left at the angle and the way of the old trace.
 - Before a new route, check that the behaviour that broke the old one is the one of the original.
 
 What some stages need: 2-1, the dropping climbers of x 73 to 80 stay on the floor over the hero, so he walks under them. 3-2, wait on

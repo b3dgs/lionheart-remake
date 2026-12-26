@@ -542,4 +542,48 @@ final class ShooterTest
         play.step(2);
         assertFalse(play.getSimulation().getWorld().isAlive(id), "more than 64 pixels out of the window");
     }
+
+    /**
+     * Test a shot on the ride ("Type 19", point 4): from its 11th step it ends once its base reaches the invented
+     * ground of the objects ({@code realFakeGround}), not over it, not through walls, nor in the other stages.
+     */
+    @Test
+    void testShotMeetsTheGroundOfTheRide()
+    {
+        final double ride = 6.0;
+        final int down = -65_536;
+        final ActorKind kind = ActorFixture.kind(ShooterRegistry.SHOT, 16, 16, 16, null, "move 2 2 loop");
+        final ActorFixture play = play(Integer.valueOf(19), kind);
+        play.getActors().getGround().setRide(ride);
+        final long id = flush(play, play.create(kind, 5.0, ride + 3.0, ShotParams.of(0, down, 0, 0)));
+        final Transformable place = play.getActors().getTransformable(id);
+        play.step(31);
+        assertTrue(play.getSimulation().getWorld().isAlive(id));
+        assertEquals(ride + 3.0 - Scale.toMeters(31.0), place.getY(), EPSILON, "its base over the line");
+        play.step(3);
+        assertEquals(0, play.count(ShooterRegistry.SHOT), "its base on the line");
+
+        final long through = flush(play,
+                                   play.getActors()
+                                       .create(kind,
+                                               new Placed(0,
+                                                          19,
+                                                          19,
+                                                          new PlacedArea(5.0, ride, 0.0, 0.0),
+                                                          0,
+                                                          0,
+                                                          Shot.THROUGH_WALLS,
+                                                          ShotParams.of(0, 0, 0, 0)),
+                                               5.0,
+                                               ride,
+                                               0,
+                                               false));
+        play.step(20);
+        assertTrue(play.getSimulation().getWorld().isAlive(through), "through walls");
+
+        play.getActors().getGround().setRide(Double.NaN);
+        final long other = flush(play, play.create(kind, 5.0, ride, ShotParams.of(0, 0, 0, 0)));
+        play.step(20);
+        assertTrue(play.getSimulation().getWorld().isAlive(other), "no invented ground out of the ride");
+    }
 }

@@ -74,9 +74,20 @@ public final class PanelLayout
      */
     public PanelLayout(int width)
     {
+        this(0, Math.max(0, width - BASE_WIDTH));
+    }
+
+    /**
+     * Create a layout.
+     * 
+     * @param columns The columns added to the place of the right group.
+     * @param shift The distance of the right group from its place in the original view before them.
+     */
+    private PanelLayout(int columns, int shift)
+    {
         super();
 
-        shift = Math.max(0, width - BASE_WIDTH);
+        this.shift = shift + columns;
     }
 
     /**
@@ -92,6 +103,18 @@ public final class PanelLayout
     {
         final int widest = Math.max(mode.getMinWidth(), mode.getMaxWidth());
         return new PanelLayout(Math.min(width, widest));
+    }
+
+    /**
+     * Get the layout of the same view made wider or narrower by the zoom of the picture (docs/remake/views.md,
+     * "Zoom"): the right group follows its right border.
+     * 
+     * @param columns The columns added to the view, negative for a narrower one.
+     * @return The layout.
+     */
+    public PanelLayout widen(int columns)
+    {
+        return new PanelLayout(columns, shift);
     }
 
     /**

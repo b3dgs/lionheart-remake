@@ -353,6 +353,7 @@ final class HeroSystem implements GameSystem
      */
     private void step(Hero hero, Transformable transformable, Movable movable)
     {
+        hero.stick.readFire(simulation.getInput(hero.player).isDown(Actions.ATTACK));
         if (hero.cheatFlight)
         {
             movable.setVelocity(0.0, 0.0);
@@ -393,7 +394,10 @@ final class HeroSystem implements GameSystem
         final InputState input = simulation.getInput(hero.player);
         readInput(hero, input);
         push(hero);
-        HeroFlight.readOrders(hero, !hero.counters.happy && input.isDown(Actions.ATTACK));
+        HeroFlight.readOrders(hero,
+                              !hero.counters.happy
+                                    && !hero.stick.isFireTaken()
+                                    && input.isDown(Actions.ATTACK));
         if (fight.count(hero))
         {
             stop(hero);

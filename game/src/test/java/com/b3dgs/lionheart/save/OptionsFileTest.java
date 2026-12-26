@@ -267,6 +267,55 @@ final class OptionsFileTest
     }
 
     /**
+     * Read the bindings of a file older than the stroke on the right control key.
+     * 
+     * @param actions The members of its bindings.
+     * @return The bindings.
+     */
+    private static Bindings readOlder(String actions)
+    {
+        return read("{\"format\": \"lionheart.options\", \"version\": 1, \"bindings\": [{"
+                    + "\"format\": \"lionengine.bindings\", \"version\": 1, \"actions\": {"
+                    + actions
+                    + "}}]}").getBindings(0);
+    }
+
+    /**
+     * Test that the stroke and the control of the cheat mode of a file written before the right control key take it
+     * beside the left one, that a key chosen by the player is kept alone, and that the right control key he gave to an
+     * action stays to this action only.
+     */
+    @Test
+    void testRightControl()
+    {
+        final int[] both =
+        {
+            Key.CONTROL_LEFT, Key.CONTROL_RIGHT
+        };
+        final Bindings plain = readOlder("\"attack\": [\"KEY_CONTROL_LEFT\"], \"control\": [\"KEY_CONTROL_LEFT\"]");
+        assertArrayEquals(both, plain.getCodes(Actions.ATTACK));
+        assertArrayEquals(both, plain.getCodes(Actions.CONTROL));
+
+        final Bindings chosen = readOlder("\"attack\": [\"KEY_E\"], \"control\": [\"KEY_CONTROL_LEFT\"]");
+        assertArrayEquals(new int[]
+        {
+            Key.E
+        }, chosen.getCodes(Actions.ATTACK));
+        assertArrayEquals(both, chosen.getCodes(Actions.CONTROL));
+
+        final Bindings used = readOlder("\"jump\": [\"KEY_CONTROL_RIGHT\"], \"attack\": [\"KEY_CONTROL_LEFT\"], "
+                                        + "\"control\": [\"KEY_CONTROL_LEFT\"]");
+        assertArrayEquals(new int[]
+        {
+            Key.CONTROL_LEFT
+        }, used.getCodes(Actions.ATTACK), "the right key jumps");
+        assertArrayEquals(new int[]
+        {
+            Key.CONTROL_LEFT
+        }, used.getCodes(Actions.CONTROL));
+    }
+
+    /**
      * Test that a file of a player saved with every action is read: the names of the codes in the order of the file,
      * an action without key kept so, the back action too, and written again as it was.
      */

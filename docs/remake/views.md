@@ -12,7 +12,9 @@ Owner, 2026-12-24. **Nothing breaks the original mode**: in the view of the orig
 the play is the one before these decisions at every step: the actors created and removed, `Shot.isFar`, the sounds, the
 objects of world 6, the fire balls, the forced scrolling, the camera and the waits of a restart. The 27 playtests replayed there
 give the trace of the code before them (`scene.PlaytestViewsTest.testOriginalUnchanged`: a hash of the hero, his hit points and
-the number of actors at each step, measured with commit 0102680 on the same playtests).
+the number of actors at each step, measured with commit 0102680 on the same playtests; those of
+1-3, 3-2, 3-3, 5-1 and 5-e again since the boxes of the actors take the offsets of their frames and the shots end on the ground of
+the ride, two rules of the original that hold in its mode too).
 
 1. **One window of the logic** in the base and the wide views, the same for both, so that they play alike: 426 x 240
    (`StageCamera.WINDOW`), placed by `StageCamera.placeWindow` as the widest view would be, whatever the view drawn
@@ -125,6 +127,42 @@ Columns and lines a larger view shows around the picture of the original, the he
 | Wall of the passage | Closes once the hero is the width of the window of the logic past the seam (the width of the view in the view of the original), so that it is never seen closing | DONE | `scene.PassageWall`; `PassageTest` | |
 | Proof that a random level can be ended | Searched in the view of 320 x 240, so with the window of the logic of the base and the wide views | DONE | `reach.Reach.VIEW`; `ReachTest` | |
 
+## Zoom
+
+Owner, 2026-12-26: "zoom in and out with mousewheel (reasonable range)". The wheel changes the picture drawn only: the simulation,
+the camera of the logic and its window are the same at every size (`PlayZoomTest.testLogic`). Class `scene.PlayZoom`.
+
+**The zoom is the size of the frame.** The play is drawn in a frame of more or fewer lines, at the proportion of the view, that the
+engine scales to the window. A pixel of the map stays one pixel of the frame, so the layers, the colours of the lines, the water,
+the light, the darkness and the effects are drawn as without zoom, and nothing is resampled in the frame. A zoom of the viewport
+was not taken: at one pixel for one, a part of the columns is doubled and they crawl while the view scrolls.
+
+| Notch | Lines | Wide 16:9 | Base | What is seen |
+|---|---|---|---|---|
+| Out | 270 | 480 | 360 | 1.125 times more of the map |
+| Own size | 240 | 426 | 320 | |
+| In 1 | 216 | 384 | 288 | 1.1 times larger |
+| In 2 | 180 | 320 | 240 | 1.3 times larger |
+| In 3 | 160 | 284 | 214 | 1.5 times larger |
+
+- **Range.** The lines divide 1080 or 2160: a full screen of these heights shows whole pixels. The farthest is held by the window of
+  the logic (426 x 240): the actors are created 16 pixels around it, so a larger view would show them appear. The pictures of the
+  actors outside the window come and go by their distance to it (`view.EdgeFade`: whole at 5 pixels, nothing at 13), so none pops
+  in the 27 columns and 15 lines seen around it (`PlayZoomTest.testNoSuddenActor`).
+- **Never outside the map.** The wheel does not zoom out where the map or the arena of a boss has no room for the larger view, and
+  a view zoomed out goes back to its own size at once when it enters one (`StageCamera.hasRoom`, `PlayZoomTest.testNoRoom`). A
+  window smaller than the frame zoomed out refuses it too.
+- **Zoomed in, the hero stays in sight**: the view follows him inside the view of its own size, with 40 columns at his sides,
+  72 lines above his feet and 24 below them (`StageCamera.see`).
+- **Moves.** One notch by detent; the size goes to it over a few steps, a quarter of the rest at each, by even numbers of lines.
+- **Back to the own size**: the wheel, or a press of the wheel. The notch is kept in a pause, where the wheel works, after a death
+  and from a stage to the next. It is not an option saved.
+- **Not zoomed**: the view of the original mode, the original display and the views of two players, the menus and the cinematics.
+- **Panel.** The panel, the prompts, the clock, the hints and the touch controls keep their pixels and their corners
+  (`scene.PlayPanels`, `PanelLayout.widen`), but the frame is scaled whole, so on the screen they grow and shrink with the
+  picture. A panel of a constant size over a zoomed play needs two frames of different sizes, which the engine does not have.
+- The flight by the mouse of the cheat mode follows the pointer at every size.
+
 ## Decisions
 
 - **Scenes other than the play in the original view** (owner, 2026-12-24): the intro, the extro, the menus of the original, the
@@ -170,5 +208,7 @@ Columns and lines a larger view shows around the picture of the original, the he
    Proposed: kept.
 2. **The cinematics in the wide view**: the sky of the fortress mirrored at its edges, the columns that go on at the ends of the landscape, and black
    sides kept for the pictures drawn for 320 columns. Proposed: kept.
-3. Already asked in [game.md](../game.md): the panel in the wide views, the loading window, the wobble groups of a taller view,
+3. **The zoom**: its range (270 to 160 lines), the press of the wheel for the own size, and the panel that follows the size of the
+   frame. Proposed: kept.
+4. Already asked in [game.md](../game.md): the panel in the wide views, the loading window, the wobble groups of a taller view,
    the safe area of the touch controls, the 32 lines under the picture of the original display.

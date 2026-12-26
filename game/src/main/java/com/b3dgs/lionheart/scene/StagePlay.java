@@ -42,6 +42,7 @@ import com.b3dgs.lionheart.panel.Prompt;
 import com.b3dgs.lionheart.stage.StageProgress;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.StageCamera;
+import com.b3dgs.lionheart.view.ViewSize;
 
 // CHECKSTYLE OFF: ClassFanOutComplexity
 /**
@@ -699,6 +700,17 @@ public final class StagePlay implements AutoCloseable
     public PlayerView getView(int player)
     {
         return views.get(player);
+    }
+
+    /**
+     * Change the size of the view of a player, for the picture only ({@link PlayZoom}).
+     * 
+     * @param player The index of the player.
+     * @param size The size of the view, pixels.
+     */
+    void resizeView(int player, ViewSize size)
+    {
+        cameras.resize(player, size);
     }
 
     /**

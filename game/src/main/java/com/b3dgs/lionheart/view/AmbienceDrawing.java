@@ -119,7 +119,8 @@ final class AmbienceDrawing implements AutoCloseable
                                                                              .color(theme.color(), theme.color())
                                                                              .opacity(depth.opacity(), depth.opacity())
                                                                              .build();
-        final double area = Scale.toMeters(view.getDrawnWidth()) * Scale.toMeters(view.getHeight());
+        final double area = Scale.toMeters(view.getLargestDrawn().width())
+                            * Scale.toMeters(view.getLargestDrawn().height());
         final int capacity = (int) Math.ceil(ThemeAmbience.MAX_DENSITY * area * RESERVE / DEPTHS);
         final ParticleEmitter emitter = new ParticleEmitter(definition, capacity, random, textures);
         emitter.setWind(theme.wind() * depth.wind(), 0.0);
