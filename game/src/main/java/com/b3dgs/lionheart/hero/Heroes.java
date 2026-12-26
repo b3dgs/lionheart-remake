@@ -276,10 +276,12 @@ public final class Heroes
      * stop them as walls do.
      * 
      * @param span The distance between their middles, m, {@link Double#POSITIVE_INFINITY} for none.
+     * @param jumpRoom More distance for a hero in the air, m: a jump does not stop at once at the limit.
+     * @param deadCount {@code true} to stay near the dead ones too.
      */
-    public void setSpan(double span)
+    public void setSpan(double span, double jumpRoom, boolean deadCount)
     {
-        control.setSpan(span);
+        control.setSpan(span, jumpRoom, deadCount);
     }
 
     /**

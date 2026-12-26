@@ -18,7 +18,6 @@ package com.b3dgs.lionheart.scene;
 
 import java.util.List;
 
-import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.traits.Transformable;
@@ -503,7 +502,7 @@ final class PlayCheats
     static Hero getHero(StagePlay play, int player)
     {
         final long id = play.getHero(player);
-        if (id == World.NO_OBJECT || !play.getHeroes().getStorage().has(id))
+        if (!play.isIn(player) || !play.getHeroes().getStorage().has(id))
         {
             return null;
         }

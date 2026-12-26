@@ -454,6 +454,26 @@ public final class Hero
     }
 
     /**
+     * Tell if he stands on something: neither in the air nor holding a line.
+     * 
+     * @return {@code true} if he does.
+     */
+    public boolean isStanding()
+    {
+        return !air && !hang && !onRope;
+    }
+
+    /**
+     * Tell if he is alive: neither dying, dead, eaten nor drowning.
+     * 
+     * @return {@code true} if he is.
+     */
+    public boolean isLiving()
+    {
+        return hurt.dead == 0 && hurt.eaten == 0 && !hurt.reallyDead;
+    }
+
+    /**
      * Tell whether nothing hurts nor kills him any more (requirement P11): from the victory over a boss or the amulet
      * to the end of the play, a restart included ({@link Heroes#protect(double)}).
      * 

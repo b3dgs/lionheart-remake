@@ -109,8 +109,8 @@ final class PlayDrawing implements AutoCloseable
     private final boolean[] hanging;
     /** Whether the hero of each player caught or left a rope or a ledge in the last step. */
     private final boolean[] caught;
-    /** The restarts of each player at the end of the last step. */
-    private final int[] restarts;
+    /** The starts of each view after a death, at the end of the last step. */
+    private final int[] starts;
     /** The texture of one black pixel of the masks. */
     private final int mask;
 
@@ -169,7 +169,7 @@ final class PlayDrawing implements AutoCloseable
         panels = new PlayPanels(play, cache, resources);
         hanging = new boolean[play.getPlayerCount()];
         caught = new boolean[play.getPlayerCount()];
-        restarts = new int[play.getPlayerCount()];
+        starts = new int[play.getViewCount()];
         for (int player = 0; player < hanging.length; player++)
         {
             hanging[player] = play.getHeroes().get(play.getHero(player)).isHanging();
@@ -239,7 +239,7 @@ final class PlayDrawing implements AutoCloseable
                                       ? null
                                       : createWater(stage.getParts().water().fade());
             add(view, picture, water);
-            picture.followHero(play.getPlace(player).getX());
+            picture.followHero(play.getShownX(player));
             picture.settle();
         }
     }
@@ -413,6 +413,10 @@ final class PlayDrawing implements AutoCloseable
                 }
                 for (int player = 0; player < play.getPlayerCount(); player++)
                 {
+                    if (!play.isIn(player))
+                    {
+                        continue;
+                    }
                     renderMount(commands, frame, view, picture, player);
                     renderHero(commands, frame, view, water, player);
                 }
@@ -598,14 +602,14 @@ final class PlayDrawing implements AutoCloseable
         {
             final StagePicture picture = pictures.get(player);
             picture.setHeroLine(line);
-            picture.followHero(play.getPlace(player).getX());
+            picture.followHero(play.getShownX(player));
             if (toggled)
             {
                 picture.toggleAlternation();
             }
-            if (play.getRestarts(player) != restarts[player])
+            if (play.getTeam().getStarts(player) != starts[player])
             {
-                restarts[player] = play.getRestarts(player);
+                starts[player] = play.getTeam().getStarts(player);
                 picture.settle();
             }
             picture.step();

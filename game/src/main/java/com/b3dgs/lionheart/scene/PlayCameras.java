@@ -55,12 +55,17 @@ final class PlayCameras implements GameSystem
     private final List<StageCamera> cameras = new ArrayList<>();
     /** The camera of the window of the logic of each player, of the size {@link StageCamera#WINDOW}. */
     private final List<Camera> windows = new ArrayList<>();
+    /** Room over {@link #SPAN} for a hero in the air: a jump near the edge does not stop over a hole. */
+    static final double JUMP = Scale.toMeters(40.0);
+
     /** The play. */
     private final StagePlay play;
     /** {@code true} if the hero rides in the stage (hero.md, "Ride, world 5"). */
     private final boolean ride;
     /** The scrolling of the ride and of the flight. */
     private final PlayMounts mounts;
+    /** The place followed by the camera of heroes who share a view, {@code null} before the first camera. */
+    private SharedFocus focus;
 
     /**
      * Create the cameras of a play, none until {@link #add(int)}.
@@ -99,6 +104,7 @@ final class PlayCameras implements GameSystem
         final StageLevel stage = play.getStage();
         final StageCamera camera = new StageCamera(stage.getWidthPixels(), stage.getHeightPixels());
         cameras.add(camera);
+        focus = new SharedFocus(play);
         final Camera window = new Camera(StageCamera.WINDOW.width(),
                                          StageCamera.WINDOW.height(),
                                          Scale.toMeters(StageCamera.WINDOW.width()));
@@ -185,6 +191,10 @@ final class PlayCameras implements GameSystem
     void start(int player)
     {
         final StageCamera camera = cameras.get(player);
+        if (play.isViewShared())
+        {
+            focus.start();
+        }
         camera.startAtHero(getFocusX(player) >> FRACTION, getFocusY(player));
         camera.snap(play.getView(player), play.getStage().getMargin());
         placeWindow(player);
@@ -241,6 +251,10 @@ final class PlayCameras implements GameSystem
     {
         final boolean snap = play.getBossSwitch().takeSnap();
         final StageLevel stage = play.getStage();
+        if (play.isViewShared())
+        {
+            focus.step();
+        }
         for (int player = 0; player < cameras.size(); player++)
         {
             final StageCamera camera = cameras.get(player);
@@ -251,7 +265,7 @@ final class PlayCameras implements GameSystem
                                             isAtRest(player),
                                             getClimbOffset(player),
                                             isWindow(player));
-            carry(player, carried - heroX);
+            carry(player, camera, carried - heroX);
             if (snap)
             {
                 camera.snap(play.getView(player), stage.getMargin());
@@ -263,11 +277,49 @@ final class PlayCameras implements GameSystem
             placeWindow(player);
             setWindow(player);
         }
+        if (play.isViewShared())
+        {
+            focus.watch(cameras.get(0));
+        }
         mounts.tellScreen(play.getView(0), cameras.get(0));
     }
 
     /**
-     * Carry a hero with the forced scrolling.
+     * Get the place followed in a view that heroes share.
+     * 
+     * @return The place.
+     */
+    SharedFocus getFocus()
+    {
+        return focus;
+    }
+
+    /**
+     * Carry the hero of a view, or each of those who share it, with the forced scrolling.
+     * 
+     * @param view The index of the view.
+     * @param camera Its camera.
+     * @param motion The columns to the right of the hero of a view of one, 16.16 pixels.
+     */
+    private void carry(int view, StageCamera camera, int motion)
+    {
+        if (!play.isViewShared())
+        {
+            carry(view, play.isIn(view) ? motion : 0);
+            return;
+        }
+        for (int player = 0; player < play.getPlayerCount(); player++)
+        {
+            if (play.isIn(player))
+            {
+                final int x = HeroPlace.getX(play.getPlace(player));
+                carry(player, camera.hold(x) - x);
+            }
+        }
+    }
+
+    /**
+     * Carry a hero.
      * 
      * @param player The index of the player.
      * @param motion The columns to the right, 16.16 pixels.
@@ -282,61 +334,37 @@ final class PlayCameras implements GameSystem
     }
 
     /**
-     * Get the offset of the camera of a view for its hero who climbs, none for heroes who share it.
+     * Get the offset of the camera of a view for its hero who climbs, none for heroes who share it: the place followed
+     * has it ({@link SharedFocus}).
      * 
      * @param view The index of the view.
      * @return The offset ({@link ClimbOffset#get(Hero)}).
      */
     private int getClimbOffset(int view)
     {
-        return play.isViewShared() ? 0 : ClimbOffset.get(play.getHeroes().get(play.getHero(view)));
+        return play.isViewShared() ? 0 : ClimbOffset.get(play.getHeroes().get(play.getHero(play.getWatched(view))));
     }
 
     /**
-     * Get the place the camera of a view follows: {@code heroX} of its hero, or the middle of the first and the last
-     * of the heroes who share it.
+     * Get the place the camera of a view follows: {@code heroX} of its hero, or the place of those who share it.
      * 
      * @param view The index of the view.
      * @return The place, 16.16 pixels.
      */
     private int getFocusX(int view)
     {
-        if (!play.isViewShared())
-        {
-            return HeroPlace.getX(play.getPlace(view));
-        }
-        long left = Long.MAX_VALUE;
-        long right = Long.MIN_VALUE;
-        for (int player = 0; player < play.getPlayerCount(); player++)
-        {
-            final int x = HeroPlace.getX(play.getPlace(player));
-            left = Math.min(left, x);
-            right = Math.max(right, x);
-        }
-        return (int) (left + right >> 1);
+        return play.isViewShared() ? focus.getX() : HeroPlace.getX(play.getPlace(play.getWatched(view)));
     }
 
     /**
-     * Get the line the camera of a view follows: {@code heroY} of its hero, or the middle of the heroes who share it.
+     * Get the line the camera of a view follows: {@code heroY} of its hero, or the line of those who share it.
      * 
      * @param view The index of the view.
      * @return The line, pixels, y downwards from the top of the map.
      */
     private int getFocusY(int view)
     {
-        if (!play.isViewShared())
-        {
-            return getHeroY(play.getPlace(view));
-        }
-        int top = Integer.MAX_VALUE;
-        int bottom = Integer.MIN_VALUE;
-        for (int player = 0; player < play.getPlayerCount(); player++)
-        {
-            final int y = getHeroY(play.getPlace(player));
-            top = Math.min(top, y);
-            bottom = Math.max(bottom, y);
-        }
-        return top + bottom >> 1;
+        return play.isViewShared() ? focus.getY() : getHeroY(play.getPlace(play.getWatched(view)));
     }
 
     /**
@@ -348,10 +376,9 @@ final class PlayCameras implements GameSystem
     private boolean isWindow(int view)
     {
         boolean window = false;
-        final int last = play.isViewShared() ? play.getPlayerCount() - 1 : view;
-        for (int player = view; player <= last; player++)
+        for (int player = 0; player < play.getPlayerCount(); player++)
         {
-            window |= play.getActors().isWindow(player);
+            window |= play.isWatched(view, player) && play.getActors().isWindow(player);
         }
         return window;
     }
@@ -365,10 +392,10 @@ final class PlayCameras implements GameSystem
     private boolean isAtRest(int view)
     {
         boolean rest = true;
-        final int last = play.isViewShared() ? play.getPlayerCount() - 1 : view;
-        for (int player = view; player <= last; player++)
+        for (int player = 0; player < play.getPlayerCount(); player++)
         {
-            rest &= Math.abs(play.getHeroes().get(play.getHero(player)).getSpeedX()) <= 0.0;
+            rest &= !play.isWatched(view, player)
+                    || Math.abs(play.getHeroes().get(play.getHero(player)).getSpeedX()) <= 0.0;
         }
         return rest;
     }

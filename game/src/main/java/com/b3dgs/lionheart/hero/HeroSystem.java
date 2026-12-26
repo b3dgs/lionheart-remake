@@ -111,6 +111,10 @@ final class HeroSystem implements GameSystem
     private double cageRight = Double.POSITIVE_INFINITY;
     /** Most distance between the middles of two heroes, m, positive infinity for none. */
     private double span = Double.POSITIVE_INFINITY;
+    /** More distance for a hero in the air, meters. */
+    private double jumpRoom;
+    /** {@code true} if the heroes stay near the dead ones too. */
+    private boolean deadCount;
     /** The flight of the stage: {@link HeroFlight#NONE}, {@link HeroFlight#STAGE} or {@link HeroFlight#PART}. */
     private int flight = HeroFlight.NONE;
     /** The fight. */
@@ -252,10 +256,26 @@ final class HeroSystem implements GameSystem
      * Set the most distance between two heroes, whose limits stop them as walls.
      * 
      * @param span The distance between their middles, m, positive infinity for none.
+     * @param jumpRoom More distance for a hero in the air, m.
+     * @param deadCount {@code true} to stay near the dead ones too.
      */
-    void setSpan(double span)
+    void setSpan(double span, double jumpRoom, boolean deadCount)
     {
         this.span = span;
+        this.jumpRoom = jumpRoom;
+        this.deadCount = deadCount;
+    }
+
+    /**
+     * Tell if a hero is in the play: the simulation has him as the one of his player.
+     * 
+     * @param id The object of the hero.
+     * @param hero The hero.
+     * @return {@code true} if he is, {@code false} while he waits after a death.
+     */
+    boolean isIn(long id, Hero hero)
+    {
+        return simulation.getHero(hero.player) == id;
     }
 
     /**
@@ -276,11 +296,13 @@ final class HeroSystem implements GameSystem
             final double start = transformable.getPreviousX();
             for (int i = 0; i < query.getCount(); i++)
             {
-                if (heroes.get(i) != hero)
+                final Hero near = heroes.get(i);
+                if (near != hero && isIn(query.getId(i), near) && (deadCount || near.isLiving()))
                 {
                     final double other = transformables.get(i).getPreviousX();
-                    left = Math.max(left, Math.min(start, other - span));
-                    right = Math.min(right, Math.max(start, other + span));
+                    final double room = hero.air ? span + jumpRoom : span;
+                    left = Math.max(left, Math.min(start, other - room));
+                    right = Math.min(right, Math.max(start, other + room));
                 }
             }
         }
@@ -376,6 +398,12 @@ final class HeroSystem implements GameSystem
             if (collidables.has(id))
             {
                 collidables.get(id).setTrigger(hero.hurt.dead > 0);
+            }
+            if (!isIn(id, hero))
+            {
+                movables.get(i).setVelocity(0.0, 0.0);
+                ropes.prepare(id, hero, true);
+                continue;
             }
             step(hero, transformables.get(i), movables.get(i));
             if (noGround)

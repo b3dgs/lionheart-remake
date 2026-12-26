@@ -160,6 +160,8 @@ final class BossSwitch
     private boolean ownMap;
     /** {@code true} when the views must jump to their cameras in this step, after the switch of the map. */
     private boolean snap;
+    /** {@code true} from the start of a boss part in the map of the stage until the play brings its heroes together. */
+    private boolean caged;
     /** {@code true} if the stage switches to its boss part in place, at a point {@value Checkpoint#IN_PLACE}. */
     private final boolean inPlace;
     /** {@code true} for a secret stage, ended by the amulet. */
@@ -428,6 +430,18 @@ final class BossSwitch
     }
 
     /**
+     * Take the start of a boss part in the map of the stage, which closes a cage around the heroes.
+     * 
+     * @return {@code true} once after the switch.
+     */
+    boolean takeCaged()
+    {
+        final boolean taken = caged;
+        caged = false;
+        return taken;
+    }
+
+    /**
      * Tell if the stage ended by the victory over the boss and the pose of the end.
      * 
      * @return {@code true} once ended.
@@ -620,6 +634,7 @@ final class BossSwitch
         victory.song = music;
         zone.heroLine = boss.getInt(HERO_LINE, NO_LINE);
         switched = true;
+        caged = true;
         createBoss();
     }
 

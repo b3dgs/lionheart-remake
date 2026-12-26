@@ -198,6 +198,10 @@ public final class StageCamera
     private int heroColumn;
     /** Line of the feet of the hero at the last step, pixels of the map, downwards. */
     private int heroLine;
+    /** {@code true} if the last step kept the heroes in the picture. */
+    private boolean holding;
+    /** Columns the last step carried the heroes, 16.16. */
+    private int carried;
 
     /**
      * Create the camera of a map.
@@ -401,6 +405,8 @@ public final class StageCamera
         final int old = screenX;
         int hero = heroX;
         int camera;
+        holding = forced || smartCenter;
+        carried = 0;
         if (forced)
         {
             smartCenter = true;
@@ -411,6 +417,7 @@ public final class StageCamera
             }
             currForceX = approach(currForceX, forceX, flight ? FLIGHT_FORCE_STEP : FORCE_STEP);
             realScreenX += currForceX;
+            carried = currForceX;
             hero = holdHero(hero + currForceX);
             camera = realScreenX >> FRACTION;
         }
@@ -434,6 +441,18 @@ public final class StageCamera
         heroColumn = (hero >> FRACTION) + HERO_MIDDLE;
         heroLine = heroY;
         return hero;
+    }
+
+    /**
+     * Carry one of several heroes of the picture as the last step carried the place it followed, and keep him in the
+     * picture (camera-display.md, "Camera, horizontal", A.4 and A.5).
+     * 
+     * @param heroX His horizontal place, 16.16.
+     * @return His horizontal place after the forced scrolling, 16.16.
+     */
+    public int hold(int heroX)
+    {
+        return holding ? holdHero(heroX + carried) : heroX;
     }
 
     /**
