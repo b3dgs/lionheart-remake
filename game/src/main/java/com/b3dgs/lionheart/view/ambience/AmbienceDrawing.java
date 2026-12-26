@@ -150,6 +150,28 @@ public final class AmbienceDrawing implements AutoCloseable
     }
 
     /**
+     * Get the light that the ambience throws on the scene, a lightning, to be mixed in the colours of its lines before
+     * they are given to the renderer.
+     * 
+     * @param alpha The part of the step drawn, from 0 to 1.
+     * @return The part of the light in the colours, from 0, none, to {@value Lightning#BRIGHTEST}.
+     */
+    public double getFlash(double alpha)
+    {
+        return started ? effect.getFlash(alpha) * air.getPart() : 0.0;
+    }
+
+    /**
+     * Get the register of the light: the lightest one of the ambience.
+     * 
+     * @return The register of the palette of the tiles.
+     */
+    public int getFlashRegister()
+    {
+        return theme.getRegister(0, 1);
+    }
+
+    /**
      * Get the releases of what the renderer was given and of what it will be, one handle each.
      * 
      * @return The releases, to run on the runtime thread in place of {@link #close()}.

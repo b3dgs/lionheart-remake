@@ -43,8 +43,16 @@ final class StageAmbienceTest
 {
     /** Size of the view. */
     private static final ViewSize SIZE = new ViewSize(426, 240);
-    /** Steps after which an ambience is seen. */
+    /** Steps after which an ambience is seen, but the rain. */
     private static final int STEPS = 300;
+    /** Steps after which it rains, for the first time. */
+    private static final int RAIN = 1000;
+    /** Steps in which every ambience is seen at least once. */
+    private static final int LONGEST = 10 * STEPS;
+    /** Steps after the start of a stage before its first storm. */
+    private static final int STORM = 4650;
+    /** Steps from there to its end, and to the dry time after it. */
+    private static final int STORM_LENGTH = 3000;
     /** Steps after which it has moved. */
     private static final int MOVED = 30;
     /** Largest error of a component in a blend, rounded once or twice. */
@@ -116,8 +124,9 @@ final class StageAmbienceTest
         {
             assertArrayEquals(plain.draw(), rig.draw(), "before the first step");
             int seen = 0;
-            for (int i = 0; i < STEPS / MOVED; i++)
+            for (int i = 0; i < STEPS / MOVED || seen == 0; i++)
             {
+                assertTrue(i < LONGEST / MOVED, "seen");
                 final int[] air = draw(rig, MOVED);
                 final int[] without = draw(plain, MOVED);
                 assertArrayEquals(air, rig.draw());
@@ -125,7 +134,6 @@ final class StageAmbienceTest
                 assertTrue(difference < LIMIT, () -> "too strong: " + difference);
                 seen += difference > 0.0 ? 1 : 0;
             }
-            assertTrue(seen > 0, "seen");
         }
     }
 
@@ -184,8 +192,9 @@ final class StageAmbienceTest
             plain.lookAt(x, y);
             int count = 0;
             int same = 0;
-            for (int i = 0; i < 2 * STEPS / MOVED; i++)
+            for (int i = 0; i < 2 * STEPS / MOVED || count == 0; i++)
             {
+                assertTrue(i < LONGEST / MOVED, "seen");
                 final int[] air = draw(rig, MOVED);
                 final int[] without = draw(plain, MOVED);
                 final Copper copper = rig.getPicture().getCopper();
@@ -206,9 +215,83 @@ final class StageAmbienceTest
                     }
                 }
             }
-            assertTrue(count > 0, "seen");
             assertTrue(!whole || same > count / 2, same + " of " + count);
         }
+    }
+
+    /**
+     * Test the light of a lightning in the first storm of 3-1: the sky, the tiles and the actors go towards a colour of
+     * the tiles of their line, by less than half of the way, and nothing of it is left in the dry time after it.
+     */
+    @Test
+    void testLightning()
+    {
+        try (PictureRig rig = load("3-1", PictureOptions.DEFAULT); PictureRig plain = load("3-1", ThemeVariant.PLAIN))
+        {
+            rig.lookAt(300, 1640);
+            plain.lookAt(300, 1640);
+            int[] lit = draw(rig, STORM);
+            int[] without = draw(plain, STORM);
+            int step = 0;
+            while (getChanged(without, lit) < lit.length * 3 / 4)
+            {
+                assertTrue(step < STORM_LENGTH / 2, "a lightning");
+                step += 2;
+                lit = draw(rig, 2);
+                without = draw(plain, 2);
+            }
+            final Copper copper = rig.getPicture().getCopper();
+            int count = 0;
+            for (int i = 0; i < lit.length; i++)
+            {
+                final int light = copper.getForeground(i / SIZE.width(), 1);
+                count += isBlend(without[i], light, lit[i]) && getPart(without[i], light, lit[i]) <= 0.45 ? 1 : 0;
+            }
+            assertTrue(count > lit.length * 9 / 10, "all but the lightning and the drops: " + count);
+            assertArrayEquals(draw(plain, STORM_LENGTH - step), draw(rig, STORM_LENGTH - step), "after the storm");
+        }
+    }
+
+    /**
+     * Get the number of pixels that differ.
+     * 
+     * @param first The first pixels.
+     * @param second The second pixels.
+     * @return The number.
+     */
+    private static int getChanged(int[] first, int[] second)
+    {
+        int count = 0;
+        for (int i = 0; i < first.length; i++)
+        {
+            count += first[i] == second[i] ? 0 : 1;
+        }
+        return count;
+    }
+
+    /**
+     * Get the part of the way from a colour to another one.
+     * 
+     * @param under The first colour.
+     * @param over The second colour.
+     * @param seen The colour.
+     * @return The part, from 0 to 1, 0 when both are too near.
+     */
+    private static double getPart(int under, int over, int seen)
+    {
+        double part = 0.0;
+        double most = 32.0;
+        for (int shift = 0; shift <= 16; shift += 8)
+        {
+            final double from = under >> shift & 0xFF;
+            final double gap = (over >> shift & 0xFF) - from;
+            if (Math.abs(gap) > most)
+            {
+                most = Math.abs(gap);
+                part = ((seen >> shift & 0xFF) - from) / gap;
+            }
+        }
+        return part;
     }
 
     /**
@@ -285,11 +368,11 @@ final class StageAmbienceTest
                                              Copper.HERO_LINE,
                                              parts -> withAmbience(parts, null),
                                              PictureHook.NONE);
+             PictureRig plain = load("3-1", ThemeVariant.PLAIN);
              PictureRig wet = load("3-1", PictureOptions.DEFAULT))
         {
-            final int[] original = draw(rig, STEPS);
-            assertArrayEquals(draw(dry, STEPS), original);
-            assertFalse(Arrays.equals(original, draw(wet, STEPS)));
+            assertArrayEquals(draw(dry, RAIN), draw(rig, RAIN));
+            assertFalse(Arrays.equals(draw(plain, RAIN), draw(wet, RAIN)), "rain without the option");
         }
     }
 

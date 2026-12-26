@@ -40,6 +40,9 @@ import com.b3dgs.lionheart.view.ambience.AmbienceSetup;
 final class ThemeScenery
 // CHECKSTYLE ON: ClassDataAbstractionCoupling
 {
+    /** The part of a light in the colours of the tiles, of the objects and under the water: less than in the sky. */
+    private static final double FLASH_NEAR = 0.5;
+
     /** The theme. */
     private final ThemeParts parts;
     /** The view. */
@@ -269,6 +272,64 @@ final class ThemeScenery
             System.arraycopy(waves, 0, given.getWavesTable(), 0, waves.length);
             ThemeColor.mix(given.getWavesTable(), other.waves, 0, waves.length, part);
             wavesChanged = true;
+        }
+    }
+
+    /**
+     * Get the light that the ambience throws on the scene, a lightning.
+     * 
+     * @param alpha The part of the step drawn, from 0 to 1.
+     * @return The part of the light in the colours, 0 for none.
+     */
+    double getFlash(double alpha)
+    {
+        return ambience == null ? 0.0 : ambience.getFlash(alpha);
+    }
+
+    /**
+     * Lighten the colours of the lines written, before they are given to the renderer: each one goes to the colour of
+     * the light on its line, a register of the tiles, the sky and the second playfield over the water more than the
+     * rest.
+     * 
+     * @param frameLine The line of the frame of the first line of the view.
+     * @param lit The scenery whose ambience throws the light.
+     * @param part The part of the light, from 0 to 1.
+     */
+    void flash(int frameLine, ThemeScenery lit, double part)
+    {
+        final int light = lit.ambience.getFlashRegister() - 1;
+        final int[] tiles = given.getForegroundTable();
+        final int[] objects = given.getObjectsTable();
+        final double near = part * FLASH_NEAR;
+        for (int line = frameLine; line < frameLine + view.getHeight(); line++)
+        {
+            final int first = line * Copper.FOREGROUND_COLORS;
+            final int color = tiles[first + light];
+            final double far = line - frameLine < copper.getWaterLine() ? part : near;
+            lighten(given.getSkyTable(), line, 1, color, far);
+            lighten(given.getBackgroundTable(), line * Copper.BACKGROUND_COLORS, Copper.BACKGROUND_COLORS, color, far);
+            lighten(tiles, first, Copper.FOREGROUND_COLORS, color, near);
+            if (objects != tiles)
+            {
+                lighten(objects, first, Copper.FOREGROUND_COLORS, color, near);
+            }
+        }
+    }
+
+    /**
+     * Bring colours nearer to a light.
+     * 
+     * @param colors The colours, changed.
+     * @param first The first one.
+     * @param count Their number.
+     * @param light The colour of the light.
+     * @param part The part of the light, from 0 to 1.
+     */
+    private static void lighten(int[] colors, int first, int count, int light, double part)
+    {
+        for (int i = first; i < first + count; i++)
+        {
+            colors[i] = ThemeColor.mix(colors[i], light, part);
         }
     }
 

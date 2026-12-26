@@ -7,3 +7,4 @@ The effects of [themes.md](../../remake/themes.md) ("Ambience of the worlds") in
 |---|---|
 | [leaves.png](leaves.png) | The leaves of the swamp, on the left the whole view, on the right a part four times larger: in 1-2 before a trunk, then in 1-1 the same step at two heights of the camera, the tones of the leaf being those of the vine on its lines |
 | [fog.png](fog.png) | The fog of the spider cave, 2-1 above, 2-2 below: the same place without fog, then with a bank over its ground 10 seconds later |
+| [rain.png](rain.png) | The rain of the ancient town: the same place of 3-1 in a drizzle and in a downpour; then a lightning in 3-1 and one in 3-2 |

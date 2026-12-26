@@ -168,6 +168,29 @@ final class ThemeSlide
     }
 
     /**
+     * Lighten the colours of the lines by the lightning of one of the themes, before they are given to the renderer.
+     * 
+     * @param frameLine The line of the frame of the first line of the view.
+     * @param alpha The part of the step drawn, from 0 to 1.
+     */
+    void flash(int frameLine, double alpha)
+    {
+        final double first = own.getFlash(alpha);
+        final double second = other.getFlash(alpha);
+        final ThemeScenery lit = second > first ? other : own;
+        final double part = Math.max(first, second);
+        if (part > 0.0)
+        {
+            own.flash(frameLine, lit, part);
+            if (isShown() && !samePlayfield)
+            {
+                other.flash(frameLine, lit, part);
+                other.updatePlayfield();
+            }
+        }
+    }
+
+    /**
      * Draw the light of both themes.
      * 
      * @param commands The buffer.

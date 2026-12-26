@@ -20,40 +20,38 @@ import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
- * A rain that leans with the wind: most drops far behind the tiles, some between the tiles and the actors, which end on
- * the ground or on the water with a small splash and never fall under a roof ({@link RainField}).
+ * A rain by showers ({@link Showers}) that leans with the wind, between the tiles and the actors: drops that end on
+ * the ground or on the water in a splash ({@link RainField}), and the lightnings of the storms ({@link Lightning}).
  */
 final class RainDrawing implements AmbienceEffect
 {
-    /** Part of the drops that are between the tiles and the actors. */
-    private static final double NEAR_PART = 0.4;
-    /** Side of a cell of the texture, pixels: the longest drop. */
-    private static final int CELL = 12;
-    /** Largest lean of a drop on its length, pixels on each side. */
-    private static final int LEAN = 6;
-    /** Cells of the texture: the drops by lean, then the pictures of a splash. */
-    private static final int CELLS = 2 * LEAN + 1 + RainField.SPLASHES;
-    /** The dots of the pictures of a splash: picture, column and line from the middle of the bottom of the cell. */
-    private static final int[][] SPLASH =
-    {
-        {0, -1, 0}, {0, 0, 0}, {0, 1, 0}, {1, -2, 0}, {1, 2, 0}, {1, -1, 1}, {1, 1, 1}, {2, -3, 1}, {2, 3, 1}, {2, 0, 0}
-    };
-    /** Opacity of the end of the tail of a drop. */
-    private static final double TAIL = 0.25;
+    /** Opacity of the drops of a drizzle. */
+    private static final double FAINT = 0.45;
+    /** Opacity of the drops of a downpour. */
+    private static final double THICK = 0.7;
+    /** Opacity of a splash. */
+    private static final double SPLASH = 0.95;
+    /** Columns between the splashes of the end of a bolt. */
+    private static final double SPARKS = 4.0;
+    /** Index of the picture of the drops and of the splashes. */
+    private static final int DROPS = 0;
+    /** Index of the picture of the lightnings. */
+    private static final int BOLT = 1;
 
-    /** The picture. */
+    /** The pictures. */
     private final TilePictures pictures;
-    /** The layer behind the tiles. */
-    private final int behind;
     /** The layer between the tiles and the actors. */
-    private final int among;
-    /** The drops behind the tiles. */
-    private final RainField far;
-    /** The drops between the tiles and the actors. */
-    private final RainField near;
+    private final int layer;
+    /** The weather. */
+    private final Showers showers;
+    /** The drops. */
+    private final RainField field;
+    /** The lightnings. */
+    private final Lightning lightning;
 
     /**
      * Create the rain.
@@ -66,127 +64,151 @@ final class RainDrawing implements AmbienceEffect
     {
         super();
 
-        behind = setup.behind();
-        among = setup.among();
-        final int register = theme.getRegister(0, 1);
+        layer = setup.among();
         pictures = new TilePictures(setup.textures(),
-                                    List.of(() -> TilePicture.shaded(CELL * CELLS, CELL, register, createPixels())));
-        far = new RainField(setup, theme.density() * (1.0 - NEAR_PART), RainField.FAR, random);
-        near = new RainField(setup, theme.density() * NEAR_PART, RainField.NEAR, random);
-    }
-
-    /**
-     * Draw the drops by lean, fading to their tail, and the pictures of a splash.
-     * 
-     * @return The opacity of each pixel, from 0 to 255 in a byte.
-     */
-    private static byte[] createPixels()
-    {
-        final int width = CELL * CELLS;
-        final byte[] pixels = new byte[width * CELL];
-        for (int lean = -LEAN; lean <= LEAN; lean++)
-        {
-            for (int line = 0; line < CELL; line++)
-            {
-                final double part = (double) line / (CELL - 1);
-                final int column = CELL / 2 + (int) Math.round(lean * (part - 1.0));
-                final int alpha = (int) Math.round(TilePicture.OPAQUE * (TAIL + (1.0 - TAIL) * part));
-                pixels[line * width + (lean + LEAN) * CELL + column] = (byte) alpha;
-            }
-        }
-        for (final int[] dot : SPLASH)
-        {
-            final int column = (2 * LEAN + 1 + dot[0]) * CELL + CELL / 2 + dot[1];
-            pixels[(CELL - 1 - dot[2]) * width + column] = (byte) TilePicture.OPAQUE;
-        }
-        return pixels;
+                                    List.of(() -> RainPictures.create(theme.getRegister(0, 1)),
+                                            () -> BoltPictures.create(theme.getRegister(1, 2),
+                                                                      theme.getRegister(0, 2))));
+        showers = new Showers(new RandomSource(random.nextLong()));
+        lightning = new Lightning(setup.height(), new RandomSource(random.nextLong()));
+        field = new RainField(setup, theme.density(), random);
     }
 
     @Override
     public void step(Air air)
     {
-        far.step(air);
-        near.step(air);
-        near.stepSplashes();
+        showers.step();
+        field.step(air, showers.getStrength());
+        if (lightning.step(air, showers.isStorm() ? showers.getStrength() : 0.0))
+        {
+            for (int i = -1; i <= 1; i++)
+            {
+                field.addSplash(air, lightning.getEndX() + i * SPARKS, lightning.getEndY(), true);
+            }
+        }
     }
 
     @Override
     public void render(CommandBuffer commands, Air air)
     {
-        renderDrops(commands, air, far, behind);
-        renderDrops(commands, air, near, among);
+        final double part = air.getPart();
+        renderLightning(commands, air);
+        renderDrops(commands, air);
         for (int i = 0; i < RainField.SPLASH_COUNT; i++)
         {
-            final int picture = near.getSplashPicture(i);
+            final int picture = field.getSplashPicture(i);
             if (picture < RainField.SPLASHES)
             {
                 add(commands,
                     air,
-                    2 * LEAN + 1 + picture,
-                    CELL,
-                    near.getSplashX(air, i),
-                    near.getSplashY(air, i),
-                    near.getLook().opacity() * air.getPart(),
-                    among);
+                    picture * RainPictures.CELL + RainPictures.CELL / 2 - RainPictures.SPLASH_SIDE,
+                    RainPictures.LENGTH_COUNT + (field.isSplashLarge(i) ? 1 : 0),
+                    2 * RainPictures.SPLASH_SIDE + 1,
+                    RainPictures.SPLASH_HEIGHT,
+                    Math.round(field.getSplashX(air, i)) - RainPictures.SPLASH_SIDE,
+                    Math.round(field.getSplashY(air, i)) - RainPictures.SPLASH_HEIGHT,
+                    SPLASH * part);
             }
         }
     }
 
     /**
-     * Draw the drops of a depth.
+     * Draw the drops.
      * 
      * @param commands The buffer.
      * @param air The air.
-     * @param field The drops.
-     * @param layer The layer.
      */
-    private void renderDrops(CommandBuffer commands, Air air, RainField field, int layer)
+    private void renderDrops(CommandBuffer commands, Air air)
     {
-        final RainField.Depth look = field.getLook();
-        final int lean = Math.clamp(Math.round(field.getLean(air) * CELL), -LEAN, LEAN);
-        final int height = air.getHeight();
-        final int width = air.getDrawnWidth();
+        final int lean = Math.clamp(Math.round(field.getLean(air) * RainPictures.HEIGHT),
+                                    -RainPictures.LEAN,
+                                    RainPictures.LEAN);
+        final int start = (lean + RainPictures.LEAN) * RainPictures.CELL + RainPictures.CELL / 2;
+        final int tail = Math.max(0, lean);
         for (int i = 0; i < field.getCount(); i++)
         {
-            if (field.isShown(i))
+            final double shown = field.getOpacity(i);
+            if (shown > 0.0)
             {
-                final double column = field.getDrawnX(air, i);
-                final double line = field.getDrawnY(air, i);
-                if (column > -CELL && column < width + CELL && line > 0.0 && line < height + CELL)
-                {
-                    add(commands, air, lean + LEAN, look.length(), column, line, look.opacity() * air.getPart(), layer);
-                }
+                final double size = field.getSize(i);
+                final int row = (int) Math.round(size * (RainPictures.LENGTH_COUNT - 1));
+                final int length = RainPictures.getLength(row);
+                add(commands,
+                    air,
+                    start - tail,
+                    row,
+                    Math.abs(lean) + 1,
+                    length,
+                    Math.round(field.getDrawnX(air, i)) - tail,
+                    Math.round(field.getDrawnY(air, i)) - length,
+                    shown * Scale.interpolate(FAINT, THICK, size) * air.getPart());
             }
         }
     }
 
     /**
-     * Draw the lower lines of a cell of the texture.
+     * Draw the lower lines of a line of cells of the picture of the drops, if they are seen.
      * 
      * @param commands The buffer.
      * @param air The air.
-     * @param cell The cell.
-     * @param length The lines drawn.
-     * @param column The column of the middle of its bottom.
-     * @param line The line under its bottom.
+     * @param x The first column of the part.
+     * @param row The line of cells.
+     * @param width The columns of the part.
+     * @param height The lines of the part.
+     * @param left The column where it is drawn.
+     * @param top The line where it is drawn.
      * @param opacity The opacity.
-     * @param layer The layer.
      */
     private void add(CommandBuffer commands,
                      Air air,
-                     int cell,
-                     int length,
-                     double column,
-                     double line,
-                     double opacity,
-                     int layer)
+                     int x,
+                     int row,
+                     int width,
+                     int height,
+                     long left,
+                     long top,
+                     double opacity)
     {
-        final long left = Math.round(column) - CELL / 2;
-        final long top = Math.round(line) - length;
-        pictures.add(commands, air, 0, cell * CELL, CELL - length, CELL, length)
-                .position((float) left, (float) top)
-                .alpha((float) opacity)
-                .layer(layer);
+        if (Math.clamp(left, 1 - width, air.getDrawnWidth() - 1) == left
+            && Math.clamp(top, 1 - height, air.getHeight() - 1) == top)
+        {
+            pictures.add(commands, air, DROPS, x, (row + 1) * RainPictures.HEIGHT - height, width, height)
+                    .position((float) left, (float) top)
+                    .alpha((float) opacity)
+                    .layer(layer);
+        }
+    }
+
+    /**
+     * Draw the lightning, if any.
+     * 
+     * @param commands The buffer.
+     * @param air The air.
+     */
+    private void renderLightning(CommandBuffer commands, Air air)
+    {
+        final double opacity = lightning.getOpacity(air.getAlpha()) * air.getPart();
+        for (int i = 0; i < lightning.getCount(); i++)
+        {
+            final int row = lightning.getShape(i) + (lightning.isBranch(i) ? BoltPictures.SHAPES : 0);
+            pictures.add(commands,
+                         air,
+                         BOLT,
+                         (lightning.getLean(i) + BoltPictures.LEAN) * BoltPictures.CELL,
+                         row * BoltPictures.HEIGHT,
+                         BoltPictures.CELL,
+                         lightning.getHeight(i))
+                    .position((float) (Math.round(lightning.getDrawnX(air, i)) - BoltPictures.CELL / 2),
+                              (float) Math.round(lightning.getDrawnY(air, i)))
+                    .alpha((float) opacity)
+                    .layer(layer);
+        }
+    }
+
+    @Override
+    public double getFlash(double alpha)
+    {
+        return lightning.getFlash(alpha);
     }
 
     @Override

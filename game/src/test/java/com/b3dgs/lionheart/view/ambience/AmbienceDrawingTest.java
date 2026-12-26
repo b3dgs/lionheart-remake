@@ -27,7 +27,6 @@ import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -36,13 +35,11 @@ import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.level.LevelLoader;
 import com.b3dgs.lionengine.level.LevelMaps;
-import com.b3dgs.lionengine.physics.TileSides;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.RenderCommand;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
-import com.b3dgs.lionengine.tilemap.TileCollision;
 import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
@@ -589,63 +586,6 @@ final class AmbienceDrawingTest
             assertFalse(column % size == 0 && registers[i] == 1, "no gleam on the side at " + i);
             assertFalse(top && registers[i] == 1, "no gleam on the edge at " + i);
         }
-    }
-
-    /**
-     * Test the rain between the tiles and the actors: no drop is in the ground nor under a roof near it, and some of
-     * them end in a splash on a ground.
-     * 
-     * @param left The left of the view.
-     * @param top The top of the view.
-     */
-    @ParameterizedTest
-    @CsvSource({"800, 360", "740, 610", "1280, 1640"})
-    void testRoof(int left, int top)
-    {
-        view.cut(left, top);
-        final Air air = new Air(setup());
-        final RainField field = new RainField(setup(), 1.0, RainField.NEAR, new RandomSource(1L));
-        int splashes = 0;
-        for (int step = 0; step < STEPS; step++)
-        {
-            air.follow(view, Double.NEGATIVE_INFINITY);
-            air.blow(0.0, 1.0);
-            field.step(air);
-            field.stepSplashes();
-            for (int i = 0; i < field.getCount(); i++)
-            {
-                if (field.isShown(i))
-                {
-                    final int tx = (int) Math.floor(air.getLevelX(field.getX(i)) / 16.0);
-                    final int ty = (int) Math.floor(air.getLevelY(field.getY(i)) / 16.0);
-                    assertFalse(isGround(tx, ty + 1) || isGround(tx, ty + 2), "a drop under a roof");
-                }
-            }
-            for (int i = 0; i < RainField.SPLASH_COUNT; i++)
-            {
-                splashes += field.getSplashPicture(i) < RainField.SPLASHES ? 1 : 0;
-            }
-        }
-        assertTrue(splashes > 0, "drops on the ground");
-    }
-
-    /**
-     * Tell if a tile has a flat ground.
-     * 
-     * @param tx The column.
-     * @param ty The row.
-     * @return {@code true} if it has.
-     */
-    private boolean isGround(int tx, int ty)
-    {
-        final TileMap map = map();
-        if (tx < 0 || ty < 0 || tx >= map.getWidth() || ty >= map.getHeight() || map.isEmpty(tx, ty))
-        {
-            return false;
-        }
-        final int tile = map.get(tx, ty);
-        return map.getTileset().getCollision(tile) == TileCollision.EMPTY
-               && (map.getTileset().getSides(tile) & TileSides.TOP) != 0;
     }
 
     /**

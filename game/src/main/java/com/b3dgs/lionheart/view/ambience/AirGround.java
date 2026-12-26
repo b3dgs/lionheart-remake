@@ -27,8 +27,8 @@ import com.b3dgs.lionheart.core.Scale;
  */
 final class AirGround
 {
-    /** Tiles above something that comes where a ground is a roof for it: more than a view. */
-    private static final int ROOF = 18;
+    /** The tile without any pixel, that the levels of the original have where the sky is seen. */
+    private static final int CLEAR = 0;
 
     /**
      * Get the ground in the tile of a place.
@@ -96,24 +96,47 @@ final class AirGround
     }
 
     /**
-     * Tell if a place is under the water or a roof: in a tile of the ground, or under one of the {@value #ROOF} next
-     * ones upwards.
+     * Get the ground that something meets when it falls: the top of a tile, not the side of one nor a tile under
+     * another one.
+     * 
+     * @param air The air.
+     * @param x The column in the air.
+     * @param from The line in the air before, y downwards.
+     * @param to The line now, less than a tile under it.
+     * @return The line of the ground, from {@code from} to {@code to} excluded,
+     *         {@link Double#POSITIVE_INFINITY} for none.
+     */
+    static double getCrossed(Air air, double x, double from, double to)
+    {
+        double ground = getGround(air, x, from);
+        if (ground < from)
+        {
+            return Double.POSITIVE_INFINITY;
+        }
+        if (ground >= to)
+        {
+            ground = getGround(air, x, to);
+        }
+        return ground >= from && ground < to ? ground : Double.POSITIVE_INFINITY;
+    }
+
+    /**
+     * Tell if a place is in no tile, in the clear one, or out of the level.
      * 
      * @param air The air.
      * @param x The column in the air.
      * @param y The line in the air, y downwards.
-     * @return {@code true} if it is.
+     * @return {@code true} if only the sky is there.
      */
-    static boolean isSheltered(Air air, double x, double y)
+    static boolean isSky(Air air, double x, double y)
     {
+        final TileMap map = air.getMap();
         final int tx = (int) Math.floor(Scale.toMeters(air.getLevelX(x)));
         final int ty = (int) Math.floor(Scale.toMeters(air.getLevelY(y)));
-        boolean sheltered = y >= air.getSurface();
-        for (int i = 0; i <= ROOF && !sheltered; i++)
-        {
-            sheltered = isGround(air.getMap(), tx, ty + i);
-        }
-        return sheltered;
+        return Math.clamp(tx, 0, map.getWidth() - 1) != tx
+               || Math.clamp(ty, 0, map.getHeight() - 1) != ty
+               || map.isEmpty(tx, ty)
+               || map.get(tx, ty) == CLEAR;
     }
 
     /**

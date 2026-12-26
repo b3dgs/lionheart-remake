@@ -51,8 +51,8 @@ final class ThemeAmbiences
                    0xCCCCCC),
         // Fog, pale
         new Choice(ThemeAmbience.Kind.FOG, 0.35, 0.0, 0.3, 0xCCDDDD),
-        // Rain by showers, blown to the left
-        new Choice(ThemeAmbience.Kind.RAIN, 0.8, -4.0, 0.6, 0xCCDDFF),
+        // Rain by showers, with storms, blown to the left
+        new Choice(ThemeAmbience.Kind.RAIN, 0.6, -4.0, 0.6, 0x88AA99, 0xCCDDFF),
         // Breaths of wind to the left
         new Choice(ThemeAmbience.Kind.WIND, 0.03, -7.0, 0.7, 0xDDFFFF));
 

@@ -500,6 +500,7 @@ public final class StagePicture implements AutoCloseable
         {
             slide.fill(frameLine);
         }
+        renderFlash(frameLine, frame.getAlpha());
         scenery.update();
 
         commands.add(sky.texture(), 0, 0, width, height)
@@ -524,6 +525,28 @@ public final class StagePicture implements AutoCloseable
         if (slide != null)
         {
             slide.renderAmbience(commands, frame.getAlpha(), foregroundPalette);
+        }
+    }
+
+    /**
+     * Lighten the colours of the lines by the lightning of the ambience, if any.
+     * 
+     * @param frameLine The line of the frame of the first line of the view.
+     * @param alpha The part of the step drawn, from 0 to 1.
+     */
+    private void renderFlash(int frameLine, double alpha)
+    {
+        if (slide == null)
+        {
+            final double part = scenery.getFlash(alpha);
+            if (part > 0.0)
+            {
+                scenery.flash(frameLine, scenery, part);
+            }
+        }
+        else
+        {
+            slide.flash(frameLine, alpha);
         }
     }
 
