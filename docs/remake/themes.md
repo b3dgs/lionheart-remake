@@ -2,7 +2,8 @@
 
 The members of a theme file that the original has no use for: tints by group, a filled sky, a layer that moves on y, a ground
 given by three numbers, the period of the wave of the water, a sun, an ambience (leaves, fog, rain, dust, sand, drops, wind,
-wisps, fireflies, embers, snow); and the slide from a theme to another one. Each one is optional, and a file without it draws the same pixels as before.
+wisps, fireflies, embers, snow); and the slide from a theme to another one. With them, one member of the original that no format has:
+the red pulse of 7_2. Each one is optional, and a file without it draws the same pixels as before.
 
 ## Scope
 
@@ -12,7 +13,7 @@ display of the original (sky, lists, layers, ground, water, light) are in [coppe
 Javadoc of the classes of `theme`. The generator that writes a theme is in [editor.md](../editor.md), "The themes".
 
 The themes of the worlds of the original, of the desert and of Underworld have an `ambience` ("Ambience of the worlds") and none of
-the other members. The themes of `worlds/custom/theme/` use
+the other members, but for 7-2 its `pulse`. The themes of `worlds/custom/theme/` use
 `ground.keys` and `colorDepth`; `day` and `cold` have the sun, `cold` the snow.
 
 Units: pixels, y downwards, steps of 1/50 second, but for the ambience: meters (16 pixels) and seconds. A colour is `rgb` or
@@ -25,6 +26,8 @@ of the display panel of the launcher menu ([launcher.md](launcher.md)). With `fa
 created (`view.PictureOptions.ambience`). A theme is read once, when its stage is loaded (`theme.ThemeFile`, then
 `theme.ThemeParts`). A member with a wrong type, out of its bounds or unknown in a new object is refused: the stage is not
 loaded, the message has the file, the line and the member.
+
+The pulse has no state: its colour comes from the steps of the play, whatever the options, the original game too.
 
 The ambience is the only thing that moves by itself: it is in the drawing (`view.ambience.AmbienceDrawing`), not in the play. The
 play never reads it nor its random source. A slide between two themes is there too (`view.ThemeSlide`): one count of steps.
@@ -42,6 +45,7 @@ play never reads it nor its random source. A slide between two themes is there t
 | `water.period` | Steps of a whole wave, 16 to 4096; refused beside a `tide`, which has no wave | 256 | `ThemeWater` |
 | `light.image` | Any picture of the resources: `panel/moon.png`, `worlds/custom/theme/sun.png` | None | `ThemeLight` |
 | `ambience` | `kind` `snow`, `embers`, `dust`, `sand`, `leaves`, `fog`, `rain`, `drops`, `wisps`, `fireflies` or `wind`; `density` 0.002 to 4, things per square meter, for `dust` and `sand` the grains just over their floor in each of two depths, where the puff is the thickest, for `leaves` the mean number in the air of a view with trees, for `rain` the number in the strongest one, for `drops` the places that drip at once, for `wisps` those that live at once where all is open air, for `fireflies` those that shine at once in a view with a ground, for `embers` those in the 10 m over the lava, for `fog` the opacity of its thickest part; `registers`, 1 to 8 registers of the palette of the tiles, 1 to 63 each, from the darkest tone to the lightest; `wind` -10 to 10 m/s, positive to the right; `gusts` 0 to 1, the part of the wind and of the strength that comes and goes | None; `wind` 0; `gusts` 0 | `ThemeAmbience` |
+| `pulse` | `register` 1 to 63, of the tiles and of the objects; `pace` 0.001 to 256, places by step; `length` 1 to 4096 places; `stops`, each `from` its first place, the first one 0, and `color` | None | `ThemePulse` |
 
 ```json
 {
@@ -353,6 +357,25 @@ the front of the floor and of the columns, behind the hero, the boss and the pos
 - It cools in three tones: the lightest for the first 0.15 of the life, then the orange, then the dark one from 0.75. The register 11,
   the red of the walls, is not one of them.
 
+**Red pulse of 7-2.** The original has it ([camera-display.md](../reference/specs/camera-display.md), "Red pulse of 7_2"), so every display and
+every option shows it. Written by the converter (`convert.theme.Pulse`): `register` 11, `pace` 1.25, `length` 128.
+
+| Place `floor(steps x 1.25) mod 128` | 0-71 | 72-79 | 80-87 | 88-103 | 104-111 | 112-119 | 120-127 |
+|---|---|---|---|---|---|---|---|
+| Colour | `100` | `200` | `300` | `400` | `300` | `200` | `100` |
+
+- The steps are those of the play (`Actors.getSteps`), 0 when the stage is loaded: 102.4 for a pulse, 512 for five. They stand still in the
+  pause and in a wait, a guest of a network game shows those of the host. A death does not set them back.
+- A level holds until the next one, between two steps too: nothing is blended.
+- It takes the place of the colour of the palette, over the surface of the water only. Under it the colours are those of the palette changed
+  by its `fade`: the `300` of the palette is seen there alone, as `c00`. It is also the colour by which the pixels of the tiles are found.
+- What changes a colour after it takes the one of the step: the list of the `gradation` (which has the last word on a register it
+  writes), the tints, the slide, the ambience. The embers do not have the register 11.
+- The objects have it through the same line palette. Those of the last fight are drawn in the colours that the boss writes, `300` then `400`
+  for this register: the original writes the pulse over it at each frame, so these pixels alone keep the line palette
+  (`view.ActorSheets.getPulseMap`). Three sheets have some: the figure of the throne (24 of its 50 pictures, 42 to 498 pixels
+  each, not the demon), the shot of the lander (11 to 101) and the thrown platform (19 to 32).
+
 **The sun.** `worlds/custom/theme/sun.png`, 40 x 40 pixels, three colours from its edge to its middle (`fc7`, `fe9`, `fff`) mixed by
 a pattern of 4 x 4 pixels, drawn by `editor.theme.SunPicture`. As the moon, it takes its colours from the sky of the theme: a
 colour of the picture is replaced by the sky some entries lower. The generator places it at x 200, line 10, its three colours
@@ -417,6 +440,9 @@ seams until a picture is drawn for them.
 5. Snow under the surface is hidden; a drop that meets the ground or the water ends in a splash; a lightning falls.
    A drop whose ceiling is not there any more, after a cut or in another map, goes away; a wisp goes out before a wall, a firefly in a ground.
 
+The pulse moves nothing here: `PlayDrawing.render` gives the steps of the play to the picture, `view.Copper` takes the colour of the step
+before it runs the list of the tiles.
+
 In a picture, the light of a lightning is mixed in the colours of the lines after the slide of the themes, before they are given to
 the renderer.
 
@@ -473,6 +499,8 @@ the lists by line that the layers and the water change; and a fade has 64 steps 
   what the eye sees of both.
 - `speeds` with a `scroll` that does not go to the right, or a ground of less than two lines, is refused.
 - A boss part that takes the colours of another theme (`PictureSetup.withColours`) keeps the tints and the ambience of its stage.
+- A stop of a `pulse` that the length never reaches, or that is not after the one before, is refused.
+- A boss part that takes the colours of another theme takes its pulse with them.
 - A picture baked in its own colours, as a boss, is tinted by a change of its colours at loading (`view.SheetTint`).
 
 ## Display between steps
@@ -484,6 +512,10 @@ What the ambience moves is drawn between its two last places, as the actors, and
 | Test | What it asserts |
 |---|---|
 | `ThemeFileTest`, `ThemeGroupsTest`, `ThemeSkyTest`, `ThemePartsTest`, `ThemeWaterTest`, `ThemeAmbienceTest` | Each member read, its default, its refusals; the filled sky; the list of the marsh |
+| `ThemePulseTest` | Each of the 128 places of the pulse of 7-2, the counter of 1.25, five pulses in 512 steps, the length of each level; the reading, the refusals; no other theme of the game has one |
+| `PulsePictureTest` | The pulse with a tint, the depth of its colours, a slide and a list |
+| `scene.TilePulseTest` | 7-2 in two pulses while the lava rises, with the ambience, without it and in the original game: each register of each line over and under the lava; the figure of the throne in both sets of colours; the pause; both machines of a network game |
+| `scene.World7BossFramesTest` | The start of 7-2 against the picture of the emulator, the red included |
 | `GroupTintsTest` | Each group alone takes its tint, the rest keeps its pixels |
 | `WaterLineTest.testPeriod` | The wave at another period |
 | `ThemeMembersTest` | The layer moved on y, the filled sky in the picture |

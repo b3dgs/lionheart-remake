@@ -91,11 +91,13 @@ final class World7BossFramesTest
     {
         60, 96, 100, 144
     };
-    /** Colour of the register 11 of 7_2 on the screenshot, RGB. */
+    /** Steps played before the frame compared with the screenshot: the hero stands, the red pulse is at rest. */
+    private static final int REST_STEPS = 50;
+    /** Colour of the register 11 of 7_2 on the screenshot, the red pulse at rest, RGB. */
     private static final int SCREENSHOT_RED = 0x110000;
-    /** Colour of the register 11 of 7_2 in the stage file and the remake ({@code 300}), RGB. */
-    private static final int STAGE_RED = 0x330000;
-    /** Most share of the other pixels that differ from the screenshot. */
+    /** Least pixels of this colour on the screenshot: the red behind the trees. */
+    private static final int LEAST_RED = 2500;
+    /** Most share of the pixels that differ from the screenshot. */
     private static final double MOST_DIFFERENT = 0.001;
     /** Mask of the colour of a pixel. */
     private static final int RGB = 0xFFFFFF;
@@ -273,8 +275,8 @@ final class World7BossFramesTest
     /**
      * Test the start of 7-2 against the screenshot of the emulator {@code original/screenshots/stage13_start.png}, pixel
      * by pixel, the camera and the hero at the same place: the panel and the rising post left out, at most 0.1 % of the
-     * other pixels differ. The register 11 is {@code 300} in the stage file and the remake, {@code 100} on the
-     * screenshot (docs/game.md, "Open points", "Colour 11 of 7-2"): those pixels are left out too.
+     * other pixels differ. The red of the register 11, that pulses, is {@code 100} on the screenshot, its rest: it is
+     * compared as the other colours ({@code com.b3dgs.lionheart.theme.ThemePulse}).
      *
      * @throws IOException If the screenshot cannot be read.
      */
@@ -286,7 +288,8 @@ final class World7BossFramesTest
         {
             screenshot = new PngDecoder().decode(input);
         }
-        final int[] pixels = draw(ViewMode.ORIGINAL, PhasedFight.NONE, START_STEPS, 120);
+        final int[] pixels = draw(ViewMode.ORIGINAL, PhasedFight.NONE, REST_STEPS, 120);
+        int red = 0;
         int compared = 0;
         int different = 0;
         for (int y = 0; y < ORIGINAL_HEIGHT; y++)
@@ -297,12 +300,14 @@ final class World7BossFramesTest
                 {
                     final int original = screenshot.getPixel(2 * (SCREENSHOT_X + x), 2 * (SCREENSHOT_Y + y)) & RGB;
                     final int remake = pixels[y * ORIGINAL_WIDTH + x] & RGB;
-                    final boolean red = original == SCREENSHOT_RED && remake == STAGE_RED;
-                    compared += red ? 0 : 1;
-                    different += !red && original != remake ? 1 : 0;
+                    red += original == SCREENSHOT_RED && remake == SCREENSHOT_RED ? 1 : 0;
+                    compared++;
+                    different += original != remake ? 1 : 0;
                 }
             }
         }
+        final int same = red;
+        assertTrue(same > LEAST_RED, () -> same + " pixels of the red");
         final int count = different;
         final int all = compared;
         assertTrue(count <= MOST_DIFFERENT * all, () -> count + " of " + all + " pixels differ");
@@ -317,7 +322,7 @@ final class World7BossFramesTest
     @Test
     void testFrames() throws IOException
     {
-        check(ViewMode.ORIGINAL, PhasedFight.NONE, START_STEPS, "7-2-start.png");
+        check(ViewMode.ORIGINAL, PhasedFight.NONE, REST_STEPS, "7-2-start.png");
         check(ViewMode.ORIGINAL, PhasedBoss.RISE, 230, "7-2-lava.png");
         check(ViewMode.ORIGINAL, PhasedBoss.WAITING, 120, "7-2-statue.png");
         check(ViewMode.ORIGINAL, PhasedBoss.WALK, 40, "7-2-demon.png");

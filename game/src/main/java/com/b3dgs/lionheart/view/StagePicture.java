@@ -749,6 +749,16 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
+     * Set the steps of the play, from the next frame ({@link Copper#setSteps(long)}): the pulse of the theme.
+     * 
+     * @param steps The steps.
+     */
+    public void setSteps(long steps)
+    {
+        copper.setSteps(steps);
+    }
+
+    /**
      * Get the lines of the picture.
      * 
      * @return The lines, as computed by the last frame.

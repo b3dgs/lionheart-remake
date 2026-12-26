@@ -117,7 +117,7 @@ network ([remake/network.md](remake/network.md)) with `lionengine-multiplayer`.
 
 | Id | Requirement | From |
 |---|---|---|
-| T1 | A theme is one file, apart from tiles and levels: sky, gradation, tints, layers, 2.5D ground, water, light, ambience | Section 7 |
+| T1 | A theme is one file, apart from tiles and levels: sky, gradation, tints, layers, 2.5D ground, water, light, pulse, ambience | Section 7 |
 | T2 | The original stages are the first themes, made from the decoded lists. Then day, dusk, dawn, cold | Section 7 |
 | T3 | Generator from a few choices, each colour then changed by hand. "Amiga" limits on by default | R35 |
 | T4 | Themes fade into each other, during a stage or between two | R36 |
@@ -132,6 +132,7 @@ network ([remake/network.md](remake/network.md)) with `lionengine-multiplayer`.
 | 2.5D ground | Speed of the far line and of the near line, stretch |
 | Water or lava | Level, colours, wave height and period, ripple |
 | Light source | Moon or sun: picture, position, colours taken from the sky |
+| Pulse | One colour of the tiles and of the objects that changes in time: the red of the hall of 7_2, as in the original |
 | Ambience | Leaves, fog, rain, dust, sand, drops, wisps, wind, snow, embers; music |
 
 The generator starts from the hour, warm or cold, contrast. "Amiga" limits: 4,096 colours and one colour change per line.

@@ -27,6 +27,7 @@ import com.b3dgs.lionheart.theme.ThemeLayer;
 import com.b3dgs.lionheart.theme.ThemeList;
 import com.b3dgs.lionheart.theme.ThemeParts;
 import com.b3dgs.lionheart.theme.ThemePlace;
+import com.b3dgs.lionheart.theme.ThemePulse;
 import com.b3dgs.lionheart.theme.ThemeWater;
 
 /**
@@ -53,6 +54,13 @@ import com.b3dgs.lionheart.theme.ThemeWater;
  * <p>
  * An actor can write the colours of the map for a picture ({@link #setWritten(int[])}): the flash of the lantern of the
  * metal dragon (docs/reference/specs/objects-castle-flight.md, "101 Laterne", point 5).
+ * </p>
+ * 
+ * <p>
+ * A theme can have a register whose colour changes with the steps of the play ({@link ThemePulse},
+ * {@link #setSteps(long)}): the tiles and the objects take its colour of the step over the water, unless their list
+ * writes the register. Under the water the colours are those of the stage changed by the fade, without it
+ * (camera-display.md, "Red pulse of 7_2").
  * </p>
  */
 public final class Copper
@@ -163,6 +171,10 @@ public final class Copper
     private int heroLine;
     /** Colours an actor writes to the registers from 0, 12-bit words, empty for those of the stage. */
     private int[] written = new int[0];
+    /** The colours of the registers of the tiles at the step shown: those of the stage and the pulse. */
+    private final int[] palette;
+    /** The steps of the play, of which the pulse takes its colour. */
+    private long steps;
 
     /**
      * Create the lines of a view of a stage.
@@ -188,6 +200,7 @@ public final class Copper
         sky = new int[height];
         foreground = new int[height * FOREGROUND_COLORS];
         background = new int[height * BACKGROUND_COLORS];
+        palette = parts.palette().clone();
         first = new int[layers.size() + 1];
         end = new int[layers.size() + 1];
     }
@@ -233,6 +246,7 @@ public final class Copper
     {
         heroStart = drawn.heroStart;
         written = drawn.written;
+        steps = drawn.steps;
         place(drawn.left + columns, drawn.top + lines, drawn.shiftX, drawn.shiftY, counters);
         water = parts.water() == null ? height : drawn.water;
         computeLines(shown);
@@ -494,12 +508,17 @@ public final class Copper
     }
 
     /**
-     * Compute the colours of the tiles of each line: the list of the tiles by line of the map.
+     * Compute the colours of the tiles of each line: the pulse, then the list of the tiles by line of the map.
      */
     private void computeForeground()
     {
+        final ThemePulse pulse = parts.pulse();
+        if (pulse != null)
+        {
+            palette[pulse.register()] = pulse.getColor(steps);
+        }
         final ThemeList list = parts.foreground();
-        registers.start(parts.palette(), list, top);
+        registers.start(palette, list, top);
         int change = list.first(top);
         for (int line = 0; line < height; line++)
         {
@@ -728,6 +747,17 @@ public final class Copper
     public void setWritten(int[] colours)
     {
         written = colours.clone();
+    }
+
+    /**
+     * Set the steps of the play, from the next frame: the pulse of the theme takes its colour of them, so it stands
+     * still while the play does, and two machines that show the same step have the same colour.
+     * 
+     * @param count The steps of the play ({@link com.b3dgs.lionheart.actor.Actors#getSteps()}).
+     */
+    public void setSteps(long count)
+    {
+        steps = count;
     }
 
     /**

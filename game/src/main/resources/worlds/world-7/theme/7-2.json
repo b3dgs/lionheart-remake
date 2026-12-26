@@ -68,6 +68,41 @@
     "cover": false,
     "margin": 20
   },
+  "pulse": {
+    "register": 11,
+    "pace": 1.25,
+    "length": 128,
+    "stops": [
+      {
+        "from": 0,
+        "color": "100"
+      },
+      {
+        "from": 72,
+        "color": "200"
+      },
+      {
+        "from": 80,
+        "color": "300"
+      },
+      {
+        "from": 88,
+        "color": "400"
+      },
+      {
+        "from": 104,
+        "color": "300"
+      },
+      {
+        "from": 112,
+        "color": "200"
+      },
+      {
+        "from": 120,
+        "color": "100"
+      }
+    ]
+  },
   "ambience": {
     "kind": "embers",
     "density": 0.1,

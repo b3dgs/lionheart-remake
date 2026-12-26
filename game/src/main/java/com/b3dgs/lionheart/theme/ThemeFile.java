@@ -27,7 +27,7 @@ import com.b3dgs.lionheart.core.DataFiles;
 /**
  * A theme file, {@code worlds/<world>/theme/<theme>.json}: one file, apart from tiles and levels, with the parts of
  * requirement T1: sky, gradation of the foreground, tints by group, layers, 2.5D ground, water or lava, light source,
- * ambience. Every stage has a sky; the other parts are optional.
+ * ambience, and the pulse of 7_2. Every stage has a sky; the other parts are optional.
  * 
  * <p>
  * The reader of this file keeps each part as a JSON value; {@link ThemeParts} reads the members of each of them.
@@ -58,6 +58,7 @@ import com.b3dgs.lionheart.core.DataFiles;
  * @param flash The colour register of the hit flash, {@value #DEFAULT_FLASH} by default.
  * @param colorDepth The bits per component of the colours computed, {@value ThemeColor#AMIGA_DEPTH} or
  *            {@value ThemeColor#FULL_DEPTH}, the default.
+ * @param pulse The colour register that changes in time, {@code null} if none.
  */
 public record ThemeFile(JsonValue sky,
                         JsonValue gradation,
@@ -68,7 +69,8 @@ public record ThemeFile(JsonValue sky,
                         JsonValue light,
                         JsonValue ambience,
                         int flash,
-                        int colorDepth)
+                        int colorDepth,
+                        JsonValue pulse)
 {
     /** Name of the format. */
     public static final String FORMAT = DataFiles.PREFIX + "theme";
@@ -125,6 +127,11 @@ public record ThemeFile(JsonValue sky,
                                                                  .min(Integer.valueOf(ThemeColor.AMIGA_DEPTH))
                                                                  .max(Integer.valueOf(ThemeColor.FULL_DEPTH))
                                                                  .defaultValue(Integer.valueOf(ThemeColor.FULL_DEPTH));
+    /** Pulse. */
+    private static final Parameter<JsonValue> PULSE_MEMBER = SCHEMA.value("pulse")
+                                                                   .description("Colour register of the tiles and of"
+                                                                                + " the objects that changes in time.")
+                                                                   .optional();
 
     static
     {
@@ -174,7 +181,8 @@ public record ThemeFile(JsonValue sky,
                                               readPart(LIGHT_MEMBER, configuration),
                                               readPart(AMBIENCE_MEMBER, configuration),
                                               FLASH_MEMBER.readInt(configuration),
-                                              DEPTH_MEMBER.readInt(configuration));
+                                              DEPTH_MEMBER.readInt(configuration),
+                                              readPart(PULSE_MEMBER, configuration));
         if (theme.colorDepth() != ThemeColor.AMIGA_DEPTH && theme.colorDepth() != ThemeColor.FULL_DEPTH)
         {
             throw ThemeJson.refuse(root.asObject().get(DEPTH_MEMBER.getName()), "4 or 8 bits are expected");

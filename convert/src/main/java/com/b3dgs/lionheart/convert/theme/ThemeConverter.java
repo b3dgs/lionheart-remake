@@ -50,6 +50,7 @@ import com.b3dgs.lionheart.core.Rgb12;
  * <li>{@code layers} and {@code ground}: the parallax layers, if the stage has some ({@link Layers});</li>
  * <li>{@code water}: the water or the lava, if the stage has some ({@link Water});</li>
  * <li>{@code light}: the moon, if the stage has it ({@link Light});</li>
+ * <li>{@code pulse}: the colour register that changes in time, 7_2 alone ({@link Pulse});</li>
  * <li>{@code ambience}: the ambience of the remake ({@link Ambience}).</li>
  * </ul>
  * 
@@ -216,6 +217,10 @@ public final class ThemeConverter implements Converter
         if (Light.has(stage))
         {
             Light.write(writer);
+        }
+        if (Pulse.has(stage))
+        {
+            Pulse.write(writer);
         }
         Ambience.write(writer, stage);
         writer.endObject();

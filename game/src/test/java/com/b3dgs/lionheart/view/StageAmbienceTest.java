@@ -524,6 +524,7 @@ final class StageAmbienceTest
                               parts.flash(),
                               parts.objects(),
                               parts.groups(),
-                              ambience);
+                              ambience,
+                              parts.pulse());
     }
 }

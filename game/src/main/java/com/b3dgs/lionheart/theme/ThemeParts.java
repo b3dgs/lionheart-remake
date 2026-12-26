@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.theme;
 
 import java.util.Arrays;
+import java.util.function.Function;
 
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonValue;
@@ -52,6 +53,7 @@ import com.b3dgs.lionengine.resources.Resources;
  *            for the objects alone. A register that differs is drawn in this colour on every line: no list, no water.
  * @param groups The tints by group, {@link ThemeGroups#NONE} if none.
  * @param ambience The particles, {@code null} if none.
+ * @param pulse The colour register of the tiles and of the objects that changes in time, {@code null} if none.
  */
 public record ThemeParts(ThemeSky sky,
                          ThemeList foreground,
@@ -64,7 +66,8 @@ public record ThemeParts(ThemeSky sky,
                          int flash,
                          int[] objects,
                          ThemeGroups groups,
-                         ThemeAmbience ambience)
+                         ThemeAmbience ambience,
+                         ThemePulse pulse)
 {
     /** Member of the list of the tiles. */
     private static final String MEMBER_FOREGROUND = "foreground";
@@ -72,7 +75,7 @@ public record ThemeParts(ThemeSky sky,
     private static final String MEMBER_BACKGROUND = "background";
 
     /**
-     * Create parts whose objects have the colours of the tiles, without tint by group nor particles.
+     * Create parts whose objects have the colours of the tiles, without tint by group, particles nor pulse.
      * 
      * @param sky The sky.
      * @param foreground The list of the colours of the tiles.
@@ -105,6 +108,7 @@ public record ThemeParts(ThemeSky sky,
              flash,
              palette,
              ThemeGroups.NONE,
+             null,
              null);
     }
 
@@ -139,10 +143,10 @@ public record ThemeParts(ThemeSky sky,
             foreground = ThemeList.read(gradation.has(MEMBER_FOREGROUND) ? gradation.get(MEMBER_FOREGROUND) : null);
             background = ThemeList.read(gradation.has(MEMBER_BACKGROUND) ? gradation.get(MEMBER_BACKGROUND) : null);
         }
-        final ThemeLayers themeLayers = theme.layers() == null ? null : ThemeLayers.read(theme.layers());
-        final ThemeGround themeGround = theme.ground() == null ? null : ThemeGround.read(theme.ground());
-        final ThemeWater themeWater = theme.water() == null ? null : ThemeWater.read(theme.water());
-        final ThemeLight themeLight = theme.light() == null ? null : ThemeLight.read(theme.light());
+        final ThemeLayers themeLayers = part(theme.layers(), ThemeLayers::read);
+        final ThemeGround themeGround = part(theme.ground(), ThemeGround::read);
+        final ThemeWater themeWater = part(theme.water(), ThemeWater::read);
+        final ThemeLight themeLight = part(theme.light(), ThemeLight::read);
         final ThemeGroups themeGroups = ThemeGroups.read(theme.tints(), theme.colorDepth());
         final ThemeSky themeSky = ThemeSky.read(theme.sky(), theme.colorDepth());
         return new ThemeParts(themeSky.withTint(themeGroups.background()),
@@ -156,7 +160,21 @@ public record ThemeParts(ThemeSky sky,
                               theme.flash(),
                               ThemeTints.objects(theme.tints()),
                               themeGroups,
-                              theme.ambience() == null ? null : ThemeAmbience.read(theme.ambience()));
+                              part(theme.ambience(), ThemeAmbience::read),
+                              part(theme.pulse(), ThemePulse::read));
+    }
+
+    /**
+     * Read an optional part.
+     * 
+     * @param <T> The type of the part.
+     * @param value The value of the part, {@code null} if the theme has none.
+     * @param reader Reads it.
+     * @return The part, {@code null} if none.
+     */
+    private static <T> T part(JsonValue value, Function<JsonValue, T> reader)
+    {
+        return value == null ? null : reader.apply(value);
     }
 
     /**
@@ -201,7 +219,8 @@ public record ThemeParts(ThemeSky sky,
         return "ThemeParts[sky=" + sky + ", foreground=" + foreground + ", background=" + background + ", palette="
                + Arrays.toString(palette) + ", layers=" + layers + ", ground=" + ground + ", water=" + water
                + ", light=" + light + ", flash=" + flash
-               + ", objects=" + Arrays.toString(objects) + ", groups=" + groups + ", ambience=" + ambience + "]";
+               + ", objects=" + Arrays.toString(objects) + ", groups=" + groups + ", ambience=" + ambience
+               + ", pulse=" + pulse + "]";
     }
 
     /**
@@ -224,7 +243,8 @@ public record ThemeParts(ThemeSky sky,
             Integer.valueOf(flash),
             objects,
             groups,
-            ambience
+            ambience,
+            pulse
         };
     }
 }

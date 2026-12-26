@@ -68,7 +68,9 @@ import com.b3dgs.lionheart.theme.ThemeParts;
  * <p>
  * After the switch to a boss part, the objects of its set are drawn in the colours of its boss instead, as the body
  * ({@link BossColours}): the boss writes the registers 0 to 7 every frame, and the objects of the set of the boss use
- * these registers (docs/reference/specs/bosses.md, "Hardware"). An actor whose type file has {@value #BEHIND_TILES}
+ * these registers (docs/reference/specs/bosses.md, "Hardware"). The register of the pulse of the theme
+ * ({@link com.b3dgs.lionheart.theme.ThemePulse}) alone keeps the colour of its line: the original writes it every frame
+ * after the boss. An actor whose type file has {@value #BEHIND_TILES}
  * is drawn behind the tiles, after the body of the boss.
  * </p>
  * 
@@ -298,7 +300,7 @@ public final class ActorSprites implements AutoCloseable
             final int rows = getShownRows(top, line, sheet.getCellHeight(cell));
             renderClipped(commands, shown, sheet, cell, shownLayer, left, top, rows);
         }
-        final int map = raster(commands, key, shown, flash, !boss && commands.size() == before + 1, palette);
+        final int map = raster(commands, key, shown, flash, boss, commands.size() == before + 1, palette);
         if (commands.size() > before)
         {
             fade(commands, sheets.getSheet(key), cell, left, top);
@@ -339,25 +341,58 @@ public final class ActorSprites implements AutoCloseable
     }
 
     /**
-     * Give the picture of an actor drawn alone the colours of the tiles of its lines.
+     * Give the picture of an actor drawn alone the colours of the tiles of its lines, those of the pulse alone when it
+     * is in the colours of the boss.
      * 
      * @param commands The buffer of the view.
      * @param key The key of the sheet.
      * @param shown The sprite drawn, its picture or its silhouette.
      * @param flash {@code true} for its silhouette.
-     * @param drawn {@code true} when its picture is the last command alone and not in the colours of the boss.
+     * @param boss {@code true} when it is in the colours of the boss.
+     * @param drawn {@code true} when its picture is the last command alone.
      * @param palette The line palette of the tiles of the view, {@link CommandBuffer#NO_RASTER} for none.
      * @return The index map given, {@link CommandBuffer#NO_RASTER} for none.
      */
-    private int raster(CommandBuffer commands, ResourceKey key, Sprite shown, boolean flash, boolean drawn, int palette)
+    private int raster(CommandBuffer commands,
+                       ResourceKey key,
+                       Sprite shown,
+                       boolean flash,
+                       boolean boss,
+                       boolean drawn,
+                       int palette)
     {
         if (!drawn || palette == CommandBuffer.NO_RASTER)
         {
             return CommandBuffer.NO_RASTER;
         }
-        final int map = flash ? sheets.getFlashMap(key, shown.getImage())
-                              : sheets.getIndexMap(key, shown.getImage());
-        commands.raster(map, palette);
+        final int map = getMap(key, shown.getImage(), flash, boss);
+        if (map != CommandBuffer.NO_RASTER)
+        {
+            commands.raster(map, palette);
+        }
+        return map;
+    }
+
+    /**
+     * Get the index map of the picture of an actor.
+     * 
+     * @param key The key of the sheet.
+     * @param image The picture drawn.
+     * @param flash {@code true} for its silhouette.
+     * @param boss {@code true} when it is in the colours of the boss.
+     * @return The index map, {@link CommandBuffer#NO_RASTER} to draw the picture as it is.
+     */
+    private int getMap(ResourceKey key, Image image, boolean flash, boolean boss)
+    {
+        final int map;
+        if (flash)
+        {
+            map = boss ? CommandBuffer.NO_RASTER : sheets.getFlashMap(key, image);
+        }
+        else
+        {
+            map = boss ? sheets.getPulseMap(key, image) : sheets.getIndexMap(key, image);
+        }
         return map;
     }
 

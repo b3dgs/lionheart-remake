@@ -29,18 +29,21 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import com.b3dgs.lionengine.Schema;
 import com.b3dgs.lionengine.editor.EditorLauncher;
 import com.b3dgs.lionengine.editor.LevelData;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.editor.theme.ThemeChoices;
 import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.theme.ThemeFile;
 
 /**
  * Test {@link Editor} on the data of the game.
@@ -168,6 +171,32 @@ final class EditorTest
 
         assertEquals("1", refused[0], refused[1]);
         assertTrue(refused[1].contains("No stage of id none"), refused[1]);
+    }
+
+    /**
+     * Test that the editor knows the member of the pulse of a theme as the others: the theme of 7-2 is valid, and one
+     * whose pulse has a register that does not exist is an invalid file.
+     * 
+     * @param folder The folder of the theme.
+     * @throws IOException If the theme cannot be copied.
+     */
+    @Test
+    void testValidatePulse(@TempDir Path folder) throws IOException
+    {
+        final Schema schema = ThemeFile.getSchema();
+        assertTrue(IntStream.range(0, schema.getCount()).anyMatch(i -> "pulse".equals(schema.get(i).getName())));
+        final String theme = Files.readString(DATA.resolve("worlds/world-7/theme/7-2.json"));
+        Files.writeString(folder.resolve("7-2.json"), theme);
+        final String[] valid = launch("validate", folder.toString());
+
+        assertEquals("0", valid[0], valid[1]);
+        assertTrue(valid[1].contains(" 0 with errors, 0 skipped"), valid[1]);
+
+        Files.writeString(folder.resolve("7-2.json"), theme.replace("\"register\": 11", "\"register\": 64"));
+        final String[] refused = launch("validate", folder.toString());
+
+        assertEquals("1", refused[0], refused[1]);
+        assertTrue(refused[1].contains("$.pulse.register"), refused[1]);
     }
 
     /**

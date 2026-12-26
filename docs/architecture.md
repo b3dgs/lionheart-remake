@@ -24,7 +24,7 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `input` | Actions, default bindings and keys of each player (`PlayerBindings`), the devices given to the players, the keyboard shared (`DeviceSet`) | engine only |
 | `strings` | Texts in six languages; `StringsTest` checks the keys, the placeholders, the characters of the font of each key and its width (72 pixels for `hud.*`, 250 for the menus, 320 for the stories) | core |
 | `sound` | `SoundService`, effects and music | core |
-| `theme` | Tiles, parallax, colour effects, tints and ambience of a world | core |
+| `theme` | Tiles, parallax, colour effects, tints, pulse (`ThemePulse`: the red of 7-2, a colour from the steps of the play) and ambience of a world | core |
 | `actor` | `Actor` trait, `ActorRegistry`, spawn and pickup systems, `ActorUnits` (whole pixels, hero looked at, creation of what an object makes) and the state of the play that several packages read: `WaterLine`, `ShotField`, `LevelHeight`, `HeroSight` (the `HeroLook` of the play), `Meals`, `ShotParams` | core |
 | `actor.<behaviour>` | The types of the table below, one registry each | core, actor, actor.boss; a boss, `climber` and `scroller` also `actor.part` (the parts they drive) |
 | `actor.catalog` | `ActorCatalog`: every registry, one owner per type | actor.* |
