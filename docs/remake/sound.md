@@ -17,13 +17,12 @@ Decided (owner): the effects of the play are the same in every view, with the op
 sounds of the ambience go with the ambience. One voice: an accepted
 effect cuts the one before (2026-12-26). At most 50 % to one side, the effects of the hero in the middle (2026-12-25). The three effects are
 kept in the code and turned off, as in the original (2026-12-26). A thunder and a sound of the drops, from the same synthesizer as
-the other sounds (2026-12-26).
-
-Taken without the owner, to confirm ([To be defined](#to-be-defined)): the module of sounds of the stages of Underworld and of the Desert
-(2026-12-26).
+the other sounds (2026-12-26). The stages of Underworld and of the Desert play the effects of the module of sounds `2-x`
+([Effects of a stage](#effects-of-a-stage), 2026-12-26).
 
 Not kept: up to 4 effects together (asked on 2026-12-25, taken out on 2026-12-26 once heard). Several talismans taken in a row played the same
-effect at full gain on several voices, and the sound seemed saturated.
+effect at full gain on several voices, and the sound seemed saturated. The module of sounds `8-x` for Underworld, proposed beside `2-x`
+(2026-12-26): the hop of its urchin would be silent.
 
 ## State
 
@@ -77,7 +76,7 @@ plays: the member `effects` of its module in `music/music.json`, written by the 
 | `desert` | `d-1`, `d-2` | `2-x` |
 | A module of the original | Every other stage; `u-e` and `d-e` play `1-e` | Its own |
 
-Why `2-x`:
+Why `2-x`, kept by the owner for both worlds (2026-12-26):
 
 - The effects 0 to 13 (the hero, a hit, an explosion, the pickups, the water) have the same samples, byte for byte, in the modules `1-x`,
   `2-x`, `3-x`, `4-x`, `6-x` and `8-x`. Between these six, the choice changes nothing for them.
@@ -244,6 +243,4 @@ sounds in use, so it is heard in `u-e`, whose effects are those of `1-e`, as in 
 | How sparse the drops are | The smallest silent, 1.2 s at least between two |
 | Drops in `u-e`, with the music and the effects of the boss | Heard as in the other stages, when no effect of the play sounds |
 | Where a stage whose music has no effect takes its effects from: a rule of the stage, or a member of the table of the music | The table of the music, `effects` of the module: one place for every stage that plays it, and nothing to do for a continue, a passage or a guest |
-| Module of sounds of Underworld: `8-x` (the secret stage, whose music it played on `old`) or `2-x` | `2-x`: the same samples for the effects 0 to 13, and the only one with the hop of the urchin (26). To be heard by the owner |
-| Module of sounds of the Desert, to choose by ear | `2-x`: nothing differs by ear between the six modules above for what its stages ask. To be heard by the owner |
 | Effects of their own for these two worlds (a new sample for a monster) | None: only effects of the original |

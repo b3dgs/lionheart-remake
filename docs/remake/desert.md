@@ -280,7 +280,7 @@ The module of the Desert holds no instrument of an effect, and the effects of a 
 the one of Underworld, it names in `music/music.json` the module of sounds heard while it plays, `2-x` ([sound.md](sound.md),
 "Effects of a stage"): in `d-1` and `d-2` the strokes, the wounds and the death of the hero, the quicksand (13), a hit (7), an
 explosion (12) and a landing (2) are heard. The monsters ask no effect of one world, so nothing would differ by ear with the
-module of sounds of another world. `d-e` plays `1-e`, with its effects.
+module of sounds of another world ([Decisions](#decisions)). `d-e` plays `1-e`, with its effects.
 
 ## Texts
 
@@ -324,7 +324,6 @@ the boxes of the boss.
 | Point | Choice taken |
 |---|---|
 | Effect 9, "hero sinks in the water", which the README gives for the sinking: the water of the game plays the sound 13 (hero.md, "4. Water and lava") | The sound 13 of the water, the same rule for every water |
-| Effects of `d-1` and `d-2`: the module `desert` has none and the effects follow the module of the music | Those of the module of sounds `2-x`, named by the module, as for Underworld ([sound.md](sound.md), "To be defined"). To be heard by the owner |
 | The top of the sun, line 26 of the drawing of a view of 240 lines, given as the line of the picture of the original | 26 |
 | Pairs of tiles of the stages that the catalogue does not hold (`editor.StageChecks`, which learns a tileset of the remake from its `brush/catalogue.json`): 94 cells in `d-1`, 124 in `d-2`, 21 in `d-e` | Kept: the stages are those of `original/desert/`, a warning of the editor, never a refusal; every place is passed (`ReachCheck`) |
 
@@ -338,3 +337,6 @@ Owner, 2026-12-24, the four questions asked before the world was built, the defa
    the original (strings, plucked notes, drums of the modules `2_x` and `8_x`): `music/desert.sa` is under
    `GPL-3.0-or-later AND LicenseRef-Thalion-Lionheart`, the samples all rights reserved by their holders.
 4. Place in the launcher: **a story set of its own, after Underworld**.
+
+Owner, 2026-12-26: the effects of `d-1` and `d-2` are **those of the module of sounds `2-x`**, as in Underworld
+([sound.md](sound.md), "Effects of a stage").

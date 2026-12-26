@@ -545,7 +545,7 @@ the world.
 The module `underworld` holds no instrument of an effect of the play. In `u-1`, `u-2` and their small maps the effects of the play are
 those of the module of sounds `2-x`, which the module names in `music/music.json` ([sound.md](sound.md), "Effects of a stage"): the
 strokes, the wounds and the death of the hero, the water, the pickups (0, 3, 4), a hit (7), an explosion (12), and the hop of the urchin
-(26), which only this module has. `u-e` plays `1-e`, with its effects.
+(26), which only this module has ([Decisions](#decisions)). `u-e` plays `1-e`, with its effects.
 
 The sounds of the boss are effects of the module `1-e`, values of its type files:
 
@@ -660,3 +660,6 @@ Owner, 2026-12-22: the default of each one.
     remake, branch old, author to be confirmed".**
 13. The English text has mistakes and the Spanish one has a line too many. **Default: the English of [Texts](#texts), the Spanish
     shortened, both for your review.**
+
+Owner, 2026-12-26: the effects of the play of `u-1`, `u-2` and their small maps are **those of the module of sounds `2-x`**, not those of
+`8-x`, the secret stage whose music the world played on `old` ([sound.md](sound.md), "Effects of a stage").
