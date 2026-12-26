@@ -20,14 +20,20 @@ import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * The leaves of a depth: each one swings at its own pace while it falls, slower at both ends of its swing.
+ * The leaves of a depth. A leaf comes at a random time, out of the view, at an edge that the air goes through: the
+ * upper one, the one of the wind, the one where the camera goes. So many come by each edge that the view has about the
+ * same number of leaves in it at rest and in a run, few at once, sometimes none; a strong gust brings two or three at
+ * once. Each one swings at its own pace while it falls, slower at both ends of its swing, until it is out of the view,
+ * on the ground, where it stays a moment, or in the water, where it sinks.
  */
-final class LeafField extends DriftField
+final class LeafField
 {
     /** The leaves of the background. */
-    static final Depth FAR = new Depth(0.6, 0.28, 0.6, 0.8);
+    static final Depth FAR = new Depth(0.6, 0.28, 0.6, false);
     /** The leaves of the foreground, at the depth of the tiles. */
-    static final Depth NEAR = new Depth(1.0, 0.45, 1.0, 1.0);
+    static final Depth NEAR = new Depth(1.0, 0.45, 1.0, true);
+    /** Most leaves of a depth at once. */
+    static final int COUNT = 16;
     /** Largest part added to the speed of a leaf and to the width of its swing. */
     private static final double SPREAD = 0.6;
     /** Width of the swing of a slow leaf of the foreground on each side, pixels. */
@@ -40,99 +46,357 @@ final class LeafField extends DriftField
     private static final double HANG = 0.55;
     /** Lines under the surface of the water where a leaf is seen no more. */
     private static final double SINK = 14.0;
+    /** Part of its speed that a leaf keeps in the water. */
+    private static final double WATER = 0.4;
+    /** Shortest time of a leaf on the ground, seconds. */
+    private static final double SHORT_REST = 1.0;
+    /** Longest time of a leaf on the ground, seconds. */
+    private static final double LONG_REST = 3.0;
+    /** Time in which a leaf on the ground goes away, seconds. */
+    private static final double LEAVE = 0.6;
+    /** Pixels out of the view where a leaf comes. */
+    private static final double BORDER = 8.0;
+    /** Pixels out of the view where a leaf is lost: more than the place of the last one of a gust. */
+    private static final double LOST = 80.0;
+    /** Strength of the wind from which leaves come together. */
+    private static final double GUST = 0.85;
+    /** Most leaves that come with another one in a gust. */
+    private static final int COMPANIONS = 2;
+    /** Longest way between two leaves of a gust, pixels. */
+    private static final double APART = 30.0;
+    /** Longest wait, a part of the mean one. */
+    private static final double LONGEST_WAIT = 4.0;
     /** A turn. */
     private static final double TURN = 2.0 * Math.PI;
 
+    /** The leaves in a pixel of the air, on average. */
+    private final double density;
     /** The depth. */
     private final Depth look;
     /** The source of the leaves. */
     private final RandomSource random;
+    /** The columns in the air at this depth. */
+    private final double[] x = new double[COUNT];
+    /** The lines in the air, y downwards. */
+    private final double[] y = new double[COUNT];
+    /** The columns at the start of the step. */
+    private final double[] previousX = new double[COUNT];
+    /** The lines at the start of the step. */
+    private final double[] previousY = new double[COUNT];
     /** The place of each leaf in its swing, radians. */
-    private final double[] phase;
+    private final double[] phase = new double[COUNT];
     /** The pace of the swing, radians by step. */
-    private final double[] pace;
-    /** The size and the speed of the leaf in its fall. */
-    private final double[] vigour;
-    /** {@code true} for a leaf shown. */
-    private final boolean[] shown;
+    private final double[] pace = new double[COUNT];
+    /** The size of the swing and the speed of the leaf in its fall. */
+    private final double[] vigour = new double[COUNT];
+    /** The shape of each leaf. */
+    private final int[] shape = new int[COUNT];
+    /** {@code true} for a leaf in the air. */
+    private final boolean[] here = new boolean[COUNT];
+    /** The steps that a leaf still stays on the ground, 0 for one that falls. */
+    private final int[] rest = new int[COUNT];
+    /** The column of the middle of the view at the end of the last step, in the air at the depth of the level. */
+    private double lastX;
+    /** The line of the middle of the view at the end of the last step. */
+    private double lastY;
+    /** {@code true} once the view was seen. */
+    private boolean started;
+    /** The leaves expected before the next one comes. */
+    private double wait;
 
     /**
-     * Create the leaves of a depth.
+     * Create the leaves of a depth, none in the air.
      * 
-     * @param setup What the ambience is drawn from.
-     * @param density The leaves by square meter.
+     * @param density The leaves by square meter of the view, on average.
      * @param look The depth.
      * @param random The source of the leaves.
      */
-    LeafField(AmbienceSetup setup, double density, Depth look, RandomSource random)
+    LeafField(double density, Depth look, RandomSource random)
     {
-        super(setup, density, look.depth(), random);
+        super();
 
+        this.density = density / (Scale.PIXELS_PER_METER * Scale.PIXELS_PER_METER);
         this.look = look;
         this.random = random;
-        phase = new double[getCount()];
-        pace = new double[getCount()];
-        vigour = new double[getCount()];
-        shown = new boolean[getCount()];
-    }
-
-    @Override
-    protected void enter(Air air, int index)
-    {
-        phase[index] = random.nextDouble(0.0, TURN);
-        pace[index] = TURN * Scale.STEP_SECONDS / random.nextDouble(SHORTEST, LONGEST);
-        vigour[index] = 1.0 + random.nextDouble(0.0, SPREAD);
-        shown[index] = random.nextDouble() < air.getStrength();
-    }
-
-    @Override
-    protected void move(Air air, int index)
-    {
-        phase[index] = (phase[index] + pace[index]) % TURN;
-        final double across = Math.cos(phase[index]);
-        final double fall = look.fall() * vigour[index] * (1.0 - HANG + 2.0 * HANG * across * across);
-        final double swing = SWING * look.wind() * vigour[index] * pace[index] * across;
-        move(index, swing + air.getWind() * look.wind(), fall);
+        wait = nextWait();
     }
 
     /**
-     * Get the picture of a leaf: flat in the middle of its swing, lifted on the side where it goes at each end.
+     * Choose a wait: times without rule, short ones more often than long ones.
+     * 
+     * @return The wait, 1 on average.
+     */
+    private double nextWait()
+    {
+        return Math.min(LONGEST_WAIT, -Math.log(1.0 - random.nextDouble()));
+    }
+
+    /**
+     * Move the leaves by one step, and let some come.
+     * 
+     * @param air The air.
+     */
+    void step(Air air)
+    {
+        final double moveX = started ? (air.getX() - lastX) * look.depth() : 0.0;
+        final double moveY = started ? (air.getY() - lastY) * look.depth() : 0.0;
+        lastX = air.getX();
+        lastY = air.getY();
+        started = true;
+        for (int i = 0; i < COUNT; i++)
+        {
+            previousX[i] = x[i];
+            previousY[i] = y[i];
+            if (rest[i] > 0)
+            {
+                rest[i]--;
+                here[i] = rest[i] > 0;
+            }
+            else if (here[i])
+            {
+                fall(air, i);
+            }
+        }
+        come(air, air.getWind() * look.wind() - moveX, look.fall() * (1.0 + SPREAD / 2.0) - moveY);
+    }
+
+    /**
+     * Move a leaf that falls.
+     * 
+     * @param air The air.
+     * @param index The index of the leaf.
+     */
+    private void fall(Air air, int index)
+    {
+        phase[index] = (phase[index] + pace[index]) % TURN;
+        final double across = Math.cos(phase[index]);
+        final double way = look.fall() * vigour[index] * (1.0 - HANG + 2.0 * HANG * across * across);
+        final double swing = SWING * look.wind() * vigour[index] * pace[index] * across;
+        final double free = getDepthInWater(air, index) > 0.0 ? WATER : 1.0;
+        x[index] += (swing + air.getWind() * look.wind()) * free;
+        y[index] += way * free;
+        if (look.lands())
+        {
+            final double ground = AirGround.getGround(air, x[index], y[index]);
+            if (y[index] >= ground && previousY[index] <= ground)
+            {
+                y[index] = ground;
+                rest[index] = (int) Scale.toSteps(random.nextDouble(SHORT_REST, LONG_REST));
+            }
+        }
+        here[index] = getDepthInWater(air, index) < SINK && isAround(air, index);
+    }
+
+    /**
+     * Tell if a leaf is in the view or near it.
+     * 
+     * @param air The air.
+     * @param index The index of the leaf.
+     * @return {@code false} if it is lost.
+     */
+    private boolean isAround(Air air, int index)
+    {
+        final double column = x[index] - getLeft(air);
+        final double line = y[index] - getTop(air);
+        return Math.clamp(column, -LOST, air.getDrawnWidth() + LOST) == column
+               && Math.clamp(line, -LOST, air.getHeight() + LOST) == line;
+    }
+
+    /**
+     * Get the left of the drawing.
+     * 
+     * @param air The air.
+     * @return The column in the air at this depth, at the end of the step.
+     */
+    private double getLeft(Air air)
+    {
+        return air.getLeft() - air.getX() + air.getX() * look.depth();
+    }
+
+    /**
+     * Get the top of the view.
+     * 
+     * @param air The air.
+     * @return The line in the air at this depth, at the end of the step.
+     */
+    private double getTop(Air air)
+    {
+        return air.getY() * look.depth() - air.getHeight() / 2.0;
+    }
+
+    /**
+     * Let leaves come by the edges that the air goes through, the more the faster it does.
+     * 
+     * @param air The air.
+     * @param speedX The mean speed of the leaves in the view, pixels by step to the right.
+     * @param speedY The mean speed of the leaves in the view, pixels by step downwards.
+     */
+    private void come(Air air, double speedX, double speedY)
+    {
+        final double aside = Math.abs(speedX) * air.getHeight();
+        final double through = aside + Math.abs(speedY) * air.getDrawnWidth();
+        wait -= density * through * air.getStrength();
+        if (wait <= 0.0)
+        {
+            wait += nextWait();
+            final boolean side = random.nextDouble() * through < aside;
+            final double along = random.nextDouble();
+            final double out = BORDER;
+            add(air, side, side ? speedX : speedY, out, along * (side ? air.getHeight() : air.getDrawnWidth()));
+            if (air.getStrength() > GUST)
+            {
+                final int companions = random.nextInt(COMPANIONS + 1);
+                for (int i = 1; i <= companions; i++)
+                {
+                    add(air,
+                        side,
+                        side ? speedX : speedY,
+                        out + random.nextDouble(0.0, i * APART),
+                        along * (side ? air.getHeight() : air.getDrawnWidth()) + random.nextDouble(-APART, APART));
+                }
+            }
+        }
+    }
+
+    /**
+     * Add a leaf out of the view, if there is room for it: none in the ground nor under the water.
+     * 
+     * @param air The air.
+     * @param side {@code true} at the left or the right of the view, {@code false} above or under it.
+     * @param speed The speed of the leaves through this edge: positive at the left or above.
+     * @param out The pixels out of the view.
+     * @param along The place along the edge, pixels from its left or its top.
+     */
+    private void add(Air air, boolean side, double speed, double out, double along)
+    {
+        final int index = getFree();
+        if (index == COUNT)
+        {
+            return;
+        }
+        final double across = speed > 0.0 ? -out : out + (side ? air.getDrawnWidth() : air.getHeight());
+        x[index] = getLeft(air) + (side ? across : along);
+        y[index] = getTop(air) + (side ? along : across);
+        previousX[index] = x[index];
+        previousY[index] = y[index];
+        phase[index] = random.nextDouble(0.0, TURN);
+        pace[index] = TURN * Scale.STEP_SECONDS / random.nextDouble(SHORTEST, LONGEST);
+        vigour[index] = 1.0 + random.nextDouble(0.0, SPREAD);
+        shape[index] = look.lands() ? random.nextInt(LeafPictures.SHAPE_COUNT) : LeafPictures.SMALL;
+        rest[index] = 0;
+        here[index] = getDepthInWater(air, index) <= 0.0
+                      && !(look.lands() && AirGround.isGround(air, x[index], y[index]));
+    }
+
+    /**
+     * Get the first leaf that is not in the air.
+     * 
+     * @return Its index, {@value #COUNT} for none.
+     */
+    private int getFree()
+    {
+        int index = 0;
+        while (index < COUNT && here[index])
+        {
+            index++;
+        }
+        return index;
+    }
+
+    /**
+     * Get the lines from the surface of the water to a leaf.
+     * 
+     * @param air The air.
+     * @param index The index of the leaf.
+     * @return The lines, positive under the surface.
+     */
+    private double getDepthInWater(Air air, int index)
+    {
+        return y[index] - air.getY() * look.depth() - (air.getSurface() - air.getY());
+    }
+
+    /**
+     * Tell if a leaf is in the air.
+     * 
+     * @param index The index of the leaf, less than {@value #COUNT}.
+     * @return {@code true} if it can be drawn.
+     */
+    boolean isHere(int index)
+    {
+        return here[index];
+    }
+
+    /**
+     * Get the shape of a leaf.
+     * 
+     * @param index The index of the leaf.
+     * @return The row of its pictures in {@link LeafPictures}.
+     */
+    int getShape(int index)
+    {
+        return shape[index];
+    }
+
+    /**
+     * Get the picture of a leaf: flat in the middle of its swing, lifted on the side where it goes at each end; flat on
+     * the ground.
      * 
      * @param index The index of the leaf.
      * @return The index of the picture in {@link LeafPictures}.
      */
     int getPicture(int index)
     {
-        final int middle = LeafPictures.COUNT / 2;
-        return middle + (int) Math.round(Math.sin(phase[index]) * middle);
+        final int middle = LeafPictures.FLAT;
+        return rest[index] > 0 ? middle : middle - (int) Math.round(Math.sin(phase[index]) * middle);
     }
 
     /**
-     * Get the opacity of a leaf.
+     * Get the column where a leaf is drawn.
      * 
      * @param air The air, at the part of the step drawn.
      * @param index The index of the leaf.
-     * @return The opacity, from 0 to 1, 0 for one that is not shown.
+     * @return The column of its middle, pixels from the left of the drawing.
      */
-    double getOpacity(Air air, int index)
+    double getDrawnX(Air air, int index)
     {
-        if (!shown[index])
-        {
-            return 0.0;
-        }
-        final double under = getDrawnY(air, index) - air.getDrawnY(air.getSurface(), 1.0);
-        return look.opacity() * air.getPart() * Math.clamp(1.0 - under / SINK, 0.0, 1.0);
+        return air.getDrawnX(Scale.interpolate(previousX[index], x[index], air.getAlpha()), look.depth());
     }
 
     /**
-     * How the leaves of a depth look.
+     * Get the line where a leaf is drawn.
+     * 
+     * @param air The air, at the part of the step drawn.
+     * @param index The index of the leaf.
+     * @return The line of its middle, pixels from the top of the view.
+     */
+    double getDrawnY(Air air, int index)
+    {
+        return air.getDrawnY(Scale.interpolate(previousY[index], y[index], air.getAlpha()), look.depth());
+    }
+
+    /**
+     * Get the opacity of a leaf: whole in the air, less when it sinks or goes away from the ground.
+     * 
+     * @param air The air.
+     * @param index The index of the leaf.
+     * @return The opacity, from 0 to 1.
+     */
+    double getOpacity(Air air, int index)
+    {
+        final double sunk = 1.0 - Math.clamp(getDepthInWater(air, index) / SINK, 0.0, 1.0);
+        final double left = rest[index] > 0 ? Math.min(1.0, rest[index] / Scale.toSteps(LEAVE)) : 1.0;
+        return air.getPart() * sunk * left;
+    }
+
+    /**
+     * How the leaves of a depth move.
      * 
      * @param depth The part of the way of the camera that they follow.
      * @param fall The speed of the fall of a slow leaf, pixels by step.
      * @param wind The part of the wind and of the swing that carries them.
-     * @param opacity Their opacity.
+     * @param lands {@code true} if they end on the ground of the level.
      */
-    record Depth(double depth, double fall, double wind, double opacity)
+    record Depth(double depth, double fall, double wind, boolean lands)
     {
         // Values only
     }

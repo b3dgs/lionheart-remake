@@ -132,13 +132,10 @@ final class ThemeScenery
                                                                backgroundPalette,
                                                                options.groundContinued());
         light = parts.light() == null ? null : new LightDrawing(parts, given, view, copper, textures);
-        final int[] skyColours = given.getSkyTable();
         air = new AmbienceSetup(textures,
                                 view.getLargestDrawn().width(),
                                 view.getLargestDrawn().height(),
-                                skyColours.length,
                                 setup.map(),
-                                line -> skyColours[line],
                                 StagePicture.LAYER_BACKGROUND,
                                 StagePicture.LAYER_TILES,
                                 StagePicture.LAYER_AMBIENCE);
@@ -358,13 +355,13 @@ final class ThemeScenery
      * 
      * @param commands The buffer of the frame, with the viewport of the view.
      * @param alpha The part of the step drawn, from 0 to 1.
-     * @param frameLine The line of the frame of the first line of the view.
+     * @param palette The line palette of the tiles drawn: those of the stage, their colours mixed in a slide.
      */
-    void renderAmbience(CommandBuffer commands, double alpha, int frameLine)
+    void renderAmbience(CommandBuffer commands, double alpha, int palette)
     {
         if (ambience != null)
         {
-            ambience.render(commands, view, alpha, frameLine);
+            ambience.render(commands, view, alpha, palette);
         }
     }
 
@@ -480,7 +477,7 @@ final class ThemeScenery
 
     /**
      * Go on with the ambience of the stage left if it is the one of the theme, during the slide of the colours; else it
-     * stays there, to go away with them.
+     * stays there, to go away with them, over the tiles of this stage: those of the stage left are closed.
      * 
      * @param left The scenery of the stage left.
      */
@@ -490,6 +487,10 @@ final class ThemeScenery
         {
             left.ambience = null;
             ambienceKept = true;
+        }
+        else if (left.ambience != null)
+        {
+            left.ambience.enter(air);
         }
     }
 

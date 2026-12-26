@@ -16,8 +16,6 @@
  */
 package com.b3dgs.lionheart.view.ambience;
 
-import java.util.function.IntUnaryOperator;
-
 import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionheart.core.Scale;
 
@@ -40,8 +38,6 @@ final class Air
 
     /** The tiles of the stage. */
     private TileMap map;
-    /** The colour of the sky by line of the frame. */
-    private IntUnaryOperator sky;
     /** The middle of the view in the air at the end of the step. */
     private double x;
     /** The middle of the view in the air at the end of the step, y downwards. */
@@ -64,8 +60,8 @@ final class Air
     private int guardRight;
     /** The part of the step drawn. */
     private double alpha = 1.0;
-    /** The line of the frame of the first line of the view. */
-    private int frameLine;
+    /** The line palette of the tiles of the view. */
+    private int palette;
     /** The surface of the water in the air at the depth of the level, y downwards. */
     private double surface = Double.POSITIVE_INFINITY;
     /** The speed of the wind, pixels by step, positive to the right. */
@@ -90,14 +86,13 @@ final class Air
     }
 
     /**
-     * Go on over the tiles and under the sky of another stage.
+     * Go on over the tiles of another stage.
      * 
      * @param setup What the ambience is drawn from there.
      */
     void enter(AmbienceSetup setup)
     {
         map = setup.map();
-        sky = setup.sky();
     }
 
     /**
@@ -135,13 +130,13 @@ final class Air
      * 
      * @param view The view.
      * @param time The part of the step drawn, from 0 to 1.
-     * @param line The line of the frame of the first line of the view.
+     * @param tiles The line palette of the tiles of the view.
      */
-    void show(AmbienceView view, double time, int line)
+    void show(AmbienceView view, double time, int tiles)
     {
         resize(view);
         alpha = time;
-        frameLine = line;
+        palette = tiles;
         final double backX = view.getPixelLeft(time) + width / 2.0 - levelX;
         final double backY = height / 2.0 - view.getPixelTop(time) - levelY;
         final boolean near = isNear(backX, backY);
@@ -204,17 +199,6 @@ final class Air
     TileMap getMap()
     {
         return map;
-    }
-
-    /**
-     * Get the colour of the sky.
-     * 
-     * @param line The line of the frame.
-     * @return The colour, {@code 0xRRGGBB}, as drawn in the frame.
-     */
-    int getSky(int line)
-    {
-        return sky.applyAsInt(line);
     }
 
     /**
@@ -324,13 +308,14 @@ final class Air
     }
 
     /**
-     * Get the line of the frame of the first line of the view.
+     * Get the line palette of the tiles of the view: the colours of the registers by line of the screen, those of the
+     * tiles beside what is drawn.
      * 
-     * @return The line.
+     * @return The handle, for {@link TilePictures}.
      */
-    int getFrameLine()
+    int getPalette()
     {
-        return frameLine;
+        return palette;
     }
 
     /**

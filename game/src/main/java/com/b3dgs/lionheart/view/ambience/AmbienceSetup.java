@@ -16,8 +16,6 @@
  */
 package com.b3dgs.lionheart.view.ambience;
 
-import java.util.function.IntUnaryOperator;
-
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.tilemap.TileMap;
 
@@ -27,9 +25,7 @@ import com.b3dgs.lionengine.tilemap.TileMap;
  * @param textures The texture store of the renderer.
  * @param width The largest width drawn of the view, pixels.
  * @param height The largest height of the view, pixels.
- * @param lines The height of the logical frame, pixels.
  * @param map The tiles of the stage: the rain ends on their ground.
- * @param sky The colour of the sky, {@code 0xRRGGBB}, by line of the frame, as drawn in the frame.
  * @param behind The layer of what is behind the tiles.
  * @param among The layer of what is between the tiles and the actors.
  * @param front The layer of what is over the whole scene.
@@ -37,9 +33,7 @@ import com.b3dgs.lionengine.tilemap.TileMap;
 public record AmbienceSetup(TextureStore textures,
                             int width,
                             int height,
-                            int lines,
                             TileMap map,
-                            IntUnaryOperator sky,
                             int behind,
                             int among,
                             int front)

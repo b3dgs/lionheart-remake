@@ -21,7 +21,7 @@ import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * The picture of the banks of a fog, which goes on from an edge to the opposite one: random values on a grid, joined
+ * The opacity of the banks of a fog, which goes on from an edge to the opposite one: random values on a grid, joined
  * smoothly, then finer and weaker ones over them.
  */
 final class FogBanks
@@ -34,22 +34,18 @@ final class FogBanks
     private static final double THICK = 0.78;
     /** Opaque. */
     private static final int OPAQUE = 0xFF;
-    /** Shift of the opacity of a pixel. */
-    private static final int ALPHA = 24;
-    /** White, without its opacity. */
-    private static final int WHITE = 0xFFFFFF;
 
     /**
-     * Create the picture: white, the fog in its opacity.
+     * Create the opacity of the pixels of a picture.
      * 
      * @param width The width, pixels.
      * @param height The height, pixels.
      * @param columns The columns of the first grid.
      * @param lines The lines of the first grid.
      * @param random The source of the values.
-     * @return The pixels, ARGB.
+     * @return The opacity of each pixel by line, from 0 to 255 in a byte.
      */
-    static int[] create(int width, int height, int columns, int lines, RandomSource random)
+    static byte[] create(int width, int height, int columns, int lines, RandomSource random)
     {
         final double[] sums = new double[width * height];
         double weight = 1.0 / 2.0;
@@ -58,11 +54,11 @@ final class FogBanks
             add(sums, width, columns << grid, lines << grid, weight, random);
             weight /= 2.0;
         }
-        final int[] pixels = new int[sums.length];
+        final byte[] pixels = new byte[sums.length];
         for (int i = 0; i < pixels.length; i++)
         {
             final double part = Easing.SMOOTHSTEP.apply(Math.clamp((sums[i] - CLEAR) / (THICK - CLEAR), 0.0, 1.0));
-            pixels[i] = (int) Math.round(OPAQUE * part) << ALPHA | WHITE;
+            pixels[i] = (byte) Math.round(OPAQUE * part);
         }
         return pixels;
     }

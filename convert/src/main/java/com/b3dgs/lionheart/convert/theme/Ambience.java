@@ -22,25 +22,29 @@ import java.util.Optional;
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 import com.b3dgs.lionheart.theme.ThemeAmbience.Kind;
-import com.b3dgs.lionheart.theme.ThemeColor;
 
 /**
  * The ambience of a stage as the member {@code ambience} of its theme (docs/remake/themes.md, "Ambience"), an addition
  * of the remake by world: leaves in the swamp, fog in the spider cave, rain on the ancient town, dust over the lava,
- * breaths of wind around the dragonfly. The other worlds have none.
+ * breaths of wind around the dragonfly. The other worlds have none. Its colours are registers of the palette of the
+ * tiles.
  */
 public final class Ambience
 {
-    /** Leaves in the colours of the sky at their height, carried by gusts. */
-    private static final ThemeAmbience SWAMP = new ThemeAmbience(Kind.LEAVES, 0.12, ThemeAmbience.SKY, 0.8, 0.5);
+    /** Leaves in the tones of the foliage, black edge first, few at once, carried by gusts. */
+    private static final ThemeAmbience SWAMP = new ThemeAmbience(Kind.LEAVES,
+                                                                 0.006,
+                                                                 List.of(7, 6, 4, 3, 2, 1),
+                                                                 0.8,
+                                                                 0.5);
     /** Fog of the colour of the stones. */
-    private static final ThemeAmbience CAVE = new ThemeAmbience(Kind.FOG, 0.3, 0x99BBAA, 0.0, 0.3);
+    private static final ThemeAmbience CAVE = new ThemeAmbience(Kind.FOG, 0.3, List.of(8), 0.0, 0.3);
     /** Rain by showers. */
-    private static final ThemeAmbience TOWN = new ThemeAmbience(Kind.RAIN, 0.8, 0xCCDDFF, -4.0, 0.6);
+    private static final ThemeAmbience TOWN = new ThemeAmbience(Kind.RAIN, 0.8, List.of(1), -4.0, 0.6);
     /** Warm dust. */
-    private static final ThemeAmbience LAVA = new ThemeAmbience(Kind.DUST, 0.35, 0xEEBB88, 1.6, 0.7);
+    private static final ThemeAmbience LAVA = new ThemeAmbience(Kind.DUST, 0.35, List.of(1), 1.6, 0.7);
     /** Breaths against the flight. */
-    private static final ThemeAmbience DRAGONFLY = new ThemeAmbience(Kind.WIND, 0.03, 0xDDFFFF, -7.0, 0.7);
+    private static final ThemeAmbience DRAGONFLY = new ThemeAmbience(Kind.WIND, 0.03, List.of(1), -7.0, 0.7);
     /** The ambience of each world, from world 1, none for the worlds after the last one. */
     private static final List<Optional<ThemeAmbience>> WORLDS = List.of(Optional.of(SWAMP),
                                                                         Optional.of(CAVE),
@@ -74,10 +78,12 @@ public final class Ambience
         writer.name("ambience").beginObject();
         writer.name("kind").value(ambience.kind().getName());
         writer.name("density").value(ambience.density());
-        if (ambience.color() != ThemeAmbience.SKY)
+        writer.name("registers").beginArray();
+        for (final Integer register : ambience.registers())
         {
-            writer.name("color").value(ThemeColor.name(ambience.color()));
+            writer.value(register.intValue());
         }
+        writer.endArray();
         writer.name("wind").value(ambience.wind());
         writer.name("gusts").value(ambience.gusts());
         writer.endObject();

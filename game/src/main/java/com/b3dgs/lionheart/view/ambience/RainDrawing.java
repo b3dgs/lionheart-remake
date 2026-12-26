@@ -20,7 +20,6 @@ import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
@@ -42,19 +41,11 @@ final class RainDrawing implements AmbienceEffect
     {
         {0, -1, 0}, {0, 0, 0}, {0, 1, 0}, {1, -2, 0}, {1, 2, 0}, {1, -1, 1}, {1, 1, 1}, {2, -3, 1}, {2, 3, 1}, {2, 0, 0}
     };
-    /** White, without its opacity. */
-    private static final int WHITE = 0xFFFFFF;
-    /** Opaque. */
-    private static final int OPAQUE = 0xFF;
-    /** Shift of the opacity of a pixel. */
-    private static final int ALPHA = 24;
     /** Opacity of the end of the tail of a drop. */
     private static final double TAIL = 0.25;
 
-    /** The texture. */
-    private final Pieces pieces;
-    /** The colour, opaque. */
-    private final int tint;
+    /** The picture. */
+    private final TilePictures pictures;
     /** The layer behind the tiles. */
     private final int behind;
     /** The layer between the tiles and the actors. */
@@ -75,11 +66,11 @@ final class RainDrawing implements AmbienceEffect
     {
         super();
 
-        final TextureStore textures = setup.textures();
-        tint = OPAQUE << ALPHA | theme.color();
         behind = setup.behind();
         among = setup.among();
-        pieces = new Pieces(textures, List.of(() -> textures.create(CELL * CELLS, CELL, createPixels())));
+        final int register = theme.getRegister(0, 1);
+        pictures = new TilePictures(setup.textures(),
+                                    List.of(() -> TilePicture.shaded(CELL * CELLS, CELL, register, createPixels())));
         far = new RainField(setup, theme.density() * (1.0 - NEAR_PART), RainField.FAR, random);
         near = new RainField(setup, theme.density() * NEAR_PART, RainField.NEAR, random);
     }
@@ -87,26 +78,26 @@ final class RainDrawing implements AmbienceEffect
     /**
      * Draw the drops by lean, fading to their tail, and the pictures of a splash.
      * 
-     * @return The pixels of the texture.
+     * @return The opacity of each pixel, from 0 to 255 in a byte.
      */
-    private static int[] createPixels()
+    private static byte[] createPixels()
     {
         final int width = CELL * CELLS;
-        final int[] pixels = new int[width * CELL];
+        final byte[] pixels = new byte[width * CELL];
         for (int lean = -LEAN; lean <= LEAN; lean++)
         {
             for (int line = 0; line < CELL; line++)
             {
                 final double part = (double) line / (CELL - 1);
                 final int column = CELL / 2 + (int) Math.round(lean * (part - 1.0));
-                final int alpha = (int) Math.round(OPAQUE * (TAIL + (1.0 - TAIL) * part));
-                pixels[line * width + (lean + LEAN) * CELL + column] = alpha << ALPHA | WHITE;
+                final int alpha = (int) Math.round(TilePicture.OPAQUE * (TAIL + (1.0 - TAIL) * part));
+                pixels[line * width + (lean + LEAN) * CELL + column] = (byte) alpha;
             }
         }
         for (final int[] dot : SPLASH)
         {
             final int column = (2 * LEAN + 1 + dot[0]) * CELL + CELL / 2 + dot[1];
-            pixels[(CELL - 1 - dot[2]) * width + column] = OPAQUE << ALPHA | WHITE;
+            pixels[(CELL - 1 - dot[2]) * width + column] = (byte) TilePicture.OPAQUE;
         }
         return pixels;
     }
@@ -130,6 +121,7 @@ final class RainDrawing implements AmbienceEffect
             if (picture < RainField.SPLASHES)
             {
                 add(commands,
+                    air,
                     2 * LEAN + 1 + picture,
                     CELL,
                     near.getSplashX(air, i),
@@ -162,7 +154,7 @@ final class RainDrawing implements AmbienceEffect
                 final double line = field.getDrawnY(air, i);
                 if (column > -CELL && column < width + CELL && line > 0.0 && line < height + CELL)
                 {
-                    add(commands, lean + LEAN, look.length(), column, line, look.opacity() * air.getPart(), layer);
+                    add(commands, air, lean + LEAN, look.length(), column, line, look.opacity() * air.getPart(), layer);
                 }
             }
         }
@@ -172,6 +164,7 @@ final class RainDrawing implements AmbienceEffect
      * Draw the lower lines of a cell of the texture.
      * 
      * @param commands The buffer.
+     * @param air The air.
      * @param cell The cell.
      * @param length The lines drawn.
      * @param column The column of the middle of its bottom.
@@ -180,6 +173,7 @@ final class RainDrawing implements AmbienceEffect
      * @param layer The layer.
      */
     private void add(CommandBuffer commands,
+                     Air air,
                      int cell,
                      int length,
                      double column,
@@ -189,9 +183,8 @@ final class RainDrawing implements AmbienceEffect
     {
         final long left = Math.round(column) - CELL / 2;
         final long top = Math.round(line) - length;
-        commands.add(pieces.get(0), cell * CELL, CELL - length, CELL, length)
+        pictures.add(commands, air, 0, cell * CELL, CELL - length, CELL, length)
                 .position((float) left, (float) top)
-                .tint(tint)
                 .alpha((float) opacity)
                 .layer(layer);
     }
@@ -199,12 +192,12 @@ final class RainDrawing implements AmbienceEffect
     @Override
     public boolean makeNext()
     {
-        return pieces.makeNext();
+        return pictures.makeNext();
     }
 
     @Override
     public List<Runnable> getReleases()
     {
-        return pieces.getReleases();
+        return pictures.getReleases();
     }
 }

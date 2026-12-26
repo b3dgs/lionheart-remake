@@ -215,15 +215,15 @@ final class ThemeSlide
     }
 
     /**
-     * Draw the ambience of the other theme.
+     * Draw the ambience of the other theme, in the colours of the tiles as they are now.
      * 
      * @param commands The buffer of the frame, with the viewport of the view.
      * @param alpha The part of the step drawn, from 0 to 1.
-     * @param frameLine The line of the frame of the first line of the view.
+     * @param palette The line palette of the tiles of the picture, their colours mixed.
      */
-    void renderAmbience(CommandBuffer commands, double alpha, int frameLine)
+    void renderAmbience(CommandBuffer commands, double alpha, int palette)
     {
-        other.renderAmbience(commands, alpha, frameLine);
+        other.renderAmbience(commands, alpha, palette);
     }
 
     /**

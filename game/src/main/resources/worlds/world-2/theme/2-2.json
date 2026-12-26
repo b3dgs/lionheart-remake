@@ -55,7 +55,9 @@
   "ambience": {
     "kind": "fog",
     "density": 0.3,
-    "color": "9ba",
+    "registers": [
+      8
+    ],
     "wind": 0.0,
     "gusts": 0.3
   }

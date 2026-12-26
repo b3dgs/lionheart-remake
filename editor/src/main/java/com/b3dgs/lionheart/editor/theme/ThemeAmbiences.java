@@ -16,6 +16,9 @@
  */
 package com.b3dgs.lionheart.editor.theme;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 
@@ -25,24 +28,33 @@ import com.b3dgs.lionheart.theme.ThemeAmbience;
  */
 final class ThemeAmbiences
 {
-    /** Snow, light, blown to the left. */
-    private static final ThemeAmbience SNOW = new ThemeAmbience(ThemeAmbience.Kind.SNOW, 0.25, 0xFFFFFF, -0.6);
-    /** Embers. */
-    private static final ThemeAmbience EMBERS = new ThemeAmbience(ThemeAmbience.Kind.EMBERS, 0.12, 0xFFAA44, 0.3);
-    /** Dust, blown to the right. */
-    private static final ThemeAmbience DUST = new ThemeAmbience(ThemeAmbience.Kind.DUST, 0.3, 0xEEDDBB, 1.5);
-    /** Leaves in the colours of the sky, blown to the right by gusts. */
-    private static final ThemeAmbience LEAVES = new ThemeAmbience(ThemeAmbience.Kind.LEAVES,
-                                                                  0.12,
-                                                                  ThemeAmbience.SKY,
-                                                                  0.8,
-                                                                  0.5);
-    /** Fog, pale. */
-    private static final ThemeAmbience FOG = new ThemeAmbience(ThemeAmbience.Kind.FOG, 0.35, 0xCCDDDD, 0.0, 0.3);
-    /** Rain by showers, blown to the left. */
-    private static final ThemeAmbience RAIN = new ThemeAmbience(ThemeAmbience.Kind.RAIN, 0.8, 0xCCDDFF, -4.0, 0.6);
-    /** Breaths of wind to the left. */
-    private static final ThemeAmbience WIND = new ThemeAmbience(ThemeAmbience.Kind.WIND, 0.03, 0xDDFFFF, -7.0, 0.7);
+    /** Registers of the tiles, the ones after being those of the hero. */
+    private static final int REGISTERS = 16;
+    /** The ambiences, each with the colours it would have, from the darkest tone to the lightest. */
+    private static final List<Choice> CHOICES = List.of(
+        // Snow, light, blown to the left
+        new Choice(ThemeAmbience.Kind.SNOW, 0.25, -0.6, 0.0, 0xFFFFFF),
+        // Embers
+        new Choice(ThemeAmbience.Kind.EMBERS, 0.12, 0.3, 0.0, 0xFFAA44),
+        // Dust, blown to the right
+        new Choice(ThemeAmbience.Kind.DUST, 0.3, 1.5, 0.0, 0xEEDDBB),
+        // Leaves, few at once, in the tones of the foliage of the swamp, blown to the right by gusts
+        new Choice(ThemeAmbience.Kind.LEAVES,
+                   0.006,
+                   0.8,
+                   0.5,
+                   0x000000,
+                   0x222222,
+                   0x444422,
+                   0x446622,
+                   0x669944,
+                   0xCCCCCC),
+        // Fog, pale
+        new Choice(ThemeAmbience.Kind.FOG, 0.35, 0.0, 0.3, 0xCCDDDD),
+        // Rain by showers, blown to the left
+        new Choice(ThemeAmbience.Kind.RAIN, 0.8, -4.0, 0.6, 0xCCDDFF),
+        // Breaths of wind to the left
+        new Choice(ThemeAmbience.Kind.WIND, 0.03, -7.0, 0.7, 0xDDFFFF));
 
     /**
      * Get the names of the ambiences, as a file and a command write them.
@@ -62,24 +74,60 @@ final class ThemeAmbiences
     }
 
     /**
-     * Get an ambience by its name.
+     * Get an ambience by its name, its tones being the registers of the tiles whose colours are the nearest to its own.
      * 
      * @param name The name, one of {@link #names()}.
+     * @param palette The palette of the base of the theme, by register, {@code 0xRRGGBB}.
      * @return The ambience, {@code null} for {@value ThemeChoices#NO_AMBIENCE}.
      */
-    static ThemeAmbience of(String name)
+    static ThemeAmbience of(String name, int[] palette)
     {
-        for (final ThemeAmbience ambience : new ThemeAmbience[]
+        for (final Choice choice : CHOICES)
         {
-            SNOW, EMBERS, DUST, LEAVES, FOG, RAIN, WIND
-        })
-        {
-            if (ambience.kind().getName().equals(name))
+            if (choice.kind().getName().equals(name))
             {
-                return ambience;
+                final List<Integer> registers = new ArrayList<>();
+                for (final int color : choice.colors())
+                {
+                    registers.add(Integer.valueOf(getNearest(palette, color)));
+                }
+                return new ThemeAmbience(choice.kind(),
+                                         choice.density(),
+                                         registers,
+                                         choice.wind(),
+                                         choice.gusts());
             }
         }
         return null;
+    }
+
+    /**
+     * Get the register of the tiles whose colour is the nearest to another one. A register of the colour of the
+     * register 0, the sky, is left out: the tiles have no use for it.
+     * 
+     * @param palette The palette, by register.
+     * @param color The colour, {@code 0xRRGGBB}.
+     * @return The register, 1 to 15.
+     */
+    private static int getNearest(int[] palette, int color)
+    {
+        int nearest = 1;
+        int least = Integer.MAX_VALUE;
+        for (int register = 1; register < Math.min(palette.length, REGISTERS); register++)
+        {
+            int distance = 0;
+            for (int i = 0; i < ThemeColors.COMPONENTS; i++)
+            {
+                final int gap = ThemeColors.getComponent(palette[register], i) - ThemeColors.getComponent(color, i);
+                distance += gap * gap;
+            }
+            if (palette[register] != palette[0] && distance < least)
+            {
+                nearest = register;
+                least = distance;
+            }
+        }
+        return nearest;
     }
 
     /**
@@ -94,11 +142,14 @@ final class ThemeAmbiences
               .name("kind")
               .value(ambience.kind().getName())
               .name("density")
-              .value(ambience.density());
-        if (ambience.color() != ThemeAmbience.SKY)
+              .value(ambience.density())
+              .name("registers")
+              .beginArray();
+        for (final Integer register : ambience.registers())
         {
-            writer.name("color").value(ThemeColors.format(ambience.color()));
+            writer.value(register.intValue());
         }
+        writer.endArray();
         writer.name("wind").value(ambience.wind());
         if (ambience.gusts() > 0.0)
         {
@@ -113,5 +164,31 @@ final class ThemeAmbiences
     private ThemeAmbiences()
     {
         throw new UnsupportedOperationException();
+    }
+
+    /**
+     * An ambience before the palette of its theme is known.
+     * 
+     * @param kind The kind.
+     * @param density The density.
+     * @param wind The wind.
+     * @param gusts The gusts.
+     * @param colors The colours of its tones, from the darkest one.
+     */
+    private record Choice(ThemeAmbience.Kind kind, double density, double wind, double gusts, List<Integer> colors)
+    {
+        /**
+         * Create an ambience.
+         * 
+         * @param kind The kind.
+         * @param density The density.
+         * @param wind The wind.
+         * @param gusts The gusts.
+         * @param colors The colours of its tones, from the darkest one, {@code 0xRRGGBB}.
+         */
+        Choice(ThemeAmbience.Kind kind, double density, double wind, double gusts, Integer... colors)
+        {
+            this(kind, density, wind, gusts, List.of(colors));
+        }
     }
 }

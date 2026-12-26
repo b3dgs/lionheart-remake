@@ -41,14 +41,14 @@ play never reads it nor its random source. A slide between two themes is there t
 | `ground.speeds` | `far` and `near` 0.01 to 8, `stretch` 0.1 to 10; in place of `periods`, never both | `stretch` 1 | `ThemeSpeeds` |
 | `water.period` | Steps of a whole wave, 16 to 4096; refused beside a `tide`, which has no wave | 256 | `ThemeWater` |
 | `light.image` | Any picture of the resources: `panel/moon.png`, `worlds/custom/theme/sun.png` | None | `ThemeLight` |
-| `ambience` | `kind` `snow`, `embers`, `dust`, `leaves`, `fog`, `rain` or `wind`; `density` 0.002 to 1, things per square meter, for `fog` the opacity of its thickest part; `color`, optional for `leaves` alone; `wind` -10 to 10 m/s, positive to the right; `gusts` 0 to 1, the part of the wind and of the strength that comes and goes | None; `color` of the leaves: the sky; `wind` 0; `gusts` 0 | `ThemeAmbience` |
+| `ambience` | `kind` `snow`, `embers`, `dust`, `leaves`, `fog`, `rain` or `wind`; `density` 0.002 to 1, things per square meter, for `leaves` the mean number in the air, for `fog` the opacity of its thickest part; `registers`, 1 to 8 registers of the palette of the tiles, 1 to 63 each, from the darkest tone to the lightest; `wind` -10 to 10 m/s, positive to the right; `gusts` 0 to 1, the part of the wind and of the strength that comes and goes | None; `wind` 0; `gusts` 0 | `ThemeAmbience` |
 
 ```json
 {
   "colorDepth": 4,
   "sky": {"fill": true, "stops": [{"line": 0, "first": "05c"}, {"line": 160, "first": "bef"}]},
   "tints": {"groups": {"background": {"color": "138", "amount": 0.4}, "enemies": {"color": "a22"}}},
-  "ambience": {"kind": "snow", "density": 0.25, "color": "fff", "wind": -0.6}
+  "ambience": {"kind": "snow", "density": 0.25, "registers": [2, 1], "wind": -0.6}
 }
 ```
 
@@ -60,20 +60,20 @@ its colour changes once per line. The check of the generator (`editor.theme.Amig
 **Ambience of the worlds.** Written by the converter (`convert.theme.Ambience`), the same for each theme of a world. Worlds 5, 7
 and 8, the desert and Underworld have none.
 
-| World | `kind` | `density` | `color` | `wind` | `gusts` |
+| World | `kind` | `density` | `registers` | `wind` | `gusts` |
 |---|---|---|---|---|---|
-| 1, the swamp | `leaves` | 0.12 | The sky | 0.8 | 0.5 |
-| 2, the spider cave | `fog` | 0.3 | `9ba` | 0 | 0.3 |
-| 3, the ancient town | `rain` | 0.8 | `cdf` | -4 | 0.6 |
-| 4, the lava | `dust` | 0.35 | `eb8` | 1.6 | 0.7 |
-| 6, the dragonfly | `wind` | 0.03 | `dff` | -7 | 0.7 |
+| 1, the swamp | `leaves` | 0.006 | 7, 6, 4, 3, 2, 1 | 0.8 | 0.5 |
+| 2, the spider cave | `fog` | 0.3 | 8 | 0 | 0.3 |
+| 3, the ancient town | `rain` | 0.8 | 1 | -4 | 0.6 |
+| 4, the lava | `dust` | 0.35 | 1 | 1.6 | 0.7 |
+| 6, the dragonfly | `wind` | 0.03 | 1 | -7 | 0.7 |
 
 **Gusts.** `view.ambience.Swell` goes from a random strength to another one, each in 4 to 11 seconds, slow at both ends. With the
 strength `s` and the gusts `g`, the wind is `wind x (1 - g + 2 g s)` and the strength of the ambience `1 - g + g s`: a drop, a
 grain or a line of wind that comes is shown by it, and the fog is as thick as it.
 
-**Kinds of particles.** Squares in two depths, half of the density each. A particle reaches its speed in less than a second
-(`DRAG` 3 per second). The speed is on y, positive upwards.
+**Kinds of particles.** Squares in two depths, half of the density each, the far ones in the darkest register, the near ones in the
+lightest (`GrainField`). They go straight, at their speed and with the wind. The speed is on y, positive upwards.
 
 | Kind | Far: side, speed, part of the wind, opacity | Near: side, speed, part of the wind, opacity | Stops on the water |
 |---|---|---|---|
@@ -87,15 +87,50 @@ Dust has besides the clouds of `fog`, at 0.3 of its opacity.
 
 | Kind | Behind the tiles | Before the tiles | What it does |
 |---|---|---|---|
-| `leaves` | 7 px long, falls 0.28 px by step, opacity 0.8 | 10 px long, 0.45 px by step, opacity 1 | Swings by 9 px on each side in 2.2 to 3.8 s, tilts with its swing (9 pictures, drawn by `LeafPictures`), falls slower at the ends. Sinks in 14 lines under the surface of the water |
+| `leaves` | The small one, falls 0.28 to 0.45 px by step | The three, 0.45 to 0.72 px by step | Swings by 9 to 14 px on each side in 2.2 to 3.8 s, tilts with its swing (9 pictures), falls slower at the ends. Opaque |
 | `rain` | 0.6 of the drops, 7 px, 5 px by step, opacity 0.35 | 0.4 of them, 11 px, 7.5 px by step, opacity 0.45 | A drop before the tiles ends on the ground, a slope or the water, in a splash of 9 steps. None comes under a ground within 18 tiles upwards: it is dry under a roof |
 | `fog` | A sheet of 512 x 256 px | Another sheet | Banks of four random grids (`FogBanks`) that repeat without an edge; each sheet drifts, goes up and down by 24 lines, and 0.6 of its opacity comes and goes in 6 to 14 s |
 | `wind` | None | Lines of 60 to 150 px, 1 px high, opacity 0.5 at most | A line lives 1.4 to 2.8 s, follows a wave of 7 px at most, its ends fade; up to 1.5 s before it comes back elsewhere |
 
-**Colours of the leaves.** Without `color`, each line of a leaf has the colour of the sky at this line, as the copper of the Amiga
-would give it, so it changes with the hour of the stage: made more vivid (1.5 times as far from its grey) and lighter by 0.45 of
-the way to white in a black sky, less in a lighter one, then in three tones, a shadow (0.7 of black), a body (0.35 of black) and a
-light (0.4 of white). A line palette holds them.
+**Colours of the ambience.** The Amiga draws the tiles and the objects with the same palette, and its copper changes the registers of
+that palette on each line of the screen ([copper.md](../reference/formats/copper.md), "Colours"). An ambience is drawn the same way:
+its pictures hold registers, never colours, and go through the line palette of the tiles of the view. A pixel of the register 2 has
+the colour of a pixel of a tile of the register 2 on the same line, at any height of the camera, under the water, in the tint of the
+group `foreground`, in a slide to another theme (the mixed colours, for the ambience of both themes) and with any `colorDepth`.
+
+`registers` lists them from the darkest tone to the lightest. The tones of a drawing are spread over the list
+(`ThemeAmbience.getRegister(tone, tones)`); a drawing of one tone has the last one. The registers of a world are in its theme,
+`tints.palette`, counted from 0; 0 is the sky and is refused; those of the tiles are 1 to 7 with two playfields, 1 to 15 with one.
+
+To draw an effect, give `view.ambience.TilePictures` what makes its pictures (one is made in the step that gives it), then add them
+to the frame; it sets the index map and the line palette, the effect sets the place, the opacity and the layer, never a tint:
+
+```java
+pictures = new TilePictures(setup.textures(), List.of(() -> TilePicture.dots(theme.getRegister(0, 1))));
+pictures.add(commands, air, 0, 0, 0, 1, 1).position(x, y).scale(4.0F, 1.0F).alpha(opacity).layer(layer);
+```
+
+| Picture | For | Example |
+|---|---|---|
+| `TilePicture.opaque(width, height, registers)` | Small pictures drawn as a tile: a register by pixel, 0 for a hole; pictures of a movement side by side in one sheet | `LeafPictures` |
+| `TilePicture.shaded(width, height, register, opacities)` | One register, an opacity by pixel: a fog, a cloud, a drop that fades | `FogDrawing`, `RainDrawing` |
+| `new TilePicture(width, height, registers, opacities)` | Both by pixel | None yet |
+| `TilePicture.dots(registers)` | One pixel by register, stretched by `scale`: lines, grains | `WindDrawing`, `ParticleDrawing` |
+
+With an opacity under 1 the colour of the tile is blended over what is behind. On the desktop without OpenGL, a view full of fog
+costs about 1.2 ms more by sheet than without fog at 426 x 240: count the sheets.
+
+**Leaves.** `LeafPictures` holds three drawings of leaves in the style of the trees of the tiles (a broad leaf of the bushes, a
+leaflet of a palm, a small leaf), 5 to 11 pixels long, by tilt: light on the side of the sky, a dark rib, a black stem, a dark edge
+below. Six tones: the registers 7, 6, 4, 3, 2, 1 of the swamp.
+
+A leaf is born out of the view, at a random time, by an edge that the air goes through: above, on the side of the wind, or where
+the camera goes. By step, `density` x (area of the air that comes in the view, square meters) x (strength of the gust) leaves are expected,
+so `density` is the mean number of leaves by square meter of the view, at rest as in a run: 0.006 gives two at once in the wide
+view, 0 to 6. The waits are random (exponential, 4 times the mean at most), so there are seconds without any leaf. At the top of a
+gust (strength over 0.85), 0 to 2 others come with one, within 30 to 60 px. A leaf ends out of the view, on a ground, where it lies
+1 to 3 s and goes in the last 0.6 s, or in the water, where it falls at 0.4 of its speed and fades in 14 lines. 16 leaves by depth
+at most. A stage starts without leaf.
 
 **The sun.** `worlds/custom/theme/sun.png`, 40 x 40 pixels, three colours from its edge to its middle (`fc7`, `fe9`, `fff`) mixed by
 a pattern of 4 x 4 pixels, drawn by `editor.theme.SunPicture`. As the moon, it takes its colours from the sky of the theme: a
@@ -110,8 +145,9 @@ wind are never over an actor, a shot nor the hero, so nothing to read is hidden.
 density is by square meter, so a larger view holds more particles.
 
 **In the world.** `view.ambience.Air` follows the camera: what is at the depth of the tiles moves with them, what is behind by 0.6 of
-the way. Leaves and drops live in a box of the largest view and 32 px around it, the zoom of the wheel included: one that leaves the
-box comes back by its other side, elsewhere on it. So none comes nor goes in the view. A move of more than 48 px in a step is a cut
+the way. Drops and grains live in a box of the largest view and 32 px around it, the zoom of the wheel included: one that leaves the
+box comes back by its other side, elsewhere on it; a leaf is born 8 px out of the view and is lost 80 px out of it. So none comes
+nor goes in the view. A move of more than 48 px in a step is a cut
 (restart, map of a boss part, seam of two stages): the air goes on as if the camera had not moved. Two stages, or the
 two maps of a stage, with the same `ambience` have one ambience, which goes on.
 
@@ -153,10 +189,11 @@ seams until a picture is drawn for them.
 
 1. The air follows the view; the surface is the middle of the waves; without water, none.
 2. The gusts give the wind and the strength of the step.
-3. In the first steps, one piece a step is given to the renderer (one for the rain, five for the leaves); nothing is
-   seen before the last one. No step nor picture creates anything later.
-4. What moves goes on by 1/50 second. What leaves its box comes back by the other side. The first of these steps fills the view.
-5. Snow and dust under the surface are removed; a drop that meets the ground or the water ends in a splash.
+3. In the first steps, one piece a step is given to the renderer (two for a picture, its texture and its index map);
+   nothing is seen before the last one. No step nor picture creates anything later.
+4. What moves goes on by 1/50 second. What leaves its box comes back by the other side; leaves are born. The first of these
+   steps fills the view, but with leaves.
+5. Snow and dust under the surface are hidden; a drop that meets the ground or the water ends in a splash.
 
 The source is a `RandomSource` of the drawing with the seed `AmbienceDrawing.SEED`: the same stage and the same camera give the same
 ambience.
@@ -192,7 +229,7 @@ With the part `p` of the other theme, 0 to 1:
 | Sky, gradation, tiles, objects, waves, colours under the surface, tints | The colours of each line are computed for both themes, then mixed by `p`, each component rounded |
 | Layers and ground | The same pictures at the same places: their colours by line are mixed, one drawing. Else both are drawn, one at the opacity `p`, the other at `1 - p` |
 | Light | As the layers, by itself: the moon of 1-1, `dawn` and `dusk` is one picture; with the sun of `day` and `cold` both are drawn |
-| Ambience | The same in both themes: one, which goes on whole. Else each theme has its own: the number of its particles, or the opacity of the other kinds, by its part |
+| Ambience | The same in both themes: one, which goes on whole after a passage. Else each theme has its own, its opacity by its part, over the tiles of the stage played. All of it in the mixed colours of the tiles |
 | Water | Line, waves, bubbles, wobble and the colours of a hero under it are those of the stage played, at once |
 | Pixels of the tiles and of the actors that no list of colours changes | Those of the stage played |
 
@@ -225,8 +262,9 @@ What the ambience moves is drawn between its two last places, as the actors, and
 | `GroupTintsTest` | Each group alone takes its tint, the rest keeps its pixels |
 | `WaterLineTest.testPeriod` | The wave at another period |
 | `ThemeMembersTest` | The layer moved on y, the filled sky in the picture |
-| `AmbienceDrawingTest` | The density, the water, the same ambience from the same seed, no leaf that comes or goes in the view while the camera moves and zooms, no jump at a cut, the layers, the colours of the leaves by line, no drop under a roof, the gusts |
-| `StageAmbienceTest` | The picture of a stage of each world with an ambience: something light; the same picture as without it in the other worlds and in the original game |
+| `AmbienceDrawingTest` | The density, the water, the same ambience from the same seed, no leaf that comes or goes in the view while the camera moves and zooms, no jump at a cut, the layers, the line palette of the tiles and the registers of each kind, the leaves (born out of the view, their number, the times without any, the gusts, their end on the ground and in the water, their pictures), no drop under a roof, the gusts |
+| `StageAmbienceTest` | The picture of a stage of each world with an ambience: something light, each pixel in the colour of a tile on its line at several heights of the camera and under the water; the line palette in a slide; the same picture as without it in the other worlds and in the original game |
+| Tool `view.AmbiencePictures` | None: it writes the pictures of a stage with its ambience at a place of the hero and at given steps, for the eye |
 | `scene.OptionsPictureTest.testAmbience` | The option on, off, and in the original game |
 | `StagePictureTest`, `StageScreensTest` | The stages of the original, without the ambience, unchanged |
 | `SlideStepsTest`, `scene.ThemeSlideTest` | The steps of a slide, back from its middle, ended at once; its pictures at a seam; the part of a stage, in, back and after a restart; the slide of `dusk` on the route of its playtest |
@@ -239,7 +277,9 @@ What the ambience moves is drawn between its two last places, as the actors, and
 |---|---|
 | Tint of the enemies | Every actor takes it, platforms and pickups too |
 | Dawn and dusk | They keep the moon of 1-1 |
-| Snow, embers | The values of the table above, seen on 1-1; no stage uses `cold` yet |
+| Snow, embers | The values of the table above, seen on 1-1; no stage uses `cold` yet. The generator takes the register nearest to their colour, so the embers of a theme made from the swamp are pale, not red |
+| Leaf on the ground | It lies 1 to 3 s, then goes away by its opacity, which the Amiga has not |
+| Leaves of the custom themes | None of them has leaves; the generator gives the nearest registers to the tones of the swamp |
 | Ambience of the worlds | The values of the tables above, chosen by eye. The far drops of 3-3 are seen through the openings of its halls. The training and the random levels have the theme of 1-1, so its leaves; the custom themes made from it have none |
 | Colours of a slide | Mixed in 8 bits per component, so between two themes of `colorDepth` 4 colours are shown that the Amiga does not have |
 | Pictures that differ | Cross fade by opacity: half way both are half seen, the sky through them |

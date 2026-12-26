@@ -520,10 +520,10 @@ public final class StagePicture implements AutoCloseable
         hook.draw(commands, frame, LAYER_HERO);
         renderWobble(commands, frameLine);
         renderSurface(commands, left - view.getGuardLeft(), wavesLine, waveStep);
-        scenery.renderAmbience(commands, frame.getAlpha(), frameLine);
+        scenery.renderAmbience(commands, frame.getAlpha(), foregroundPalette);
         if (slide != null)
         {
-            slide.renderAmbience(commands, frame.getAlpha(), frameLine);
+            slide.renderAmbience(commands, frame.getAlpha(), foregroundPalette);
         }
     }
 

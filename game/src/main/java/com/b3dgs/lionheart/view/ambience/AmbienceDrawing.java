@@ -87,7 +87,7 @@ public final class AmbienceDrawing implements AutoCloseable
     }
 
     /**
-     * Go on over the tiles and under the sky of another stage, as if the camera had not moved.
+     * Go on over the tiles of another stage, as if the camera had not moved.
      * 
      * @param setup What the ambience is drawn from there.
      */
@@ -138,13 +138,13 @@ public final class AmbienceDrawing implements AutoCloseable
      * @param commands The buffer of the frame, with the viewport of the view.
      * @param view The view.
      * @param alpha The part of the step drawn, from 0 to 1.
-     * @param frameLine The line of the frame of the first line of the view.
+     * @param palette The line palette of the tiles of the view: everything is drawn with it.
      */
-    public void render(CommandBuffer commands, AmbienceView view, double alpha, int frameLine)
+    public void render(CommandBuffer commands, AmbienceView view, double alpha, int palette)
     {
         if (started)
         {
-            air.show(view, alpha, frameLine);
+            air.show(view, alpha, palette);
             effect.render(commands, air);
         }
     }

@@ -1572,7 +1572,9 @@
   "ambience": {
     "kind": "snow",
     "density": 0.25,
-    "color": "fff",
+    "registers": [
+      1
+    ],
     "wind": -0.6
   }
 }

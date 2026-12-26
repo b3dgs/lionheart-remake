@@ -16,129 +16,123 @@
  */
 package com.b3dgs.lionheart.view.ambience;
 
+import com.b3dgs.lionheart.theme.ThemeAmbience;
+
 /**
- * The pictures of a leaf that swings, one below the other, by its tilt: from one lifted at the left to one lifted at
- * the right, thin and flat between them. A pointed shape with a stem, light on a side of its rib, darker on the other,
- * its lower edge in the shadow: it is read on a bright sky and on a dark tile.
+ * The pictures of the leaves that fall, drawn as the foliage of the tiles of the swamp: the same size, the side turned
+ * to the sky in the light, a dark rib, a black stem and a dark edge below. A row by shape; in a row the pictures by
+ * tilt, from a leaf lifted at the right to one lifted at the left, thin and flat between them.
  */
 final class LeafPictures
 {
-    /** Number of pictures. */
+    /** Number of pictures of a shape. */
     static final int COUNT = 9;
-    /** Tone of the shadow. */
-    static final int SHADOW = 1;
-    /** Tone of the body. */
-    static final int BODY = 2;
-    /** Tone of the light. */
-    static final int LIGHT = 3;
-    /** Tilt of the first and of the last picture, radians. */
-    private static final double TILT = Math.toRadians(62.0);
-    /** Part of the width of a leaf seen when it is flat. */
-    private static final double FLAT = 0.45;
-    /** Part of the leaf where its stem starts, from its middle. */
-    private static final double STEM = 0.7;
-    /** Half the width of the stem, pixels. */
-    private static final double STEM_WIDTH = 0.5;
-    /** Part of the half width of the leaf where the shadow starts. */
-    private static final double EDGE = 0.55;
-
     /** The side of a picture, pixels, odd. */
-    private final int size;
-    /** The tone of each pixel, 0 for a transparent one. */
-    private final byte[] slots;
+    static final int SIZE = 11;
+    /** Number of shapes. */
+    static final int SHAPE_COUNT = 3;
+    /** The small shape, the only one behind the tiles. */
+    static final int SMALL = SHAPE_COUNT - 1;
+    /** The picture of a flat leaf. */
+    static final int FLAT = COUNT / 2;
+    /** Number of pictures drawn, the others being their mirrors. */
+    private static final int DRAWN = FLAT + 1;
+    /** Number of tones of the drawings. */
+    private static final int TONES = 6;
+    /** A transparent pixel. */
+    private static final char NONE = '.';
+    /**
+     * The drawings by shape, by line: five pictures side by side, from the flat leaf to the most tilted one. A digit is
+     * a tone, from 1, the stem and the edge, to {@value #TONES}, the gleam.
+     */
+    private static final String[] SHAPES =
+    {
+        // A broad leaf of the bushes
+        """
+        ........... ........... ........... ........... ..1........
+        ........... ........... ........... 1.......... ...15......
+        ........... ........... 11......... .155....... ...3554....
+        ........... 11......... .145554.... ..35554.... ..435654...
+        ...45554... .1455554... ..4356554.. ..435654... ..4435554..
+        11433333441 ..432344454 ..24435554. ..4435554.. ..4443555..
+        ...22122... ...24433441 ...24443441 ...4443554. ..24443554.
+        ........... .....22112. ....2244431 ...2444354. ...2444354.
+        ........... ........... ......22111 ....244434. ....244434.
+        ........... ........... ........... ......22241 .....22241.
+        ........... ........... ........... .........11 .......21..
+        """,
+        // A leaflet of a palm
+        """
+        ........... ........... ........... ........... ...1.......
+        ........... ........... ........... ..1........ ...145.....
+        ........... ........... .11........ ..145...... ...2355....
+        ........... 11......... ..145...... ..2355..... ....2355...
+        ...45554... .1455...... ..23555.... ...23555... ....23555..
+        .1443334441 ..234555... ....23555.. ....2355... .....2355..
+        1.........1 ....234454. ......2354. .....2355.. .....2355..
+        ........... .......2341 .......2341 ......2354. ......2354.
+        ........... ........... .........11 .......244. ......2344.
+        ........... ........... ........... ........11. .......244.
+        ........... ........... ........... ........... ........1..
+        """,
+        // A small leaf
+        """
+        ........... ........... ........... ........... ...........
+        ........... ........... ........... ........... ...........
+        ........... ........... ........... ...1....... ....1......
+        ........... ..1........ ...1....... ...454..... ....454....
+        ....554.... ...4554.... ...4554.... ...43554... ...43554...
+        ..1434554.. ...2434551. ...234554.. ...24355... ...44355...
+        ....2221... .....2211.. ....24345.. ....24354.. ...24435...
+        ........... ........... ......221.. .....2241.. ....2244...
+        ........... ........... ........... .......1... ......1....
+        ........... ........... ........... ........... ...........
+        ........... ........... ........... ........... ...........
+        """
+    };
 
     /**
-     * Create the pictures of a leaf from their pixels.
+     * Create the pictures of all the shapes.
      * 
-     * @param size The side of a picture, pixels, odd.
-     * @param slots The tone of each pixel, 0 for a transparent one.
+     * @param theme The ambience of the theme: the registers of the tones.
+     * @return The pictures, a cell of {@value #SIZE} pixels by shape and by tilt.
      */
-    private LeafPictures(int size, byte[] slots)
+    static TilePicture create(ThemeAmbience theme)
     {
-        super();
-
-        this.size = size;
-        this.slots = slots;
+        final int width = SIZE * COUNT;
+        final byte[] registers = new byte[width * SIZE * SHAPE_COUNT];
+        for (int i = 0; i < registers.length; i++)
+        {
+            final int line = i / width;
+            final int column = i % width;
+            final int tone = getTone(line / SIZE, column / SIZE, column % SIZE, line % SIZE);
+            registers[i] = (byte) (tone == 0 ? 0 : theme.getRegister(tone - 1, TONES));
+        }
+        return TilePicture.opaque(width, SIZE * SHAPE_COUNT, registers);
     }
 
     /**
-     * Create the pictures of a leaf.
+     * Get the tone of a pixel.
      * 
-     * @param length Half its length, pixels.
-     * @param width Half its width, pixels.
-     * @return The pictures.
+     * @param shape The shape.
+     * @param picture The picture.
+     * @param column The column in the picture.
+     * @param line The line in the picture.
+     * @return The tone, 0 for a transparent pixel.
      */
-    static LeafPictures create(double length, double width)
+    private static int getTone(int shape, int picture, int column, int line)
     {
-        final int half = (int) Math.ceil(length);
-        final int size = 2 * half + 1;
-        final byte[] slots = new byte[size * size * COUNT];
-        for (int picture = 0; picture < COUNT; picture++)
-        {
-            final double turn = 2.0 * picture / (COUNT - 1) - 1.0;
-            final double seen = width * (FLAT + (1.0 - FLAT) * Math.abs(turn));
-            final double cos = Math.cos(turn * TILT);
-            final double sin = Math.sin(turn * TILT);
-            for (int i = 0; i < size * size; i++)
-            {
-                final int column = i % size - half;
-                final int line = i / size - half;
-                final double along = (column * cos - line * sin) / length;
-                final double across = column * sin + line * cos;
-                slots[picture * size * size + i] = (byte) getTone(along, across, seen);
-            }
-        }
-        return new LeafPictures(size, slots);
+        final int tilt = Math.abs(picture - FLAT);
+        final int drawn = picture < FLAT ? SIZE - 1 - column : column;
+        final char pixel = SHAPES[shape].charAt((line * DRAWN + tilt) * (SIZE + 1) + drawn);
+        return pixel == NONE ? 0 : pixel - '0';
     }
 
     /**
-     * Get the tone of a place of a leaf.
-     * 
-     * @param along The place along its rib, from -1, the end of its stem, to 1, its point.
-     * @param across The pixels from its rib, positive downwards.
-     * @param width Half its width at its middle, pixels.
-     * @return The tone, 0 out of the leaf.
+     * No instance.
      */
-    private static int getTone(double along, double across, double width)
+    private LeafPictures()
     {
-        final double border = Math.max(STEM_WIDTH, width * (1.0 - along * along));
-        final int tone;
-        if (Math.abs(along) > 1.0 || Math.abs(across) > border)
-        {
-            tone = 0;
-        }
-        else if (along < -STEM || across > border * EDGE)
-        {
-            tone = SHADOW;
-        }
-        else if (across > 0.0)
-        {
-            tone = BODY;
-        }
-        else
-        {
-            tone = LIGHT;
-        }
-        return tone;
-    }
-
-    /**
-     * Get the side of a picture.
-     * 
-     * @return The side, pixels, odd.
-     */
-    int getSize()
-    {
-        return size;
-    }
-
-    /**
-     * Get the tone of each pixel.
-     * 
-     * @return A copy of the tones, line by line, 0 for a transparent pixel.
-     */
-    byte[] getSlots()
-    {
-        return slots.clone();
+        throw new UnsupportedOperationException();
     }
 }

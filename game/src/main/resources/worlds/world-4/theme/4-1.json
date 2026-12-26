@@ -1201,7 +1201,9 @@
   "ambience": {
     "kind": "dust",
     "density": 0.35,
-    "color": "eb8",
+    "registers": [
+      1
+    ],
     "wind": 1.6,
     "gusts": 0.7
   }

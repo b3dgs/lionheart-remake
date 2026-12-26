@@ -19,11 +19,6 @@ package com.b3dgs.lionheart.view.ambience;
 import java.util.Arrays;
 
 import com.b3dgs.lionengine.RandomSource;
-import com.b3dgs.lionengine.physics.TileSides;
-import com.b3dgs.lionengine.tilemap.TileCollision;
-import com.b3dgs.lionengine.tilemap.TileMap;
-import com.b3dgs.lionengine.tilemap.Tileset;
-import com.b3dgs.lionheart.core.Scale;
 
 /**
  * The drops of a depth of the rain. Those at the depth of the level end on its ground and on its water, and are not
@@ -41,8 +36,6 @@ final class RainField extends DriftField
     private static final int SPLASH_STEPS = 3;
     /** Splashes held at once. */
     static final int SPLASH_COUNT = 48;
-    /** Tiles above a drop that comes where a ground is a roof for it: more than a view. */
-    private static final int ROOF = 18;
     /** Largest part added to the speed of a drop. */
     private static final double SPREAD = 0.25;
 
@@ -86,7 +79,7 @@ final class RainField extends DriftField
     protected void enter(Air air, int index)
     {
         vigour[index] = 1.0 + random.nextDouble(0.0, SPREAD);
-        final boolean covered = look.lands() && isSheltered(air, getX(index), getY(index));
+        final boolean covered = look.lands() && AirGround.isSheltered(air, getX(index), getY(index));
         shown[index] = random.nextDouble() < air.getStrength() && !covered;
     }
 
@@ -96,7 +89,7 @@ final class RainField extends DriftField
         move(index, air.getWind() * look.wind() * vigour[index], look.fall() * vigour[index]);
         if (look.lands() && shown[index])
         {
-            final double ground = Math.min(air.getSurface(), getGround(air, getX(index), getY(index)));
+            final double ground = Math.min(air.getSurface(), AirGround.getGround(air, getX(index), getY(index)));
             if (getY(index) >= ground)
             {
                 shown[index] = false;
@@ -106,77 +99,6 @@ final class RainField extends DriftField
                 splash = (splash + 1) % SPLASH_COUNT;
             }
         }
-    }
-
-    /**
-     * Get the ground in the tile of a place.
-     * 
-     * @param air The air.
-     * @param x The column in the air.
-     * @param y The line in the air, y downwards.
-     * @return The line of the ground in the air, {@link Double#POSITIVE_INFINITY} without ground in the tile.
-     */
-    private static double getGround(Air air, double x, double y)
-    {
-        final TileMap map = air.getMap();
-        final double column = Scale.toMeters(air.getLevelX(x));
-        final int tx = (int) Math.floor(column);
-        final int ty = (int) Math.floor(Scale.toMeters(air.getLevelY(y)));
-        if (!isGround(map, tx, ty))
-        {
-            return Double.POSITIVE_INFINITY;
-        }
-        final Tileset tileset = map.getTileset();
-        final int tile = map.get(tx, ty);
-        double height = 1.0;
-        if (tileset.getCollision(tile) == TileCollision.SLOPE)
-        {
-            height = Scale.interpolate(tileset.getSlopeLeft(tile), tileset.getSlopeRight(tile), column - tx);
-        }
-        return y + air.getLevelY(y) - Scale.toPixels(ty + height);
-    }
-
-    /**
-     * Tell if a tile has a ground.
-     * 
-     * @param map The tiles.
-     * @param tx The column of the tile.
-     * @param ty The row of the tile, from the bottom.
-     * @return {@code true} if something can stand on it.
-     */
-    private static boolean isGround(TileMap map, int tx, int ty)
-    {
-        final boolean inside = Math.clamp(tx, 0, map.getWidth() - 1) == tx
-                               && Math.clamp(ty, 0, map.getHeight() - 1) == ty;
-        if (!inside || map.isEmpty(tx, ty))
-        {
-            return false;
-        }
-        final Tileset tileset = map.getTileset();
-        final int tile = map.get(tx, ty);
-        final boolean flat = (tileset.getSides(tile) & TileSides.TOP) != 0;
-        return flat || tileset.getCollision(tile) != TileCollision.EMPTY;
-    }
-
-    /**
-     * Tell if a place is under the water or a roof: in a tile of the ground, or under one of the {@value #ROOF} next
-     * ones upwards.
-     * 
-     * @param air The air.
-     * @param x The column in the air.
-     * @param y The line in the air, y downwards.
-     * @return {@code true} if it is.
-     */
-    private static boolean isSheltered(Air air, double x, double y)
-    {
-        final int tx = (int) Math.floor(Scale.toMeters(air.getLevelX(x)));
-        final int ty = (int) Math.floor(Scale.toMeters(air.getLevelY(y)));
-        boolean sheltered = y >= air.getSurface();
-        for (int i = 0; i <= ROOF && !sheltered; i++)
-        {
-            sheltered = isGround(air.getMap(), tx, ty + i);
-        }
-        return sheltered;
     }
 
     /**

@@ -128,7 +128,7 @@ record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String bas
         }
         if (object.has(ThemeMaker.SKY))
         {
-            writeAdded(writer);
+            writeAdded(writer, getPalette(object));
         }
         writer.endObject();
     }
@@ -178,19 +178,37 @@ record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String bas
      * limits of the Amiga, and the ambience.
      * 
      * @param writer The writer.
+     * @param palette The palette of the base, by register, {@code 0xRRGGBB}.
      */
-    private void writeAdded(JsonWriter writer)
+    private void writeAdded(JsonWriter writer, int[] palette)
     {
         if (tones.choices().limits())
         {
             writer.name(AmigaLimits.DEPTH).value(ThemeColor.AMIGA_DEPTH);
         }
-        final ThemeAmbience ambience = ThemeAmbiences.of(tones.choices().ambience());
+        final ThemeAmbience ambience = ThemeAmbiences.of(tones.choices().ambience(), palette);
         if (ambience != null)
         {
             writer.name(ThemeChoices.AMBIENCE_NAME);
             ThemeAmbiences.write(writer, ambience);
         }
+    }
+
+    /**
+     * Get the palette of the base.
+     * 
+     * @param theme The root of the base.
+     * @return The colours by register, {@code 0xRRGGBB}.
+     */
+    private static int[] getPalette(JsonObject theme)
+    {
+        final JsonArray colors = theme.get("tints").asObject().get("palette").asArray();
+        final int[] palette = new int[colors.size()];
+        for (int i = 0; i < palette.length; i++)
+        {
+            palette[i] = ThemeColors.parse(colors.get(i).asString());
+        }
+        return palette;
     }
 
     /**

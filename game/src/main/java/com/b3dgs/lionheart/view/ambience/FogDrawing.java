@@ -18,13 +18,11 @@ package com.b3dgs.lionheart.view.ambience;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
-import com.b3dgs.lionheart.theme.ThemeColor;
 
 /**
  * Sheets of fog that drift over the tiles, behind the actors, each one at its own speed and growing thicker and
@@ -61,7 +59,7 @@ final class FogDrawing implements AmbienceEffect
     private static final double RISE_LINES = 24.0;
 
     /** The sheets. */
-    private final Pieces pieces;
+    private final TilePictures pictures;
     /** The way of each sheet in the air. */
     private final double[] drift = new double[GRIDS.length];
     /** The way of each sheet at the start of the step. */
@@ -70,8 +68,6 @@ final class FogDrawing implements AmbienceEffect
     private final Swell[] thickness = new Swell[GRIDS.length];
     /** The height of each sheet. */
     private final Swell[] rise = new Swell[GRIDS.length];
-    /** The colour, opaque. */
-    private final int tint;
     /** The opacity of the thickest fog. */
     private final double opacity;
     /** The layer. */
@@ -89,21 +85,21 @@ final class FogDrawing implements AmbienceEffect
     {
         super();
 
-        final TextureStore textures = setup.textures();
-        final List<IntSupplier> sheets = new ArrayList<>();
-        tint = ThemeColor.OPAQUE | theme.color();
+        final int register = theme.getRegister(0, 1);
+        final List<Supplier<TilePicture>> sheets = new ArrayList<>();
         this.opacity = opacity;
         layer = setup.among();
         for (int i = 0; i < GRIDS.length; i++)
         {
             final int[] grid = GRIDS[i];
-            sheets.add(() -> textures.create(WIDTH,
-                                             HEIGHT,
-                                             FogBanks.create(WIDTH, HEIGHT, grid[0], grid[1], random)));
+            sheets.add(() -> TilePicture.shaded(WIDTH,
+                                                HEIGHT,
+                                                register,
+                                                FogBanks.create(WIDTH, HEIGHT, grid[0], grid[1], random)));
             thickness[i] = new Swell(random, SHORTEST, LONGEST);
             rise[i] = new Swell(random, SHORTEST, LONGEST);
         }
-        pieces = new Pieces(textures, sheets);
+        pictures = new TilePictures(setup.textures(), sheets);
     }
 
     @Override
@@ -130,7 +126,7 @@ final class FogDrawing implements AmbienceEffect
             final float alpha = (float) (opacity * thick * air.getStrength() * air.getPart());
             for (int y = top; y < air.getHeight(); y += HEIGHT)
             {
-                renderRow(commands, air, pieces.get(i), left, y, alpha);
+                renderRow(commands, air, i, left, y, alpha);
             }
         }
     }
@@ -140,7 +136,7 @@ final class FogDrawing implements AmbienceEffect
      * 
      * @param commands The buffer.
      * @param air The air.
-     * @param sheet The sheet.
+     * @param sheet The index of the sheet.
      * @param left The left of the first one.
      * @param top The top of the sheets.
      * @param alpha The opacity.
@@ -158,7 +154,7 @@ final class FogDrawing implements AmbienceEffect
      * 
      * @param commands The buffer.
      * @param air The air.
-     * @param sheet The sheet.
+     * @param sheet The index of the sheet.
      * @param x The left of the sheet.
      * @param y The top of the sheet.
      * @param alpha The opacity.
@@ -171,9 +167,8 @@ final class FogDrawing implements AmbienceEffect
         final int height = Math.min(air.getHeight(), y + HEIGHT) - top;
         if (width > 0 && height > 0)
         {
-            commands.add(sheet, left - x, top - y, width, height)
+            pictures.add(commands, air, sheet, left - x, top - y, width, height)
                     .position((float) left, (float) top)
-                    .tint(tint)
                     .alpha(alpha)
                     .layer(layer);
         }
@@ -182,12 +177,12 @@ final class FogDrawing implements AmbienceEffect
     @Override
     public boolean makeNext()
     {
-        return pieces.makeNext();
+        return pictures.makeNext();
     }
 
     @Override
     public List<Runnable> getReleases()
     {
-        return pieces.getReleases();
+        return pictures.getReleases();
     }
 }
