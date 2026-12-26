@@ -47,14 +47,13 @@ public final class Sounds implements AutoCloseable
      * 
      * @param setup The audio of the launcher.
      * @param resources The resources of the game.
-     * @param original {@code true} for the effects of the original game: one voice, in the middle.
      * @throws com.b3dgs.lionengine.resources.ResourceException If a data file cannot be read.
      */
-    public Sounds(AudioSetup setup, Resources resources, boolean original)
+    public Sounds(AudioSetup setup, Resources resources)
     {
         super();
 
-        effectsOutput = new AudioEffects(setup, resources, original);
+        effectsOutput = new AudioEffects(setup, resources);
         musicOutput = new AudioMusic(setup, resources);
         effects = new EffectService(SoundBank.load(resources), effectsOutput);
         table = MusicTable.load(resources);
