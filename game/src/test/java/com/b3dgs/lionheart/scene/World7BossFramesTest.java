@@ -52,6 +52,7 @@ import com.b3dgs.lionheart.actor.boss.phased.PhasedBoss;
 import com.b3dgs.lionheart.actor.boss.phased.PhasedFight;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.PictureOptions;
 import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -99,6 +100,8 @@ final class World7BossFramesTest
     private static final int LEAST_RED = 2500;
     /** Most share of the pixels that differ from the screenshot. */
     private static final double MOST_DIFFERENT = 0.001;
+    /** The options of a picture to put beside the original: those by default, without the ambience of the remake. */
+    private static final PictureOptions NO_AMBIENCE = new PictureOptions(false, true, false, false);
     /** Mask of the colour of a pixel. */
     private static final int RGB = 0xFFFFFF;
 
@@ -184,15 +187,38 @@ final class World7BossFramesTest
     }
 
     /**
+     * Create the drawing of a play.
+     *
+     * @param play The play.
+     * @param cache The images.
+     * @param group The sheets of the stage.
+     * @param backend The renderer.
+     * @param size The size of the view.
+     * @param options The options of the picture.
+     * @return The drawing.
+     */
+    private static PlayDrawing create(StagePlay play,
+                                      ImageCache cache,
+                                      SheetGroup group,
+                                      AwtRenderBackend backend,
+                                      ViewSize size,
+                                      PictureOptions options)
+    {
+        play.getViews().getDrawnView(0).setPictureOptions(options);
+        return new PlayDrawing(play, RESOURCES, cache, group, backend.getTextureStore(), size.height());
+    }
+
+    /**
      * Play 7-2 until a state and a number of steps in it, the hero kept alive and standing at a place, then draw.
      *
      * @param mode The view.
      * @param state The state of the fight to reach, {@link PhasedFight#NONE} to draw after the steps only.
      * @param after Steps played after the state is reached.
      * @param heroX The middle of the hero, pixels.
+     * @param options The options of the picture.
      * @return The pixels of the frame, ARGB, and the line of the lava drawn last.
      */
-    private static int[] draw(ViewMode mode, int state, int after, int heroX)
+    private static int[] draw(ViewMode mode, int state, int after, int heroX, PictureOptions options)
     {
         final ViewSize size = mode.size(ORIGINAL_WIDTH, ORIGINAL_HEIGHT);
         final AwtRenderBackend backend = backend(size);
@@ -204,12 +230,7 @@ final class World7BossFramesTest
                                             Actions.createPlayers(1),
                                             PlayTouch.split(size, 1),
                                             Strings.load(RESOURCES, Strings.REFERENCE));
-             PlayDrawing drawing = new PlayDrawing(play,
-                                                   RESOURCES,
-                                                   cache,
-                                                   group,
-                                                   backend.getTextureStore(),
-                                                   size.height()))
+             PlayDrawing drawing = create(play, cache, group, backend, size, options))
         {
             final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
             final Actors actors = play.getActors();
@@ -255,7 +276,7 @@ final class World7BossFramesTest
      */
     private static void check(ViewMode mode, int state, int after, String name) throws IOException
     {
-        final int[] pixels = draw(mode, state, after, 120);
+        final int[] pixels = draw(mode, state, after, 120, PictureOptions.DEFAULT);
         write(pixels, mode.size(ORIGINAL_WIDTH, ORIGINAL_HEIGHT), name);
         assertTrue(black(pixels) < MOST_BLACK, () -> name + " black " + black(pixels));
     }
@@ -276,7 +297,8 @@ final class World7BossFramesTest
      * Test the start of 7-2 against the screenshot of the emulator {@code original/screenshots/stage13_start.png}, pixel
      * by pixel, the camera and the hero at the same place: the panel and the rising post left out, at most 0.1 % of the
      * other pixels differ. The red of the register 11, that pulses, is {@code 100} on the screenshot, its rest: it is
-     * compared as the other colours ({@code com.b3dgs.lionheart.theme.ThemePulse}).
+     * compared as the other colours ({@code com.b3dgs.lionheart.theme.ThemePulse}). Without the embers, that the original
+     * has not.
      *
      * @throws IOException If the screenshot cannot be read.
      */
@@ -288,7 +310,7 @@ final class World7BossFramesTest
         {
             screenshot = new PngDecoder().decode(input);
         }
-        final int[] pixels = draw(ViewMode.ORIGINAL, PhasedFight.NONE, REST_STEPS, 120);
+        final int[] pixels = draw(ViewMode.ORIGINAL, PhasedFight.NONE, REST_STEPS, 120, NO_AMBIENCE);
         int red = 0;
         int compared = 0;
         int different = 0;
