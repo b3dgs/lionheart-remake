@@ -22,30 +22,31 @@ import com.b3dgs.lionheart.core.Scale;
 
 /**
  * Embers that a lava throws, the water of the stage; without water, the grounds of the level: at random times one of
- * them or a burst leaves a place of its surface, rises, sways, flickers, cools and goes out. They stay in the
+ * them or a burst leaves a place of its surface, rises, sways and cools: its glow goes out first, then its tail, then
+ * its heart, a dark point at the end. They stay in the
  * {@link Air} where they are while the surface goes up and down, none is ever under it.
  */
 final class EmberField
 {
     /** Fewest steps of a life. */
-    static final int SHORTEST_LIFE = 3 * Scale.RATE / 2;
+    static final int SHORTEST_LIFE = 2 * Scale.RATE;
     /** Most steps of a life. */
-    static final int LONGEST_LIFE = 4 * Scale.RATE;
+    static final int LONGEST_LIFE = 5 * Scale.RATE;
     /** Smallest speed upwards, pixels by step. */
-    static final double SLOWEST = 20.0 * Scale.STEP_SECONDS;
+    static final double SLOWEST = 22.0 * Scale.STEP_SECONDS;
     /** Largest speed upwards. */
-    static final double FASTEST = 60.0 * Scale.STEP_SECONDS;
+    static final double FASTEST = 66.0 * Scale.STEP_SECONDS;
     /** Most pixels of the sway on each side. */
     static final double SWAY = 5.0;
     /** Fewest embers of a burst. */
     static final int SMALLEST_BURST = 3;
     /** Most embers of a burst. */
     static final int LARGEST_BURST = 8;
-    /** Largest opacity: what is behind is always seen. */
-    static final double BRIGHTEST = 0.9;
+    /** Pixels of a tail. */
+    static final int TAIL = 3;
     /** Number of tones, from the light one of the birth to the dark one. */
     static final int TONES = 3;
-    /** Meters over the surface whose embers are counted in the density. */
+    /** Meters over the surface in which the density counts all the embers, those that go higher too. */
     private static final double RANGE = 10.0;
     /** The part of the bursts, the others being embers alone. */
     private static final double BURSTS = 0.4;
@@ -75,26 +76,36 @@ final class EmberField
     private static final double SHORTEST_FLICKER = 9.0;
     /** Longest turn of a flicker, steps. */
     private static final double LONGEST_FLICKER = 24.0;
-    /** The part of the opacity that a flicker takes. */
+    /** The part of the glow and of the tail that a flicker takes. */
     private static final double FLICKER = 0.35;
     /** Steps in which an ember comes. */
     private static final int COMING = 4;
-    /** The part of its life after which it goes out. */
-    private static final double GOING = 0.7;
+    /** The part of its life in which its glow goes out: the start, then the end. */
+    private static final double[] GLOW = {0.45, 0.6};
+    /** The part of its life in which its tail goes out. */
+    private static final double[] TAILS = {0.6, 0.75};
+    /** The part of its life in which its heart goes out. */
+    private static final double[] HEART = {0.8, 1.0};
+    /** The part of its life after which it is a point. */
+    private static final double SMALLER = 0.88;
+    /** The opacity of the pixels of a tail, from the one next to the heart. */
+    private static final double[] BEHIND = {0.6, 0.4, 0.2};
+    /** Pixels over the surface in which a glow comes, over the ones that it has under its heart. */
+    static final double RISING = 6.0;
     /** The part of its life after which it is cooler, on average. */
-    private static final double COOLER = 0.15;
+    private static final double COOLER = 0.18;
     /** The part of its life after which it is dark, on average. */
     private static final double DARK = 0.75;
     /** How much sooner or later it cools. */
-    private static final double COOLING = 0.12;
+    private static final double COOLING = 0.08;
     /** The part of the wind that carries an ember. */
     private static final double WIND = 0.6;
     /** The part of the large embers. */
-    private static final double LARGE = 0.4;
+    private static final double LARGE = 0.8;
     /** A whole turn, radians. */
     private static final double TURN = 2.0 * Math.PI;
 
-    /** The embers over a square meter of the surface up to {@value #RANGE} meters, by square meter. */
+    /** The embers in the air by square meter, as if all were in the {@value #RANGE} meters over the surface. */
     private final double density;
     /** The source of the embers. */
     private final RandomSource random;
@@ -133,7 +144,7 @@ final class EmberField
      * Create the embers, none in the air.
      * 
      * @param setup What the ambience is drawn from.
-     * @param density The embers by square meter, up to {@value #RANGE} meters over the surface.
+     * @param density The embers by square meter, as if all were in the {@value #RANGE} meters over the surface.
      * @param random The source of the embers.
      */
     EmberField(AmbienceSetup setup, double density, RandomSource random)
@@ -364,21 +375,85 @@ final class EmberField
     }
 
     /**
-     * Get the opacity of an ember.
+     * Get the opacity of the heart of an ember.
      * 
      * @param index The index of the ember.
      * @param alpha The part of the step, from 0 to 1.
-     * @return The opacity, from 0 to {@value #BRIGHTEST}.
+     * @return The opacity, from 0 to 1.
      */
     double getOpacity(int index, double alpha)
     {
+        return Math.clamp((ages[index] - 1.0 + alpha) / COMING, 0.0, 1.0) * getLeft(index, alpha, HEART);
+    }
+
+    /**
+     * Get the strength of the glow of an ember, none around a small one nor under the surface.
+     * 
+     * @param air The air.
+     * @param index The index of the ember.
+     * @param alpha The part of the step, from 0 to 1.
+     * @return The strength, from 0 to 1.
+     */
+    double getGlow(Air air, int index, double alpha)
+    {
+        final double over = air.getSurface() - getLine(index, alpha) - EmberPictures.AROUND;
+        final double glow = Math.clamp(over / RISING, 0.0, 1.0) * getLeft(index, alpha, GLOW);
+        return sizes[index] < LARGEST ? 0.0 : glow * getFlicker(index, alpha);
+    }
+
+    /**
+     * Get the opacity of a pixel of the tail of an ember, none under the surface.
+     * 
+     * @param air The air.
+     * @param index The index of the ember.
+     * @param rank The pixels under the heart, from 1 to {@value #TAIL}.
+     * @param alpha The part of the step, from 0 to 1.
+     * @return The opacity, from 0 to 1.
+     */
+    double getTail(Air air, int index, int rank, double alpha)
+    {
+        final boolean over = getLine(index, alpha) + rank <= air.getSurface();
+        return over ? BEHIND[rank - 1] * getLeft(index, alpha, TAILS) * getFlicker(index, alpha) : 0.0;
+    }
+
+    /**
+     * Get the column where an ember was when it was at a pixel of its tail.
+     * 
+     * @param index The index of the ember.
+     * @param rank The pixels under the heart.
+     * @param alpha The part of the step, from 0 to 1.
+     * @return The column in the air.
+     */
+    double getTailColumn(int index, int rank, double alpha)
+    {
+        return getColumn(index, alpha - rank / speeds[index]);
+    }
+
+    /**
+     * Get what a flicker leaves.
+     * 
+     * @param index The index of the ember.
+     * @param alpha The part of the step, from 0 to 1.
+     * @return The part, up to 1.
+     */
+    private double getFlicker(int index, double alpha)
+    {
         final double age = ages[index] - 1.0 + alpha;
-        final double left = (1.0 - age / lives[index]) / (1.0 - GOING);
-        final double flicker = 1.0 - FLICKER * (1.0 + Math.sin(phases[index] + flickers[index] * age)) / 2.0;
-        return BRIGHTEST
-               * Math.clamp(age / COMING, 0.0, 1.0)
-               * Easing.SMOOTHSTEP.apply(Math.clamp(left, 0.0, 1.0))
-               * flicker;
+        return 1.0 - FLICKER * (1.0 + Math.sin(phases[index] + flickers[index] * age)) / 2.0;
+    }
+
+    /**
+     * Get what is left of a part of an ember that goes out.
+     * 
+     * @param index The index of the ember.
+     * @param alpha The part of the step, from 0 to 1.
+     * @param times The parts of the life in which it goes out: the start, then the end.
+     * @return 1 before, 0 after.
+     */
+    private double getLeft(int index, double alpha, double[] times)
+    {
+        final double age = (ages[index] - 1.0 + alpha) / lives[index];
+        return Easing.SMOOTHSTEP.apply(Math.clamp((times[1] - age) / (times[1] - times[0]), 0.0, 1.0));
     }
 
     /**
@@ -395,13 +470,13 @@ final class EmberField
     }
 
     /**
-     * Get the side of an ember.
+     * Get the side of the heart of an ember, a point at its end.
      * 
      * @param index The index of the ember.
      * @return The pixels, 1 or 2.
      */
     int getSize(int index)
     {
-        return sizes[index];
+        return ages[index] > SMALLER * lives[index] ? 1 : sizes[index];
     }
 }

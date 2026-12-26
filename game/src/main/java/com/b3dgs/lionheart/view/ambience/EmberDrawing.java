@@ -23,12 +23,17 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
- * Embers over a lava ({@link EmberField}): points of whole pixels between the tiles and the actors, in three tones of
- * the tiles as they cool.
+ * Embers over a lava ({@link EmberField}) between the tiles and the actors: a heart of whole pixels in the tones of the
+ * tiles as it cools, a glow around it and a tail behind its way while it is hot.
  */
 final class EmberDrawing implements AmbienceEffect
 {
-    /** The picture: a pixel by tone, the darkest first. */
+    /** The picture of the points. */
+    private static final int DOTS = 0;
+    /** The picture of the glows. */
+    private static final int GLOWS = 1;
+
+    /** The pictures: the points, then the glows. */
     private final TilePictures pictures;
     /** The layer between the tiles and the actors. */
     private final int layer;
@@ -46,14 +51,92 @@ final class EmberDrawing implements AmbienceEffect
     {
         super();
 
-        final int[] registers = new int[EmberField.TONES];
-        for (int i = 0; i < registers.length; i++)
-        {
-            registers[i] = theme.getRegister(i, registers.length);
-        }
-        pictures = new TilePictures(setup.textures(), List.of(() -> TilePicture.dots(registers)));
+        pictures = new TilePictures(setup.textures(),
+                                    List.of(() -> EmberPictures.createDots(theme),
+                                            () -> EmberPictures.createGlows(theme)));
         layer = setup.among();
         field = new EmberField(setup, theme.density(), random);
+    }
+
+    /**
+     * Draw an ember.
+     * 
+     * @param commands The buffer of the frame.
+     * @param air The air.
+     * @param index The index of the ember.
+     */
+    private void render(CommandBuffer commands, Air air, int index)
+    {
+        final double alpha = air.getAlpha();
+        final int size = field.getSize(index);
+        final int tone = field.getTone(index);
+        final long column = getColumn(air, field.getColumn(index, alpha));
+        final long line = getLine(air, field.getLine(index, alpha));
+        final double glow = field.getGlow(air, index, alpha);
+        if (glow > 0.0)
+        {
+            final int side = EmberPictures.SIDE;
+            pictures.add(commands, air, GLOWS, tone * side, 0, side, side)
+                    .position((float) (column - EmberPictures.AROUND), (float) (line - size - EmberPictures.AROUND))
+                    .alpha((float) (glow * air.getPart()))
+                    .layer(layer);
+        }
+        for (int i = EmberField.TAIL; i > 0; i--)
+        {
+            final double tail = field.getTail(air, index, i, alpha);
+            if (tail > 0.0)
+            {
+                // As wide as the heart next to it
+                final int width = i == 1 ? size : 1;
+                addDot(commands, air, tone, width, 1, tail)
+                        .position((float) getColumn(air, field.getTailColumn(index, i, alpha)), line + i - 1.0F);
+            }
+        }
+        addDot(commands, air, tone, size, size, field.getOpacity(index, alpha)).position((float) column,
+                                                                                         (float) line - size);
+    }
+
+    /**
+     * Add a point to the frame.
+     * 
+     * @param commands The buffer of the frame.
+     * @param air The air.
+     * @param tone The tone.
+     * @param width The width, pixels.
+     * @param height The height, pixels.
+     * @param opacity The opacity.
+     * @return The buffer, to set the position.
+     */
+    private CommandBuffer addDot(CommandBuffer commands, Air air, int tone, int width, int height, double opacity)
+    {
+        return pictures.add(commands, air, DOTS, tone, 0, 1, 1)
+                       .scale((float) width, (float) height)
+                       .alpha((float) (opacity * air.getPart()))
+                       .layer(layer);
+    }
+
+    /**
+     * Get the column in the view of a column of the air.
+     * 
+     * @param air The air.
+     * @param column The column of the air.
+     * @return The whole pixel.
+     */
+    private static long getColumn(Air air, double column)
+    {
+        return Math.round(air.getDrawnX(column, 1.0));
+    }
+
+    /**
+     * Get the line in the view of a line of the air.
+     * 
+     * @param air The air.
+     * @param line The line of the air.
+     * @return The whole pixel.
+     */
+    private static long getLine(Air air, double line)
+    {
+        return Math.round(air.getDrawnY(line, 1.0));
     }
 
     @Override
@@ -65,20 +148,18 @@ final class EmberDrawing implements AmbienceEffect
     @Override
     public void render(CommandBuffer commands, Air air)
     {
+        final int side = EmberPictures.SIDE;
         for (int i = 0; i < field.getCount(); i++)
         {
-            final int size = field.getSize(i);
-            final long column = Math.round(air.getDrawnX(field.getColumn(i, air.getAlpha()), 1.0));
-            final long line = Math.round(air.getDrawnY(field.getLine(i, air.getAlpha()), 1.0)) - size;
-            if (field.isHere(i)
-                && Math.clamp(column, 1 - size, air.getDrawnWidth() - 1) == column
-                && Math.clamp(line, 1 - size, air.getHeight() - 1) == line)
+            if (field.isHere(i))
             {
-                pictures.add(commands, air, 0, field.getTone(i), 0, 1, 1)
-                        .position((float) column, (float) line)
-                        .scale((float) size, (float) size)
-                        .alpha((float) (field.getOpacity(i, air.getAlpha()) * air.getPart()))
-                        .layer(layer);
+                final long column = getColumn(air, field.getColumn(i, air.getAlpha()));
+                final long line = getLine(air, field.getLine(i, air.getAlpha()));
+                if (Math.clamp(column, -side, air.getDrawnWidth() + side) == column
+                    && Math.clamp(line, -side, air.getHeight() + side) == line)
+                {
+                    render(commands, air, i);
+                }
             }
         }
     }

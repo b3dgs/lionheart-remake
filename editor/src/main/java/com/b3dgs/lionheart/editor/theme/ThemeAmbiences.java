@@ -35,7 +35,7 @@ final class ThemeAmbiences
         // Snow, light, blown to the left
         new Choice(ThemeAmbience.Kind.SNOW, 0.25, -0.6, 0.0, 0xFFFFFF),
         // Embers of the water: cooled, the orange of a lava, a pale light
-        new Choice(ThemeAmbience.Kind.EMBERS, 0.1, 0.0, 0.0, 0x774455, 0xAA5533, 0xDDDDCC),
+        new Choice(ThemeAmbience.Kind.EMBERS, 0.2, 0.0, 0.0, 0x774455, 0xAA5533, 0xDDDDCC),
         // Dust over the water, by puffs, blown to the right
         new Choice(ThemeAmbience.Kind.DUST, 1.5, 1.6, 0.5, 0x443322, 0xDDAA77, 0xEEDDBB),
         // Sand over the ground and breaths of wind, blown to the left

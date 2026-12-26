@@ -16,10 +16,12 @@
  */
 package com.b3dgs.lionheart.view.ambience;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
+import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -36,6 +38,7 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.scene.Game;
+import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
  * Test the embers (docs/remake/themes.md, "Embers") over the tiles of 7-2 and of 5-e.
@@ -49,13 +52,15 @@ final class EmberFieldTest
     /** Steps of a minute. */
     private static final int MINUTE = 60 * Scale.RATE;
     /** The embers by square meter in the theme of 7-2. */
-    private static final double DENSITY = 0.1;
+    private static final double DENSITY = 0.2;
     /** Opacity from which an ember is seen. */
     private static final double SEEN = 0.1;
-    /** Largest change of an opacity in a step: an ember comes in 4 steps, flickers by a third in 5. */
+    /** Largest change of an opacity in a step: an ember comes in 4 steps, a glow in 6 pixels over the lava. */
     private static final double SOFT = 0.35;
     /** Most pixels from the middle of a burst to an ember that leaves it: 5 and its sway. */
     private static final double BESIDE = 11.0;
+    /** Pixels of a part of the height over the lava. */
+    private static final int BAND = 80;
     /** Rounding. */
     private static final double SMALL = 1.0E-6;
 
@@ -85,10 +90,10 @@ final class EmberFieldTest
     private final int[] tones = new int[here.length];
     /** The steps of each life. */
     private final int[] lives = new int[here.length];
-    /** The lines of the births. */
-    private final double[] births = new double[here.length];
-    /** The heights over the place of the birth, by parts of 50 pixels, of the embers that ended. */
-    private final int[] heights = new int[6];
+    /** The glows at the step before. */
+    private final double[] glows = new double[here.length];
+    /** The embers seen by all the steps, in the view or not, by parts of {@value #BAND} pixels over the lava. */
+    private final long[] bands = new long[8];
     /** The births of the last step. */
     private int born;
 
@@ -127,7 +132,7 @@ final class EmberFieldTest
 
     /**
      * Go one step further and check what goes on from the step before: up by the speeds allowed, aside by less than a
-     * pixel, the opacity by little, cooler and cooler, over the lava.
+     * pixel, the opacity by little, cooler and cooler, over the lava with its glow and its tail.
      * 
      * @param view The view.
      * @param lava The middle of the lava, less than 0 without any.
@@ -151,7 +156,7 @@ final class EmberFieldTest
                 assertTrue(line <= air.getSurface(), "over the lava");
                 assertTrue(air.getSurface() == Double.POSITIVE_INFINITY || !AirGround.isBlank(air, column),
                            "beside the picture of the level");
-                assertTrue(opacity <= EmberField.BRIGHTEST && field.getSize(i) <= 2, "what is behind is seen");
+                assertTrue(opacity <= 1.0 && field.getSize(i) <= 2, "a point");
                 if (here[i])
                 {
                     final double way = lines[i] - line;
@@ -170,14 +175,12 @@ final class EmberFieldTest
                 {
                     assertEquals(0.0, field.getOpacity(i, 0.0), SMALL, "comes from nothing");
                     lives[i] = 1;
-                    births[i] = line;
                     born++;
                 }
+                assertGlow(i, opacity, rise);
                 seen += opacity > SEEN && isInside(column, line) ? 1 : 0;
-            }
-            else if (here[i])
-            {
-                heights[(int) (births[i] - lines[i]) / 50]++;
+                final double height = Math.min(air.getSurface() - line, BAND * (bands.length - 1.0));
+                bands[(int) height / BAND] += opacity > SEEN ? 1 : 0;
             }
             here[i] = field.isHere(i);
             columns[i] = column;
@@ -186,6 +189,50 @@ final class EmberFieldTest
             tones[i] = field.getTone(i);
         }
         return seen;
+    }
+
+    /**
+     * Check the glow and the tail of an ember: they come and go by little, are over the lava, and go out before the
+     * heart, the glow first.
+     * 
+     * @param index The index of the ember.
+     * @param opacity The opacity of its heart.
+     * @param rise The most pixels that the lava went up or down in the step.
+     */
+    private void assertGlow(int index, double opacity, double rise)
+    {
+        final double glow = field.getGlow(air, index, 1.0);
+        final double over = air.getSurface() - getLine(index);
+        double before = 1.0;
+        for (int i = 1; i <= EmberField.TAIL; i++)
+        {
+            final double tail = field.getTail(air, index, i, 1.0);
+            assertTrue(tail < before, "fades behind");
+            assertTrue(tail == 0.0 || i <= over, "a tail in the lava");
+            assertEquals(field.getColumn(index, 1.0), field.getTailColumn(index, i, 1.0), i * 1.5, "behind its way");
+            before = tail > 0.0 ? tail : 1.0;
+        }
+        assertTrue(glow == 0.0 || over > EmberPictures.AROUND && field.getSize(index) == 2, "a glow in the lava");
+        if (lives[index] > MINUTE / 600)
+        {
+            assertEquals(glows[index], glow, SOFT + rise / EmberField.RISING, "a glow at once");
+            assertTrue(glow == 0.0 || field.getTail(air, index, 1, 1.0) > 0.0, "the glow goes first");
+            assertTrue(opacity == 1.0 || glow == 0.0 && field.getTail(air, index, 1, 1.0) == 0.0, "then the tail");
+        }
+        assertTrue(lives[index] < EmberField.SHORTEST_LIFE - 1 || field.getTone(index) < EmberField.TONES - 1,
+                   "cooler at its end");
+        glows[index] = glow;
+    }
+
+    /**
+     * Get the line of an ember now.
+     * 
+     * @param index The index of the ember.
+     * @return The line in the air.
+     */
+    private double getLine(int index)
+    {
+        return field.getLine(index, 1.0);
     }
 
     /**
@@ -204,8 +251,8 @@ final class EmberFieldTest
 
     /**
      * Test the embers of a view over an hour, the lava at rest but for its waves: more of them the nearer it is, their
-     * number random, their lives in their bounds, faint at their end, most of them ending within 150 pixels, a few
-     * going higher.
+     * number random, their lives in their bounds, a dark point that fades at their end, fewer and fewer upwards; the
+     * hall seldom without any, even when the lava is far under it.
      * 
      * @param top The top of the view, from the bottom of the level.
      * @param lava The middle of the lava.
@@ -215,14 +262,15 @@ final class EmberFieldTest
     @ParameterizedTest
     @CsvSource(
     {
-        "240, 30, 18.0, 28.0", "300, 100, 18.0, 28.0", "335, 100, 18.0, 28.0", "335, 40, 7.0, 13.0",
-        "385, 8, 0.4, 2.0"
+        "240, 30, 38.0, 54.0", "300, 100, 38.0, 54.0", "335, 100, 38.0, 54.0", "335, 40, 22.0, 35.0",
+        "385, 8, 6.0, 10.0"
     })
     void testStill(int top, int lava, double fewest, double most)
     {
         final PlacedView view = new PlacedView(0, top, WIDTH, HEIGHT);
         final int steps = 60 * MINUTE;
         long sum = 0L;
+        int none = 0;
         int few = 0;
         int bursts = 0;
         int count = 0;
@@ -230,10 +278,12 @@ final class EmberFieldTest
         {
             final int[] before = lives.clone();
             final double[] light = opacities.clone();
+            final int[] cool = tones.clone();
             final boolean[] air1 = here.clone();
             // As the waves go up and down
             final int seen = step(view, lava + 3.0 * Math.sin(step * 0.06), 0.2);
             sum += seen;
+            none += seen == 0 ? 1 : 0;
             few += seen <= fewest / 2.0 ? 1 : 0;
             count = Math.max(count, seen);
             bursts += born > 1 ? 1 : 0;
@@ -243,18 +293,18 @@ final class EmberFieldTest
                 {
                     assertTrue(before[i] >= EmberField.SHORTEST_LIFE - 1 && before[i] <= EmberField.LONGEST_LIFE,
                                "a life of " + before[i]);
-                    assertTrue(light[i] < SEEN / 2.0, "goes out: " + light[i]);
+                    assertTrue(light[i] < SEEN / 2.0 && cool[i] == 0, "a dark point goes out: " + light[i]);
                 }
             }
         }
         final double mean = (double) sum / steps;
-        final int all = Arrays.stream(heights).sum();
         assertTrue(mean > fewest && mean < most, "at once: " + mean);
-        assertTrue(count <= 64, "never a fire: " + count);
-        assertTrue(few > steps / 100, "times with half of that: " + few);
+        assertTrue(count <= 115, "never a fire: " + count);
+        assertTrue(none < steps / 50, "times without any: " + none);
+        assertTrue(few > steps / 200, "times with half of that: " + few);
         assertTrue(bursts > 60, "several at once: " + bursts);
-        assertTrue(heights[3] + heights[4] + heights[5] < all / 4, "most end low: " + Arrays.toString(heights));
-        assertTrue(heights[4] > 0, "a few go high: " + Arrays.toString(heights));
+        assertTrue(bands[0] > bands[1] && bands[1] > bands[2] && bands[2] > bands[3], Arrays.toString(bands));
+        assertTrue(bands[2] > bands[0] / 20, "some go high: " + Arrays.toString(bands));
     }
 
     /**
@@ -305,13 +355,14 @@ final class EmberFieldTest
                     field.step(air);
                     Arrays.fill(here, false);
                     Arrays.fill(tones, EmberField.TONES);
+                    Arrays.fill(lives, 0);
                     for (int j = 0; j < here.length; j++)
                     {
                         here[j] = field.isHere(j);
                         columns[j] = field.getColumn(j, 1.0);
                         lines[j] = field.getLine(j, 1.0);
+                        glows[j] = here[j] ? field.getGlow(air, j, 1.0) : 0.0;
                         opacities[j] = here[j] ? field.getOpacity(j, 1.0) : 0.0;
-                        births[j] = lines[j];
                     }
                 }
             }
@@ -367,6 +418,29 @@ final class EmberFieldTest
             }
         }
         assertTrue(count > 500, "embers: " + count);
+    }
+
+    /**
+     * Test the pictures: the tones from the dark one to the light one, a faint glow by tone, softer from its middle to
+     * nothing at the corners of its cell.
+     */
+    @Test
+    void testPictures()
+    {
+        final ThemeAmbience theme = new ThemeAmbience(ThemeAmbience.Kind.EMBERS, DENSITY, List.of(8, 14, 1), 0.0);
+        assertArrayEquals(new byte[] {8, 14, 1}, EmberPictures.createDots(theme).getRegisters());
+        final TilePicture glows = EmberPictures.createGlows(theme);
+        final int side = EmberPictures.SIDE;
+        final int[] pixels = glows.createPixels();
+        for (int tone = 0; tone < EmberField.TONES; tone++)
+        {
+            final int middle = (side / 2 * EmberField.TONES + tone) * side + side / 2;
+            assertEquals(theme.getRegister(tone, EmberField.TONES), glows.getRegisters()[middle]);
+            assertEquals(0.3, (pixels[middle] >>> 24) / 255.0, 0.05, "faint");
+            assertTrue(pixels[middle] >>> 24 > pixels[middle + 1] >>> 24, "softer");
+            assertTrue(pixels[middle + 1] >>> 24 > pixels[middle + 2] >>> 24, "softer to the side");
+            assertEquals(0, pixels[tone * side], "round");
+        }
     }
 
     /**

@@ -51,7 +51,7 @@ public final class Ambience
     /** Drops of water from the beams of the citadel, fewer than in a cave: its dark stones and their lights. */
     private static final ThemeAmbience CITADEL = new ThemeAmbience(Kind.DROPS, 0.0088, List.of(5, 4, 2, 1), 0.0);
     /** Embers of the lava of the last stage: a cooled stone, the orange of its tiles, their pale light. */
-    private static final ThemeAmbience NORKA = new ThemeAmbience(Kind.EMBERS, 0.1, List.of(8, 14, 1), 0.0);
+    private static final ThemeAmbience NORKA = new ThemeAmbience(Kind.EMBERS, 0.2, List.of(8, 14, 1), 0.0);
     /** The last stage, that has another ambience than its world. */
     private static final String LAST = "7_2";
     /** Sand of the desert, a shadow and two lights of its stones, against the way of the stages. */

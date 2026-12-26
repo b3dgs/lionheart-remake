@@ -39,8 +39,8 @@ import com.b3dgs.lionengine.JsonValue;
  *            one; for a dust or a sand, the grains just over their floor in each of two depths, where they are the
  *            thickest; for drops, the places that drip at once; for wisps, those that live
  *            at once where all is open air; for fireflies, those that shine at once in a view with a ground; for
- *            embers, those in the air up to 10 meters over the lava; for a fog, the opacity of a cloud where it is the
- *            thickest.
+ *            embers, those in the air, as if all were in the 10 meters over the lava; for a fog, the opacity of a
+ *            cloud where it is the thickest.
  * @param registers The registers of the palette of the tiles that it is drawn with, from the darkest tone to the
  *            lightest: what it draws has the colours of the tiles on its lines, whatever changes them.
  * @param wind The speed of the air, meters per second, positive to the right, at most {@value #MAX_WIND} on both sides,
