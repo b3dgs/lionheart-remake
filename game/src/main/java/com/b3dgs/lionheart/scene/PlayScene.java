@@ -24,7 +24,6 @@ import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.input.Actions;
-import com.b3dgs.lionheart.input.SharedKeyboard;
 import com.b3dgs.lionheart.input.TouchControls;
 import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.stage.StoryRun;
@@ -451,6 +450,8 @@ public final class PlayScene implements LoadScene
         {
             link.open();
         }
+        // What the others pressed in the menus, which read the first player only.
+        players.stream().skip(1).forEach(player -> player.getState().advance());
         flow.enter();
     }
 
@@ -465,7 +466,7 @@ public final class PlayScene implements LoadScene
             final InputState state = players.get(player).getState();
             final ActionFrame input = inputs.get(player);
             state.advance();
-            SharedKeyboard.read(players, player, input);
+            state.capture(input);
             if (player == 0 && touch != null)
             {
                 touch.apply(state, input);

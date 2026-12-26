@@ -402,9 +402,9 @@ final class GameTest
             Key.DOWN, Key.DOWN, Key.DOWN, Key.SPACE
         })
         {
-            keys.state.press(key);
+            keys.states.forEach(state -> state.press(key));
             frame.run();
-            keys.state.release(key);
+            keys.states.forEach(state -> state.release(key));
             frame.run();
         }
         for (int i = 0; i < MenuFade.STEPS + 2; i++)
@@ -484,8 +484,8 @@ final class GameTest
      */
     private static final class Keys implements InputDevice
     {
-        /** The state of the player, {@code null} until attached. */
-        private InputState state;
+        /** The states of the players it is given to. */
+        private final List<InputState> states = new ArrayList<>();
 
         /**
          * Create the keyboard.
@@ -498,25 +498,38 @@ final class GameTest
         @Override
         public void attach(InputState player)
         {
-            state = player;
+            states.clear();
+            states.add(player);
+        }
+
+        @Override
+        public void share(InputState player)
+        {
+            states.add(player);
+        }
+
+        @Override
+        public void detach(InputState player)
+        {
+            states.remove(player);
         }
 
         @Override
         public void detach()
         {
-            state = null;
+            states.clear();
         }
 
         @Override
         public boolean isAttached()
         {
-            return state != null;
+            return !states.isEmpty();
         }
 
         @Override
         public boolean isAttachedTo(InputState player)
         {
-            return state == player;
+            return states.contains(player);
         }
 
         @Override

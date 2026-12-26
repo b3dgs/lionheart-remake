@@ -30,13 +30,13 @@ keyboard for the second; strokes between heroes in the versus only; a colour of 
 
 The mode finds its stage in `stories/versus/story.json`, a story set of one stage that `stories.json` does not list. Every rule is by index of
 the player, from 0. The rules take 4 players; the launcher starts 2 (`GameMode.getPlayers`), as many as the keyboard seats
-(`SharedKeyboard.PLAYERS`).
+(`PlayerBindings.PLAYERS`).
 
 ## Constants and tables
 
 | Constant | Value | Meaning |
 |---|---|---|
-| `SharedKeyboard.PLAYERS` | 2 | Players with keys on the keyboard |
+| `PlayerBindings.PLAYERS` | 2 | Players with keys on the keyboard |
 | `PlayCameras.SPAN` | 200 pixels | Most distance between two heroes who share a view |
 | `PlayArena.POSE` | 350 | Steps of the pose of the winner, those after an amulet |
 | `ModeRun.DELAY` | 25 | Steps before a button leaves the end of a run ([speedrun.md](speedrun.md)) |
@@ -74,8 +74,8 @@ six actions of the table.
 (`PlayerBindings.give`). A file `options.json` edited by hand that gives one key to both leaves it to the first player; the action left without a key
 takes a free one (`PlayerBindings.separate`).
 
-**One device, several players.** The engine gives the events of a device to one input only, so the input of the first player also
-holds the keys of the others, under actions of their own (`input.SharedKeyboard`). Each step it gives an `ActionFrame` to each player: the play
+**One device, several players.** The keyboard is shared by the inputs of both (`Player.share`, in `input.DeviceSet`), and each reads it with
+his own keys. Each step the input of each player gives an `ActionFrame`: the play
 reads no device, only these frames, so the same frames give the same fight.
 
 ## Fight
@@ -180,8 +180,9 @@ Each hero is drawn between two steps from his own places; the camera between its
 | `scene.VersusTest#testPotion`, `arena.SupplyFileTest` | Time, one at most, seeded place; format, values refused |
 | `scene.StagePlayTest#testStrokeBetweenHeroes` | No hurt in a stage of the story |
 | `scene.VersusTest#testGamepadOfTheSecondPlayer`, `input.DeviceSetTest` | The second gamepad moves the second hero only, and does not pause |
+| `scene.VersusTest#testPressedBefore` | What the second player pressed in the menus is not played |
 | `scene.VersusTest#testKeyboard` | The keys of each player move his hero only, also in a mode of one player |
-| `input.SharedKeyboardTest`, `menu.LauncherPanelsTest#testKeysOfSecondPlayer`, `#testHomeVersus` | Keys apart, swapped, one frame per player; the panel of the keys, the rows of the mode |
+| `input.KeyboardPlayersTest`, `menu.LauncherPanelsTest#testKeysOfSecondPlayer`, `#testHomeVersus` | Keys apart, swapped, one frame per player; the panel of the keys, the rows of the mode |
 | `view.HeroColorsTest` | The first player unchanged, the others different; values refused |
 
 ## To be defined

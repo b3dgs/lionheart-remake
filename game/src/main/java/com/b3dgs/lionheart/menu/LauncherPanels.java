@@ -26,7 +26,6 @@ import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionheart.input.PlayerBindings;
-import com.b3dgs.lionheart.input.SharedKeyboard;
 
 /**
  * The panels of the launcher menu and their rows. The first panel chooses what is played (the mode, the story set,
@@ -353,7 +352,7 @@ public final class LauncherPanels
                                                   .onChange(direction -> model.getControls().toggleTouchSide())
                                                   .shownWhen(touch));
         rows.add(LauncherRow.space());
-        for (int i = 0; i < SharedKeyboard.PLAYERS; i++)
+        for (int i = 0; i < PlayerBindings.PLAYERS; i++)
         {
             final int player = i;
             final Runnable open = () -> navigator.open(() -> keys(model, navigator, player));

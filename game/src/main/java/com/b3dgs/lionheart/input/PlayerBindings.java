@@ -27,14 +27,17 @@ import com.b3dgs.lionengine.input.BindingsBuilder;
 import com.b3dgs.lionengine.input.GamepadAxis;
 import com.b3dgs.lionengine.input.InputCodes;
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.input.Player;
 
 /**
- * The keys of the players who share the keyboard ({@link SharedKeyboard}): no key plays for two of them
+ * The keys of the players who share the keyboard ({@link DeviceSet#assign(List)}): no key plays for two of them
  * (docs/remake/versus.md, "Keys"). The first player has the actions of the play, the pause and the quit; the others
  * have those of the play only ({@link #PLAYED}), the pause and the quit of the first one serve all.
  */
 public final class PlayerBindings
 {
+    /** The number of players who have keys on the keyboard, the first one included. */
+    public static final int PLAYERS = 2;
     /** The actions that play a hero. */
     public static final List<Action> PLAYED = List.of(Actions.LEFT,
                                                       Actions.RIGHT,
@@ -63,6 +66,20 @@ public final class PlayerBindings
     private PlayerBindings()
     {
         throw new UnsupportedOperationException();
+    }
+
+    /**
+     * Give the players their bindings.
+     * 
+     * @param players The players, by index.
+     * @param bindings The bindings of each player, by index, at least as many.
+     */
+    public static void bind(List<Player> players, List<Bindings> bindings)
+    {
+        for (int player = 0; player < players.size(); player++)
+        {
+            players.get(player).getState().setBindings(bindings.get(player));
+        }
     }
 
     /**

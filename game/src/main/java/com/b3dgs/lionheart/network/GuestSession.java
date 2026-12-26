@@ -175,21 +175,13 @@ public final class GuestSession implements AutoCloseable
     }
 
     /**
-     * Receive the states of the host. The engine throws when a state is refused by its wire form
-     * ({@link ShownCodec}), and its world cannot be read any more: the guest leaves the stage and the host. He leaves
-     * them too when the host shows more objects than a stage has, which would fill his memory.
+     * Receive the states of the host. The engine leaves a host whose state is refused by its wire form
+     * ({@link ShownCodec}), nothing of it shown. The guest leaves the stage and the host too when the host shows more
+     * objects than a stage has, which would fill his memory.
      */
     private void updateWorld()
     {
-        try
-        {
-            world.update(Scale.STEP_SECONDS);
-        }
-        catch (final IllegalStateException exception)
-        {
-            refuse(exception);
-            return;
-        }
+        world.update(Scale.STEP_SECONDS);
         if (shown.count() > MOST_OBJECTS)
         {
             refuse(new IllegalStateException("Too many objects: " + shown.count()));
@@ -234,7 +226,7 @@ public final class GuestSession implements AutoCloseable
     {
         leaveStage();
         shown = new ShownWorld();
-        world = new ClientWorld(shown.getWorld(), client, schema, loaded.epoch());
+        world = new ClientWorld(shown.getWorld(), client, schema, loaded.epoch(), log);
         world.setInputSource(input);
         shown.open(world::register);
         tick = ClientWorld.NO_SNAPSHOT;
