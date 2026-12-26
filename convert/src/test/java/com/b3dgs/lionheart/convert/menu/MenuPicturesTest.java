@@ -24,7 +24,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -110,7 +113,7 @@ final class MenuPicturesTest
     /**
      * Find in the picture of the ending the rectangle of the frame of the launcher menu that starts at a place.
      * 
-     * @param frame The frame.
+     * @param frame The frame, before its gold.
      * @param hall The picture of the ending.
      * @param place The left and the top in the frame, the left and the top in the picture, the width and the height.
      * @return The number of pixels whose colour is not the same.
@@ -145,8 +148,9 @@ final class MenuPicturesTest
     void testLauncherFrame(@TempDir Path folder) throws IOException
     {
         MenuPictures.convert(ORIGINAL, new Output(folder));
-        final IndexedPicture frame = read(folder, "launcher-frame");
         final IndexedPicture hall = IndexedPicture.read(ORIGINAL.resolve("programs/x_3_ext/hall.png"));
+        final IndexedPicture frame = LauncherFrame.create(hall);
+        final IndexedPicture gold = read(folder, "launcher-frame");
         assertEquals(620, frame.getWidth());
         assertEquals(420, frame.getHeight());
         assertEquals(0, frame.getTransparent());
@@ -167,6 +171,10 @@ final class MenuPicturesTest
         assertEquals(0, different(frame, hall, 300, 0, 151, 0, 20, 30), "crown");
         for (int y = 0; y < LauncherFrame.BAND; y++)
         {
+            for (int x = 0; x < LauncherFrame.WIDTH; x++)
+            {
+                assertEquals(frame.get(x, y), gold.get(x, y), "pixel " + x + " " + y);
+            }
             for (int x = 400; x < 480; x++)
             {
                 assertEquals(frame.get(x, y), frame.get(x + 83, y), "leaf " + x + " " + y);
@@ -183,8 +191,8 @@ final class MenuPicturesTest
     }
 
     /**
-     * Test the logo of the launcher menu, the one of the main menu: its size, the colour 0 transparent, the pieces of
-     * the frame of the main menu at its sides cleared and the logo kept.
+     * Test the logo of the launcher menu: the pixels of the logo of the introduction, the colour 0 transparent, its
+     * colours the black and the gold of the frame of the menu.
      * 
      * @param folder A folder.
      * @throws IOException If a file cannot be written or read.
@@ -194,27 +202,61 @@ final class MenuPicturesTest
     {
         MenuPictures.convert(ORIGINAL, new Output(folder));
         final IndexedPicture logo = read(folder, "launcher-title");
-        final IndexedPicture title = read(folder, "title");
+        final IndexedPicture title = IndexedPicture.read(ORIGINAL.resolve("programs/x_1_int/title.png"));
+        final Set<Integer> gold = getGold(folder);
+        gold.add(Integer.valueOf(0));
         assertEquals(192, logo.getWidth());
-        assertEquals(66, logo.getHeight());
+        assertEquals(64, logo.getHeight());
         assertEquals(0, logo.getTransparent());
-        int kept = 0;
         for (int y = 0; y < logo.getHeight(); y++)
         {
             for (int x = 0; x < logo.getWidth(); x++)
             {
-                final int color = logo.get(x, y);
-                assertTrue(color == 0 || color == title.get(x, y), x + " " + y);
-                assertFalse(color >= 3 && color <= 7, "frame " + x + " " + y);
-                if (color >= 10)
-                {
-                    kept++;
-                }
+                assertEquals(title.isTransparent(x, y) ? 0 : title.get(x, y), logo.get(x, y), x + " " + y);
+                assertTrue(logo.isTransparent(x, y)
+                           || gold.contains(Integer.valueOf(logo.getPalette()[logo.get(x, y)])),
+                           "gold " + x + " " + y);
             }
         }
-        assertTrue(title.get(0, 20) >= 3 && title.get(0, 20) <= 7, "the frame in the title");
-        assertEquals(0, logo.get(0, 20), "the frame cleared");
-        assertTrue(kept > 3000, "the logo kept");
+        assertTrue(Files.readString(folder.resolve("menu/provenance.json")).contains("x_1_int/title.png"));
+    }
+
+    /**
+     * Test the colours of the frame of the launcher menu: the gold of the frame of the menu and the reds of the gems,
+     * nothing else.
+     * 
+     * @param folder A folder.
+     * @throws IOException If a file cannot be written or read.
+     */
+    @Test
+    void testLauncherFrameGold(@TempDir Path folder) throws IOException
+    {
+        MenuPictures.convert(ORIGINAL, new Output(folder));
+        final IndexedPicture frame = read(folder, "launcher-frame");
+        final Set<Integer> colors = getGold(folder);
+        colors.addAll(List.of(Integer.valueOf(0xCC4422), Integer.valueOf(0x992222), Integer.valueOf(0x770022)));
+        for (int y = 0; y < frame.getHeight(); y++)
+        {
+            for (int x = 0; x < frame.getWidth(); x++)
+            {
+                assertTrue(frame.isTransparent(x, y)
+                           || colors.contains(Integer.valueOf(frame.getPalette()[frame.get(x, y)])),
+                           "gold or gem " + x + " " + y);
+            }
+        }
+    }
+
+    /**
+     * Get the colours of the frame of the menu.
+     * 
+     * @param folder The folder of the pictures converted.
+     * @return The colours 1 to 7 of its palette, {@code 0xRRGGBB}.
+     * @throws IOException If the picture cannot be read.
+     */
+    private static Set<Integer> getGold(Path folder) throws IOException
+    {
+        final int[] palette = read(folder, "background").getPalette();
+        return Arrays.stream(palette, 1, 8).boxed().collect(Collectors.toCollection(HashSet::new));
     }
 
     /**

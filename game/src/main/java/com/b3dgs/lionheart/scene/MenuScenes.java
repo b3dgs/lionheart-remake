@@ -38,27 +38,24 @@ import com.b3dgs.lionheart.menu.MenuNavigator;
 import com.b3dgs.lionheart.menu.MenuPage;
 import com.b3dgs.lionheart.menu.MenuPages;
 import com.b3dgs.lionheart.menu.MenuScene;
-import com.b3dgs.lionheart.menu.MenuSound;
 import com.b3dgs.lionheart.menu.TouchSizes;
 import com.b3dgs.lionheart.save.Options;
-import com.b3dgs.lionheart.sound.SoundPan;
-import com.b3dgs.lionheart.sound.Sounds;
-import com.b3dgs.lionheart.sound.Tracks;
 import com.b3dgs.lionheart.view.OriginalScreen;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * The scenes of the menu and the way the game goes through them: the launcher menu at the start, where the mode, the
  * story set and the options are chosen ({@link #setLauncher(Supplier)}, {@link LauncherFlow}); for the story, the
- * introduction, the main menu, the play of the story chosen, the continue and the game over after the death of the
- * last try, the end of the story (the extro, then the main menu), and the quit of the main menu back to the launcher
- * menu; for a stage mode, the stage chosen at once, then the launcher menu.
+ * introduction, the play of the story chosen, the continue and the game over after the death of the last try, the end
+ * of the story (the extro), then the launcher menu; for a stage mode, the stage chosen at once, then the launcher menu.
+ * The main menu of the original is shown in the original game only: after the introduction, and between two stories in
+ * place of the launcher menu, to which its quit goes back.
  * 
  * <p>
  * The introduction and the extro are scenes of the package cinematic: they are given to {@link #setIntro(Function)}
  * and {@link #setExtro(Function)} as a factory that takes the scene to show next, so that the menu knows neither what
- * they are nor how they end. Without them the story starts on the main menu, which has no row "Introduction", and the
- * end of the story goes to the main menu.
+ * they are nor how they end. Without them the story starts on what follows the introduction, the main menu has no row
+ * "Introduction", and the end of the story goes to the menu.
  * </p>
  * 
  * <p>
@@ -89,6 +86,8 @@ public final class MenuScenes
     private boolean returning;
     /** The launcher's layout of the touch controls, {@code null} for none. */
     private final TouchLayout touch;
+    /** The sounds of the menu. */
+    private final MenuSounds sounds;
     /** What the platform offers. */
     private final MenuModel.Features features;
     /** The services given to the play, with these scenes. */
@@ -101,10 +100,6 @@ public final class MenuScenes
     private MenuModel model;
     /** The main menu shown, {@code null} before the first. */
     private MenuScene title;
-    /** The sound test, {@code null} until a tune is chosen. */
-    private Sounds tunes;
-    /** The sounds of the ping of the menu, {@code null} until the first ping. */
-    private Sounds pings;
     /** {@code true} when the last story ended with the amulet. */
     private boolean amulet;
     /** The logical size of the frame of the play. */
@@ -188,6 +183,7 @@ public final class MenuScenes
                                           isFlickerOffered(refreshRate),
                                           touch != null);
         services = base.withMenus(this);
+        sounds = new MenuSounds(services);
     }
 
     /**
@@ -351,7 +347,8 @@ public final class MenuScenes
     }
 
     /**
-     * Give the scenes the introduction: shown at the start, before the main menu, and by the row "Introduction".
+     * Give the scenes the introduction: shown at the start of a new story, and by the row "Introduction" of the main
+     * menu.
      * 
      * @param factory Creates the scene, given the scene that follows it, which it switches to when it ends or is
      *            skipped. Set before the first main menu is shown.
@@ -362,7 +359,7 @@ public final class MenuScenes
     }
 
     /**
-     * Give the scenes the extro: shown at the end of the story, before the main menu.
+     * Give the scenes the extro: shown at the end of the story, before the menu.
      * 
      * @param factory Creates the scene, given the scene that follows it.
      */
@@ -415,29 +412,42 @@ public final class MenuScenes
      */
     public void toLauncher()
     {
-        stopTunes();
+        sounds.stopTunes();
         returning = false;
         switcher.accept(launcher != null ? launcher.get() : title());
     }
 
     /**
-     * Create the first scene of the story: the introduction when there is one, else the main menu.
+     * Create the first scene of a new story: the introduction when there is one, then the main menu in the original
+     * game, else the first stage at once, with its loading picture.
      * 
      * @return The scene.
      */
     public Scene story()
     {
-        return intro != null ? intro.apply(this::title) : title();
+        final Supplier<Scene> next = isTitleShown() ? this::title : this::startGame;
+        return intro != null ? intro.apply(next) : next.get();
     }
 
     /**
-     * Create the main menu.
+     * Tell if the main menu of the original is shown: in the original game only, the launcher menu taking its place in
+     * the remake (owner, 2026-12-26), and in a game without launcher menu.
+     * 
+     * @return {@code true} if so.
+     */
+    private boolean isTitleShown()
+    {
+        return launcher == null || isOriginalGame();
+    }
+
+    /**
+     * Create the menu between two stories: the main menu in the original game, else the launcher menu.
      * 
      * @return The scene.
      */
     public Scene title()
     {
-        if (returning && launcher != null)
+        if (launcher != null && (returning || !isTitleShown()))
         {
             returning = false;
             return launcher.get();
@@ -451,7 +461,7 @@ public final class MenuScenes
     }
 
     /**
-     * Create the end of the story: the extro when there is one, else the main menu.
+     * Create the end of the story: the extro when there is one, else the menu ({@link #title()}).
      * 
      * @return The scene.
      */
@@ -490,7 +500,7 @@ public final class MenuScenes
     }
 
     /**
-     * Go to the main menu.
+     * Go to the menu between two stories ({@link #title()}).
      */
     public void toTitle()
     {
@@ -498,7 +508,7 @@ public final class MenuScenes
     }
 
     /**
-     * Go to the game over then the main menu.
+     * Go to the game over then the menu ({@link #title()}).
      */
     public void gameOver()
     {
@@ -547,12 +557,12 @@ public final class MenuScenes
      */
     public void toPlay()
     {
-        stopSounds();
+        sounds.stop();
         popper.run();
     }
 
     /**
-     * Start a new game of the story and the difficulty of the options: Start game of the main menu, as in the original,
+     * Start a new game of the story and the difficulty of the options: Start game of the menu, as in the original,
      * which has no save (menu.md, "Main menu"): the saved progress is forgotten, the game starts on the first stage
      * with its loading picture. A continue goes on in the play that asked it ({@link #toPlay()}).
      * 
@@ -573,7 +583,7 @@ public final class MenuScenes
     public Scene play()
     {
         ensureModel();
-        stopSounds();
+        sounds.stop();
         final Options options = model.getOptions();
         services = services.withTouch(TouchSizes.layout(options, touch));
         if (services.development())
@@ -591,6 +601,20 @@ public final class MenuScenes
     }
 
     /**
+     * Resume the saved story of the options, at the stage and the checkpoint reached: the row Continue of the launcher
+     * menu. It shows neither the introduction nor the main menu. It ends as any story.
+     * 
+     * @return The play scene.
+     */
+    Scene resume()
+    {
+        final PlayServices ready = prepare();
+        final Options options = ready.saves().getOptions();
+        final int count = GameMode.of(options.mode()).getPlayers();
+        return ready.createPlay(frame, size, players.subList(0, count), original, StorySaves.setupOf(options));
+    }
+
+    /**
      * Get the services of a play that starts now, outside the story of the main menu: the sounds of the menu stopped,
      * the touch controls those of the options.
      * 
@@ -598,7 +622,7 @@ public final class MenuScenes
      */
     PlayServices prepare()
     {
-        stopSounds();
+        sounds.stop();
         services = services.withTouch(TouchSizes.layout(services.saves().getOptions(), touch));
         return services;
     }
@@ -635,7 +659,7 @@ public final class MenuScenes
         final Runnable quit = getQuit();
         final Runnable start = () -> title.leave(() -> switcher.accept(startGame()));
         final MenuModel.Actions actions = new MenuModel.Actions(start, introduction, quit);
-        return new MenuModel(services.resources(), services.saves(), services.strings(), actions, sound());
+        return new MenuModel(services.resources(), services.saves(), services.strings(), actions, sounds);
     }
 
     /**
@@ -717,84 +741,13 @@ public final class MenuScenes
     }
 
     /**
-     * Create the sounds of the menu: the tune effect and the tunes of the sound test.
+     * Get the sounds of the menu: the tune effect and the tunes of the sound test.
      * 
      * @return The sounds.
      */
-    MenuSound sound()
+    MenuSounds sound()
     {
-        return new MenuSound()
-        {
-            @Override
-            public void ping()
-            {
-                playPing();
-            }
-
-            @Override
-            public void tune(int number)
-            {
-                stopTunes();
-                if (number > 0)
-                {
-                    tunes = services.audio().createSounds();
-                    tunes.play(Tracks.soundTest(number));
-                }
-            }
-        };
-    }
-
-    /**
-     * Play the tune effect of the menu: effect -1 of the module {@code options_ping}, silent while a tune of the sound
-     * test is loaded (menu.md, "Input").
-     */
-    private void playPing()
-    {
-        if (tunes == null)
-        {
-            if (pings == null)
-            {
-                pings = services.audio().createSounds();
-                pings.setEffects(Tracks.MENU);
-            }
-            pings.getEffects().play(Tracks.MENU_PING, SoundPan.CENTER);
-            pings.step();
-        }
-    }
-
-    /**
-     * Stop the sounds of the menu before the play or at the end of the game: the ping and the tune of the sound test.
-     */
-    void stopSounds()
-    {
-        stopTunes();
-        if (pings != null)
-        {
-            pings.close();
-            pings = null;
-        }
-    }
-
-    /**
-     * Tell if a tune of the sound test is loaded.
-     * 
-     * @return {@code true} from the choice of a tune until it is stopped.
-     */
-    boolean hasTune()
-    {
-        return tunes != null;
-    }
-
-    /**
-     * Stop the tune of the sound test.
-     */
-    private void stopTunes()
-    {
-        if (tunes != null)
-        {
-            tunes.close();
-            tunes = null;
-        }
+        return sounds;
     }
 
     /**

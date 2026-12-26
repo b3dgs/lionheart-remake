@@ -13,8 +13,8 @@ vous sachiez toujours de quel jeu vient une règle.
 ## Le menu du launcher
 
 C'est le premier écran. Vous y choisissez le mode (histoire, entraînement, un niveau aléatoire, un niveau seul
-contre la montre, ou l'un des modes ci-dessous), le scénario, la difficulté et toutes les options du remake. Le menu principal de l'original vient
-après l'introduction, comme avant.
+contre la montre, ou l'un des modes ci-dessous), le scénario, la difficulté et toutes les options du remake. « Continuer » reprend
+une histoire sauvegardée au niveau que vous aviez atteint. Le menu principal de l'original est là quand vous jouez au jeu original.
 
 Sa première option est « Jeu original » : activée, le remake se joue comme l'original en tout, avec sa vue de 280 x 208,
 ses règles et ses temps, son scintillement sur un écran à 50 Hz et son vol en 25 images par seconde. Désactivée, vous

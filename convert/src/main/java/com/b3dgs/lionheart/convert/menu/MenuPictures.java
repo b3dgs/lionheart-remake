@@ -18,11 +18,7 @@ package com.b3dgs.lionheart.convert.menu;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -45,10 +41,10 @@ import com.b3dgs.lionheart.core.Rgb12;
  * <li>{@code hero-0.png} to {@code hero-6.png}: the seven pictures of the hero of the continue, 64 x 63 pixels, the
  * colour 0 transparent, with the colours 16 to 31 of the menu palette;</li>
  * <li>{@code launcher-frame.png}: the frame of the launcher menu, 620 x 420 pixels, the colour 0 transparent, built
- * from the frame of the picture {@code programs/x_3_ext/hall.png} of the ending ({@link LauncherFrame});</li>
- * <li>{@code launcher-title.png}: the logo of the main menu for the launcher menu, 192 x 66 pixels as
- * {@code title.png}, the colour 0 transparent and the pieces of the frame of the main menu that its rectangle holds
- * cleared ({@link #clearFrame(IndexedPicture)}), so that it stands alone on the black of the launcher menu.</li>
+ * from the frame of the picture {@code programs/x_3_ext/hall.png} of the ending ({@link LauncherFrame}),
+ * in the gold of {@code background.png} ({@link MenuGold});</li>
+ * <li>{@code launcher-title.png}: the logo of the introduction for the launcher menu, 192 x 64 pixels, the colour 0
+ * transparent, in the same gold.</li>
  * </ul>
  * 
  * <p>
@@ -75,20 +71,27 @@ public final class MenuPictures
     private static final String SOURCE = "programs/x_x_opt/";
     /** Picture of the ending whose frame is the one of the launcher menu, in the original material. */
     private static final String HALL = "programs/x_3_ext/hall.png";
-    /** Last colour of the frame of the main menu in {@code title.png}: the colours 1 to 7, brown and its lights. */
-    private static final int LAST_FRAME_COLOR = 7;
-    /** First colour of the frame of the main menu that the logo does not use: the logo has only its lights 1 and 2. */
-    private static final int FIRST_BROWN = 3;
+    /** Logo of the introduction, the one of the launcher menu, in the original material. */
+    private static final String INTRO_TITLE = "programs/x_1_int/title.png";
     /** Name of the logo of the main menu. */
     private static final String TITLE = "title";
     /** What the provenance says of the rights on every picture. */
     private static final String RIGHTS = " All rights reserved by their holders, published by decision of the"
                                          + " repository owner";
+    /** What the provenance says of the colours of the pictures of the launcher menu. */
+    private static final String IN_GOLD = ", in the gold of the frame of original/programs/x_x_opt.";
     /** What the provenance says of the pictures of the menu screens. */
     private static final String FROM_PROGRAM = "Converted from original/programs/x_x_opt." + RIGHTS;
     /** What the provenance says of the frame of the launcher menu. */
     private static final String FROM_ENDING = "Built from the frame of the picture original/programs/x_3_ext/hall.png,"
-                                              + " chosen by the repository owner." + RIGHTS;
+                                              + " chosen by the repository owner" + IN_GOLD + RIGHTS;
+    /** What the provenance says of the logo of the launcher menu. */
+    private static final String FROM_INTRO = "Converted from original/programs/x_1_int/title.png, chosen by the owner"
+                                             + IN_GOLD + RIGHTS;
+    /** Name of the frame of the launcher menu. */
+    private static final String LAUNCHER_FRAME = "launcher-frame";
+    /** Name of the logo of the launcher menu. */
+    private static final String LAUNCHER_TITLE = "launcher-title";
     /** Name of the picture of the frame. */
     private static final String BACKGROUND = "background";
     /** Extension of a picture. */
@@ -130,120 +133,19 @@ public final class MenuPictures
             final IndexedPicture picture = IndexedPicture.read(original.resolve(SOURCE + name + PNG));
             write(output, names, name, opaque(picture, picture.getPalette()));
         }
-        final IndexedPicture logo = IndexedPicture.read(original.resolve(SOURCE + TITLE + PNG));
-        write(output, names, "launcher-title", clearFrame(copy(logo, logo.getPalette(), 0)));
         for (int i = 0; i < HEROES; i++)
         {
             final IndexedPicture hero = IndexedPicture.read(original.resolve(SOURCE + "hero_0" + i + PNG));
             write(output, names, "hero-" + i, copy(hero, hero.getPalette(), 0));
         }
-        final String frame = "launcher-frame";
-        write(output, names, frame, LauncherFrame.create(IndexedPicture.read(original.resolve(HALL))));
-        names.put(frame + PNG, FROM_ENDING);
+        final int[] gold = background.getPalette();
+        final IndexedPicture frame = LauncherFrame.create(IndexedPicture.read(original.resolve(HALL)));
+        write(output, names, LAUNCHER_FRAME, copy(frame, MenuGold.paintFrame(frame.getPalette(), gold), 0));
+        names.put(LAUNCHER_FRAME + PNG, FROM_ENDING);
+        final IndexedPicture logo = IndexedPicture.read(original.resolve(INTRO_TITLE));
+        write(output, names, LAUNCHER_TITLE, copy(logo, MenuGold.paintLogo(logo.getPalette(), gold), 0));
+        names.put(LAUNCHER_TITLE + PNG, FROM_INTRO);
         output.write(FOLDER + "/provenance.json", provenance(names));
-    }
-
-    /**
-     * Clear the pieces of the frame of the main menu that the rectangle of its logo holds ({@code title.png} is drawn
-     * opaque over the frame): every group of pixels of the colours 1 to {@value #LAST_FRAME_COLOR}, touching by a side
-     * or a corner, that holds a pixel of the colours {@value #FIRST_BROWN} to {@value #LAST_FRAME_COLOR}, which the
-     * logo does not use. The lights of the logo, of the colours 1 and 2 alone, are kept.
-     * 
-     * @param picture The logo, changed.
-     * @return The logo given.
-     */
-    static IndexedPicture clearFrame(IndexedPicture picture)
-    {
-        final int width = picture.getWidth();
-        final int height = picture.getHeight();
-        final boolean[] seen = new boolean[width * height];
-        for (int i = 0; i < seen.length; i++)
-        {
-            if (!seen[i] && isFrameColor(picture.get(i % width, i / width)))
-            {
-                final List<Integer> group = group(picture, seen, i);
-                if (group.stream().anyMatch(at -> picture.get(at % width, at / width) >= FIRST_BROWN))
-                {
-                    group.forEach(at -> picture.set(at % width, at / width, 0));
-                }
-            }
-        }
-        return picture;
-    }
-
-    /**
-     * Tell if a colour is one of the frame of the main menu.
-     * 
-     * @param color The colour.
-     * @return {@code true} for the colours 1 to {@value #LAST_FRAME_COLOR}.
-     */
-    private static boolean isFrameColor(int color)
-    {
-        return color >= 1 && color <= LAST_FRAME_COLOR;
-    }
-
-    /**
-     * Tell if a pixel is inside a picture.
-     * 
-     * @param x The horizontal location of the pixel.
-     * @param y The vertical location of the pixel.
-     * @param width The width of the picture.
-     * @param height The height of the picture.
-     * @return {@code true} when the pixel is inside.
-     */
-    private static boolean isInside(int x, int y, int width, int height)
-    {
-        return x >= 0 && x < width && y >= 0 && y < height;
-    }
-
-    /**
-     * Get the group of pixels of the colours of the frame that holds a pixel, by sides and corners.
-     * 
-     * @param picture The picture.
-     * @param seen The pixels already in a group, completed.
-     * @param first The index of the first pixel, {@code x + y * width}.
-     * @return The indexes of the pixels of the group.
-     */
-    private static List<Integer> group(IndexedPicture picture, boolean[] seen, int first)
-    {
-        final List<Integer> group = new ArrayList<>();
-        final Deque<Integer> pending = new ArrayDeque<>();
-        seen[first] = true;
-        pending.push(Integer.valueOf(first));
-        while (!pending.isEmpty())
-        {
-            final int at = pending.pop().intValue();
-            group.add(Integer.valueOf(at));
-            pushNeighbours(picture, seen, at, pending);
-        }
-        return group;
-    }
-
-    /**
-     * Push the neighbours of a pixel, by sides and corners, that have the colours of the frame and are in no group yet.
-     * 
-     * @param picture The picture.
-     * @param seen The pixels already in a group, completed.
-     * @param at The index of the pixel, {@code x + y * width}.
-     * @param pending The pixels to visit, completed.
-     */
-    private static void pushNeighbours(IndexedPicture picture, boolean[] seen, int at, Deque<Integer> pending)
-    {
-        final int width = picture.getWidth();
-        final int height = picture.getHeight();
-        for (int dy = -1; dy <= 1; dy++)
-        {
-            for (int dx = -1; dx <= 1; dx++)
-            {
-                final int x = at % width + dx;
-                final int y = at / width + dy;
-                if (isInside(x, y, width, height) && !seen[x + y * width] && isFrameColor(picture.get(x, y)))
-                {
-                    seen[x + y * width] = true;
-                    pending.push(Integer.valueOf(x + y * width));
-                }
-            }
-        }
     }
 
     /**
@@ -263,7 +165,8 @@ public final class MenuPictures
      * 
      * @param source The source picture.
      * @param palette The palette to give, at least 16 colours.
-     * @param transparent The transparent colour, {@code -1} for none.
+     * @param transparent The transparent colour, which the one of the source takes (the colour 16 in the logo of the
+     *            introduction), {@code -1} for none.
      * @return The picture.
      */
     private static IndexedPicture copy(IndexedPicture source, int[] palette, int transparent)
@@ -275,7 +178,8 @@ public final class MenuPictures
         {
             for (int x = 0; x < source.getWidth(); x++)
             {
-                picture.set(x, y, source.get(x, y));
+                final boolean hole = transparent >= 0 && source.isTransparent(x, y);
+                picture.set(x, y, hole ? transparent : source.get(x, y));
             }
         }
         return picture;

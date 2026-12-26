@@ -13,8 +13,8 @@ know which game a rule comes from.
 ## The launcher menu
 
 It is the first screen. You choose the mode (story, training, a random level, a stage alone against the clock, or
-one of the modes below), the story set, the difficulty, and every option of the remake. The main menu of the original
-comes after the introduction, as before.
+one of the modes below), the story set, the difficulty, and every option of the remake. "Continue" takes a saved story
+up again at the stage you had reached. The main menu of the original is there when you play the original game.
 
 Its first option is "Original game": on, the remake plays as the original in every way, with its view of 280 x 208, its
 rules and timings, its flicker on a screen of 50 Hz and its flight at 25 pictures per second. Off, you choose the base

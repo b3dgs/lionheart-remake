@@ -93,6 +93,7 @@ final class LauncherFixture
     LauncherModel model(LauncherModel.Features features, boolean quit)
     {
         final LauncherModel.Requests requests = new LauncherModel.Requests(() -> asked.add("start"),
+                                                                           () -> asked.add("resume"),
                                                                            quit ? () -> asked.add("quit") : null,
                                                                            strings -> asked.add("language "
                                                                                                 + strings.getLanguage()),

@@ -13,8 +13,8 @@ juego viene una regla.
 ## El menú del launcher
 
 Es la primera pantalla. En ella se eligen el modo (historia, entrenamiento, un nivel aleatorio, un nivel suelto
-contra el reloj o uno de los modos de abajo), el escenario, la dificultad y todas las opciones del remake. El menú principal del original aparece
-después de la introducción, como antes.
+contra el reloj o uno de los modos de abajo), el escenario, la dificultad y todas las opciones del remake. «Continuar» retoma
+una historia guardada en el nivel al que había llegado. El menú principal del original está ahí cuando se juega al juego original.
 
 Su primera opción es «Juego original»: activada, el remake se juega como el original en todo, con su vista de 280 x 208,
 sus reglas y sus tiempos, su parpadeo en una pantalla de 50 Hz y su vuelo a 25 imágenes por segundo. Desactivada, usted

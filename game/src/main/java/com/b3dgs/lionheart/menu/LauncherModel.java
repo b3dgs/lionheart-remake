@@ -73,6 +73,8 @@ public final class LauncherModel
     private final LauncherStories stories;
     /** The seed of the mode whose level is made from one. */
     private final LauncherSeed seed;
+    /** The saved story of the choices made. */
+    private final LauncherContinue saved;
     /** The controls of the players. */
     private final LauncherControls controls;
     /** The id of the own stage of the modes that have one, read when first asked. */
@@ -111,6 +113,7 @@ public final class LauncherModel
         this.sound = sound;
         stories = new LauncherStories(resources);
         seed = new LauncherSeed(saves, sound);
+        saved = new LauncherContinue(this, saves);
         controls = new LauncherControls(this);
         network = new LauncherNetwork(this, saves);
         settle();
@@ -269,6 +272,18 @@ public final class LauncherModel
     }
 
     /**
+     * Resume the saved story of the choices made, if there is one: the options are written first.
+     */
+    public void resume()
+    {
+        if (saved.isOffered())
+        {
+            write();
+            requests.resume().run();
+        }
+    }
+
+    /**
      * Quit the game, on a platform that can: the options are written first, so that a choice of the first panel is
      * kept.
      */
@@ -396,6 +411,16 @@ public final class LauncherModel
     }
 
     /**
+     * Get the stage the story chosen starts with, in the difficulty chosen.
+     * 
+     * @return The id of the stage.
+     */
+    String getStartStage()
+    {
+        return stories.getStage(getStory(), getOptions().difficulty(), "");
+    }
+
+    /**
      * Get the stage file a stage mode plays: the start of the story of the mode when it has its own stage, else the
      * stage chosen.
      * 
@@ -440,6 +465,16 @@ public final class LauncherModel
     public boolean isAvailable()
     {
         return !getMode().isNetwork() || network.getLobby() != null;
+    }
+
+    /**
+     * Get the saved story of the mode, the story set and the difficulty chosen.
+     * 
+     * @return What the row Continue shows.
+     */
+    public LauncherContinue getContinue()
+    {
+        return saved;
     }
 
     /**
@@ -590,6 +625,7 @@ public final class LauncherModel
      * What the player's choices ask of the rest of the game.
      * 
      * @param start Start the mode chosen.
+     * @param resume Resume the saved story of the mode chosen.
      * @param quit Leave the game, {@code null} when the platform cannot quit.
      * @param language Told the table of the texts after a change of the language.
      * @param bindings Told the bindings of the players after a change.
@@ -597,6 +633,7 @@ public final class LauncherModel
      * @param volumes Told the options after a change of a volume.
      */
     public record Requests(Runnable start,
+                           Runnable resume,
                            Runnable quit,
                            Consumer<StringTable> language,
                            Consumer<List<Bindings>> bindings,

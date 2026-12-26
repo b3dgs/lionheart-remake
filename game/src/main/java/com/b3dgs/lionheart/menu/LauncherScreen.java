@@ -65,7 +65,7 @@ public final class LauncherScreen implements AutoCloseable
     private static final ResourceKey FONT_LARGE = new ResourceKey("panel/fonts/font-large.fnt");
     /** Key of the frame picture. */
     private static final ResourceKey FRAME_KEY = new ResourceKey("menu/launcher-frame.png");
-    /** Key of the logo: the one of the main menu, alone ({@code menu/title.png} without the frame around it). */
+    /** Key of the logo: the one of the introduction, in the gold of the frame. */
     private static final ResourceKey LOGO_KEY = new ResourceKey("menu/launcher-title.png");
     /** The arrow at the left of a value. */
     private static final String PREVIOUS = "<";

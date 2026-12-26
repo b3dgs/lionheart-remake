@@ -184,6 +184,21 @@ public final class Saves implements LifecycleListener
     }
 
     /**
+     * Find the progress of a story and leave the progress in play as it is: the one in play if it is that of the story,
+     * else the one of its file.
+     * 
+     * @param story The name of the story.
+     * @param difficulty The name of the difficulty.
+     * @return The progress, empty without a save that can be read.
+     * @throws IllegalArgumentException If a name is not lowercase and hyphenated.
+     */
+    public Optional<Progress> findProgress(String story, String difficulty)
+    {
+        final ResourceKey key = getProgressKey(story, difficulty);
+        return Optional.ofNullable(key.equals(progressKey) ? progress : read(key, ProgressFile::decode, null));
+    }
+
+    /**
      * Change the progress in play, written at the next {@link #write()} or background.
      * 
      * @param story The name of the story.

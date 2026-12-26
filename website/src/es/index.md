@@ -85,6 +85,5 @@ Puede jugar en seis idiomas: inglés, francés, alemán, español, portugués e 
 | Extras | Un menú de launcher, la opción «Juego original», una dificultad Fácil, un salto asistido, los modos Speedrun, Batalla, Versus, Cooperativo y Red y efectos dinámicos en la introducción |
 
 ::: tip Lo que aún no está hecho
-Una historia guardada no se puede reanudar después de salir del juego, y
-algunos textos de la introducción y de los créditos solo están en inglés.
+Algunos textos de la introducción y de los créditos solo están en inglés.
 :::

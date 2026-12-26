@@ -194,6 +194,29 @@ final class LauncherLayoutTest
     }
 
     /**
+     * Test the first panel with a saved story: the row Continue comes over the other actions, and moves nothing.
+     */
+    @Test
+    void testPlacesKeptWithContinue()
+    {
+        final LauncherLayout layout = new LauncherLayout(852, 480, true);
+        final LauncherFixture fixture = new LauncherFixture();
+        final LauncherModel model = fixture.model();
+        final LauncherPanel home = new LauncherPage(LauncherPanels.first(model)).getPanel();
+        final LauncherPlan without = layout.plan(home, MEASURE);
+
+        LauncherContinueTest.save(fixture.saves, "lionheart", "normal", "2-1", 1);
+        model.getContinue().refresh();
+        final LauncherPlan with = layout.plan(home, MEASURE);
+
+        assertTrue(with.isLarge());
+        assertEquals(without.getRowY(0), with.getRowY(0));
+        assertEquals(without.getRowY(3), with.getRowY(4), "Start game");
+        assertEquals(without.getRowY(3) - LauncherLayout.LARGE_PITCH, with.getRowY(3), "Continue");
+        assertTrue(with.getRowY(2) + LauncherLayout.LARGE_LINES < with.getHintY());
+    }
+
+    /**
      * Test the font of the rows: the large one when the box holds every row and action of the panel and their texts
      * beside the room of a value, else the small one, which holds about twice as many rows; then the rows and the
      * actions are one list from under the title, and those that the box does not hold are hidden.
@@ -266,17 +289,14 @@ final class LauncherLayoutTest
     }
 
     /**
-     * Test the logo of the first panel: the logo of the main menu ({@code menu/title.png}, 192 x 66 pixels) at its own
-     * pixels, as the main menu draws it in the frame in high resolution, centred in the frame of each view.
+     * Test the logo of the first panel: the logo of the introduction, 192 x 64 pixels, at its own pixels, centred
+     * in the frame of each view.
      */
     @Test
     void testTitle()
     {
         final ImageCache cache = new ImageCache(LauncherFixture.RESOURCES, new RecordingBackend());
-        final PixelBuffer title = cache.load(new ResourceKey("menu/title.png")).copyToBuffer();
         final PixelBuffer logo = cache.load(new ResourceKey("menu/launcher-title.png")).copyToBuffer();
-        assertEquals(title.getWidth(), logo.getWidth());
-        assertEquals(title.getHeight(), logo.getHeight());
         assertEquals(LauncherLayout.LOGO_WIDTH, logo.getWidth());
         assertEquals(LauncherLayout.LOGO_HEIGHT, logo.getHeight());
         for (final ViewSize play : VIEWS)

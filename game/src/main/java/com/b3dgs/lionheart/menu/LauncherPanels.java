@@ -130,7 +130,11 @@ public final class LauncherPanels
                 model.start();
             }
         };
+        final LauncherContinue saved = model.getContinue();
         final List<LauncherRow> actions = new ArrayList<>();
+        actions.add(row(model, "menu.continue").onActivate(model::resume)
+                                               .shownWhen(saved::isOffered)
+                                               .hint(saved::getText));
         actions.add(row(model, "menu.start").onActivate(start)
                                             .enabledWhen(model::isAvailable)
                                             .hint(state));
