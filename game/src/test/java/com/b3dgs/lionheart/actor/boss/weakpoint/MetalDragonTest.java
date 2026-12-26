@@ -25,6 +25,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonArray;
@@ -183,13 +185,20 @@ final class MetalDragonTest
 
     /**
      * Test the beam: with the heading at 0 the counter of 100 starts the beam; the mouth opens 24 steps, the beam of
-     * type 98 comes with the sound 23, the state lasts 89 steps; the beam hurts from its 24th to its 41st step and lasts 66 steps; the
-     * next counter is 50 + random 0 to 127.
+     * type 98 comes, with the sound 23 only once it is turned on, the state lasts 89 steps; the beam hurts from its
+     * 24th to its 41st step and lasts 66 steps; the next counter is 50 + random 0 to 127.
+     * 
+     * @param sounds {@code true} to turn on the effects that the original never asks.
      */
-    @Test
-    void testBeam()
+    @ParameterizedTest
+    @ValueSource(booleans =
+    {
+        false, true
+    })
+    void testBeam(boolean sounds)
     {
         final ActorFixture play = play();
+        play.getActors().getSimulation().getEvents().setNewSounds(sounds);
         hero(play, HEAD_X - 100, HEAD_Y + 30);
         final long id = place(play, HEAD, HEAD_X, HEAD_Y);
         final NeckHead head = play.behaviour(id, NeckHead.class);
@@ -202,7 +211,7 @@ final class MetalDragonTest
         assertEquals(0, play.count(WeakPointRegistry.HEAD_BEAM));
         assertEquals(0, play.countEvents(EventKind.SOUND, NeckHead.SOUND_BEAM));
         play.step(1);
-        assertEquals(1, play.countEvents(EventKind.SOUND, NeckHead.SOUND_BEAM), "the sound 23 of requirement S6");
+        assertEquals(sounds ? 1 : 0, play.countEvents(EventKind.SOUND, NeckHead.SOUND_BEAM));
         play.step(1);
         assertEquals(0, play.countEvents(EventKind.SOUND, NeckHead.SOUND_BEAM), "once");
         assertEquals(1, play.count(WeakPointRegistry.HEAD_BEAM), "24 steps of the open mouth");

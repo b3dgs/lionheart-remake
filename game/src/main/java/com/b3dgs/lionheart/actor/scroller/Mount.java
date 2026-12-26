@@ -327,7 +327,7 @@ public final class Mount implements ActorBehaviour
             final ActorKind kind = ActorUnits.getKind(actors, actor, FIRE_BALL);
             if (kind != null)
             {
-                ActorUnits.soundOfHero(actors, player, id, SOUND_SPIT);
+                ActorUnits.newSound(actors, player, id, SOUND_SPIT);
                 final int[] place = BALLS[getOrder(up, down)];
                 final Transformable transformable = actors.getTransformable(id);
                 ActorUnits.launch(actors,

@@ -30,6 +30,7 @@ import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.BossRandom;
 import com.b3dgs.lionheart.actor.part.PassivePart;
+import com.b3dgs.lionheart.core.Event;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -436,7 +437,7 @@ public final class NeckHead implements ActorBehaviour
             final ActorKind kind = enemy < 0 ? null : actors.getSet().getEnemy(enemy);
             if (kind != null)
             {
-                actors.soundAlways(id, SOUND_BEAM);
+                ActorUnits.newSound(actors, Event.NONE, id, SOUND_BEAM);
                 final double left = Scale.toMeters(x);
                 final double top = BossPart.get(actors).toMetersY(y >> FRACTION);
                 actors.create(kind, Placed.at(kind.getType(), left, top, 0), left, top);

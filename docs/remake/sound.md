@@ -1,7 +1,7 @@
 # Sound of the remake
 
 The effects of the original play on one voice, in the middle: each one cuts the one before. The remake keeps the one voice, places each effect
-in the picture, and plays three effects that the original has and never asks.
+in the picture. Three effects that the original has and never asks are ready, and turned off.
 
 ## Scope
 
@@ -12,7 +12,8 @@ Elsewhere: the effects, their samples and priorities, the music ([audio.md](../r
 Units: pixels of the view, steps of the play of 1/50 second; a side from -50 % (left) to 50 % (right), 0 in the middle.
 
 Decided (owner): the sound is the same in every view, with the option "Original game" (and the original display) or not. One voice: an accepted
-effect cuts the one before (2026-12-26). At most 50 % to one side, the effects of the hero in the middle, the three effects (2026-12-25).
+effect cuts the one before (2026-12-26). At most 50 % to one side, the effects of the hero in the middle (2026-12-25). The three effects are
+kept in the code and turned off, as in the original (2026-12-26).
 
 Not kept: up to 4 effects together (asked on 2026-12-25, taken out on 2026-12-26 once heard). Several talismans taken in a row played the same
 effect at full gain on several voices, and the sound seemed saturated.
@@ -23,6 +24,7 @@ effect at full gain on several voices, and the sound seemed saturated.
 |---|---|---|
 | Last effect accepted, its lock | `sound.SoundArbiter` | None |
 | Voice: the effect that plays, its note, its side | `sound.AudioEffects` | Silent |
+| The three effects turned on or not | `core.Events` (`setNewSounds`), for every play; nothing of the game and no option turns them on | Off |
 | Rule of the side | `sound.SoundPan`, given by the play (`scene.PlayPan`) | The middle |
 
 Nothing of it is saved, and nothing of it is read by the rules of the play: a sound never moves the play nor its random numbers.
@@ -74,6 +76,10 @@ The host finds the side for the view of the guest and sends it with the effect (
 
 ## The three effects
 
+They are silent, as in the original: heard on 2026-12-26, they seemed strange, the fire of the dragon the most, as it comes back at each
+shot (owner). The code that asks each one is kept and tested, behind one switch, off: `Events.setNewSounds`. In a network game, the switch of
+the host counts. Once turned on:
+
 | Effect | Priority | When | Heard |
 |---|---|---|---|
 | 9 | 1 | Step 25 of the 50 of the drowning in the water, not in the lava nor in a plant | Every water that drowns |
@@ -104,15 +110,17 @@ a bubble ([underworld.md](underworld.md)).
 | `scene.PlayPanTest` | Side in one view, split screen, network |
 | `scene.PlayPanTest#testOneAtATime` | Talismans taken in a row: one effect at a time |
 | `scene.PlayMirrorTest#testSounds` | The guest hears the effects of the host on the sides of his own view |
-| `hero.HeroStateTest#testWater`, `#testSinkHeard` | Effect 9: its step, accepted after the splash |
-| `actor.boss.weakpoint.MetalDragonTest#testBeam` | Effect 23 |
-| `scene.World6FlightTest#testFireBalls` | Effect 57 |
+| `core.EventsTest#testNewSounds` | The three effects off until turned on |
+| `hero.HeroStateTest#testWater`, `#testSinkHeard` | Effect 9: off, silent; on, its step, accepted after the splash |
+| `actor.boss.weakpoint.MetalDragonTest#testBeam` | Effect 23, off and on |
+| `scene.World6FlightTest#testFireBalls` | Effect 57, off and on |
 | `scene.PlaytestViewsTest` | The routes of the original game: the same play, step by step |
 
 ## To be defined
 
 | Question | Choice taken |
 |---|---|
+| The three effects: which ones to turn on, when, with an option or not | All off, no option |
 | When the effect 9 is heard | In the middle of the drowning (step 25), for the reason above |
 | Pickups, bite of a plant | Effects of the hero: in the middle |
 | The other hero in a network game with one view by player | At his place in the view, not in the middle |
