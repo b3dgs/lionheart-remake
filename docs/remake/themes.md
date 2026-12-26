@@ -119,7 +119,7 @@ pictures.add(commands, air, 0, 0, 0, 1, 1).position(x, y).scale(4.0F, 1.0F).alph
 
 | Picture | For | Example |
 |---|---|---|
-| `TilePicture.opaque(width, height, registers)` | Small pictures drawn as a tile: a register by pixel, 0 for a hole; pictures of a movement side by side in one sheet | `LeafPictures`, `DropPictures` |
+| `TilePicture.solid(width, height, registers)` | Small pictures drawn as a tile: a register by pixel, 0 for a hole; pictures of a movement side by side in one sheet | `LeafPictures`, `DropPictures` |
 | `TilePicture.shaded(width, height, register, opacities)` | One register, an opacity by pixel: a fog, a cloud, a drop that fades | `FogDrawing`, `RainPictures` |
 | `new TilePicture(width, height, registers, opacities)` | Both by pixel | `BoltPictures`, `WispPictures` |
 | `TilePicture.dots(registers)` | One pixel by register, stretched by `scale`: lines, grains | `WindDrawing`, `ParticleDrawing`, `DustDrawing` |
