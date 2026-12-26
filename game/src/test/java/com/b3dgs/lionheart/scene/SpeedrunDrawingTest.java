@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,7 @@ import com.b3dgs.lionheart.menu.LauncherValues;
 import com.b3dgs.lionheart.panel.ClockView;
 import com.b3dgs.lionheart.panel.PanelLayout;
 import com.b3dgs.lionheart.panel.PanelView;
+import com.b3dgs.lionheart.panel.PieceKind;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -70,8 +72,9 @@ final class SpeedrunDrawingTest
      * it, still while it runs.
      * 
      * @param walk The game, a run started.
+     * @param top The top expected for the band, from the top of the view.
      */
-    private static void assertClock(SpeedrunWalk walk)
+    private static void assertClock(SpeedrunWalk walk, int top)
     {
         final Viewport view = walk.getPlay().getPlay().getView(0).getView().getViewport();
         final PanelLayout layout = PanelLayout.of(Game.VIEW, view.width());
@@ -92,8 +95,7 @@ final class SpeedrunDrawingTest
         assertEquals(view.x() + view.width() / 2.0F, (left + right) / 2.0F, 0.5F, message);
         assertTrue(left >= view.x() + PanelLayout.CRYSTAL_TENS_X + DIGITS * PanelLayout.DIGIT_WIDTH, message);
         assertTrue(right <= view.x() + layout.getAmuletX(), message);
-        assertEquals(view.y() + ClockView.TOP, band.getY(), message);
-        assertTrue(ClockView.TOP >= PanelLayout.SWORD_Y + PanelLayout.SWORD_SIZE, "under the sword " + message);
+        assertEquals(view.y() + top, band.getY(), message);
         for (final RenderCommand entry : draw(walk, ClockView.LAYER + 1))
         {
             final float x = entry.getX();
@@ -112,16 +114,65 @@ final class SpeedrunDrawingTest
         {
             final SpeedrunWalk walk = new SpeedrunWalk(size, false);
             walk.start(GameMode.SPEEDRUN, "lionheart", "1-1", "normal");
-            assertClock(walk);
+            assertClock(walk, ClockView.TOP);
             walk.close();
         }
         final SpeedrunWalk original = new SpeedrunWalk(new ViewSize(320, 240), true);
         original.start(GameMode.SPEEDRUN, "lionheart", "1-1", "normal");
-        assertClock(original);
+        assertClock(original, ClockView.TOP);
         original.close();
         assertEquals("599:59.98", LauncherValues.formatTime(1_799_999L));
         assertTrue(9 * ClockView.DIGIT_WIDTH + 2 * ClockView.PADDING_X < 2 * (PanelLayout.AMULET_X - 140),
                    "a time of nine letters");
+    }
+
+    /**
+     * Test the clock with the sword of the panel: under it in a speedrun and in a battle, in every view; at the top in
+     * the original display, which has no sword, and in a versus, whose swords are at the sides.
+     */
+    @Test
+    void testClockUnderSword()
+    {
+        final List<ViewSize> views = new ArrayList<>(VIEWS);
+        views.add(new ViewSize(384, 240));
+        for (final GameMode mode : List.of(GameMode.SPEEDRUN, GameMode.BATTLE))
+        {
+            for (final ViewSize size : views)
+            {
+                final SpeedrunWalk walk = new SpeedrunWalk(size, false);
+                walk.showSword();
+                walk.start(mode, "lionheart", "1-1", "normal");
+                walk.step();
+                final PanelLayout layout = PanelLayout.of(Game.VIEW, size.width());
+                final RenderCommand band = draw(walk, ClockView.LAYER).get(0);
+                final Viewport view = walk.getPlay().getPlay().getView(0).getView().getViewport();
+                final String message = mode + " " + size.width();
+                assertTrue(walk.getPlay().getPlay().getPanel(0).getPieces(layout).stream()
+                                .anyMatch(piece -> piece.kind() == PieceKind.SWORD), message);
+                assertEquals(view.y() + ClockView.TOP_UNDER_SWORD, band.getY(), message);
+                assertTrue(band.getY() >= view.y() + PanelLayout.SWORD_Y + PanelLayout.SWORD_SIZE, message);
+                walk.close();
+            }
+            final SpeedrunWalk off = new SpeedrunWalk(new ViewSize(426, 240), false);
+            off.start(mode, "lionheart", "1-1", "normal");
+            off.step();
+            final Viewport view = off.getPlay().getPlay().getView(0).getView().getViewport();
+            assertEquals(view.y() + ClockView.TOP, draw(off, ClockView.LAYER).get(0).getY(), mode.toString());
+            off.close();
+        }
+        final SpeedrunWalk original = new SpeedrunWalk(new ViewSize(320, 240), true);
+        original.showSword();
+        original.start(GameMode.SPEEDRUN, "lionheart", "1-1", "normal");
+        assertClock(original, ClockView.TOP);
+        original.close();
+
+        final SpeedrunWalk versus = new SpeedrunWalk(new ViewSize(426, 240), false, 2);
+        versus.showSword();
+        versus.start(GameMode.VERSUS, "lionheart", "1-1", "normal");
+        versus.step();
+        final Viewport view = versus.getPlay().getPlay().getView(0).getView().getViewport();
+        assertEquals(view.y() + ClockView.TOP, draw(versus, ClockView.LAYER).get(0).getY(), "a versus");
+        versus.close();
     }
 
     /**

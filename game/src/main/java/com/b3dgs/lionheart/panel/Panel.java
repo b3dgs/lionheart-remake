@@ -123,6 +123,16 @@ public final class Panel implements Consumer<Event>
     }
 
     /**
+     * Tell if the sword is in the panel.
+     * 
+     * @return {@code true} if it is shown.
+     */
+    public boolean isSwordVisible()
+    {
+        return swordVisible;
+    }
+
+    /**
      * Put the face and the lives in the panel, as the original has them, or leave them out of it: a hero of an arena
      * has no life (docs/remake/battle.md).
      * 

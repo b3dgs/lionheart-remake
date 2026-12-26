@@ -135,7 +135,7 @@ The change is baked once in the images of the hero, with the colours of the swor
 
 One panel per player at the top of the view: the first at the left, the second at the right border, a third and a fourth under them. Each has the hearts,
 the face with a bright outline of his colour, the crystals and the sword of its player. There is no number of lives. The clock is
-between them.
+between them, at line 1 with or without the swords.
 
 ## Screens
 
