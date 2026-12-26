@@ -1,6 +1,6 @@
-# Run: fixes of the ambience, its sounds, the spikes and the red pulse of 7-2
+# Run: fixes of the ambience, its sounds, the spikes, the red pulse of 7-2 and the one option of the effects
 
-Mode: sequential (owner, 2026-12-26): A1, A2, P1, S2, then the documents and the checks by the orchestrator. Branch:
+Mode: sequential (owner, 2026-12-26): A1, A2, P1, S2, M1, then the documents and the checks by the orchestrator. Branch:
 `claude/festive-darwin-ohoxju`, started again from main. Source: the owner's note of 2026-12-26 on the merged review of the
 effects (requirement S10, S6 for the sounds), and his capture of the original, stage 13 (7-2), 50 pictures a second.
 
@@ -237,3 +237,43 @@ word of the owner against the reference; "To be defined" for each choice), the r
 `docs/remake/themes.md`, an open point in `docs/game.md` for the difference with the reference. Pictures to
 `/tmp/claude-0/s/309685885523/scratchpad/run2/S2/`; `docs/pictures/ambience/sounds.png` again with the three sounds, its
 README row true.
+
+## M1: one option "Dynamic effects" for the cinematics and the play
+
+Model: Sonnet. Effort: medium (two flags merged into one, with its members, its strings, its tests and its documents; no new rule). Depends on: S2.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/**`, `game/src/test/java/com/b3dgs/lionheart/**`, `game/src/main/resources/strings/**`, `desktop/src/**`, `android/**`, `editor/src/**`, `docs/remake/**`, `docs/requirements.md`, `docs/game.md`, `docs/architecture.md`, `docs/release-notes.md`, `docs/pictures/**`, `website/**`, `README.md`
+
+Read `save.Options` and `save.OptionsFile` (the members `cinematicEffects` and `ambience`), every reader of both (search
+`cinematicEffects`, `ambience()` and their strings), the panels of the launcher and the menu of the options of the game with
+their tests, the rows S8 and S10 of `docs/requirements.md`.
+
+- The owner, 2026-12-26: "update new menu option: merge two options (dynamic effect, ambiance) into a single one (dynamic
+  effect). So enabled with add effect everywhere (intro extro and game), and off will simply disable them all."
+- **One option, "Dynamic effects"**, wherever the two are shown or read today (launcher of the desktop, of Android, menu of the
+  options in the game, command line or system property if one names either). On: the dynamic effects of every cinematic
+  (intro, extro, the others) and the ambience of the play with its sounds. Off: none of them, anywhere. The original game and
+  the original display have none whatever it says, as today. On by default; if the two had different defaults, say it.
+- **Code.** One boolean in `Options`, one member in the options file with a name that fits both (`dynamicEffects`); every
+  reader takes it; no member, string, getter nor test of the removed one is left, and no class keeps a name that says less
+  than what it now holds where the name is shown to the player or written in a file.
+- **Old options file.** A file written before, with the two members, is read without error: the value of the old member of the
+  cinematics gives the option, the old member of the ambience is dropped; the next save writes the new member only. If the file
+  has a version, follow its rule for a change of the members.
+- **Strings.** The label and its hint in every language of the strings files, the keys of the removed option removed in each;
+  the test of the matching keys green. The hint says both: the cinematics and the play.
+- **Network game, two players.** Each machine keeps its own option, as today.
+
+Owns across systems: the option and the old files; the option and the original game; the option in the launchers of both
+platforms and in the menu of the game; the option and the pictures of the documents that show the menus.
+
+Acceptance: tests of the options file (default, there and back, an old file in each of the four combinations of its two
+members), of the panels of the launcher and of the menu of the game (one line, its hint), `scene.OptionsPictureTest` on, off and
+in the original game for a cinematic and for a stage; `mvn -B -q verify` on every module, the display tests
+(`xvfb-run -a -s "-screen 0 1280x800x24" mvn -B -q verify -DshaderTest=true -DscreenTest=true`); the Android build and lint
+(`./android/gradlew -q -p android assembleDebug lintDebug`); `python3 -I scripts/check-docs.py`;
+`python3 -I scripts/check-website.py`. Documents in the present state, without the name of the removed option: the rows S8 and
+S10 of `docs/requirements.md`, `docs/remake/themes.md`, `cinematic-effects.md`, `launcher.md`, `sound.md` and each page of
+`docs/remake` that names either, `docs/game.md`, `docs/architecture.md`, `docs/release-notes.md`, the website in its six
+languages, the pictures of the launcher and of the menu of the options in `docs/pictures` if they show the two lines (written
+again with the tool that wrote them). Pictures to `/tmp/claude-0/s/309685885523/scratchpad/run2/M1/`: the launcher and the menu
+of the options with the one line, looked at.
