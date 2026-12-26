@@ -30,6 +30,7 @@ import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.menu.LauncherScene;
 import com.b3dgs.lionheart.network.Lobby;
 import com.b3dgs.lionheart.network.NetworkAccess;
 import com.b3dgs.lionheart.network.NetworkVersion;
@@ -70,8 +71,9 @@ final class NetworkMachine implements AutoCloseable
      * Create the machine, its launcher menu shown.
      * 
      * @param access The network.
+     * @param launcher {@code true} for the real launcher menu, {@code false} for an empty one.
      */
-    NetworkMachine(NetworkAccess access)
+    NetworkMachine(NetworkAccess access, boolean launcher)
     {
         super();
 
@@ -97,8 +99,19 @@ final class NetworkMachine implements AutoCloseable
                                filter -> true,
                                Scale.RATE);
         menus.setOverlay(scenes::push, scenes::pop);
-        lobby = new Lobby(access, () -> NetworkVersion.compute(Game.createResources()));
-        menus.setLauncher(Home::new);
+        if (launcher)
+        {
+            final NetworkStart start = new NetworkStart(menus, frame, players.get(0), access);
+            final LauncherFlow flow = new LauncherFlow(menus, scenes::switchTo, frame, players, false);
+            flow.setNetwork(start);
+            lobby = start.getLobby();
+            menus.setLauncher(flow::create);
+        }
+        else
+        {
+            lobby = new Lobby(access, () -> NetworkVersion.compute(Game.createResources()));
+            menus.setLauncher(Home::new);
+        }
         network = new NetworkScenes(menus, frame, players.get(0), lobby::setEnd);
         scenes.switchTo(menus.start());
         update();
@@ -112,7 +125,7 @@ final class NetworkMachine implements AutoCloseable
         scenes.update(0.02);
         frame.clear();
         scenes.render(1.0, 0.02);
-        if (isHome())
+        if (getScene() instanceof Home)
         {
             lobby.update();
         }
@@ -176,7 +189,17 @@ final class NetworkMachine implements AutoCloseable
      */
     boolean isHome()
     {
-        return getScene() instanceof Home;
+        return getScene() instanceof Home || getScene() instanceof LauncherScene;
+    }
+
+    /**
+     * Get the size of the play.
+     * 
+     * @return The size.
+     */
+    ViewSize getSize()
+    {
+        return menus.getSize();
     }
 
     /**

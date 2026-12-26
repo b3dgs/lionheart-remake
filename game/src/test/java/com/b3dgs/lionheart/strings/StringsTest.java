@@ -58,7 +58,10 @@ final class StringsTest
     private static final Set<String> LAUNCHER_HEADINGS = Set.of("launcher.display",
                                                                 "launcher.sound",
                                                                 "launcher.controls",
-                                                                "launcher.keys");
+                                                                "launcher.keys",
+                                                                "launcher.host",
+                                                                "launcher.join",
+                                                                "launcher.address");
     /** The keys of the values on and off of the launcher menu. */
     private static final Set<String> LAUNCHER_SWITCH = Set.of("launcher.on", "launcher.off");
     /** Counts that reach every plural form of the languages of the game. */

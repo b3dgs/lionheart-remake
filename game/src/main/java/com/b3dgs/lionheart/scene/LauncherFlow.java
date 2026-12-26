@@ -69,6 +69,8 @@ final class LauncherFlow
     };
     /** The data folder of the player, read after the files of a level made from a seed, {@code null} for none. */
     private DataFolder dataFolder;
+    /** The start of the network games, {@code null} without a network. */
+    private NetworkStart network;
     /** The model of the panels, created with the first scene. */
     private LauncherModel model;
     /** The launcher menu shown, {@code null} before the first. */
@@ -119,6 +121,16 @@ final class LauncherFlow
     }
 
     /**
+     * Set the start of the network games, before the model is created.
+     * 
+     * @param start The start.
+     */
+    void setNetwork(NetworkStart start)
+    {
+        network = start;
+    }
+
+    /**
      * Get the model of the panels.
      * 
      * @return The model, created with the first scene.
@@ -162,12 +174,17 @@ final class LauncherFlow
                                                                            menus::setBindings,
                                                                            options -> display.accept(options),
                                                                            this::applyVolumes);
-        return new LauncherModel(services.resources(),
+        final LauncherModel created = new LauncherModel(services.resources(),
                                  services.saves(),
                                  services.strings(),
                                  features,
                                  requests,
                                  menus.sound());
+        if (network != null)
+        {
+            created.getNetwork().setLobby(network.getLobby());
+        }
+        return created;
     }
 
     /**
@@ -186,6 +203,11 @@ final class LauncherFlow
      */
     private void start()
     {
+        if (model.getMode().isNetwork())
+        {
+            switcher.accept(network.create(model, this::create));
+            return;
+        }
         menus.applyView();
         switcher.accept(model.getMode().isStage() ? createStage() : menus.story());
     }

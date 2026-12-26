@@ -42,8 +42,8 @@ public enum GameMode
     VERSUS(Flow.DUEL),
     /** The story of the story set chosen, for two players together. */
     COOP(Flow.SHARED_STORY),
-    /** Players over the network. Not played yet. */
-    NETWORK(Flow.NONE);
+    /** Two players over the network, a duel or the story together. */
+    NETWORK(Flow.REMOTE);
 
     /** Players of a mode played by two. */
     private static final int TWO = 2;
@@ -103,16 +103,6 @@ public enum GameMode
     }
 
     /**
-     * Tell if the game can play the mode.
-     * 
-     * @return {@code true} if the mode can be started.
-     */
-    public boolean isAvailable()
-    {
-        return flow != Flow.NONE;
-    }
-
-    /**
      * Tell if the mode plays one stage at once and comes back to the launcher menu at its end.
      * 
      * @return {@code true} for a stage mode, {@code false} for the story and the modes not played yet.
@@ -162,6 +152,16 @@ public enum GameMode
     public boolean isCoop()
     {
         return flow == Flow.SHARED_STORY;
+    }
+
+    /**
+     * Tell if the players of the mode are on two devices (docs/remake/network.md).
+     * 
+     * @return {@code true} if they are.
+     */
+    public boolean isNetwork()
+    {
+        return flow == Flow.REMOTE;
     }
 
     /**
@@ -224,7 +224,7 @@ public enum GameMode
         DUEL,
         /** The stage of the mode itself at once, its level made from the seed chosen, then the launcher menu. */
         SEED_STAGE,
-        /** Not played yet. */
-        NONE
+        /** A duel or the story together with a player of another device. */
+        REMOTE
     }
 }

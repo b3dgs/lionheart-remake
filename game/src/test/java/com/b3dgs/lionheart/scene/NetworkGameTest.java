@@ -60,9 +60,9 @@ final class NetworkGameTest
     /** The network. */
     private final TestNetwork network = new TestNetwork();
     /** The machine of the host. */
-    private final NetworkMachine host = new NetworkMachine(network.access());
+    private final NetworkMachine host = new NetworkMachine(network.access(), false);
     /** The machine of the guest, {@code null} once lost. */
-    private NetworkMachine guest = new NetworkMachine(network.access());
+    private NetworkMachine guest = new NetworkMachine(network.access(), false);
 
     /**
      * Create the test.

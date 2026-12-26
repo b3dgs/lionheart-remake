@@ -253,7 +253,7 @@ final class LauncherPanelsTest
         model.changeMode(7);
         assertEquals("Network", row(home, "Game mode").getValue());
         assertFalse(row(home, "Start game").isEnabled());
-        assertEquals("Not available yet", row(home, "Start game").getHint());
+        assertEquals("Not with the original display", row(home, "Start game").getHint());
         row(home, "Start game").activate();
         assertTrue(fixture.asked.isEmpty());
 

@@ -52,6 +52,8 @@ public final class Saves implements LifecycleListener
     public static final ResourceKey TIMES_KEY = new ResourceKey("times.json");
     /** Folder of the progress files. */
     public static final String FOLDER = "saves";
+    /** What the name of a save adds to the one of its story for players together. */
+    public static final String SHARED = "-coop";
 
     /** The store of the files. */
     private final SaveStore store;

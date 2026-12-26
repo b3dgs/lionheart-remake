@@ -51,11 +51,13 @@ public final class LauncherPanels
     private static final String CONTROLS = "launcher.controls";
     /** Key of the heading of the keys and of the row that opens them. */
     private static final String KEYS = "launcher.keys";
+    /** Key of what the network mode is, without an end to tell. */
+    private static final String NETWORK = "launcher.hint.network";
     /** Key of what the first panel says of the story of two players on one view. */
     private static final String COOP = "launcher.hint.coop";
     /** Key of what the first panel says of the story of two players, each with his view. */
     private static final String COOP_SPLIT = "launcher.hint.coop-split";
-    /** Key of what the panel says of a mode the game cannot play yet. */
+    /** Key of what the panel says of a mode this machine cannot play. */
     private static final String UNAVAILABLE = "launcher.hint.unavailable";
     /** Key of what the panel says of an option that the original display fixes. */
     private static final String VIEW_FIXED = "launcher.hint.view-fixed";
@@ -86,7 +88,7 @@ public final class LauncherPanels
     /**
      * Create the first panel: the mode, the story set, the difficulty, the stage of a stage mode or the seed of
      * its level, or the views of the co-op, the start, the options and the quit (when the platform can). A mode with
-     * its own stage shows neither the story set nor the stage. Under the rows it says that a mode cannot be played yet,
+     * its own stage shows neither the story set nor the stage. Under the rows it says when this machine cannot play it,
      * or the best time of the speedrun and of the battle.
      * 
      * @param model The model.
@@ -96,17 +98,18 @@ public final class LauncherPanels
     public static LauncherPanel home(LauncherModel model, LauncherNavigator navigator)
     {
         final Supplier<String> state = () -> getState(model);
+        final BooleanSupplier local = () -> !model.getMode().isNetwork();
         final List<LauncherRow> rows = new ArrayList<>();
         rows.add(row(model, "launcher.mode").value(() -> model.text(model.getMode().getKey()))
                                             .onChange(model::changeMode)
                                             .hint(state));
         rows.add(row(model, "launcher.story").value(model::getStoryText)
                                              .onChange(model::changeStory)
-                                             .shownWhen(() -> !model.getMode().hasOwnStage())
+                                             .shownWhen(() -> !model.getMode().hasOwnStage() && local.getAsBoolean())
                                              .hint(state));
         rows.add(row(model, "menu.difficulty").value(model::getDifficultyText)
                                               .onChange(model::changeDifficulty)
-                                              .shownWhen(() -> model.getMode().hasDifficulty())
+                                              .shownWhen(() -> model.getMode().hasDifficulty() && local.getAsBoolean())
                                               .hint(state));
         rows.add(level(model, state));
         final BooleanSupplier split = () -> model.getOptions().splitScreen();
@@ -117,9 +120,20 @@ public final class LauncherPanels
                                                .onChange(direction -> model.toggleSplitScreen())
                                                .shownWhen(() -> model.getMode().isCoop())
                                                .hint(state));
+        final Runnable start = () ->
+        {
+            if (model.getMode().isNetwork())
+            {
+                navigator.open(() -> LauncherNetworkPanels.choice(model, navigator));
+            }
+            else
+            {
+                model.start();
+            }
+        };
         final List<LauncherRow> actions = new ArrayList<>();
-        actions.add(row(model, "menu.start").onActivate(model::start)
-                                            .enabledWhen(() -> model.getMode().isAvailable())
+        actions.add(row(model, "menu.start").onActivate(start)
+                                            .enabledWhen(model::isAvailable)
                                             .hint(state));
         actions.add(link(model, navigator, OPTIONS, LauncherPanels::options));
         if (model.getRequests().quit() != null)
@@ -161,13 +175,14 @@ public final class LauncherPanels
      * Get what the first panel says of the mode chosen.
      * 
      * @param model The model.
-     * @return That the mode cannot be played yet, else the best time of what is chosen for a mode against the clock or
-     *         held in an arena, what to do in a mode of two players, else nothing.
+     * @return That this machine cannot play the mode, else the best time of what is chosen for a mode against the
+     *         clock or held in an arena, what to do in a mode of two players or how the last network game ended, else
+     *         nothing.
      */
     private static String getState(LauncherModel model)
     {
         final String state;
-        if (!model.getMode().isAvailable())
+        if (!model.isAvailable())
         {
             state = model.text(UNAVAILABLE);
         }
@@ -185,7 +200,7 @@ public final class LauncherPanels
         }
         else
         {
-            state = null;
+            state = model.getMode().isNetwork() ? model.getNetwork().getEndText(NETWORK) : null;
         }
         return state;
     }

@@ -56,25 +56,20 @@ final class GameModeTest
     @Test
     void testFlows()
     {
-        assertTrue(GameMode.STORY.isAvailable());
         assertFalse(GameMode.STORY.isStage());
-        assertTrue(GameMode.SPEEDRUN.isAvailable());
         assertTrue(GameMode.SPEEDRUN.isStage());
         assertFalse(GameMode.SPEEDRUN.hasOwnStage());
         assertTrue(GameMode.SPEEDRUN.isTimed());
         assertFalse(GameMode.TRAINING.isTimed());
         assertFalse(GameMode.RANDOM.isTimed());
         assertFalse(GameMode.STORY.isTimed());
-        assertTrue(GameMode.TRAINING.isAvailable());
         assertTrue(GameMode.TRAINING.isStage());
         assertTrue(GameMode.TRAINING.hasOwnStage());
         assertFalse(GameMode.TRAINING.hasSeed());
-        assertTrue(GameMode.RANDOM.isAvailable());
         assertTrue(GameMode.RANDOM.isStage());
         assertTrue(GameMode.RANDOM.hasOwnStage());
         assertTrue(GameMode.RANDOM.hasSeed());
         assertFalse(GameMode.STORY.hasOwnStage());
-        assertTrue(GameMode.BATTLE.isAvailable());
         assertTrue(GameMode.BATTLE.isStage());
         assertTrue(GameMode.BATTLE.hasOwnStage());
         assertTrue(GameMode.BATTLE.isHeld());
@@ -82,7 +77,6 @@ final class GameModeTest
         assertFalse(GameMode.BATTLE.hasSeed());
         assertFalse(GameMode.SPEEDRUN.isHeld());
         assertFalse(GameMode.TRAINING.isHeld());
-        assertTrue(GameMode.VERSUS.isAvailable());
         assertTrue(GameMode.VERSUS.isStage());
         assertTrue(GameMode.VERSUS.hasOwnStage());
         assertTrue(GameMode.VERSUS.isDuel());
@@ -93,7 +87,6 @@ final class GameModeTest
         assertFalse(GameMode.BATTLE.isDuel());
         assertTrue(GameMode.BATTLE.hasDifficulty());
         assertEquals(1, GameMode.BATTLE.getPlayers());
-        assertTrue(GameMode.COOP.isAvailable());
         assertTrue(GameMode.COOP.isCoop());
         assertFalse(GameMode.COOP.isStage());
         assertFalse(GameMode.COOP.isDuel());
@@ -101,7 +94,9 @@ final class GameModeTest
         assertEquals(2, GameMode.COOP.getPlayers());
         assertFalse(GameMode.STORY.isCoop());
         assertEquals(1, GameMode.STORY.getPlayers());
-        assertFalse(GameMode.NETWORK.isAvailable());
+        assertTrue(GameMode.NETWORK.isNetwork());
+        assertFalse(GameMode.STORY.isNetwork());
+        assertFalse(GameMode.COOP.isNetwork());
         assertFalse(GameMode.NETWORK.isStage());
     }
 

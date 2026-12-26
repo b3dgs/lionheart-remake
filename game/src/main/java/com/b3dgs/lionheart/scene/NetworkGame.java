@@ -27,6 +27,8 @@ import com.b3dgs.lionheart.stage.DifficultyFile;
 import com.b3dgs.lionheart.stage.Passage;
 import com.b3dgs.lionheart.stage.StoryFile;
 import com.b3dgs.lionheart.stage.StoryStage;
+import com.b3dgs.lionheart.view.ViewMode;
+import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * What is played over the network, a kind of game, a story and a difficulty, and the numbers of its stages: only
@@ -40,6 +42,8 @@ record NetworkGame(GameKind kind, ResourceKey story, ResourceKey difficulty)
 {
     /** Players of a network game. */
     static final int PLAYERS = 2;
+    /** The view of each player, the same on both machines whatever their screens and their options. */
+    static final ViewSize VIEW = new ViewSize(ViewMode.WIDE.getMaxWidth(), ViewMode.WIDE.getHeight());
 
     /**
      * Read the game of an order.

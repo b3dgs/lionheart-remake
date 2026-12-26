@@ -86,6 +86,8 @@ public final class LauncherModel
     private final Map<GameMode, String> ownStages = new EnumMap<>(GameMode.class);
     /** The texts, in the language of the options. */
     private StringTable strings;
+    /** The network game. */
+    private final LauncherNetwork network;
 
     /**
      * Create the model.
@@ -115,6 +117,7 @@ public final class LauncherModel
         stories = new LauncherStories(resources);
         seed = new LauncherSeed(saves, sound);
         controls = new LauncherControls(this);
+        network = new LauncherNetwork(this, saves);
         settle();
     }
 
@@ -252,7 +255,7 @@ public final class LauncherModel
      */
     public void start()
     {
-        if (getMode().isAvailable())
+        if (isAvailable())
         {
             write();
             requests.start().run();
@@ -411,6 +414,26 @@ public final class LauncherModel
     {
         final String stage = LauncherValues.next(getStages(), getStage(), direction);
         change(options -> options.stage(stage));
+    }
+
+    /**
+     * Get the network game.
+     * 
+     * @return The network game.
+     */
+    public LauncherNetwork getNetwork()
+    {
+        return network;
+    }
+
+    /**
+     * Tell if this machine can play the mode chosen.
+     * 
+     * @return {@code true} if so, <code>false</code> for the network mode without a network.
+     */
+    public boolean isAvailable()
+    {
+        return !getMode().isNetwork() || network.getLobby() != null;
     }
 
     /**

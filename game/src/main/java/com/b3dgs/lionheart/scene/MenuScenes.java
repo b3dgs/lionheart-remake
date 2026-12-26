@@ -245,7 +245,16 @@ public final class MenuScenes
      */
     void applyView()
     {
-        final ViewSize wanted = sizer == null ? size : sizer.apply(services.saves().getOptions());
+        applyView(sizer == null ? size : sizer.apply(services.saves().getOptions()));
+    }
+
+    /**
+     * Give the frame a size of the play, the one of a network game (docs/remake/network.md, "View").
+     * 
+     * @param wanted The size.
+     */
+    void applyView(ViewSize wanted)
+    {
         if (!wanted.equals(size) && wanted.equals(resize.apply(wanted)))
         {
             size = wanted;

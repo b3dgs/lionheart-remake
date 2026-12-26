@@ -50,6 +50,8 @@ public final class LauncherRow
     private IntConsumer change;
     /** What the confirmation does, {@code null} for nothing. */
     private Runnable activate;
+    /** What a digit typed does, {@code null} for nothing. */
+    private IntConsumer digit;
     /** Tells if the row can be chosen. */
     private BooleanSupplier enabled = ALWAYS;
     /** Tells if the row is shown. */
@@ -151,6 +153,18 @@ public final class LauncherRow
     public LauncherRow onActivate(Runnable action)
     {
         activate = action;
+        return this;
+    }
+
+    /**
+     * Set what a digit typed on the keyboard does.
+     * 
+     * @param action Given the digit, or {@link MenuInput#ERASE}.
+     * @return This row.
+     */
+    public LauncherRow onDigit(IntConsumer action)
+    {
+        digit = action;
         return this;
     }
 
@@ -277,6 +291,26 @@ public final class LauncherRow
     public boolean isChoice()
     {
         return (activate != null || change != null) && (hint != null || isEnabled());
+    }
+
+    /**
+     * Tell if the row takes the digits typed.
+     * 
+     * @return {@code true} if it does.
+     */
+    public boolean isTyped()
+    {
+        return digit != null && isEnabled();
+    }
+
+    /**
+     * Type a digit.
+     * 
+     * @param typed The digit, or {@link MenuInput#ERASE}.
+     */
+    void type(int typed)
+    {
+        digit.accept(typed);
     }
 
     /**

@@ -35,8 +35,6 @@ import com.b3dgs.lionheart.stage.StoryRun;
  */
 final class StorySaves
 {
-    /** End of the name of the save of a game of several players: it is never the one of a single player. */
-    private static final String SHARED = "-coop";
 
     /**
      * Get the name of a story: the folder of its file.
@@ -60,7 +58,7 @@ final class StorySaves
      */
     static String getSaveName(ResourceKey story, int players)
     {
-        return players > 1 ? getStoryName(story) + SHARED : getStoryName(story);
+        return players > 1 ? getStoryName(story) + Saves.SHARED : getStoryName(story);
     }
 
     /**

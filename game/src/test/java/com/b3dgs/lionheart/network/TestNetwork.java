@@ -37,6 +37,10 @@ import com.b3dgs.lionheart.core.Scale;
  */
 public final class TestNetwork
 {
+    /** The address told as the one of the machine, which reaches the first machine. */
+    public static final String OWN = "192.168.1.20";
+    /** The address of the first machine on the loopback. */
+    private static final String HOST = "100::";
     /** Duration of a step, in nanoseconds. */
     private static final long STEP = (long) (Scale.STEP_SECONDS * 1.0e9);
 
@@ -74,7 +78,7 @@ public final class TestNetwork
                                  () -> open(UdpTransport.EPHEMERAL_PORT),
                                  () -> time,
                                  new HeadlessPlatform(320, 240),
-                                 () -> List.of("192.168.1.20"),
+                                 () -> List.of(OWN),
                                  () -> asked++);
     }
 
@@ -158,6 +162,8 @@ public final class TestNetwork
     {
         /** The transport. */
         private final Transport transport;
+        /** The address typed for the first machine, {@code null} without one. */
+        private NetAddress typed;
 
         /**
          * Create the transport.
@@ -174,13 +180,22 @@ public final class TestNetwork
         public void send(NetWriter datagram, NetAddress target)
         {
             sent++;
-            transport.send(datagram, target);
+            if (OWN.equals(target.getHost()))
+            {
+                typed = target;
+                transport.send(datagram, NetAddress.parse(HOST, target.getPort()));
+            }
+            else
+            {
+                transport.send(datagram, target);
+            }
         }
 
         @Override
         public NetAddress poll(NetReader into)
         {
-            return transport.poll(into);
+            final NetAddress from = transport.poll(into);
+            return from != null && typed != null && HOST.equals(from.getHost()) ? typed : from;
         }
 
         @Override
