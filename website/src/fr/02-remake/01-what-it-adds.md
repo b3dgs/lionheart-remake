@@ -1,6 +1,6 @@
 ---
 title: Ce que le remake ajoute
-description: Le menu du launcher les effets dynamiques des cinématiques et l'ambiance des mondes, là où l'original ne fait rien.
+description: Le menu du launcher, les effets dynamiques des cinématiques et l'ambiance des mondes, là où l'original ne fait rien.
 ---
 
 <!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/themes.md, docs/remake/third-cave.md, docs/remake/battle.md, docs/remake/versus.md, docs/remake/coop.md, docs/remake/network.md -->
@@ -61,12 +61,24 @@ l'affichage original ne les montrent jamais.
 |---|---|
 | Marais | Quelques feuilles tombent des arbres |
 | Grotte des araignées | Des bancs de brume çà et là sur le sol |
-| Ville antique | Des averses, parfois avec des éclairs, de brèves lueurs et le tonnerre |
+| Ville antique | Des averses qu'on entend clapoter, parfois avec des éclairs, de brèves lueurs et le tonnerre |
 | Lave | Des bouffées de poussière au-dessus de la lave |
+| Forêt et aéronef | Des lucioles clignotent entre les arbres |
 | Désert | Du sable au ras du sol, avec des souffles de vent |
 | Libellule | Des souffles de vent |
+| Citadelle | Des gouttes d'eau tombent pendant l'inondation, et on les entend |
+| Salle de Norka | Des braises montent de la lave |
 | Underworld | Des gouttes d'eau tombent des plafonds, et on les entend |
 | Niveau secret | Quelques feux follets errent entre les arbres |
+
+Le rouge derrière les arbres de la salle de Norka palpite comme dans l'original : ce n'est pas un effet du remake, il est
+donc là avec ou sans l'option.
+
+## Le niveau de l'épée dans le panneau
+
+Une option du menu du launcher, désactivée par défaut, montre l'épée de votre niveau, de 1 à 4, entre les cristaux et
+l'amulette. Elle vient d'une image du panneau de l'original que le jeu n'a jamais montrée. L'option « Jeu original » et
+l'affichage original ne la montrent jamais.
 
 ## Une troisième grotte des araignées
 

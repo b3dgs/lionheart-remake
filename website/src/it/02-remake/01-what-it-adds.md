@@ -1,6 +1,6 @@
 ---
 title: Che cosa aggiunge il remake
-description: Il menu del launcher gli effetti dinamici dei filmati e l'atmosfera dei mondi, dove l'originale non fa nulla.
+description: Il menu del launcher, gli effetti dinamici dei filmati e l'atmosfera dei mondi, dove l'originale non fa nulla.
 ---
 
 <!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/themes.md, docs/remake/third-cave.md, docs/remake/battle.md, docs/remake/versus.md, docs/remake/coop.md, docs/remake/network.md -->
@@ -61,12 +61,24 @@ e la visualizzazione originale non li mostrano mai.
 |---|---|
 | Palude | Qualche foglia cade dagli alberi |
 | Grotta dei ragni | Banchi di nebbia qua e là sul terreno |
-| Città antica | Acquazzoni, a volte con fulmini, brevi bagliori e tuoni |
+| Città antica | Acquazzoni che si sentono scrosciare, a volte con fulmini, brevi bagliori e tuoni |
 | Lava | Sbuffi di polvere sopra la lava |
+| Foresta e aeronave | Le lucciole lampeggiano tra gli alberi |
 | Deserto | Sabbia a filo del terreno, con folate di vento |
 | Libellula | Folate di vento |
+| Cittadella | Gocce d'acqua cadono mentre si allaga, e si sentono |
+| Sala di Norka | Dalla lava salgono braci |
 | Underworld | Gocce d'acqua cadono dai soffitti, e si sentono |
 | Livello segreto | Alcuni fuochi fatui vagano tra gli alberi |
+
+Il rosso dietro gli alberi della sala di Norka pulsa come nell'originale: non è un effetto del remake, quindi c'è con o
+senza l'opzione.
+
+## Il livello della spada nel pannello
+
+Un'opzione del menu del launcher, disattivata in modo predefinito, mostra la spada del tuo livello, da 1 a 4, tra i
+cristalli e l'amuleto. Viene da un'immagine del pannello dell'originale che il gioco non ha mai mostrato. L'opzione "Gioco
+originale" e la visualizzazione originale non la mostrano mai.
 
 ## Una terza grotta dei ragni
 

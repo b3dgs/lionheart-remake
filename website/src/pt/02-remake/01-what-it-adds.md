@@ -1,6 +1,6 @@
 ---
 title: O que o remake acrescenta
-description: O menu do launcher os efeitos dinâmicos das cinemáticas e o ambiente dos mundos, onde o original não faz nada.
+description: O menu do launcher, os efeitos dinâmicos das cinemáticas e o ambiente dos mundos, onde o original não faz nada.
 ---
 
 <!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/themes.md, docs/remake/third-cave.md, docs/remake/battle.md, docs/remake/versus.md, docs/remake/coop.md, docs/remake/network.md -->
@@ -62,12 +62,24 @@ apresentação original nunca os mostram.
 |---|---|
 | Pântano | Caem algumas folhas das árvores |
 | Caverna das aranhas | Bancos de nevoeiro aqui e ali no chão |
-| Cidade antiga | Aguaceiros, por vezes com relâmpagos, breves clarões e trovões |
+| Cidade antiga | Aguaceiros que se ouvem a salpicar, por vezes com relâmpagos, breves clarões e trovões |
 | Lava | Baforadas de pó sobre a lava |
+| Floresta e aeronave | Pirilampos piscam entre as árvores |
 | Deserto | Areia rente ao chão, com rajadas de vento |
 | Libélula | Rajadas de vento |
+| Cidadela | Caem gotas de água enquanto se inunda, e ouvem-se |
+| Salão de Norka | Sobem brasas da lava |
 | Underworld | Gotas de água caem dos tetos, e ouvem-se |
 | Fase secreta | Alguns fogos-fátuos vagueiam entre as árvores |
+
+O vermelho atrás das árvores do salão de Norka pulsa como no original: não é um efeito do remake, por isso existe com ou
+sem a opção.
+
+## O nível da espada no painel
+
+Uma opção do menu do launcher, desligada por predefinição, mostra a espada do seu nível, de 1 a 4, entre os cristais e o
+amuleto. Vem de uma imagem do painel do original que o jogo nunca mostrou. A opção "Jogo original" e a apresentação
+original nunca a mostram.
 
 ## Uma terceira caverna das aranhas
 

@@ -1,6 +1,6 @@
 ---
 title: What the remake adds
-description: The launcher menu the dynamic effects of the cinematics and the ambience of the worlds, where the original does nothing.
+description: The launcher menu, the dynamic effects of the cinematics and the ambience of the worlds, where the original does nothing.
 ---
 
 <!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/themes.md, docs/remake/third-cave.md, docs/remake/battle.md, docs/remake/versus.md, docs/remake/coop.md, docs/remake/network.md -->
@@ -61,12 +61,24 @@ them.
 |---|---|
 | Swamp | A few leaves fall from the trees |
 | Spider cave | Banks of fog here and there on the ground |
-| Ancient town | Showers, at times with lightning, short flashes and thunder |
+| Ancient town | Showers that you hear splash, at times with lightning, short flashes and thunder |
 | Lava | Puffs of dust over the lava |
+| Forest and airship | Fireflies blink among the trees |
 | Desert | Sand low over the ground, with breaths of wind |
 | Dragonfly | Breaths of wind |
+| Citadel | Drops of water fall as it floods, and you hear them |
+| Norka's hall | Embers rise from the lava |
 | Underworld | Drops of water fall from the ceilings, and you hear them |
 | Secret stage | A few wisps wander between the trees |
+
+The red behind the trees of Norka's hall pulses as in the original: it is no effect of the remake, so it is there with or
+without the option.
+
+## The sword level in the panel
+
+An option of the launcher menu, off by default, shows the sword of your level, 1 to 4, between the crystals and the
+amulet. It is drawn from a picture of the panel of the original that the game never showed. The option "Original game" and
+the original display never show it.
 
 ## A third spider cave
 
