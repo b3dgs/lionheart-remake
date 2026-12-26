@@ -8,7 +8,7 @@ one alive wins; two heroes who die in the same step make a draw. It is a mode of
 ## Scope
 
 Covered: the mode Versus of requirement G5 ([requirements.md](../requirements.md)), and what every mode with several players on one
-screen uses: keys, colours, one view, panels. Elsewhere: the questions and their defaults ([modes.md](modes.md), 1, 2, 6 to 8, 16
+screen uses: keys, colours, one view, panels. Elsewhere: the story of two players ([coop.md](coop.md)), the questions and their defaults ([modes.md](modes.md), 1, 2, 6 to 8, 16
 to 18), the menu ([launcher.md](launcher.md)), the arena ([battle.md](battle.md)), the clock and the look of the end of a run
 ([speedrun.md](speedrun.md)), the strokes of the hero ([hero-fight.md](../reference/specs/hero-fight.md)).
 

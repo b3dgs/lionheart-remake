@@ -63,7 +63,7 @@ The drawing runs at the screen rate with the alpha of the loop and changes nothi
 and at the end of the last step (`Scale.interpolate`, the engine camera and transform capture).
 
 In `scene`, `StagePlay` runs the play of a stage. `PlayCameras` (a system at `StagePlay.CAMERA_SLOT`, after the stage rules) moves
-the camera of each player, or the one that all share ([versus](remake/versus.md), "View"), places its view and gives the ride and the flight their forced scrolling. `PlayMusic` holds the sounds
+the camera of each player, or the one that all share ([co-op](remake/coop.md), "View": `SharedFocus`), and places its view; `PlayMounts` gives the ride and the flight their forced scrolling and each rider his orders. `PlayTeam` follows the deaths: the start again of the stage, and with several heroes their returns and the game over. `PlayMusic` holds the sounds
 and the music of the stage, steps them after the simulation and plays the songs of the boss part. `PlayCheats` holds the cheat
 mode, which the play scene reads through `StagePlay.getCheats()`, and `CheatFlight` its flight by the mouse. In `PlayScene`,
 `CurrentStage` holds the stage and its loads, `PlayFlow` what follows a step (story, stage mode, continue). `BossSwitch` starts the
@@ -96,6 +96,7 @@ The first scene is the launcher menu (`menu.LauncherScene`), in a logical frame 
 It chooses the mode (`menu.GameMode`), the story set, the difficulty and the options, in panels (`menu.LauncherPanels`). `scene.LauncherFlow`, wired at the start by `scene.LauncherStart`, starts the mode:
 
 - story: the introduction, the main menu of the original, the play of the story set, its end; the quit of the main menu comes back to the launcher menu;
+- co-op: the same for two players on one view, on a save of its own ([co-op](remake/coop.md));
 - the speedrun: the stage chosen at once, alone, without introduction, menu nor loading picture (`PlayScene.alone`), then the launcher menu, after the time of the run ([speedrun](remake/speedrun.md)); the
   training, the random mode, the battle and the versus play a stage of their own; the battle tells the time held ([battle](remake/battle.md)), the versus its winner ([versus](remake/versus.md)). The random mode gives the play the files of its level, made from the seed (`PlayServices.withResources`).
 
@@ -171,7 +172,7 @@ Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `
 | `stories/<story>/story.json` | `lionheart.story` 1 | `stage.StoryFile` | `data/story.json` |
 | `stories/stories.json` | `lionheart.stories` 1 | `stage.StoryIndex` | `data/stories.json` |
 | `options.json` (user data) | `lionheart.options` 1 | `save.OptionsFile` | `OptionsFileTest` |
-| `saves/<story>-<difficulty>.json` (user data) | `lionheart.save` 1 | `save.ProgressFile` | `ProgressFileTest` |
+| `saves/<story>-<difficulty>.json`, `saves/<story>-coop-<difficulty>.json` (user data) | `lionheart.save` 1 | `save.ProgressFile` | `ProgressFileTest` |
 | `times.json` (user data) | `lionheart.times` 1 | `save.BestTimesFile` | `BestTimesTest` |
 | `gallery/<converter>.json` | `lionheart.gallery` 1 | `gallery.Contents` | `game/src/main/resources/gallery/` |
 | `cinematics/<program>/<program>.json` | `lionheart.cinematic` 1 | `cinematic.CinematicFile` | `cinematics/intro/intro.json` |
