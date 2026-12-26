@@ -85,6 +85,5 @@ Sie können in sechs Sprachen spielen: Englisch, Französisch, Deutsch, Spanisch
 | Extras | Ein Launcher-Menü, die Option „Originalspiel“, eine Stufe für Anfänger, eine Sprunghilfe, die Modi Speedrun, Kampf, Versus, Koop und Netzwerk und dynamische Effekte im Intro |
 
 ::: tip Was noch nicht fertig ist
-Eine gespeicherte Geschichte lässt sich nach dem Verlassen des Spiels nicht fortsetzen,
-und einige Texte des Intros und der Credits gibt es nur auf Englisch.
+Einige Texte des Intros und der Credits gibt es nur auf Englisch.
 :::

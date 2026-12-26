@@ -85,6 +85,5 @@ Vous pouvez jouer en six langues : anglais, français, allemand, espagnol, portu
 | Extras | Un menu de launcher, l'option « Jeu original », une difficulté Débutant, un saut assisté, les modes Speedrun, Combat, Versus, Coopération et Réseau et des effets dynamiques dans l'intro |
 
 ::: tip Ce qui n'est pas encore fait
-Une histoire sauvegardée ne peut pas être reprise une fois le jeu quitté, et certains
-textes de l'intro et des crédits sont uniquement en anglais.
+Certains textes de l'intro et des crédits sont uniquement en anglais.
 :::
