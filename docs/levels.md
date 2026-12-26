@@ -608,7 +608,7 @@ The water of 7_1 rises: from `mapH x 16 - 48` at speed 50 (`waterClimbSpeed x 53
 
 ## The whole story
 
-Two tests go through the story by the real scenes (launcher menu, introduction, main menu, play, continue, extro), with the loop, the
+Two tests go through the story by the real scenes (launcher menu, introduction, play, continue, extro, and the main menu of the original game), with the loop, the
 sounds and the saves of a start, no window (`scene.StoryWalk` drives them). They run with the others; alone:
 `mvn -pl game test -Dtest='WholeStory*Test'` (less than a minute).
 
@@ -618,7 +618,7 @@ sounds and the saves of a start, no window (`scene.StoryWalk` drives them). They
   protection of a victory, then the ending without the amulet. The normal difficulty is walked a second time by the secret exit of 4-1, 8-1
   and its amulet, the return to 4-1, to the ending with the amulet, a game started from the save alone at three places; beginner by its
   two secret ways, the spider cave and the amulet. Other tests
-  there: the way from the launcher menu, a game over answered YES then NO, "Start game" that forgets the save.
+  there: the way from the launcher menu, a game over answered YES then NO, "Start game" that forgets the save, "Continue" that resumes it.
 - `scene.WholeStoryRoutesTest` plays it in the normal and in the hard difficulty with the recorded routes of the 13 stages and the 3 boss
   parts, one after the other, the stock carried, the boss way in 4-1; the route of 8-1 is played apart, from the secret exit to the return
   with the amulet. Hard plays the hard routes where they exist, else the normal ones, with three hearts.

@@ -376,7 +376,7 @@ final class WholeStoryTest
 
     /**
      * Check the end of the story: the extro with the ending of the amulet or without it, a new game saved in the place of
-     * the story ended, then the main menu, which starts at the first stage again.
+     * the story ended, then the launcher menu, which starts at the first stage again.
      * 
      * @param walk The game, after the last victory.
      * @param amulet {@code true} for the ending with the amulet.
@@ -394,7 +394,7 @@ final class WholeStoryTest
         assertEquals(Way.get(walk).order().get(0), walk.readSave(getDifficulty(walk)).stage());
 
         walk.skipCinematic();
-        walk.chooseStartGame();
+        walk.startAgain();
         checkStart(walk, Way.get(walk).order().get(0), newGame(walk), true);
     }
 
@@ -423,6 +423,26 @@ final class WholeStoryTest
             assertEquals(ORDER.get(0), walk.getRun().getStage().id());
             assertEquals(3, walk.getRun().getDifficulty().continues());
             assertEquals(0.5, walk.getRun().getDifficulty().strength(), EXACT);
+            walk.passLoading();
+            walk.passBlack();
+
+            walk.tap(Key.ESCAPE);
+            walk.tap(Key.CONTROL_LEFT);
+            walk.until(() -> walk.getActive() instanceof LauncherScene, "the launcher menu");
+        }
+    }
+
+    /**
+     * Test the way from the first scene to the play in the original game: the main menu of the original follows the
+     * introduction and the play, and its quit comes back to the launcher menu.
+     */
+    @Test
+    void testFromLauncherOriginal()
+    {
+        try (StoryWalk walk = new StoryWalk(new MemoryProvider(), NORMAL))
+        {
+            walk.launch().getModel().getPicture().toggleOriginalGame();
+            walk.startAgain();
             walk.passLoading();
             walk.passBlack();
 
@@ -640,7 +660,7 @@ final class WholeStoryTest
 
     /**
      * Test the game over in the middle of the story: the tries lost one by one, the question, YES goes on in the same
-     * stage, then to the next one; the next game over answered NO shows the game over, then the main menu, whose "Start
+     * stage, then to the next one; the next game over answered NO shows the game over, then the launcher menu, whose "Start
      * game" starts at 1-1 with the stock of a new game.
      */
     @Test
@@ -675,16 +695,15 @@ final class WholeStoryTest
             final Object over = walk.getActive();
             walk.awaitMenu();
             walk.tap(Key.SPACE);
-            walk.until(() -> walk.getActive() != over, "the main menu");
-            walk.chooseStartGame();
+            walk.until(() -> walk.getActive() != over, "the launcher menu");
+            walk.startAgain();
             checkStart(walk, ORDER.get(0), newGame(walk), true);
         }
     }
 
     /**
-     * Test what "Start game" does with a save, as the game does today (requirement P2, owner 2026-12-21): a game stopped in
-     * 2-1 and started again by the menus begins at 1-1 with the stock of a new game, saved in the place of the progress.
-     * The continue goes on in the play itself, so no way of the menus reads the progress saved.
+     * Test what "Start game" does with a save (requirement P2, owner 2026-12-21): a game stopped in 2-1 and started again
+     * by the menus begins at 1-1 with the stock of a new game, saved in the place of the progress.
      */
     @Test
     void testStartGameForgetsSave()
@@ -701,6 +720,27 @@ final class WholeStoryTest
             walk.start();
             checkStart(walk, ORDER.get(0), newGame(walk), true);
             assertEquals(newGame(walk).toProgress(ORDER.get(0), Progress.NO_CHECKPOINT), walk.readSave(NORMAL));
+        }
+    }
+
+    /**
+     * Test the row Continue of the launcher menu (requirement P2, owner 2026-12-26): a game stopped in 2-1 goes on in
+     * that stage, with the stock kept, without introduction nor main menu.
+     */
+    @Test
+    void testContinue()
+    {
+        final MemoryProvider storage = new MemoryProvider();
+        final StoryWalk.Kept kept;
+        try (StoryWalk walk = new StoryWalk(storage, NORMAL))
+        {
+            walk.start();
+            kept = walkStages(walk, ORDER.subList(0, 1), newGame(walk), ORDER.get(1));
+        }
+        try (StoryWalk walk = new StoryWalk(storage, NORMAL))
+        {
+            walk.resumeFromLauncher();
+            checkStart(walk, ORDER.get(1), kept, Way.get(walk).pictures().contains(ORDER.get(1)));
         }
     }
 

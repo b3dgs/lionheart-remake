@@ -26,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 import org.junit.jupiter.api.Test;
 
@@ -59,6 +60,7 @@ import com.b3dgs.lionheart.random.JoinedLevel;
 import com.b3dgs.lionheart.random.RandomStage;
 import com.b3dgs.lionheart.random.Seam;
 import com.b3dgs.lionheart.save.Options;
+import com.b3dgs.lionheart.save.Progress;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
@@ -66,7 +68,7 @@ import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * Test {@link LauncherFlow}: the launcher menu as the first scene of the game, the story that goes to its
- * introduction, a stage mode that plays its stage at once and comes back with its time, the quit of the main menu back
+ * introduction, the saved one that goes to its stage, a stage mode that plays its stage at once and comes back with its time, the quit of the main menu back
  * to the launcher menu, the frame of the play of the view chosen, and the display request of a change.
  */
 final class LauncherFlowTest
@@ -146,13 +148,24 @@ final class LauncherFlowTest
      */
     private Scene start()
     {
+        return start(() -> flow.getModel().start());
+    }
+
+    /**
+     * Enter the launcher menu, wait for the end of its fade, ask something of it and wait for the scene that follows.
+     * 
+     * @param asked Asks a start of the model.
+     * @return The scene that follows.
+     */
+    private Scene start(Runnable asked)
+    {
         final LauncherScene scene = (LauncherScene) menus.start();
         scene.enter();
         for (int i = 0; i < MenuFade.STEPS; i++)
         {
             scene.update(0.02);
         }
-        flow.getModel().start();
+        asked.run();
         assertTrue(switched.isEmpty(), "the screen fades down first");
         for (int i = 0; i < MenuFade.STEPS; i++)
         {
@@ -296,13 +309,99 @@ final class LauncherFlowTest
     }
 
     /**
-     * Test the story: the launcher menu goes to the introduction when there is one, else to the main menu, whose quit
-     * comes back to the launcher menu.
+     * Go through the loading picture of a story, until its stage is played.
+     * 
+     * @param play The play, entered.
+     */
+    private static void load(PlayScene play)
+    {
+        final List<ActionFrame> inputs = List.of(new ActionFrame(Actions.LIST));
+        for (int i = 0; i < 2000 && (play.isLoading() || play.getPlay().isBlack()); i++)
+        {
+            inputs.get(0).clear();
+            inputs.get(0).setDigital(Actions.ATTACK, i % 2 == 0, i % 2 == 0, false);
+            play.step(inputs);
+        }
+        assertFalse(play.isLoading());
+    }
+
+    /**
+     * Quit a play by the back action and its confirmation.
+     * 
+     * @param play The play, in its stage.
+     * @return The scene that follows.
+     */
+    private Scene quit(PlayScene play)
+    {
+        final List<ActionFrame> inputs = List.of(new ActionFrame(Actions.LIST));
+        play.step(inputs);
+        inputs.get(0).setDigital(Actions.BACK, true, true, false);
+        play.step(inputs);
+        inputs.get(0).clear();
+        inputs.get(0).setDigital(Actions.ATTACK, true, true, false);
+        play.step(inputs);
+        inputs.get(0).clear();
+        play.step(inputs);
+        play.exit();
+        assertEquals(1, switched.size());
+        return switched.remove(0);
+    }
+
+    /**
+     * Write a saved story at the stage 2-1.
+     */
+    private void save()
+    {
+        saves.setProgress("lionheart", "normal", new Progress("2-1", 1, 4, 4, 2, 3, 7, 2, 0L, false));
+        saves.write();
+    }
+
+    /**
+     * Test a new story: the launcher menu goes to the introduction when there is one, then to the loading picture of
+     * the first stage, whatever the save, without the main menu of the original; the quit of the play, the game over
+     * and the ending come back to the launcher menu.
      */
     @Test
     void testStory()
     {
+        create(null);
+        save();
+        final List<Supplier<Scene>> followed = new ArrayList<>();
+        final Scene intro = new CinematicScene(menus::getServices, frame, PLAY, players.get(0).getState(), switched::add,
+                                               menus::title);
+        menus.setIntro(next ->
+        {
+            followed.add(next);
+            return intro;
+        });
+        assertSame(intro, start());
+        assertEquals("2-1", saves.findProgress("lionheart", "normal").orElseThrow().stage(), "kept until the game starts");
+
+        final PlayScene play = assertInstanceOf(PlayScene.class, followed.get(0).get(), "no main menu");
+        play.enter();
+        assertTrue(play.isLoading(), "the picture of the first stage");
+        assertEquals("1-1", play.getRun().getStage().id());
+        load(play);
+        assertInstanceOf(LauncherScene.class, quit(play));
+
+        menus.end();
+        assertInstanceOf(LauncherScene.class, switched.remove(0), "the end of the story");
+        menus.toTitle();
+        assertInstanceOf(LauncherScene.class, switched.remove(0), "after a game over");
+
+        menus.setIntro(null);
+        assertInstanceOf(PlayScene.class, start(), "without introduction");
+    }
+
+    /**
+     * Test the story of the original game: the main menu of the original follows the introduction and the play, its quit
+     * comes back to the launcher menu.
+     */
+    @Test
+    void testStoryOriginal()
+    {
         create(() -> switched.add(null));
+        saves.setOptions(saves.getOptions().change().originalGame(true).build());
         final Scene title = start();
         assertInstanceOf(MenuScene.class, title, "the main menu without introduction");
         assertEquals("Quit", menus.getModel().text("menu.quit"));
@@ -316,10 +415,59 @@ final class LauncherFlowTest
         assertInstanceOf(LauncherScene.class, switched.remove(0), "the quit of the main menu");
         title.exit();
 
-        final Scene intro = new CinematicScene(menus::getServices, frame, PLAY, players.get(0).getState(), switched::add,
-                                               menus::title);
-        menus.setIntro(next -> intro);
-        assertSame(intro, start());
+        final List<Supplier<Scene>> followed = new ArrayList<>();
+        menus.setIntro(next ->
+        {
+            followed.add(next);
+            return title;
+        });
+        assertSame(title, start());
+        assertInstanceOf(MenuScene.class, followed.get(0).get(), "after the introduction");
+
+        final PlayScene play = (PlayScene) menus.startGame();
+        play.enter();
+        load(play);
+        assertInstanceOf(MenuScene.class, quit(play), "after the play");
+    }
+
+    /**
+     * Test the row Continue: the stage of the save is loaded at once, without introduction nor main menu, in the
+     * original game too; the launcher menu offers what was reached since.
+     */
+    @Test
+    void testContinue()
+    {
+        create(null);
+        flow.create();
+        assertFalse(flow.getModel().getContinue().isOffered(), "no save");
+        save();
+        menus.setIntro(next ->
+        {
+            throw new IllegalStateException("No introduction");
+        });
+
+        final PlayScene play = assertInstanceOf(PlayScene.class, start(() -> flow.getModel().resume()));
+        play.enter();
+        assertEquals("2-1", play.getRun().getStage().id());
+        assertEquals(1, play.getRun().getCheckpoint());
+        load(play);
+        assertEquals("2-1", play.getRun().getStage().id());
+        assertInstanceOf(LauncherScene.class, quit(play));
+        assertEquals("2-1", flow.getModel().getContinue().getStage(), "still there after a quit");
+
+        saves.setOptions(saves.getOptions().change().originalGame(true).build());
+        final PlayScene original = assertInstanceOf(PlayScene.class, start(() -> flow.getModel().resume()));
+        original.enter();
+        assertEquals("2-1", original.getRun().getStage().id());
+        original.exit();
+
+        saves.setOptions(saves.getOptions().change().originalGame(false).build());
+        menus.setIntro(null);
+        final PlayScene fresh = (PlayScene) start();
+        fresh.enter();
+        load(fresh);
+        assertInstanceOf(LauncherScene.class, quit(fresh));
+        assertFalse(flow.getModel().getContinue().isOffered(), "a new game has nothing to resume yet");
     }
 
     /**
@@ -496,10 +644,10 @@ final class LauncherFlowTest
         }));
         create(null);
         menus.sound().tune(1);
-        assertTrue(menus.hasTune());
+        assertTrue(menus.sound().hasTune());
 
         menus.toLauncher();
-        assertFalse(menus.hasTune());
+        assertFalse(menus.sound().hasTune());
         assertInstanceOf(LauncherScene.class, switched.get(0));
     }
 

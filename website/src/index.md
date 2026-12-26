@@ -85,6 +85,5 @@ You can play in six languages: English, French, German, Spanish, Portuguese and 
 | Extras | A launcher menu, the option "Original game", a beginner difficulty, an assisted jump, speedrun, battle, versus, co-op and network modes, dynamic effects in the cinematics and an ambience of the worlds |
 
 ::: tip What is not done yet
-A saved story cannot be resumed after you leave the game, and some texts of the intro and the
-credits are in English only.
+Some texts of the intro and the credits are in English only.
 :::

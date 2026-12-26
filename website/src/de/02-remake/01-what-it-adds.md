@@ -13,8 +13,9 @@ aus welchem Spiel eine Regel stammt.
 ## Das Launcher-Menü
 
 Es ist der erste Bildschirm. Sie wählen den Modus (Geschichte, Training, ein zufälliges Level, ein einzelnes Level
-gegen die Uhr oder einen der Modi unten), das Szenario, die Stufe und jede Option des Remakes. Das Hauptmenü des Originals kommt nach der
-Einleitung, wie zuvor.
+gegen die Uhr oder einen der Modi unten), das Szenario, die Stufe und jede Option des Remakes. „Fortsetzen“ nimmt
+eine gespeicherte Geschichte in dem Level wieder auf, das Sie erreicht hatten. Das Hauptmenü des Originals gibt es, wenn Sie das
+Originalspiel spielen.
 
 Seine erste Option ist „Originalspiel“: eingeschaltet spielt sich das Remake in allem wie das Original, mit seiner
 Ansicht von 280 x 208, seinen Regeln und Zeiten, seinem Flimmern auf einem Bildschirm mit 50 Hz und seinem Flug mit 25

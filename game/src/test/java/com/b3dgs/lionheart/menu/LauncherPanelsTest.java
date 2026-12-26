@@ -115,8 +115,9 @@ final class LauncherPanelsTest
         assertTrue(home.logo());
         assertEquals("Lionheart Remake", home.heading().get());
         assertEquals(List.of("Game mode", "Story set", "Difficulty", "Start game", "Options", "Quit"), labels(home));
-        assertEquals(List.of("Start game", "Options", "Quit"),
+        assertEquals(List.of("Continue", "Start game", "Options", "Quit"),
                      home.actions().stream().map(LauncherRow::getLabel).toList());
+        assertFalse(row(home, "Continue").isShown(), "no saved story");
         assertEquals("Story", row(home, "Game mode").getValue());
         assertEquals("Original", row(home, "Story set").getValue());
         assertEquals("Normal", row(home, "Difficulty").getValue());
@@ -589,6 +590,8 @@ final class LauncherPanelsTest
                 translated.changeLanguage(-1);
                 translated.changeLanguage(1);
                 translated.getSeed().change(-1);
+                LauncherContinueTest.save(other.saves, "lionheart", "normal", "7-2", 1);
+                assertTrue(translated.getContinue().isOffered());
                 for (final int modes : new int[]
                 {
                     2, 1, 0

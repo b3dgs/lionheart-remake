@@ -213,6 +213,23 @@ final class SavesTest
     }
 
     /**
+     * Test the search of a progress: the one of the file, or the one in play not written yet; the progress in play stays.
+     */
+    @Test
+    void testFindProgress()
+    {
+        assertEquals(Optional.empty(), saves.findProgress(STORY, DIFFICULTY));
+        saves.setProgress(STORY, DIFFICULTY, PROGRESS);
+        assertEquals(Optional.of(PROGRESS), saves.findProgress(STORY, DIFFICULTY), "not written yet");
+        assertEquals(Optional.empty(), saves.findProgress(STORY, "hard"));
+        assertEquals(Optional.of(PROGRESS), saves.getProgress(), "still in play");
+
+        saves.write();
+
+        assertEquals(Optional.of(PROGRESS), create().findProgress(STORY, DIFFICULTY));
+    }
+
+    /**
      * Test that a failed write is logged, never thrown, and tried again the next time.
      */
     @Test

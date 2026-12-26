@@ -31,8 +31,8 @@ import java.util.function.Supplier;
  * @param rows The rows, in the order of the cursor.
  * @param actions The actions, under the rows, in the order of the cursor.
  * @param logo {@code true} if the logo is drawn in place of the heading where the frame has room for it.
- * @param places Number of rows the middle is for, whatever the rows shown, so that a row that appears moves none of
- *            the others; {@value #SHOWN} for the number of rows shown.
+ * @param places Number of rows the middle is for, whatever the rows and the actions shown, so that one that appears
+ *            moves none of the rows; {@value #SHOWN} for the number of rows shown.
  */
 public record LauncherPanel(Supplier<String> heading,
                             List<LauncherRow> rows,

@@ -20,11 +20,11 @@ import java.util.Locale;
 
 /**
  * The modes of the game the launcher menu offers (docs/requirements.md, "Modes after the story"). A mode is played
- * in one of two ways: the story goes through the introduction, the main menu, the stages of the story set and its
- * end; a stage mode plays one stage at once, without introduction, menu nor loading picture, and comes back to the
- * launcher menu when the stage ends. The stage is one the player chooses, or the one of the mode itself: the start of
- * the story set in the folder of {@code stories/} that has the id of the mode, which the menu does not list. A mode
- * that the game cannot play yet is listed and cannot be started.
+ * in one of two ways: the story goes through the introduction, the stages of the story set and its end; a stage mode
+ * plays one stage at once, without introduction, menu nor loading picture, and comes back to the launcher menu when
+ * the stage ends. The stage is one the player chooses, or the one of the mode itself: the start of the story set in
+ * the folder of {@code stories/} that has the id of the mode, which the menu does not list. A mode that the game
+ * cannot play yet is listed and cannot be started.
  */
 public enum GameMode
 {
@@ -110,6 +110,16 @@ public enum GameMode
     public boolean isStage()
     {
         return isTimed() || hasOwnStage();
+    }
+
+    /**
+     * Tell if the mode plays a story set from its save, for one player or two on this machine.
+     * 
+     * @return {@code true} if so.
+     */
+    public boolean isStory()
+    {
+        return flow == Flow.STORY || isCoop();
     }
 
     /**
@@ -210,7 +220,7 @@ public enum GameMode
      */
     private enum Flow
     {
-        /** The introduction, the main menu, the stages of the story. */
+        /** The introduction, the stages of the story. */
         STORY,
         /** The same for players together, on a save of its own. */
         SHARED_STORY,

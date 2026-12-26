@@ -98,7 +98,7 @@ systems of the scene: the water at `WATER_SLOT`, before the heroes, the rules at
 The first scene is the launcher menu (`menu.LauncherScene`), in a logical frame twice the frame of the play, as the other menu screens.
 It chooses the mode (`menu.GameMode`), the story set, the difficulty and the options, in panels (`menu.LauncherPanels`). `scene.LauncherFlow`, wired at the start by `scene.LauncherStart`, starts the mode:
 
-- story: the introduction, the main menu of the original, the play of the story set, its end; the quit of the main menu comes back to the launcher menu;
+- story: the introduction, the play of the story set, its end, then the launcher menu; or the saved story at once (`menu.LauncherContinue`). The main menu of the original is shown in the original game only, after the introduction and the play;
 - co-op: the same for two players, on one view or on a half of the screen each (`save.Options.splitScreen`), on a save of its own ([co-op](remake/coop.md));
 - network: the versus or the co-op with another machine ([network](remake/network.md)): the host runs `PlayScene` with a `HostLink`, the guest `GuestScene`, both created by `NetworkStart`;
 - the speedrun: the stage chosen at once, alone, without introduction, menu nor loading picture (`PlayScene.alone`), then the launcher menu, after the time of the run ([speedrun](remake/speedrun.md)); the
@@ -140,7 +140,7 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `stories/<story>/story.json`, `difficulties/<difficulty>.json` | Story and difficulty files (`stage`); a story may have another chain of stages for a version of the levels ([beginner.md](remake/beginner.md)) | By hand |
 | `stories/stories.json` | The story sets the launcher menu offers, in its order: a new story set is a folder of `stories/` and a line here | By hand |
 | `playtests/` | Editor playtest scripts | The searches of [levels.md](levels.md), "Finding a playtest" |
-| `menu/` | Pictures of the menu screens, from `original/programs/x_x_opt`, with `launcher-title.png`, the logo of the main menu alone for the launcher menu; `launcher-frame.png` of the launcher menu, built from the frame of `original/programs/x_3_ext/hall.png` | `convert.menu` |
+| `menu/` | Pictures of the menu screens, from `original/programs/x_x_opt`, with those of the launcher menu in the same gold: `launcher-title.png`, the logo of `original/programs/x_1_int/title.png`, and `launcher-frame.png`, built from the frame of `original/programs/x_3_ext/hall.png` | `convert.menu` |
 | `cinematics/intro/`, `cinematics/extro/` | Timelines of the intro and the extro, their pictures and the credits, from `original/programs/x_*_int`, `x_*_ext` | `convert.cinematic`; `intro.json` and `extro.json` by hand |
 | `cinematics/effects/` | Fragment shaders of the dynamic effects of the cinematics, read by a renderer on the GPU from the resources of the game | By hand, each with its CPU version in `cinematic.effect` |
 | `gallery/<converter>.json` | List of the files each converter wrote (`gallery.Contents`) | `convert`, each run |

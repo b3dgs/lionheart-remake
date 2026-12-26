@@ -14,7 +14,8 @@ jogo vem uma regra.
 
 É o primeiro ecrã. Escolhe o modo (história, treino, uma fase aleatória, uma fase isolada contra o relógio, ou um dos modos
 abaixo), o
-cenário, o nível e todas as opções do remake. O menu principal do original aparece depois da introdução, como antes.
+cenário, o nível e todas as opções do remake. "Continuar" retoma uma história guardada na fase a que
+tinha chegado. O menu principal do original está lá quando joga o jogo original.
 
 A sua primeira opção é "Jogo original": ligada, o remake joga-se como o original em tudo, com a sua vista de 280 x 208,
 as suas regras e os seus tempos, a sua cintilação num ecrã de 50 Hz e o seu voo a 25 imagens por segundo. Desligada,
