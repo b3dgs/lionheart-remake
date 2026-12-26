@@ -31,6 +31,7 @@ import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.input.SharedKeyboard;
 import com.b3dgs.lionheart.input.TouchLayout;
 import com.b3dgs.lionheart.menu.FrameResize;
+import com.b3dgs.lionheart.menu.GameMode;
 import com.b3dgs.lionheart.menu.MenuContext;
 import com.b3dgs.lionheart.menu.MenuModel;
 import com.b3dgs.lionheart.menu.MenuNavigator;
@@ -536,13 +537,14 @@ public final class MenuScenes
         {
             return services.createPlay(frame, size, players.subList(0, Game.PLAYERS), original);
         }
+        final int count = launcher == null ? Game.PLAYERS : GameMode.of(options.mode()).getPlayers();
         final PlaySetup setup = StorySaves.setupOf(options);
         if (model.isStartOver())
         {
             model.setStartOver(false);
-            StorySaves.reset(services, setup, Game.PLAYERS);
+            StorySaves.reset(services, setup, count);
         }
-        return services.createPlay(frame, size, players.subList(0, Game.PLAYERS), original, setup);
+        return services.createPlay(frame, size, players.subList(0, count), original, setup);
     }
 
     /**

@@ -439,6 +439,7 @@ public record PlayServices(Resources resources,
 
     /**
      * Create the play scene of a setup: the story and the difficulty the player chose in the menu, or a stage alone.
+     * Several players share one view.
      * 
      * @param frame The frame to draw in.
      * @param size The logical size of the frame.
@@ -453,6 +454,6 @@ public record PlayServices(Resources resources,
                             boolean original,
                             PlaySetup setup)
     {
-        return new PlayScene(frame, size, players, this, setup, original);
+        return new PlayScene(frame, size, players, this, setup, original, true);
     }
 }

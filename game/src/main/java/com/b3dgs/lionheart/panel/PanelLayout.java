@@ -70,6 +70,8 @@ public final class PanelLayout
     public static final int SHARED_WIDTH = SWORD_X + SWORD_WIDTH + 1;
     /** Lines between two panels, one under the other, of players who share a view. */
     public static final int SHARED_HEIGHT = 18;
+    /** Width of the panel of a player who shares a view through a story: up to the right of the amulet. */
+    public static final int STORY_WIDTH = 132;
     /** Panels side by side in a shared view. */
     private static final int SHARED_COLUMNS = 2;
 
@@ -79,8 +81,8 @@ public final class PanelLayout
     private final int left;
     /** Lines between the top of the view and the place of the panel of a view of one player. */
     private final int top;
-    /** Left of the face from the left of the panel. */
-    private final int face;
+    /** The columns of its pieces. */
+    private final Places places;
 
     /**
      * Create the layout of a view.
@@ -100,7 +102,7 @@ public final class PanelLayout
      */
     private PanelLayout(int columns, int shift)
     {
-        this(shift + columns, 0, 0, FACE_X + shift + columns);
+        this(shift + columns, 0, 0, Places.ofOne(shift + columns));
     }
 
     /**
@@ -109,16 +111,16 @@ public final class PanelLayout
      * @param shift The distance of the right group from its place in the original view.
      * @param left The left of the panel in the view.
      * @param top The lines between the top of the view and the place of the panel of a view of one player.
-     * @param face The left of the face from the left of the panel.
+     * @param places The columns of the pieces.
      */
-    private PanelLayout(int shift, int left, int top, int face)
+    private PanelLayout(int shift, int left, int top, Places places)
     {
         super();
 
         this.shift = shift;
         this.left = left;
         this.top = top;
-        this.face = face;
+        this.places = places;
     }
 
     /**
@@ -136,7 +138,24 @@ public final class PanelLayout
         return new PanelLayout(0,
                                column * (width - SHARED_WIDTH),
                                player / SHARED_COLUMNS * SHARED_HEIGHT,
-                               SHARED_FACE_X);
+                               Places.ofArena());
+    }
+
+    /**
+     * Create the layout of a player who shares a view with others through a story (docs/remake/coop.md, "Panels"): the
+     * places of {@link #ofShared(int, int)}, with his lives next to his face and the amulet at the right.
+     * 
+     * @param width The width of the view, in pixels.
+     * @param player The index of the player.
+     * @return The layout.
+     */
+    public static PanelLayout ofStory(int width, int player)
+    {
+        final int column = player % SHARED_COLUMNS;
+        return new PanelLayout(0,
+                               column * (width - STORY_WIDTH),
+                               player / SHARED_COLUMNS * SHARED_HEIGHT,
+                               Places.ofStory());
     }
 
     /**
@@ -173,7 +192,7 @@ public final class PanelLayout
      */
     public int getAmuletX()
     {
-        return AMULET_X + shift;
+        return places.amulet();
     }
 
     /**
@@ -183,7 +202,7 @@ public final class PanelLayout
      */
     public int getFaceX()
     {
-        return face;
+        return places.face();
     }
 
     /**
@@ -213,6 +232,85 @@ public final class PanelLayout
      */
     public int getLivesX()
     {
-        return LIVES_TENS_X + shift;
+        return places.lives();
+    }
+
+    /**
+     * Get the left of the crystal.
+     * 
+     * @return The left, in pixels.
+     */
+    public int getCrystalX()
+    {
+        return places.crystals();
+    }
+
+    /**
+     * Get the left of the tens of the crystals.
+     * 
+     * @return The left, in pixels.
+     */
+    public int getCrystalTensX()
+    {
+        return places.crystals() + CRYSTAL_TENS_X - CRYSTAL_ICON_X;
+    }
+
+    /**
+     * Get the left of the sword.
+     * 
+     * @return The left, in pixels.
+     */
+    public int getSwordX()
+    {
+        return places.crystals() + SWORD_X - CRYSTAL_ICON_X;
+    }
+
+    /**
+     * The columns of the pieces after the hearts, pixels from the left of the panel.
+     * 
+     * @param crystals The left of the crystal; its number and the sword follow it.
+     * @param amulet The left of the amulet.
+     * @param face The left of the face.
+     * @param lives The left of the tens of the lives.
+     */
+    private record Places(int crystals, int amulet, int face, int lives)
+    {
+        /** Left of the lives beside the face in a story. */
+        private static final int STORY_LIVES = 53;
+        /** Left of the crystal in a story. */
+        private static final int STORY_CRYSTALS = 70;
+        /** Left of the amulet in a story. */
+        private static final int STORY_AMULET = 115;
+
+        /**
+         * Get the places of the panel of a view of one player.
+         * 
+         * @param shift The columns of the right group from its place in the original view.
+         * @return The places.
+         */
+        private static Places ofOne(int shift)
+        {
+            return new Places(CRYSTAL_ICON_X, AMULET_X + shift, FACE_X + shift, LIVES_TENS_X + shift);
+        }
+
+        /**
+         * Get the places of a shared view in an arena, without lives nor amulet.
+         * 
+         * @return The places.
+         */
+        private static Places ofArena()
+        {
+            return new Places(CRYSTAL_ICON_X, AMULET_X, SHARED_FACE_X, LIVES_TENS_X);
+        }
+
+        /**
+         * Get the places of a shared view through a story.
+         * 
+         * @return The places.
+         */
+        private static Places ofStory()
+        {
+            return new Places(STORY_CRYSTALS, STORY_AMULET, SHARED_FACE_X - 1, STORY_LIVES);
+        }
     }
 }

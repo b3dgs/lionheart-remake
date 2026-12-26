@@ -93,14 +93,16 @@ final class GameModeTest
         assertFalse(GameMode.BATTLE.isDuel());
         assertTrue(GameMode.BATTLE.hasDifficulty());
         assertEquals(1, GameMode.BATTLE.getPlayers());
-        for (final GameMode mode : new GameMode[]
-        {
-            GameMode.COOP, GameMode.NETWORK
-        })
-        {
-            assertFalse(mode.isAvailable(), mode.name());
-            assertFalse(mode.isStage(), mode.name());
-        }
+        assertTrue(GameMode.COOP.isAvailable());
+        assertTrue(GameMode.COOP.isCoop());
+        assertFalse(GameMode.COOP.isStage());
+        assertFalse(GameMode.COOP.isDuel());
+        assertTrue(GameMode.COOP.hasDifficulty());
+        assertEquals(2, GameMode.COOP.getPlayers());
+        assertFalse(GameMode.STORY.isCoop());
+        assertEquals(1, GameMode.STORY.getPlayers());
+        assertFalse(GameMode.NETWORK.isAvailable());
+        assertFalse(GameMode.NETWORK.isStage());
     }
 
     /**

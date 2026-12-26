@@ -212,6 +212,25 @@ final class LauncherPanelsTest
     }
 
     /**
+     * Test the first panel for the co-op: the rows of the story, and what it is.
+     */
+    @Test
+    void testHomeCoop()
+    {
+        final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
+        final LauncherPanel home = page.getPanel();
+        final List<String> story = labels(home);
+
+        model.changeMode(6);
+        assertEquals("Co-op", row(home, "Game mode").getValue());
+        assertEquals(story, labels(home));
+        assertEquals("Two players on one screen", row(home, "Start game").getHint());
+
+        confirm(page, "Start game");
+        assertEquals(List.of("start"), fixture.asked);
+    }
+
+    /**
      * Test the first panel for a mode the game cannot play yet: it cannot be started and the panel says so. A platform
      * that cannot quit has no such row.
      */
@@ -221,8 +240,8 @@ final class LauncherPanelsTest
         final LauncherPage page = new LauncherPage(LauncherPanels.first(model));
         final LauncherPanel home = page.getPanel();
 
-        model.changeMode(6);
-        assertEquals("Co-op", row(home, "Game mode").getValue());
+        model.changeMode(7);
+        assertEquals("Network", row(home, "Game mode").getValue());
         assertFalse(row(home, "Start game").isEnabled());
         assertEquals("Not available yet", row(home, "Start game").getHint());
         row(home, "Start game").activate();

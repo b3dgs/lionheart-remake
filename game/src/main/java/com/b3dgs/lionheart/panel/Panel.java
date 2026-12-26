@@ -275,12 +275,12 @@ public final class Panel implements Consumer<Event>
         {
             addPrompt(pieces);
         }
-        pieces.add(new Piece(PieceKind.CRYSTAL_ICON, 0, "", PanelLayout.CRYSTAL_ICON_X, PanelLayout.TOP));
-        addNumber(pieces, PieceKind.CRYSTAL_DIGIT, shownCrystals, PanelLayout.CRYSTAL_TENS_X);
+        pieces.add(new Piece(PieceKind.CRYSTAL_ICON, 0, "", layout.getCrystalX(), PanelLayout.TOP));
+        addNumber(pieces, PieceKind.CRYSTAL_DIGIT, shownCrystals, layout.getCrystalTensX());
         if (swordVisible)
         {
             final int level = Math.clamp(shownSword, 1, SWORDS);
-            pieces.add(new Piece(PieceKind.SWORD, level, "", PanelLayout.SWORD_X, PanelLayout.SWORD_Y));
+            pieces.add(new Piece(PieceKind.SWORD, level, "", layout.getSwordX(), PanelLayout.SWORD_Y));
         }
         if (shownAmulet)
         {

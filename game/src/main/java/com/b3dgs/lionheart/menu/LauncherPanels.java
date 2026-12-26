@@ -51,6 +51,8 @@ public final class LauncherPanels
     private static final String CONTROLS = "launcher.controls";
     /** Key of the heading of the keys and of the row that opens them. */
     private static final String KEYS = "launcher.keys";
+    /** Key of what the first panel says of the story of two players. */
+    private static final String COOP = "launcher.hint.coop";
     /** Key of what the panel says of a mode the game cannot play yet. */
     private static final String UNAVAILABLE = "launcher.hint.unavailable";
     /** Key of what the panel says of an option that the original display fixes. */
@@ -150,7 +152,7 @@ public final class LauncherPanels
      * 
      * @param model The model.
      * @return That the mode cannot be played yet, else the best time of what is chosen for a mode against the clock or
-     *         held in an arena, what to do in a mode won by the last player alive, else nothing.
+     *         held in an arena, what to do in a mode of two players, else nothing.
      */
     private static String getState(LauncherModel model)
     {
@@ -166,6 +168,10 @@ public final class LauncherPanels
         else if (model.getMode().isDuel())
         {
             state = model.getDuelText();
+        }
+        else if (model.getMode().isCoop())
+        {
+            state = model.text(COOP);
         }
         else
         {

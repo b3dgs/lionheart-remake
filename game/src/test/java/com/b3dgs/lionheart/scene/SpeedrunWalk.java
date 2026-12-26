@@ -291,6 +291,31 @@ final class SpeedrunWalk
     }
 
     /**
+     * Start the co-op from the launcher menu: the main menu of the story, then a new game.
+     * 
+     * @param story The story set.
+     * @param difficulty The difficulty.
+     * @param over {@code true} for a new game, {@code false} to go on from the save.
+     * @return The scene, its first stage loaded.
+     */
+    PlayScene startCoop(String story, String difficulty, boolean over)
+    {
+        saves.setOptions(saves.getOptions()
+                              .change()
+                              .mode(GameMode.COOP.getId())
+                              .story(story)
+                              .difficulty(difficulty)
+                              .build());
+        play = (PlayScene) (over ? menus.startGame() : menus.play());
+        play.enter();
+        for (int steps = 0; play.isLoading() && steps < LOADING; steps++)
+        {
+            step(Actions.ATTACK);
+        }
+        return play;
+    }
+
+    /**
      * Replay the recorded route of a stage until the scene has its end or the test stops it.
      * 
      * @param id The id of the stage, {@code playtests/stage-<id>.json}.

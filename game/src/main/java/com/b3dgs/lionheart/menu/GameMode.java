@@ -40,8 +40,8 @@ public enum GameMode
     BATTLE(Flow.ARENA),
     /** Two players against each other. */
     VERSUS(Flow.DUEL),
-    /** Two players together. Not played yet. */
-    COOP(Flow.NONE),
+    /** The story of the story set chosen, for two players together. */
+    COOP(Flow.SHARED_STORY),
     /** Players over the network. Not played yet. */
     NETWORK(Flow.NONE);
 
@@ -155,13 +155,23 @@ public enum GameMode
     }
 
     /**
+     * Tell if the players of the mode play the story together (docs/remake/coop.md).
+     * 
+     * @return {@code true} if they do.
+     */
+    public boolean isCoop()
+    {
+        return flow == Flow.SHARED_STORY;
+    }
+
+    /**
      * Get the number of players on this device.
      * 
      * @return The count, at least 1.
      */
     public int getPlayers()
     {
-        return isDuel() ? TWO : 1;
+        return isDuel() || isCoop() ? TWO : 1;
     }
 
     /**
@@ -202,6 +212,8 @@ public enum GameMode
     {
         /** The introduction, the main menu, the stages of the story. */
         STORY,
+        /** The same for players together, on a save of its own. */
+        SHARED_STORY,
         /** One stage at once, against the clock, then the launcher menu. */
         STAGE,
         /** The stage of the mode itself at once, then the launcher menu. */

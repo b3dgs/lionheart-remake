@@ -88,7 +88,9 @@ final class PlayPanels implements AutoCloseable
     {
         if (play.isViewShared())
         {
-            return PanelLayout.ofShared(view.getWidth(), player);
+            return play.getArena() == null
+                ? PanelLayout.ofStory(view.getWidth(), player)
+                : PanelLayout.ofShared(view.getWidth(), player);
         }
         final int base = view.getBase().width();
         return PanelLayout.of(Game.VIEW, base).widen(view.getWidth() - base);
