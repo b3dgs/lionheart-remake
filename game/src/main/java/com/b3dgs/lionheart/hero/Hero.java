@@ -57,8 +57,6 @@ public final class Hero
     boolean right;
     /** In the air (AIR). */
     boolean air;
-    /** The greatest x of his middle, a wall at the end of the ground past an exit (docs/remake/coop.md, "Arrivals"). */
-    double stop = Double.POSITIVE_INFINITY;
     /** Hangs from a ledge (LEDGE). */
     boolean ledge;
     /** Wobbles at an edge or on a rope (WOBBLE). */

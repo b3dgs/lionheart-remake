@@ -16,6 +16,9 @@
  */
 package com.b3dgs.lionheart.hero;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import com.b3dgs.lionengine.ecs.GameSystem;
 import com.b3dgs.lionengine.ecs.Query;
 import com.b3dgs.lionengine.ecs.TraitReader;
@@ -109,6 +112,8 @@ final class HeroSystem implements GameSystem
     private double cageLeft = Double.NEGATIVE_INFINITY;
     /** Right of the cage, the greatest x of the middle of the hero, m. */
     private double cageRight = Double.POSITIVE_INFINITY;
+    /** The greatest x of the middle of a hero by player, m: the end of the ground (docs/remake/coop.md, "Arrivals"). */
+    private final Map<Integer, Double> stops = new HashMap<>();
     /** Most distance between the middles of two heroes, m, positive infinity for none. */
     private double span = Double.POSITIVE_INFINITY;
     /** More distance for a hero in the air, meters. */
@@ -253,6 +258,17 @@ final class HeroSystem implements GameSystem
     }
 
     /**
+     * Set how far the hero of a player may go to the right, as a wall.
+     * 
+     * @param player The index of the player.
+     * @param right The greatest x of his middle, m, positive infinity for no limit.
+     */
+    void setStop(int player, double right)
+    {
+        stops.put(Integer.valueOf(player), Double.valueOf(right));
+    }
+
+    /**
      * Set the most distance between two heroes, whose limits stop them as walls.
      * 
      * @param span The distance between their middles, m, positive infinity for none.
@@ -290,7 +306,9 @@ final class HeroSystem implements GameSystem
     boolean cage(Hero hero, Transformable transformable)
     {
         double left = cageLeft;
-        double right = Math.min(cageRight, hero.stop);
+        double right = Math.min(cageRight,
+                                stops.getOrDefault(Integer.valueOf(hero.player), Double.POSITIVE_INFINITY)
+                                     .doubleValue());
         if (!Double.isInfinite(span))
         {
             final double start = transformable.getPreviousX();

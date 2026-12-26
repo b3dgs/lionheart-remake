@@ -272,14 +272,14 @@ public final class Heroes
     }
 
     /**
-     * Set how far a hero may go to the right, as a wall.
+     * Set how far the hero of a player may go to the right, as a wall.
      * 
-     * @param id The object of the hero.
+     * @param player The index of the player.
      * @param right The greatest x of his middle, m, {@link Double#POSITIVE_INFINITY} for no limit.
      */
-    public void setStop(long id, double right)
+    public void setStop(int player, double right)
     {
-        get(id).stop = right;
+        control.setStop(player, right);
     }
 
     /**

@@ -608,7 +608,7 @@ final class PlayTeam
             {
                 stopped[player] = place;
                 final double stop = place == Arrivals.NONE ? Double.POSITIVE_INFINITY : findEnd(place);
-                play.getHeroes().setStop(play.getHero(player), stop);
+                play.getHeroes().setStop(player, stop);
             }
         }
     }

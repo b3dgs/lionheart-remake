@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -250,7 +251,7 @@ final class CheatRuleTest
         assertTrue(run.getPlay().isEnded());
         assertTrue(run.getResult() > 0L && run.getResult() < MOST);
         assertEquals(run.getResult(), walk.createSaves().getBestTimes().get("custom", "dusk", "normal"));
-        assertTrue(BestTimes.NO_TIME != run.getResult());
+        assertNotEquals(BestTimes.NO_TIME, run.getResult());
     }
 
     /**

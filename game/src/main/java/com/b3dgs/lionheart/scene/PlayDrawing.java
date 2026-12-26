@@ -425,19 +425,31 @@ final class PlayDrawing implements AutoCloseable
                 }
                 for (int player = 0; player < play.getPlayerCount(); player++)
                 {
-                    if (!play.isIn(player))
+                    if (play.isIn(player))
                     {
-                        continue;
+                        renderMount(commands, frame, view, picture, player);
+                        renderHero(commands, frame, view, water, player);
+                        renderHead(commands, frame, view, player);
                     }
-                    renderMount(commands, frame, view, picture, player);
-                    renderHero(commands, frame, view, water, player);
-                    panels.renderHead(commands,
-                                      player,
-                                      getHeroX(view, player, frame.getAlpha()) + view.getGuardLeft(),
-                                      getHeroFeet(view, player, frame.getAlpha()));
                 }
             }
         };
+    }
+
+    /**
+     * Draw what is over the head of a hero.
+     * 
+     * @param commands The buffer of the frame.
+     * @param frame The frame of the view.
+     * @param view The view.
+     * @param player The index of the player.
+     */
+    private void renderHead(CommandBuffer commands, ViewFrame frame, PlayerView view, int player)
+    {
+        panels.renderHead(commands,
+                          player,
+                          getHeroX(view, player, frame.getAlpha()) + view.getGuardLeft(),
+                          getHeroFeet(view, player, frame.getAlpha()));
     }
 
     /**

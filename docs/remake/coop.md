@@ -37,7 +37,7 @@ screens, over the network too; the one who is ready has a pennant, and stays fre
 | Screen of the co-op, one or split | `save.Options.splitScreen`, read by `scene.PlayServices.createPlay` | One |
 | Camera of each player in a split screen | `scene.PlayCameras`, `view.StageCamera.setApart` | At his hero |
 | Last place that each player reached, an exit or the point of the boss | `stage.Arrivals`, one by play | None |
-| End of the ground that stops the one who waits | `hero.Hero`, given by `scene.PlayTeam` | None |
+| End of the ground that stops the one who waits | `hero.HeroSystem`, given by `scene.PlayTeam` | None |
 
 Every rule is by index of the player, from 0, and takes 4 players; the menu starts 2 (`menu.GameMode.getPlayers`). The save of a story
 of one player has no member `others` and is not touched by the co-op.
