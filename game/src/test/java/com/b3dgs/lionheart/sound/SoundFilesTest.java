@@ -17,10 +17,13 @@
 package com.b3dgs.lionheart.sound;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -53,8 +56,12 @@ final class SoundFilesTest
         {"format": "lionheart.music", "version": 1, "player": "replay.bin", "modules": [
           {"module": "a", "file": "a.sa", "songs": [{"song": 0, "speed": 6, "rows": 16, "first": 0, "last": 3,
            "loop": 0, "tempo": 50, "track": 2%s}]},
-          {"module": "b", "file": "b.sa", "songs": []}]}
+          {"module": "b", "file": "b.sa", "effects": "a", "songs": []}]}
         """;
+    /** The modules of music of the game written for the remake, without an instrument of an effect. */
+    private static final List<String> NEW_MODULES = List.of("underworld", "desert");
+    /** The effects every stage asks: those of the hero, a hit, an explosion (audio.md, "Which instrument"). */
+    private static final List<Integer> COMMON = List.of(0, 1, 2, 3, 4, 6, 7, 8, 12, 13);
 
     /**
      * Read a bank.
@@ -98,6 +105,41 @@ final class SoundFilesTest
     }
 
     /**
+     * Test the module of sounds of each module of music of the game (docs/remake/sound.md, "Effects of a stage"): its
+     * own for a module of the original; for a module written for the remake the one it names, which the bank has, with
+     * the sample of each effect that every stage asks.
+     */
+    @Test
+    void testGameEffects()
+    {
+        final Resources resources = Game.createResources();
+        final SoundBank bank = SoundBank.load(resources);
+        final MusicTable table = MusicTable.load(resources);
+
+        for (final Track track : table.getTracks())
+        {
+            final String module = track.module();
+            if (NEW_MODULES.contains(module))
+            {
+                final String named = table.getEffects(module);
+                assertNotEquals(module, named, module);
+                assertTrue(bank.has(named), named);
+                for (final Integer effect : COMMON)
+                {
+                    assertNotNull(bank.get(named, effect.intValue()), module + " " + effect);
+                    assertTrue(bank.get(named, effect.intValue()).isAudible(), module + " " + effect);
+                }
+            }
+            else
+            {
+                assertEquals(module, table.getEffects(module));
+            }
+        }
+        assertNotNull(table.get(new Track(NEW_MODULES.get(0), 0)));
+        assertNotNull(table.get(new Track(NEW_MODULES.get(1), 0)));
+    }
+
+    /**
      * Test a bank: the sample of an effect, none for a synthetic one.
      */
     @Test
@@ -136,15 +178,23 @@ final class SoundFilesTest
         assertNull(table.get(new Track("a", 1)));
         assertEquals(3, table.get(new Track("b", 2)).track());
         assertEquals("music/replay.bin", table.getPlayer().path());
+        assertEquals("a", table.getEffects("a"), "its own module of sounds");
+        assertEquals("a", table.getEffects("b"), "the one it names");
+        assertEquals("c", table.getEffects("c"), "a module the table does not have");
     }
 
     /**
-     * Test that a table breaking its schema is refused: an unknown member, a track below 1.
+     * Test that a table breaking its schema is refused: an unknown member, a track below 1, a module of sounds without
+     * a name.
      */
     @Test
     void testTableRefused()
     {
         assertThrows(DefinitionException.class, () -> table(", \"unknown\": 1"));
+        final JsonValue unnamed = new JsonReader().read(TABLE.formatted("").replace("\"effects\": \"a\"",
+                                                                                    "\"effects\": \"\""),
+                                                            "table");
+        assertThrows(DefinitionException.class, () -> MusicTable.read(unnamed));
         final JsonValue broken = new JsonReader().read(TABLE.formatted("").replace("\"track\": 2", "\"track\": 0"),
                                                            "table");
         assertThrows(DefinitionException.class, () -> MusicTable.read(broken));

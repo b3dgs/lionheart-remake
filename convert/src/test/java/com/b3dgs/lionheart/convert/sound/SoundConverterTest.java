@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.convert.sound;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
@@ -40,6 +41,8 @@ import com.b3dgs.lionengine.audio.PcmSource;
 import com.b3dgs.lionengine.audio.codec.sc68.SonicArrangerDecoder;
 import com.b3dgs.lionheart.convert.Output;
 import com.b3dgs.lionheart.sound.AudioSetup;
+import com.b3dgs.lionheart.sound.MusicTable;
+import com.b3dgs.lionheart.sound.SoundBank;
 
 /**
  * Test {@link SoundConverter}: the effects with their priority and length, the music modules, each decoded during 20
@@ -57,6 +60,12 @@ final class SoundConverterTest
     private static final double DESERT_LENGTH = 108.5;
     /** Tolerance of a length, seconds. */
     private static final double LENGTH_TOLERANCE = 0.2;
+    /** The module of sounds of world 2. */
+    private static final String WORLD_2 = "2-x";
+    /** The effect of a stroke of the hero. */
+    private static final int STROKE = 6;
+    /** The effect of the small spider of world 2, asked by the urchin of Underworld. */
+    private static final int URCHIN = 26;
     /** Windows of loudness per second. */
     private static final int WINDOWS = 10;
     /** Most windows decoded: three minutes. */
@@ -159,6 +168,38 @@ final class SoundConverterTest
         {
             assertTrue(isNotSilent(new SonicArrangerDecoder(player), Files.readAllBytes(module)), module.toString());
         }
+    }
+
+    /**
+     * Test the module of sounds of the modules of music (docs/remake/sound.md, "Effects of a stage"): a module written
+     * for the remake, which has no instrument of an effect, names the one of world 2, written with the effects of the
+     * hero and the one of the urchin of Underworld; a module of the original names none.
+     * 
+     * @param folder The output folder.
+     * @throws IOException If a file cannot be read or written.
+     */
+    @Test
+    void testEffectModules(@TempDir Path folder) throws IOException
+    {
+        new SoundConverter().convert(ORIGINAL, new Output(folder));
+        final String music = Files.readString(folder.resolve("music/music.json"), StandardCharsets.UTF_8);
+        final MusicTable table = MusicTable.read(new JsonReader().read(music, "music.json"));
+        final String sounds = Files.readString(folder.resolve("sounds/sounds.json"), StandardCharsets.UTF_8);
+        final SoundBank bank = SoundBank.read(new JsonReader().read(sounds, "sounds.json"));
+
+        for (final String module : List.of("underworld", "desert"))
+        {
+            assertEquals(WORLD_2, table.getEffects(module), module);
+            assertNull(bank.get(module, STROKE), "no effect of the play of its own");
+        }
+        for (final String module : List.of("1-x", WORLD_2, "8-x", "1-e", "intro"))
+        {
+            assertEquals(module, table.getEffects(module));
+        }
+        assertEquals(2, music.split("\"effects\"", -1).length - 1, "written for the two modules only");
+        assertTrue(bank.get(WORLD_2, STROKE).isAudible());
+        assertTrue(bank.get(WORLD_2, URCHIN).isAudible());
+        assertNull(bank.get("8-x", URCHIN), "only in the module of world 2");
     }
 
     /**
