@@ -24,8 +24,10 @@ import java.util.List;
  */
 final class HeardEar implements AmbienceEar
 {
-    /** What was heard, the oldest first. */
+    /** The thunders and the drops heard, the oldest first. */
     private final List<Heard> heard = new ArrayList<>();
+    /** The splashes of the rain heard, the oldest first. */
+    private final List<Splash> splashes = new ArrayList<>();
 
     /**
      * Create the listener.
@@ -36,7 +38,7 @@ final class HeardEar implements AmbienceEar
     }
 
     /**
-     * Take what was heard.
+     * Take the thunders and the drops heard.
      * 
      * @return What was heard since the last call.
      */
@@ -44,6 +46,18 @@ final class HeardEar implements AmbienceEar
     {
         final List<Heard> taken = List.copyOf(heard);
         heard.clear();
+        return taken;
+    }
+
+    /**
+     * Take the splashes of the rain heard.
+     * 
+     * @return What was heard since the last call.
+     */
+    List<Splash> takeSplashes()
+    {
+        final List<Splash> taken = List.copyOf(splashes);
+        splashes.clear();
         return taken;
     }
 
@@ -59,6 +73,12 @@ final class HeardEar implements AmbienceEar
         heard.add(new Heard(false, size, x, y));
     }
 
+    @Override
+    public void hearSplash(int size, int rest, double x, double y)
+    {
+        splashes.add(new Splash(size, rest, x, y));
+    }
+
     /**
      * A sound told.
      * 
@@ -68,6 +88,19 @@ final class HeardEar implements AmbienceEar
      * @param y The line in the view.
      */
     record Heard(boolean thunder, int variant, double x, double y)
+    {
+        // Record.
+    }
+
+    /**
+     * A splash of the rain told.
+     * 
+     * @param size Its size.
+     * @param rest The rest after it, steps.
+     * @param x The column in the view.
+     * @param y The line in the view.
+     */
+    record Splash(int size, int rest, double x, double y)
     {
         // Record.
     }

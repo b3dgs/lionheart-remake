@@ -62,12 +62,18 @@ final class PlayAmbience implements AmbienceEar
     @Override
     public void hearThunder(int variant, double x, double y)
     {
-        sounds.ask(AmbientSound.THUNDER, variant, x, y);
+        sounds.ask(AmbientSound.THUNDER, variant, 0, x, y);
     }
 
     @Override
     public void hearDrop(int size, double x, double y)
     {
-        sounds.ask(AmbientSound.DROP, size, x, y);
+        sounds.ask(AmbientSound.DROP, size, AmbientSounds.DROP_REST, x, y);
+    }
+
+    @Override
+    public void hearSplash(int size, int rest, double x, double y)
+    {
+        sounds.ask(AmbientSound.SPLASH, size, rest, x, y);
     }
 }
