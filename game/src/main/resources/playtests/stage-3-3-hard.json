@@ -1095,17 +1095,17 @@
       "down": true
     },
     {
-      "step": 2219,
-      "action": "right",
-      "down": true
-    },
-    {
-      "step": 2219,
+      "step": 2216,
       "action": "down",
       "down": false
     },
     {
-      "step": 2219,
+      "step": 2225,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2225,
       "action": "attack",
       "down": false
     },
@@ -6402,6 +6402,26 @@
     {
       "step": 9419,
       "action": "attack",
+      "down": true
+    },
+    {
+      "step": 9420,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 9420,
+      "action": "up",
+      "down": false
+    },
+    {
+      "step": 9434,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 9434,
+      "action": "up",
       "down": true
     },
     {

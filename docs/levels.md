@@ -419,7 +419,9 @@ scrolling (5-1, 5-e, 6-1, 6-e), which holds the hero by the edges of the view dr
 view"): search at the size `StagePlaytestTest` plays, 320 x 240. The view of the original mode plays otherwise, as before the
 window; `PlaytestViewsTest` checks it against the hashes of the traces measured with the code before the window (commit
 0102680): after a playtest changes, measure its hash again with that code and write it in the test. The hashes of the hard routes,
-whose levels that code cannot start, were measured with the code that recorded them.
+whose levels that code cannot start, were measured with the code that recorded them. Those of 1-3, 3-2, 3-3, 5-1, 5-e, 1-3 hard and
+3-3 hard are measured with the code where the boxes of the actors take the offsets of their frames and the shots of the ride end on
+its ground, two rules of the original that hold in its mode too.
 
 The playtests repaired for the window of the logic (2026-12-24) followed the trace of their old play at 320 x 240, recorded with
 the code before the window (the place, the feet and the hit points of each step), with a tool not committed, on
@@ -468,6 +470,9 @@ alike. The potions are taken where they lie on the way; the sword is left, since
 The other stages have no hard level, and their normal routes hold with three hearts, but in 7-2: hurt three times there, the
 normal route would lose a life, so 7-2 has a hard route in the same level (the normal route to step 15990, then the fight against the demon
 searched again).
+
+1-3, 3-2 and 3-3 were repaired since the boxes of the platforms (21) and of the duelists (41) take the offsets of their frames: a few
+holds replaced, the same steps, hits and expectations.
 
 They were found with tools not committed, on `RouteSearch.Run.fork`: a hard map is the normal one with changes, extended to the
 right (2-1 is moved 20 rows up), so the search is guided by the trace of the normal route, then by points placed by hand on the
