@@ -250,35 +250,48 @@ the lines of the tiles; `StageAmbienceTest` has `8-1` among the worlds with an a
 the converter with `all --check`. Pictures: 8-1 at its start, over its water and high in the stage, a strip of one wisp from its
 birth to its end, before and after, wide and base; one for the owner in `docs/pictures/ambience/`.
 
-## W7: gradation of the sky of Underworld
+## W7: gradation of the tiles of Underworld
 
 Model: Opus. Effort: high (a design choice, the colours by line of a world). Depends on: W6.
-Files you may edit: `convert/src/main/java/com/b3dgs/lionheart/convert/underworld/**`, `convert/src/test/**`, `game/src/main/resources/worlds/underworld/**`, `game/src/test/java/com/b3dgs/lionheart/**`, `docs/remake/underworld.md`, `docs/remake/themes.md`, `docs/pictures/underworld/**`, `docs/pictures/ambience/**`.
+Files you may edit: `convert/src/main/java/com/b3dgs/lionheart/convert/underworld/**`, `convert/src/test/**`, `game/src/main/resources/worlds/underworld/**`, `game/src/main/java/com/b3dgs/lionheart/theme/**`, `game/src/main/java/com/b3dgs/lionheart/view/**`, `game/src/test/java/com/b3dgs/lionheart/**`, `docs/remake/underworld.md`, `docs/remake/themes.md`, `docs/pictures/underworld/**`, `docs/pictures/ambience/**`.
 
-Read `docs/remake/underworld.md` ("Colours", "Tests", "To be defined"), copper.md "Copper list" and "Colours: `ShowColors`" by their
-lines of `docs/reference/INDEX.tsv`, `docs/remake/themes.md` (the members `sky`, `sky.fill`, `colorDepth`, "Limits of the Amiga"),
-`convert.underworld.ThemeFiles`, and the `sky` of two themes of the original as examples (`worlds/world-8/theme/8-1.json`: dark
-bands with two alternating colours; `worlds/world-3/theme/3-1.json`).
+Read `docs/remake/underworld.md` ("Colours", "Tests", "To be defined"), copper.md "Copper list" and "Colours: `ShowColors`" and
+colors.md (the gradation: "the colours change one after the other, not all on the same line") by their lines of
+`docs/reference/INDEX.tsv`, the member `gradation` of `worlds/world-1/theme/1-1.json` as the example to follow (`foreground`: the
+registers 1 to 6 of the tiles, each with its list of colours by line of the level, the lists one line apart, small steps of 12
+bits, the hue wandering along the height of the stage), `theme.ThemeParts` and `theme.ThemeList` (how the lists are read),
+`convert.underworld.ThemeFiles`.
 
-- The owner, 2026-12-26: "generate a nice copper bar for Underworld (as i don't have one)". The sky of the six themes of
-  Underworld is one black stop ("The sky is black, without layer"). A copper bar is the gradation of the colour 0 by line, the
-  list `.SKY` of the Amiga, seen wherever no tile is drawn. Generate one for each stage (`u-1`, `u-2`, `u-e`, and the small
-  versions with their own heights), written by the converter from a few key colours (a small generator beside `ThemeFiles`).
-- Design it from the pictures of the stages: draw each one at its top, its middle and its bottom first, and see where the sky
-  shows (between the plants of `u-1`, in the holes of the rock of `u-2`, in the room of the boss). It is the light of a world
-  under the ground: dark, deep tones in the family of the tiles of the stage, never as light as the darkest tone of what the
-  player must read (tiles, actors, drops, waves); it moves with the camera on y as the sky of a stage of one playfield does
-  (`fakeY / divisor + L`), so the tone changes on the way down to the water (the waves are green: `486`, `063`, `053`). Colours
-  of 12 bits, one small step at a time (a step of one on a component, or two alternating colours as 8-1 for half steps), no
-  band that looks like a stripe unless it is meant as one. Under the surface the colour 0 stays the one of the water.
+- The owner, 2026-12-26: "generate a nice copper bar for Underworld (as i don't have one)", then: "by copper bar for Underworld
+  I mean add a gradation of the tile colours for Underworld (as Swamp)", "but using adapted color for this theme". The way of
+  the swamp, never its tones: every colour of the lists comes from the palette of Underworld and from what each stage shows.
+  The six themes of Underworld have no `gradation`: the
+  tiles have the same colours at every height. Generate one for each stage (`u-1`, `u-2`, `u-e`, and the small versions with
+  their own heights): the member `gradation.foreground`, as the swamp has it, written by the converter from a few key colours (a
+  small generator beside `ThemeFiles`). The sky stays black.
+- Design it from the pictures and the tilesets of the stages: which registers of the 32 the tiles of each stage use most (the
+  plants and the webs of `u-1`, the rock of `u-2`, the room of the boss), which ones the actors share (on the Amiga an object
+  drawn with a graded register is graded with the tiles: right, as long as it stays readable), which ones must not move (the
+  register of the hit flash, `flash` 22; say what happens to the registers of the drops). Grade the main tones of the tiles
+  along the height of the stage as the swamp does: one change on one line (the lists are one line apart, the limit of the Amiga:
+  one colour change per line), steps of one on a component, the hue wandering slowly (for instance colder at the top, a green
+  glow down by the water whose waves are `486`, `063`, `053`, warmer in the rock), each register near its colour of the palette
+  so that the stage stays the one the artist drew. Under the surface the fade of the water applies after, as everywhere.
+- The lists follow the level on y as `.FOR` does (`fakeY + 32 + L`): check with the view at the top, the middle and the bottom
+  that a tile keeps its colours while the camera moves. If the lists cannot hold a register of Underworld (its palette has 32),
+  extend the reading in `theme` or `view`, with its test; else change nothing there.
 - The pictures of `docs/pictures/underworld/` are written again with the command of their README; the tests of the game that
   hold a picture or a count of colours of Underworld follow, with the reason in their Javadoc.
 
-Owns across systems: sky of Underworld and its water; sky and the drops.
+Owns across systems: gradation of Underworld and its water; gradation and the actors that share a register; gradation and the
+drops.
 
-Acceptance: a test of the generator (the stops of each stage: colours of 12 bits, steps inside their bound, darker than the bound
-stated), the tests of the themes and of the pictures of Underworld pass; `mvn -B -q verify` on the changed modules; the converter
-with `all --check`. Pictures: each stage at three heights, before and after, wide, base and the view of the original.
+Acceptance: a test of the generator (the lists of each stage: colours of 12 bits, steps of one on a component, one change per
+line over all the lists, each colour within a stated distance of its colour of the palette, the registers kept untouched), a test
+that a tile has the same colours on its lines at three heights of the camera and that two heights of the stage differ; the tests
+of the themes and of the pictures of Underworld pass; `mvn -B -q verify` on the changed modules; the converter with `all
+--check`. Pictures: each stage at three heights, before and after, wide, base and the view of the original; an enlarged strip of
+the same tile at the top and at the bottom of a stage.
 
 ## D2: documents after W6 and W7
 
@@ -286,7 +299,7 @@ Model: Haiku. Effort: low (rows on a decided state). Depends on: W7.
 Files you may edit: `docs/requirements.md`, `docs/game.md`, `docs/architecture.md`, `docs/release-notes.md`, `docs/remake/README.md`, `docs/batches/**`, `website/**`.
 
 - Requirement S10 and the open point of the ambience name the wisps of world 8; the kinds of `view.ambience` in
-  `docs/architecture.md`; the release notes and the website name the wisps and the sky of Underworld where they list what the
+  `docs/architecture.md`; the release notes and the website name the wisps and the gradation of the tiles of Underworld where they list what the
   remake adds. Done by the orchestrator while joining. The last commit removes this file.
 
 Acceptance: `python3 -I scripts/check-docs.py` and `python3 -I scripts/check-website.py` end OK.
