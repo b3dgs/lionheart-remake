@@ -98,8 +98,8 @@ Places in the box (`menu.LauncherLayout`):
 |---|---|---|
 | `BAND` | 30 | Lines of the frame picture at the top and at the bottom |
 | `EDGE` | 32 | Columns of the frame picture at each side |
-| `LOGO_Y` | 42 | Top of the logo |
-| `LOGO_WIDTH`, `LOGO_HEIGHT`, `LOGO_SCALE` | 192, 66, 1 | Logo as drawn, at its own pixels as the main menu draws it in this frame |
+| `LOGO_Y` | 43 | Top of the logo |
+| `LOGO_WIDTH`, `LOGO_HEIGHT`, `LOGO_SCALE` | 192, 64, 1 | Logo as drawn, at its own pixels |
 | `HEADING_Y` | 44 | Top of the heading |
 | `ACTIONS_BOTTOM` | 42 | The last action ends this far over the bottom of the box |
 | `HINT_GAP` | 12 | From the line under the rows to the first action |
@@ -133,13 +133,18 @@ Widest texts in the small font, checked by a test for each language: row 160 (`L
   flows into the tail of the next one, as in the original into the corner. No line is drawn, nothing is stretched.
 - The man of the picture hides the crown of the bottom: it is the one of the top upside down, its gem with its light at the top.
 
-`menu/launcher-title.png` (192 x 66) is the logo: the blue logo of the main menu (`menu/title.png`), drawn at its own pixels as the
-main menu draws it in the frame in high resolution (owner, 2026-12-24), centred, so that it matches the pixels of the menu and of
-its font.
+`menu/launcher-title.png` (192 x 64) is the logo: the one of the introduction, `programs/x_1_int/title.png`, drawn at its own pixels,
+centred, so that it matches the pixels of the menu and of its font (owner, 2026-12-26).
 
-Both pictures are made by `convert.menu.MenuPictures`. The logo is `programs/x_x_opt/title.png`, the picture of
-`menu/title.png`, with the pieces of the frame of the main menu that its rectangle holds cleared: every group of the colours 1 to 7
-(touching by a side or a corner) that holds a colour of 3 to 7, which the logo does not use. Colour 0 is transparent in both.
+Both pictures have the gold of the frame of the original menu, the colours 1 to 7 of its palette `FFF`, `FE9`, `FB6`, `B74`, `753`, `532`,
+`321` (owner, 2026-12-26). `convert.menu.MenuGold` gives each tone of the source the tone of its rank, and changes no pixel:
+
+| Picture | Tones of the source, to the gold |
+|---|---|
+| Frame | `EEE` to `FFF`, `EC9` to `FE9`, `C96` to `FB6`, `765` to `B74`, `555` and `444` to `532`, `322` to `321`; the reds of the gems are kept |
+| Logo | `FFF` to `FE9`, `CC6` to `FB6`, `994` to `B74`, `772` to `753`, `441` to `532`, `220` to `321`; the black is kept |
+
+Both are made by `convert.menu.MenuPictures`. Colour 0 is transparent in both.
 `menu/provenance.json` gives them the licence `LicenseRef-Thalion-Lionheart`.
 
 ### Colours
@@ -625,7 +630,8 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `menu.LauncherLayoutTest#testShare`, `#testPlacesKept` | Actions at the bottom, rows in the middle; places kept when a row is added |
 | `menu.LauncherLayoutTest#testFontOfThePlan` | Font by number of rows and width |
 | `menu.LauncherLayoutTest#testColumns`, `#testTextsClearOfTheFrame` | Columns inside the box, texts clear of the frame in each view |
-| `menu.LauncherLayoutTest#testTitle`, `convert.menu.MenuPicturesTest#testLauncherTitle` | The logo of the main menu at its own pixels, centred; its frame cleared, the logo kept |
+| `menu.LauncherLayoutTest#testTitle`, `convert.menu.MenuPicturesTest#testLauncherTitle` | The logo of the introduction at its own pixels, centred, in gold |
+| `convert.menu.MenuPicturesTest#testLauncherFrameGold` | The frame in the gold of the original menu and the reds of its gems, no other colour |
 | `menu.LauncherLayoutTest#testFallback`, `#testPointer` | Rows inside the frame of the play; what the pointer is on |
 | `menu.LauncherPictureTest` | Every panel drawn in six languages in the base and the wide view, nothing over the frame picture; same places in every mode. `-Dlionheart.frames=<folder>` writes the pictures |
 | `menu.LauncherRowTest#testLabel`, `#testChange`, `#testActivate`, `#testBar`, `#testEnabledAndShown` | Label, change, action, bar, disabled and hidden rows |
@@ -676,7 +682,7 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | Introduction and extro of a custom story set | Those of the original |
 | Random mode: a way to type the seed | None: one by one, held to repeat |
 | Frame: which picture of the ending, its size | The gold one of `hall.png`, at its own pixels, as slim as the texts and the logo; the silver one of `reunion.png` has thin straight bars, and doubled the gold one touches the edges of the screen and leaves less room for the texts |
-| Title of the first panel | The blue logo of the main menu, near the blue of the values; the golden one of the introduction looks olive beside this frame |
+| Title of the first panel | The logo of the introduction in the gold of the frame (owner, 2026-12-26); in its own colours it looks olive beside the frame |
 | Names of the buttons | Those of the pads of Xbox, whatever the pad |
 | Gamepad unplugged during a play | No pause |
 | Left stick | Moves as the direction pad, not shown nor chosen |

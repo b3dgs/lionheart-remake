@@ -71,13 +71,13 @@ public final class LauncherLayout
     /** Width of the logo as drawn, pixels. */
     public static final int LOGO_WIDTH = 192;
     /** Height of the logo as drawn, pixels. */
-    public static final int LOGO_HEIGHT = 66;
+    public static final int LOGO_HEIGHT = 64;
     /** Lines of the frame picture at the top and at the bottom of the box. */
     static final int BAND = 30;
     /** Columns of the frame picture at each side of the box. */
     static final int EDGE = 32;
     /** Top of the logo under the top of the box. */
-    private static final int LOGO_Y = 42;
+    private static final int LOGO_Y = 43;
     /** Top of the heading under the top of the box. */
     private static final int HEADING_Y = 44;
     /** Bottom of the last action over the bottom of the box. */

@@ -289,17 +289,14 @@ final class LauncherLayoutTest
     }
 
     /**
-     * Test the logo of the first panel: the logo of the main menu ({@code menu/title.png}, 192 x 66 pixels) at its own
-     * pixels, as the main menu draws it in the frame in high resolution, centred in the frame of each view.
+     * Test the logo of the first panel: the logo of the introduction, 192 x 64 pixels, at its own pixels, centred
+     * in the frame of each view.
      */
     @Test
     void testTitle()
     {
         final ImageCache cache = new ImageCache(LauncherFixture.RESOURCES, new RecordingBackend());
-        final PixelBuffer title = cache.load(new ResourceKey("menu/title.png")).copyToBuffer();
         final PixelBuffer logo = cache.load(new ResourceKey("menu/launcher-title.png")).copyToBuffer();
-        assertEquals(title.getWidth(), logo.getWidth());
-        assertEquals(title.getHeight(), logo.getHeight());
         assertEquals(LauncherLayout.LOGO_WIDTH, logo.getWidth());
         assertEquals(LauncherLayout.LOGO_HEIGHT, logo.getHeight());
         for (final ViewSize play : VIEWS)
