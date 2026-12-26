@@ -165,21 +165,21 @@ centred. "Link" is an action that opens a panel. The last actions of a panel, un
 | Row | Kind | Key | Values, in order | When |
 |---|---|---|---|---|
 | Game mode | Value | `launcher.mode` | The eight modes below | |
-| Story set | Value | `launcher.story` | The story sets below | Hidden for the training, the random mode, the battle and the versus |
-| Difficulty | Value | `menu.difficulty` | The member `difficulties` of the story set | Hidden for the versus |
+| Story set | Value | `launcher.story` | The story sets below | Hidden for the training, the random mode, the battle, the versus and the network |
+| Difficulty | Value | `menu.difficulty` | The member `difficulties` of the story set | Hidden for the versus and the network |
 | Stage | Value, repeats | `launcher.stage` | The ids of the stages of the story set, in its order | Shown for the speedrun only |
 | Seed | Value, repeats | `launcher.seed` | 0 to 9999, a ring | Shown for the random mode only |
 | Screen | Value | `launcher.screens` | Shared, Split (`launcher.screens.shared`, `launcher.screens.split`) | Shown for the co-op only |
 | | Space | | | |
-| Start game | Action | `menu.start` | | Disabled for a mode that cannot be played |
+| Start game | Action | `menu.start` | | For the network a link to its panels ([network.md](network.md), "Launcher menu"). Disabled for the network on the original display |
 | Options | Link | `menu.options` | | |
 | Quit | Action | `menu.quit` | | Absent when the platform cannot quit |
 
-The line under these rows, except the last two, says: "Not available yet" (`launcher.hint.unavailable`) for a mode that cannot be
-played; else, for the speedrun, the best time of what is chosen, "Best time m:ss.hh" (`speedrun.best`) or
+The line under these rows, except the last two, says: "Not with the original display" (`launcher.hint.unavailable`) for the network
+there; else, for the speedrun, the best time of what is chosen, "Best time m:ss.hh" (`speedrun.best`) or
 "No best time yet" (`speedrun.none`); for the battle, its best time or "Stay alive until the last wave"
 (`launcher.hint.battle`); for the versus and the co-op, `launcher.hint.versus` and `launcher.hint.coop`,
-or `launcher.hint.coop-split` with a split screen; else nothing. Under Seed it says "The same number makes the same level"
+or `launcher.hint.coop-split` with a split screen; for the network, how the last game ended, or `launcher.hint.network`; else nothing. Under Seed it says "The same number makes the same level"
 (`launcher.hint.seed`). Stage, Seed and Screen are the same row of the panel, since no mode has two of them: it has 4 rows at most.
 
 **Options** (`options`), heading `menu.options` "Options":
@@ -290,7 +290,7 @@ first player's. Its default keys are in [versus.md](versus.md), "Keys".
 | `BATTLE` | `battle` | Battle | Yes: a stage mode with a stage of its own, the waves of an arena ([battle.md](battle.md)) |
 | `VERSUS` | `versus` | Versus | Yes: a stage mode with a stage of its own, two players in the arena ([versus.md](versus.md)) |
 | `COOP` | `coop` | Co-op | Yes: introduction, main menu, story, for two players on one screen or a split one, on its own save ([coop.md](coop.md)) |
-| `NETWORK` | `network` | Network | No, listed only |
+| `NETWORK` | `network` | Network | Yes: the versus or the co-op with another machine, through panels of its own ([network.md](network.md)) |
 
 The training, the random mode, the battle and the versus play the start of `stories/<id>/story.json`, a story set that `stories.json` does not list
 (`GameMode.hasOwnStage`, `LauncherModel.getStageFile`). The story set and the stage of the options are kept for the other modes.
@@ -411,7 +411,7 @@ Seed, Music and Sound effects only.
   that has just come on the frame, does not move the cursor.
 - A row is reached as far from the middle of the box as the widest of the columns, plus 8 pixels (`REACH`), over its whole pitch.
 - A click puts the cursor on the row and acts: the value before on the left arrow (8 pixels further at its left), else the action
-  or the next value, the right arrow included. On a disabled row it moves the cursor only, if the row can take it. On a space or
+  or the next value, the right arrow included. A row with both a value and an action changes its value from the left arrow on, and acts on its text. On a disabled row it moves the cursor only, if the row can take it. On a space or
   elsewhere it does nothing.
 - A tap shorter than a step is a click, at the place touched, though the finger is off the frame when the step is read. The main
   menu reads its input the same way.
@@ -585,7 +585,7 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 
 | Test | What it asserts |
 |---|---|
-| `menu.GameModeTest#testIds`, `#testFlows`, `#testNames` | Ids, unknown id as the story, the four modes played, names in the strings |
+| `menu.GameModeTest#testIds`, `#testFlows`, `#testNames` | Ids, unknown id as the story, what each mode is, names in the strings |
 | `menu.LauncherLayoutTest#testBox` | Box of each view, on the size of the frame picture |
 | `menu.LauncherLayoutTest#testShare`, `#testPlacesKept` | Actions at the bottom, rows in the middle; places kept when a row is added |
 | `menu.LauncherLayoutTest#testFontOfThePlan` | Font by number of rows and width |
@@ -638,5 +638,4 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | Key also used by the cheat mode or the screenshot | Accepted without a warning, both actions answer |
 | Touch controls by pixels | Three sizes and a hand only |
 | Default view | Wide (`Options.DEFAULT_VIEW`) |
-| Mode network | Listed, cannot be started |
 | Texts `launcher.*` in fr, es, de, pt, it | Machine translations, to be reviewed by the owner |

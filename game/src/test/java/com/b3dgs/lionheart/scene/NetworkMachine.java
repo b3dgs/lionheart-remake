@@ -46,6 +46,8 @@ final class NetworkMachine implements AutoCloseable
 {
     /** The size of the frame. */
     private static final ViewSize SIZE = new ViewSize(426, 240);
+    /** The view of the options, with the real launcher menu. */
+    static final ViewSize CHOSEN = new ViewSize(384, 240);
 
     /** The scenes. */
     private final SceneManager scenes = new SceneManager();
@@ -106,6 +108,10 @@ final class NetworkMachine implements AutoCloseable
             flow.setNetwork(start);
             lobby = start.getLobby();
             menus.setLauncher(flow::create);
+            menus.setView(options -> CHOSEN, size ->
+            {
+                // No cinematic
+            });
         }
         else
         {

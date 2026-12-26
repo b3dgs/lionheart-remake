@@ -34,10 +34,11 @@ import com.b3dgs.lionengine.platform.Platform;
  * @param clock The clock.
  * @param platform The platform.
  * @param addresses The addresses of this machine on its local network.
+ * @param broadcasts The addresses that reach every machine of each of these networks.
  * @param permission Asks the player for the local network where the system wants it, before the first use.
  */
 public record NetworkAccess(IntFunction<Transport> opener, Supplier<Transport> searcher, Clock clock, Platform platform,
-                            Supplier<List<String>> addresses, Runnable permission)
+                            Supplier<List<String>> addresses, Supplier<List<String>> broadcasts, Runnable permission)
 {
     /**
      * Get the way to the network over UDP.
@@ -58,6 +59,7 @@ public record NetworkAccess(IntFunction<Transport> opener, Supplier<Transport> s
                                  clock,
                                  platform,
                                  OwnAddresses::find,
+                                 OwnAddresses::findBroadcasts,
                                  permission == null ? none : permission);
     }
 }

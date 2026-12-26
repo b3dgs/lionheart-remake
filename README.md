@@ -102,7 +102,9 @@ Set ANDROID_HOME or use android/local.properties. Connect an API 26+ device
 or emulator. The engine's Java modules come from the local Maven repository
 as above. Its four Android frontends (`platform-android`, `resources-android`, `audio-android` and
 `input-android`) are source modules of the engine's Gradle build, so the checkout made by
-`scripts/install-engine.sh` is needed as well. Only their Java and icon resources are imported. The game has no network or storage permissions.
+`scripts/install-engine.sh` is needed as well. Only their Java and icon resources are imported. The game has no storage permission. Its
+three network permissions serve the network game only, which opens nothing before the player hosts or joins one
+([docs/remake/network.md](docs/remake/network.md), "Android").
 
 ```sh
 ./android/gradlew -p android assembleDebug lintDebug

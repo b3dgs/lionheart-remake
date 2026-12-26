@@ -556,7 +556,10 @@ final class LauncherPanelsTest
                         translated.toggleOriginalGame();
                     }
                     final LauncherPage page = new LauncherPage(LauncherPanels.first(translated));
-                    for (final BiFunction<LauncherModel, LauncherNavigator, LauncherPanel> factory : PANELS)
+                    final List<BiFunction<LauncherModel, LauncherNavigator, LauncherPanel>> panels =
+                                                                                                   new ArrayList<>(PANELS);
+                    panels.addAll(ShownNetwork.createPanels().values());
+                    for (final BiFunction<LauncherModel, LauncherNavigator, LauncherPanel> factory : panels)
                     {
                         final LauncherPanel panel = factory.apply(translated, page);
                         final LauncherPlan plan = screen.plan(panel);

@@ -2,7 +2,7 @@
 
 Status: page of questions for batch G29 of [game-6-more.md](../batches/game-6-more.md). Owner, 2026-12-22: the default of each of
 the 28 questions is taken. Built: the speedrun ([speedrun.md](speedrun.md)), the battle ([battle.md](battle.md)), the versus
-([versus.md](versus.md)) and the co-op, on one screen and split ([coop.md](coop.md)).
+([versus.md](versus.md)), the co-op, on one screen and split ([coop.md](coop.md)), and both over the network ([network.md](network.md)).
 
 ## What the old remake had
 
@@ -40,7 +40,8 @@ mode: a stroke hurts another player and pushes him away.
 | Co-op | Played | The whole story for two players on one keyboard, on one view or split, on its own save |
 | | | A stock, a mount and a dragon for each; a death does nothing to the other |
 | | | Split: a half of the screen, a camera and a panel for each, each free in the stage |
-| Network | Listed only | Steps of 1/50 s, seeded random, inputs given by player or recorded (`Simulation.step`). No dependency yet |
+| Network | Played | The versus and the co-op on two machines: one hosts and plays, the other joins from a list or by address |
+| | | The host decides, the guest shows; 10 s of silence, then the host plays on alone |
 
 Places written for one player:
 - One exit ends the stage for all. The farthest checkpoint is shared. Any player pauses or quits.
@@ -85,6 +86,8 @@ Both built with the defaults of 1 to 8 and 19 to 23: [coop.md](coop.md).
 22. Bosses: more hit points for two? Default: no, as the original.
 23. Split: always, or only when far apart? Side by side or stacked? Default: a choice in the menu, side by side.
 ### Network
+Built with the five defaults: [network.md](network.md).
+
 24. Which modes, how many players? Default: co-op and versus, 2 players, one hosts and plays.
 25. The local network only, or the Internet by address, without a server of ours? Default: both, the local games listed alone.
 26. The engine gives a server that decides, not steps in lockstep. Keep it? Default: yes, tried first with one stage of world 1.
@@ -97,4 +100,4 @@ Both built with the defaults of 1 to 8 and 19 to 23: [coop.md](coop.md).
 2. Battle for one player: built, to be played by the owner. Its arena is also the one of the versus.
 3. Versus: built, to be played by the owner. Next for it: `input-sdl` of the engine for gamepads on the desktop (G34).
 4. Co-op, on one screen and split: built, to be played by the owner.
-5. Network, last. Engine: `network`, `multiplayer` (`Host`, prediction). The game describes each state sent and its objects.
+5. Network: built, to be played by the owner on two machines, one of them with Android.

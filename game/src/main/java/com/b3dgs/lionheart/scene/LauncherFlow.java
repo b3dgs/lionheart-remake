@@ -151,6 +151,10 @@ final class LauncherFlow
      */
     LauncherScene create()
     {
+        if (network != null)
+        {
+            network.restoreView();
+        }
         scene = new LauncherScene(menus.createContext(), getModel(), menus::getSceneSize);
         return scene;
     }

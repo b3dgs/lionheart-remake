@@ -43,6 +43,8 @@ public final class HostSession implements AutoCloseable
     static final int SILENCE = Scale.RATE;
     /** Nobody has joined. */
     private static final int NOBODY = -1;
+    /** The steps a guest has to load a stage, 60 seconds: one who only pretends would hold the host without end. */
+    static final int LOADING = Scale.RATE * 60;
 
     /** The host of the engine: the server, and the player of this machine as its first client. */
     private final Host host;
@@ -56,6 +58,8 @@ public final class HostSession implements AutoCloseable
     private GuestBeat beat = GuestBeat.NONE;
     /** Steps since the last news. */
     private int silent;
+    /** The steps since the guest was told a stage he has not loaded. */
+    private int loading;
     /** Number of the current stage. */
     private int epoch = NOBODY;
     /** What is shown of the current stage. */
@@ -132,6 +136,7 @@ public final class HostSession implements AutoCloseable
         final NetworkServer server = host.getServer();
         server.setJoinable(false);
         epoch = order.epoch();
+        loading = 0;
         shown = new ShownWorld();
         final int own = host.getPlayerId();
         host.attach(shown.getWorld(), schema, new World(), schema);
@@ -166,6 +171,11 @@ public final class HostSession implements AutoCloseable
     {
         task = step;
         silent++;
+        loading = shown == null || isGuestReady() ? 0 : loading + 1;
+        if (isGuestHere() && loading > LOADING)
+        {
+            host.getServer().kick(guest, SessionEnd.LEFT.name());
+        }
         host.update(Scale.STEP_SECONDS);
         task = null;
     }

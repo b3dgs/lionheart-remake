@@ -193,6 +193,10 @@ final class LobbyTest
         {
             assertNotNull(NetAddress.parse(address, UdpTransport.DEFAULT_PORT));
         }
+        for (final String address : access.broadcasts().get())
+        {
+            assertNotNull(NetAddress.parse(address, UdpTransport.DEFAULT_PORT));
+        }
         final Transport server = UdpTransport.open(NetAddress.parse("127.0.0.1", UdpTransport.EPHEMERAL_PORT),
                                                    UdpTransport.DEFAULT_MAX_PAYLOAD);
         final NetworkAccess local = new NetworkAccess(port -> port == UdpTransport.DEFAULT_PORT ? server
@@ -202,6 +206,7 @@ final class LobbyTest
                                                       access.clock(),
                                                       access.platform(),
                                                       access.addresses(),
+                                                      access.broadcasts(),
                                                       access.permission());
         try (HostSession host = new HostSession(local, GameKind.COOP, 1);
              GuestSession guest = new GuestSession(local,

@@ -157,6 +157,8 @@ final class NetworkMenuTest
         await(guest::isHome);
         assertEquals(SessionEnd.LEFT, guest.getLobby().getEnd());
         assertEquals(0, network.getOpened());
+        assertEquals(NetworkMachine.CHOSEN, guest.getSize());
+        assertEquals(NetworkMachine.CHOSEN, host.getSize());
         step(60);
         assertEquals("The other player left the game",
                      ((LauncherScene) guest.getScene()).getPage().getCursorRow().getHint());

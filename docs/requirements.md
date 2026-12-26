@@ -70,7 +70,8 @@ The specs describe the original, bugs included. This table says what the remake 
 | B16 | First boss: killed, it goes on until the end of its attack. Wrong flash colours | Kept, as two flags: see P12 |
 | B17 | The statue of the last stage lands from the wall without shaking the screen. After a last hit given in the air, the victory over the metal dragon does not start | Fixed: an earthquake of 16 with effect 65 at the first landing too. The victory starts at the first step where the hero is back on his dragon |
 
-Modes after the story: training first, then speedrun, battle ([remake/battle.md](remake/battle.md)), versus ([remake/versus.md](remake/versus.md)), co-op on one screen or a split one ([remake/coop.md](remake/coop.md)), and play over the network with `lionengine-multiplayer`.
+Modes after the story: training first, then speedrun, battle ([remake/battle.md](remake/battle.md)), versus ([remake/versus.md](remake/versus.md)), co-op on one screen or a split one ([remake/coop.md](remake/coop.md)), and the versus and the co-op over the
+network ([remake/network.md](remake/network.md)) with `lionengine-multiplayer`.
 
 ## 4 Picture
 

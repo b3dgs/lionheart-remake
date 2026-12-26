@@ -183,6 +183,7 @@ final class HostileTest
                                                                    access.clock(),
                                                                    access.platform(),
                                                                    access.addresses(),
+                                                                   access.broadcasts(),
                                                                    access.permission()),
                                                  VERSION);
         search.update();

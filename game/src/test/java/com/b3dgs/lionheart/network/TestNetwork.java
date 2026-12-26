@@ -79,6 +79,7 @@ public final class TestNetwork
                                  () -> time,
                                  new HeadlessPlatform(320, 240),
                                  () -> List.of(OWN),
+                                 List::of,
                                  () -> asked++);
     }
 

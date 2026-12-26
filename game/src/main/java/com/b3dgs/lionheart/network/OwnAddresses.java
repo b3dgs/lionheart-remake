@@ -18,12 +18,14 @@ package com.b3dgs.lionheart.network;
 
 import java.net.Inet4Address;
 import java.net.InetAddress;
+import java.net.InterfaceAddress;
 import java.net.NetworkInterface;
 import java.net.SocketException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Addresses of this machine on its local networks, which the host gives to the other player. Read from the system:
@@ -40,6 +42,40 @@ final class OwnAddresses
     {
         final List<String> own = new ArrayList<>();
         final List<String> others = new ArrayList<>();
+        forEach(card -> add(card, own, others));
+        own.addAll(others);
+        return own;
+    }
+
+    /**
+     * Find the addresses that reach every machine of a private network of this one: a search over the general broadcast
+     * address goes out through one interface only.
+     * 
+     * @return The IPv4 broadcast addresses, empty without any.
+     */
+    static List<String> findBroadcasts()
+    {
+        final List<String> found = new ArrayList<>();
+        forEach(card ->
+        {
+            for (final InterfaceAddress address : card.getInterfaceAddresses())
+            {
+                if (address.getBroadcast() != null && address.getAddress().isSiteLocalAddress())
+                {
+                    found.add(address.getBroadcast().getHostAddress());
+                }
+            }
+        });
+        return found;
+    }
+
+    /**
+     * Visit the interfaces that run, except the one of the machine to itself.
+     * 
+     * @param visitor The visitor, not called when the system does not tell its interfaces.
+     */
+    private static void forEach(Consumer<NetworkInterface> visitor)
+    {
         try
         {
             final Enumeration<NetworkInterface> cards = NetworkInterface.getNetworkInterfaces();
@@ -48,17 +84,14 @@ final class OwnAddresses
                 final NetworkInterface card = cards.nextElement();
                 if (card.isUp() && !card.isLoopback())
                 {
-                    add(card, own, others);
+                    visitor.accept(card);
                 }
             }
         }
         catch (final SocketException exception)
         {
-            // The system does not tell its interfaces: no address to show.
-            return List.of();
+            // The system does not tell its interfaces: no address to show, and the general broadcast only.
         }
-        own.addAll(others);
-        return own;
     }
 
     /**

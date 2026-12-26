@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.network;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.network.ClientConfig;
 import com.b3dgs.lionengine.network.Discovery;
@@ -34,6 +35,10 @@ public final class GameSearch implements AutoCloseable
 {
     /** Games listed at most. */
     public static final int MOST = 4;
+    /** The most networks of this machine searched, besides the general broadcast. */
+    private static final int NETWORKS = 8;
+    /** The broadcast addresses of the networks of this machine. */
+    private final Supplier<List<String>> broadcasts;
 
     /** The search of the engine. */
     private final Discovery discovery;
@@ -53,6 +58,7 @@ public final class GameSearch implements AutoCloseable
         wanted = NetworkSchema.getClient(NetworkSchema.create(),
                                          NetAddress.parse("127.0.0.1", UdpTransport.DEFAULT_PORT),
                                          version);
+        broadcasts = access.broadcasts();
         discovery = new Discovery(access.searcher().get(), access.clock());
         restart();
     }
@@ -64,6 +70,11 @@ public final class GameSearch implements AutoCloseable
     {
         discovery.start();
         discovery.broadcast(UdpTransport.DEFAULT_PORT);
+        broadcasts.get()
+                  .stream()
+                  .distinct()
+                  .limit(NETWORKS)
+                  .forEach(address -> discovery.query(NetAddress.parse(address, UdpTransport.DEFAULT_PORT)));
     }
 
     /**

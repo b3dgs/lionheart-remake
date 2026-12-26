@@ -345,4 +345,21 @@ final class SessionTest
         assertNotNull(tried.getEnd());
         return tried.getEnd();
     }
+
+    /**
+     * Test a guest who answers and never loads the next stage: he cannot hold the host without end.
+     */
+    @Test
+    void testNeverLoaded()
+    {
+        join();
+        host.open(order(1));
+        step(HostSession.LOADING - 10, null);
+        assertTrue(host.isGuestHere());
+        assertEquals(0, host.getWait(), "he answers");
+        step(20, null);
+        assertFalse(host.isGuestHere());
+        assertTrue(host.isGuestLeft());
+        assertEquals(SessionEnd.LEFT, guest.getEnd());
+    }
 }

@@ -43,6 +43,8 @@ final class NetworkStart
     private final Lobby lobby;
     /** The scenes of the network. */
     private final NetworkScenes scenes;
+    /** {@code true} while the frame has the view of a network game. */
+    private boolean applied;
 
     /**
      * Create the start. Nothing is opened before the player hosts or joins a game.
@@ -72,6 +74,18 @@ final class NetworkStart
     }
 
     /**
+     * Give the frame the view of the options again after a network game.
+     */
+    void restoreView()
+    {
+        if (applied)
+        {
+            applied = false;
+            menus.applyView();
+        }
+    }
+
+    /**
      * Create the scene of the game that a panel started.
      * 
      * @param model What the panels chose.
@@ -80,6 +94,7 @@ final class NetworkStart
      */
     Scene create(LauncherModel model, Supplier<? extends Scene> launcher)
     {
+        applied = true;
         menus.applyView(NetworkGame.VIEW);
         final HostSession host = lobby.takeHost();
         final GuestSession guest = lobby.takeGuest();

@@ -35,12 +35,13 @@ Besides the engine. A package calls only those of its row; nothing but `scene` c
 | `panel` | Energy, lives, points, keys | core, strings, hero, view (`ViewMode`) |
 | `stage` | Readers of world, stage, story, difficulty; rules of a stage (checkpoints, exits, restart) | all of the above |
 | `save` | Options and saves through the engine storage | core, input, strings, view |
-| `menu` | Menus and options screens of the original; the launcher menu, the first scene of the game (`GameMode`, `Launcher*`) | core, input, strings, sound, stage (readers), save, view |
+| `menu` | Menus and options screens of the original; the launcher menu, the first scene of the game (`GameMode`, `Launcher*`) | core, input, strings, sound, stage (readers), save, view, network |
 | `cinematic` | Intro, endings, between worlds; `SceneEffects` places the dynamic effects of the remake in the shots | core, input, strings, sound, view, cinematic.effect |
 | `cinematic.effect` | Dynamic effects of the cinematics (requirement S8): `EffectFilter`, a post filter of the engine per effect, its fragment shader and the same arithmetic on the CPU | engine only |
 | `scene` | `Game`, `Startup`, the scenes and the way from one to the next (`MenuScenes`, `LauncherFlow`); builds a play: world, systems, views, listeners | all |
 | `reach` | The tool "can this place be reached": `Reach` searches a route (`Route`) with the real hero to a `Goal` within a `Budget`, headless, or plays one again (docs/levels.md, "Can this place be reached"). Never created during a play | core, input, actor, hero, fight, stage, strings, view, scene |
 | `random` | The random levels: `RandomStage` makes the files of the level of a seed from blocks (`BlockChooser`, `JoinedLevel`), served in memory before those of the game (docs/remake/random-levels.md) | core, actor, stage |
+| `network` | The sessions of a network game over the engine: `Lobby`, `HostSession`, `GuestSession`, `GameSearch`; the form of what is sent (`Shown*`, `StageOrder`, `GuestBeat`), the number of the version (`NetworkVersion`). No rule and no drawing: the play is written and shown by `scene.PlayWriter` and `scene.PlayMirror` (docs/remake/network.md) | core, input, sound, stage |
 | `arena` | The waves of an arena: `WaveFile` reads them, `Waves` creates their enemies as the play goes; the potion of the versus (`SupplyFile`, `Supply`); the rules of the fight are `scene.PlayArena` (docs/remake/battle.md, docs/remake/versus.md) | core, actor |
 | `debug`, `gallery` | Debug view (a class by family, switched by `DebugSwitches`: docs/remake/debug-view.md) and the statistics of the frames, plus the F12 screenshots in every build; gallery of the converted material. Development builds only, but the screenshots | all, read only |
 
@@ -97,6 +98,7 @@ It chooses the mode (`menu.GameMode`), the story set, the difficulty and the opt
 
 - story: the introduction, the main menu of the original, the play of the story set, its end; the quit of the main menu comes back to the launcher menu;
 - co-op: the same for two players, on one view or on a half of the screen each (`save.Options.splitScreen`), on a save of its own ([co-op](remake/coop.md));
+- network: the versus or the co-op with another machine ([network](remake/network.md)): the host runs `PlayScene` with a `HostLink`, the guest `GuestScene`, both created by `NetworkStart`;
 - the speedrun: the stage chosen at once, alone, without introduction, menu nor loading picture (`PlayScene.alone`), then the launcher menu, after the time of the run ([speedrun](remake/speedrun.md)); the
   training, the random mode, the battle and the versus play a stage of their own; the battle tells the time held ([battle](remake/battle.md)), the versus its winner ([versus](remake/versus.md)). The random mode gives the play the files of its level, made from the seed (`PlayServices.withResources`).
 

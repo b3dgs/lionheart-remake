@@ -137,8 +137,8 @@ final class LauncherNetworkPanels
             network.prepareAddress();
             navigator.open(() -> address(model, navigator));
         };
-        rows.add(row(model, ADDRESS).onActivate(type).hint(state));
-        return new LauncherPanel(() -> model.text(JOIN), rows, List.of(done(model, navigator).hint(state)));
+        final LauncherRow typed = row(model, ADDRESS).onActivate(type).hint(state);
+        return new LauncherPanel(() -> model.text(JOIN), rows, List.of(typed, done(model, navigator).hint(state)));
     }
 
     /**
