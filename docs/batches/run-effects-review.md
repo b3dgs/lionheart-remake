@@ -223,3 +223,70 @@ Files you may edit: `docs/requirements.md`, `docs/game.md`, `docs/architecture.m
 - `python3 -I scripts/check-docs.py` and `python3 -I scripts/check-website.py` pass. The last commit removes this file.
 
 Acceptance: both checks end OK.
+
+## W6: wisps of the secret stage
+
+Model: Opus. Effort: high (rendering, a new kind of the theme file). Depends on: D1.
+Files you may edit: `game/src/main/java/com/b3dgs/lionheart/view/**`, `game/src/test/java/com/b3dgs/lionheart/view/**`, `game/src/main/java/com/b3dgs/lionheart/theme/**`, `game/src/test/java/com/b3dgs/lionheart/theme/**`, `game/src/test/java/com/b3dgs/lionheart/scene/**`, `convert/src/main/java/com/b3dgs/lionheart/convert/theme/**`, `convert/src/test/**`, `editor/src/main/java/com/b3dgs/lionheart/editor/theme/**`, `editor/src/test/java/com/b3dgs/lionheart/editor/theme/**`, `game/src/main/resources/worlds/**`, `docs/remake/themes.md`, `docs/editor.md`, `docs/pictures/ambience/**`.
+
+Read what W1 to W5 wrote in `docs/remake/themes.md` (the ambience: "Colours of the ambience", the table of the kinds, "Drops" as the
+last kind added), `view.ambience` (`TilePictures`, `DropDrawing`, `DropField` as the pattern of a kind made of few pictures).
+
+- The owner, 2026-12-26, on the proposal of the orchestrator for the secret stage: "build the wisps for world 8". The proposal:
+  two to four small lights at once in the wide view, sometimes none, each born at a random place between the trees or over the
+  water, wandering on a slow curve, pulsing in 2 to 4 s and fading after 6 to 15 s; drawn between the tiles and the actors in the
+  pale blue of the roots and the green of the plants, through the colours by line of the tiles as the other kinds. The stage is
+  dark and still, so a few lights are seen without hiding anything, and they suit a hidden, haunted garden.
+- A new kind for the theme of 8-1 (`convert.theme.Ambience`, world 8): a wisp is a small core in the lightest register of its
+  tone with a soft halo around it (opacity per pixel), some blue and some green, chosen in the tileset of 8-1. It comes and goes
+  by its opacity, slowly; its pulse is slow (no blink); it wanders in the air, not inside a wall, and stays over the surface of
+  the water. Say what `density` means for it.
+
+Owns across systems: wisps and the tiles (air, wall); wisps and the water.
+
+Acceptance: tests of the wisps: the number at once and the lives inside their bounds from the seed, a place between two steps
+differs by less than a pixel, the pulse and the fades inside their bounds, none under the surface, colours of the registers on
+the lines of the tiles; `StageAmbienceTest` has `8-1` among the worlds with an ambience. `mvn -B -q verify` on the changed modules;
+the converter with `all --check`. Pictures: 8-1 at its start, over its water and high in the stage, a strip of one wisp from its
+birth to its end, before and after, wide and base; one for the owner in `docs/pictures/ambience/`.
+
+## W7: gradation of the sky of Underworld
+
+Model: Opus. Effort: high (a design choice, the colours by line of a world). Depends on: W6.
+Files you may edit: `convert/src/main/java/com/b3dgs/lionheart/convert/underworld/**`, `convert/src/test/**`, `game/src/main/resources/worlds/underworld/**`, `game/src/test/java/com/b3dgs/lionheart/**`, `docs/remake/underworld.md`, `docs/remake/themes.md`, `docs/pictures/underworld/**`, `docs/pictures/ambience/**`.
+
+Read `docs/remake/underworld.md` ("Colours", "Tests", "To be defined"), copper.md "Copper list" and "Colours: `ShowColors`" by their
+lines of `docs/reference/INDEX.tsv`, `docs/remake/themes.md` (the members `sky`, `sky.fill`, `colorDepth`, "Limits of the Amiga"),
+`convert.underworld.ThemeFiles`, and the `sky` of two themes of the original as examples (`worlds/world-8/theme/8-1.json`: dark
+bands with two alternating colours; `worlds/world-3/theme/3-1.json`).
+
+- The owner, 2026-12-26: "generate a nice copper bar for Underworld (as i don't have one)". The sky of the six themes of
+  Underworld is one black stop ("The sky is black, without layer"). A copper bar is the gradation of the colour 0 by line, the
+  list `.SKY` of the Amiga, seen wherever no tile is drawn. Generate one for each stage (`u-1`, `u-2`, `u-e`, and the small
+  versions with their own heights), written by the converter from a few key colours (a small generator beside `ThemeFiles`).
+- Design it from the pictures of the stages: draw each one at its top, its middle and its bottom first, and see where the sky
+  shows (between the plants of `u-1`, in the holes of the rock of `u-2`, in the room of the boss). It is the light of a world
+  under the ground: dark, deep tones in the family of the tiles of the stage, never as light as the darkest tone of what the
+  player must read (tiles, actors, drops, waves); it moves with the camera on y as the sky of a stage of one playfield does
+  (`fakeY / divisor + L`), so the tone changes on the way down to the water (the waves are green: `486`, `063`, `053`). Colours
+  of 12 bits, one small step at a time (a step of one on a component, or two alternating colours as 8-1 for half steps), no
+  band that looks like a stripe unless it is meant as one. Under the surface the colour 0 stays the one of the water.
+- The pictures of `docs/pictures/underworld/` are written again with the command of their README; the tests of the game that
+  hold a picture or a count of colours of Underworld follow, with the reason in their Javadoc.
+
+Owns across systems: sky of Underworld and its water; sky and the drops.
+
+Acceptance: a test of the generator (the stops of each stage: colours of 12 bits, steps inside their bound, darker than the bound
+stated), the tests of the themes and of the pictures of Underworld pass; `mvn -B -q verify` on the changed modules; the converter
+with `all --check`. Pictures: each stage at three heights, before and after, wide, base and the view of the original.
+
+## D2: documents after W6 and W7
+
+Model: Haiku. Effort: low (rows on a decided state). Depends on: W7.
+Files you may edit: `docs/requirements.md`, `docs/game.md`, `docs/architecture.md`, `docs/release-notes.md`, `docs/remake/README.md`, `docs/batches/**`, `website/**`.
+
+- Requirement S10 and the open point of the ambience name the wisps of world 8; the kinds of `view.ambience` in
+  `docs/architecture.md`; the release notes and the website name the wisps and the sky of Underworld where they list what the
+  remake adds. Done by the orchestrator while joining. The last commit removes this file.
+
+Acceptance: `python3 -I scripts/check-docs.py` and `python3 -I scripts/check-website.py` end OK.
