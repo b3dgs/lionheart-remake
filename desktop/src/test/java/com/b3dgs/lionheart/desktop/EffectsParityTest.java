@@ -170,7 +170,11 @@ final class EffectsParityTest
                                 55.5F,
                                 70.0F),
                        new Case(EffectFilter.WIND, 120.0F, 60.0F, 2.0F, 1.0F, -0.966F, 0.259F, 0.49F, 110.0F),
-                       new Case(EffectFilter.WIND, 90.5F, 40.5F, 108.3F, 0.5F, 0.0F, 1.0F, 1.0F, 70.0F));
+                       new Case(EffectFilter.WIND, 90.5F, 40.5F, 108.3F, 0.5F, 0.0F, 1.0F, 1.0F, 70.0F),
+                       new Case(EffectFilter.BLOWN, 110.0F, 60.0F, 2.0F, 1.0F, 0.52F, 1.6F, 1.0F, 40.0F),
+                       new Case(EffectFilter.BLOWN, 95.5F, 70.5F, 108.3F, 0.6F, 0.44F, 1.08F, 0.4F, 30.0F),
+                       new Case(EffectFilter.BREEZE, 0.0F, 0.0F, 3.1F, 1.0F, 160.0F, 120.0F, 12.0F, 112.0F, 50.0F),
+                       new Case(EffectFilter.BREEZE, 10.0F, 20.0F, 108.3F, 0.7F, 140.0F, 80.0F, 24.0F, 80.0F, 0.0F));
     }
 
     /**

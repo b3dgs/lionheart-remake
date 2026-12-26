@@ -2,6 +2,24 @@
   "format": "game.provenance",
   "version": 1,
   "files": {
+    "blown.frag": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "Fragment shader of the dust and the earth the wings of the dragon taking off raise from the ground in the intro; cinematic.effect.BlownCpu is the same arithmetic on the CPU (docs/remake/cinematic-effects.md)"
+    },
+    "breeze.frag": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "Fragment shader of the breaths of wind over the plain of the extro; cinematic.effect.BreezeCpu is the same arithmetic on the CPU (docs/remake/cinematic-effects.md)"
+    },
     "candle.frag": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",

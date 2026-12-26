@@ -28,6 +28,10 @@ package com.b3dgs.lionheart.cinematic;
  * {@code bounce} (rows of the hero for each picture of the dragon, specs/cinematics.md 10), {@code fade} (first
  * frame, frames between two steps, steps of the colours of the lines toward the plain, then toward black).
  * </p>
+ * 
+ * <p>
+ * Effect of the remake: {@code breeze}, over the plain and behind the dragon and the hero ({@link SceneEffects}).
+ * </p>
  */
 final class PlainScript implements Script
 {
@@ -189,6 +193,7 @@ final class PlainScript implements Script
             }
             line += lines;
         }
+        SceneEffects.addBreeze(shot, context, colors.getLevel());
         final int dragon = (pass - 1) / context.scene().value(DRAGON, PERIOD) % context.picture(1).frames();
         shot.add(Draw.of(context.picture(1),
                          dragon,

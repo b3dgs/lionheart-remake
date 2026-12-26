@@ -143,7 +143,7 @@ final class EffectFilterTest
     }
 
     /**
-     * Test the effects: thirteen post filters of the game, eight of them the rays, for eight lights in a frame, each
+     * Test the effects: fifteen post filters of the game, eight of them the rays, for eight lights in a frame, each
      * with the parameters of every effect then its own, each making its own CPU version.
      */
     @Test
@@ -161,7 +161,9 @@ final class EffectFilterTest
                              "lionheart:candle",
                              "lionheart:haze",
                              "lionheart:dust",
-                             "lionheart:wind"),
+                             "lionheart:wind",
+                             "lionheart:blown",
+                             "lionheart:breeze"),
                      EffectFilter.all().stream().map(effect -> effect.getFilter().id()).toList());
         for (final EffectFilter effect : EffectFilter.all())
         {
@@ -240,6 +242,8 @@ final class EffectFilterTest
         assertArrayEquals(source, apply(cpu(EffectFilter.HAZE, 48, 10, 3, 0, 0.3F, 60, 80, 0, 0, 60, 4096, 4096), source));
         assertArrayEquals(source, apply(cpu(EffectFilter.DUST, 48, 10, 3, 0, 0.3F, 60, 0, 0, 60, 4096, 4096), source));
         assertArrayEquals(source, apply(cpu(EffectFilter.WIND, 48, 32, 3, 0, 1, 0, 0.5F, 40), source));
+        assertArrayEquals(source, apply(cpu(EffectFilter.BLOWN, 80, 32, 3, 0, 0.4F, 1, 1, 10), source));
+        assertArrayEquals(source, apply(cpu(EffectFilter.BREEZE, 0, 0, 3, 0, 96, 64, 24, 112, 50), source));
     }
 
     /**
@@ -509,5 +513,78 @@ final class EffectFilterTest
             }
         }
         assertTrue(changed(first, apply(cpu(EffectFilter.WIND, 90, 32, 1.1F, 1, -1, 0, 0.4F, 60), source)) > 30);
+    }
+
+    /**
+     * Test the dust blown from the ground: nothing at the start of the gust nor once it lasted; between, grains that
+     * go to the left of the ground they leave, up from it and never under it, more with a stronger gust.
+     */
+    @Test
+    void testBlown()
+    {
+        final int[] source = frame(BLACK);
+        assertArrayEquals(source, apply(cpu(EffectFilter.BLOWN, 84, 40, 0, 1, 0, 1, 1, 10), source));
+        assertArrayEquals(source, apply(cpu(EffectFilter.BLOWN, 84, 40, 0, 1, 1, 1, 1, 10), source));
+
+        final CpuFilter filter = cpu(EffectFilter.BLOWN, 84, 40, 0, 1, 0.4F, 1, 1, 10);
+        final int[] strong = apply(filter, source);
+        final int[] light = apply(cpu(EffectFilter.BLOWN, 84, 40, 0, 1, 0.4F, 1, 0.4F, 10), source);
+        final int[] early = apply(cpu(EffectFilter.BLOWN, 84, 40, 0, 1, 0.15F, 1, 1, 10), source);
+        assertArrayEquals(strong, apply(filter, source));
+        assertTrue(changed(source, light) > 20, () -> "Grains " + changed(source, light));
+        assertTrue(changed(source, strong) > changed(source, light) * 3 / 2);
+        for (int i = 0; i < source.length; i++)
+        {
+            final boolean under = i / WIDTH > 40 + 18 + 12;
+            assertTrue(strong[i] == BLACK || !under && i % WIDTH < 84 + 10 + 2, "Grain out of the way");
+        }
+        assertTrue(column(strong) < column(early) - 5, () -> column(strong) + " " + column(early));
+    }
+
+    /**
+     * Get the mean column of what is lit.
+     * 
+     * @param pixels The frame.
+     * @return The column.
+     */
+    private static double column(int[] pixels)
+    {
+        double sum = 0.0;
+        for (int i = 0; i < pixels.length; i++)
+        {
+            sum += pixels[i] == BLACK ? 0 : i % WIDTH;
+        }
+        return sum / Math.max(1, changed(frame(BLACK), pixels));
+    }
+
+    /**
+     * Test the breaths of wind: thin lines within the screen given, at half opacity at most, that go to the left as
+     * the time goes, more or fewer from a time to another, and none without lines.
+     */
+    @Test
+    void testBreeze()
+    {
+        final int[] source = frame(BLACK);
+        assertArrayEquals(source, apply(cpu(EffectFilter.BREEZE, 0, 0, 3, 1, 96, 64, 0, 112, 50), source));
+        int least = Integer.MAX_VALUE;
+        int most = 0;
+        for (int i = 0; i < 60; i++)
+        {
+            final CpuFilter filter = cpu(EffectFilter.BREEZE, 0, 16, 1 + i * 0.5F, 1, 96, 32, 6, 112, 50);
+            final int[] lines = apply(filter, source);
+            assertArrayEquals(lines, apply(filter, source));
+            final int count = changed(source, lines);
+            least = Math.min(least, count);
+            most = Math.max(most, count);
+            for (int k = 0; k < lines.length; k++)
+            {
+                final int y = k / WIDTH;
+                assertTrue(lines[k] == BLACK || y >= 16 - 7 && y <= 16 + 32 + 7, "Line at " + y);
+                assertTrue((lines[k] & 0xFF) <= 0xFF * 3 / 4, "Too strong");
+            }
+        }
+        final int fewest = least;
+        final int highest = most;
+        assertTrue(highest > fewest + 40 && highest < WIDTH * 8, () -> fewest + " to " + highest);
     }
 }

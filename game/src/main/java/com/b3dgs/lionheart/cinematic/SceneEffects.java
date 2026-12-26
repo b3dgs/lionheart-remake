@@ -49,7 +49,12 @@ import com.b3dgs.lionheart.core.Scale;
  * under it as it moves forward, as the floor does, which shows the way made;</li>
  * <li>{@code wind} (x and y of the start of the wind in the picture of the ride, angle of the wind in degrees, half
  * the angle of its fan, how far it goes) and {@code gusts} (first pass, passes and strength in percent of each gust, by
- * three): the wind of the beats of the wings of the dragon as it takes off.</li>
+ * three): the wind of the beats of the wings of the dragon as it takes off;</li>
+ * <li>{@code blown} (x of the middle of the ground and y of its far edge in the picture of the castle, half its width,
+ * passes until the last grain is gone, by four, one for each gust): the dust and the earth a gust raises from the
+ * ground and carries to the left, more with a strong one;</li>
+ * <li>{@code breeze} (lines in a hundred square meters, speed of the wind and speed of the flight in pixels per
+ * second): the breaths of wind of the sixth world, against a flight.</li>
  * </ul>
  * 
  * <p>
@@ -73,6 +78,10 @@ final class SceneEffects
     static final String WIND = "wind";
     /** Gusts of the wind. */
     static final String GUSTS = "gusts";
+    /** Effect of the dust blown from the ground. */
+    static final String BLOWN = "blown";
+    /** Effect of the breaths of wind. */
+    static final String BREEZE = "breeze";
     /** Numbers of a light of the rays. */
     private static final int RAY = 6;
     /** Index of the tone in a light. */
@@ -107,7 +116,13 @@ final class SceneEffects
     private static final int WIND_NUMBERS = 5;
     /** Numbers of a gust. */
     private static final int GUST = 3;
-    /** Full strength of a gust, percent. */
+    /** Numbers of the dust blown by a gust. */
+    private static final int BLOWN_NUMBERS = 4;
+    /** Index of the passes in the dust blown by a gust. */
+    private static final int BLOWN_PASSES = 3;
+    /** Numbers of the breaths of wind. */
+    private static final int BREEZE_NUMBERS = 3;
+    /** Full strength of a gust, percent, and area of the count of the breaths of wind, square meters. */
     private static final double FULL = 100.0;
     /** Share of a gust in which it rises. */
     private static final double RISE = 0.15;
@@ -136,6 +151,25 @@ final class SceneEffects
     }
 
     /**
+     * Get how lit some colours are: their light over that of the same colours at rest.
+     * 
+     * @param colors The colours shown, 12 bits each.
+     * @param rest The colours at rest, as many.
+     * @return The level, from 0 for black to 1 for the colours as lit as at rest, or more.
+     */
+    static double level(int[] colors, int[] rest)
+    {
+        int lit = 0;
+        int full = 0;
+        for (int i = 0; i < rest.length; i++)
+        {
+            lit += light(colors[i]);
+            full += light(rest[i]);
+        }
+        return full == 0 ? 0.0 : Math.min(1.0, lit / (double) full);
+    }
+
+    /**
      * Get how lit the screen is: the light of its colours over that of the palette of the first picture of the scene.
      * 
      * @param context The scene.
@@ -144,14 +178,10 @@ final class SceneEffects
     static double level(ScriptContext context)
     {
         final int[] palette = context.picture(0).palette();
-        int lit = 0;
-        int full = 0;
-        for (int i = 0; i < Math.min(palette.length, Palettes.COLORS); i++)
-        {
-            lit += light(context.colors().get(i));
-            full += light(palette[i]);
-        }
-        return full == 0 ? 0.0 : Math.min(1.0, lit / (double) full);
+        final int[] rest = Arrays.copyOf(palette, Math.min(palette.length, Palettes.COLORS));
+        final int[] shown = new int[rest.length];
+        Arrays.setAll(shown, index -> context.colors().get(index));
+        return level(shown, rest);
     }
 
     /**
@@ -361,6 +391,66 @@ final class SceneEffects
                                         Double.valueOf(-Math.sin(angle)),
                                         Double.valueOf(Math.toRadians(wind[REACH])),
                                         Double.valueOf(wind[SPREAD]))));
+        }
+    }
+
+    /**
+     * Add the dust the last gust that blew raised from the ground, until its last grain is gone. Call it after the
+     * picture of the ground, before the wind and the picture of the ride: the dust passes behind them.
+     * 
+     * @param shot The shot.
+     * @param context The scene.
+     * @param view The column of the picture of the ground at the left of the screen.
+     * @param pass The pass of the flight.
+     */
+    static void addBlown(Shot shot, ScriptContext context, int view, int pass)
+    {
+        final int[] blown = context.scene().effect(BLOWN);
+        final int[] gusts = context.scene().effect(GUSTS);
+        final double level = context.effects() ? level(context) : 0.0;
+        for (int i = 0; level > 0.0 && (i + 1) * GUST <= gusts.length && (i + 1) * BLOWN_NUMBERS <= blown.length; i++)
+        {
+            final int since = pass - gusts[i * GUST];
+            final int ground = i * BLOWN_NUMBERS;
+            final int passes = blown[ground + BLOWN_PASSES];
+            if (since >= 0 && since < passes)
+            {
+                shot.add(new Effect(EffectFilter.BLOWN,
+                                    (double) blown[ground] - view,
+                                    blown[ground + 1],
+                                    level,
+                                    List.of(Double.valueOf(since * Scale.STEP_SECONDS),
+                                            Double.valueOf(passes * Scale.STEP_SECONDS),
+                                            Double.valueOf(gusts[i * GUST + 2] / FULL),
+                                            Double.valueOf(blown[ground + 2]))));
+            }
+        }
+    }
+
+    /**
+     * Add the breaths of wind of a flight over the whole screen, the columns at its sides with it: as many lines by
+     * its area as in the sixth world. Call it after the picture of the ground, before what flies.
+     * 
+     * @param shot The shot.
+     * @param context The scene.
+     * @param level How lit the ground is, from 0 to 1.
+     */
+    static void addBreeze(Shot shot, ScriptContext context, double level)
+    {
+        final int[] breeze = context.scene().effect(BREEZE);
+        if (context.effects() && level > 0.0 && breeze.length == BREEZE_NUMBERS)
+        {
+            final double width = WIDTH + 2.0 * shot.getMargin();
+            final double area = Scale.toMeters(width) * Scale.toMeters(shot.getLines());
+            shot.add(new Effect(EffectFilter.BREEZE,
+                                -shot.getMargin(),
+                                0.0,
+                                level,
+                                List.of(Double.valueOf(width),
+                                        Double.valueOf(shot.getLines()),
+                                        Double.valueOf(Math.ceil(breeze[0] * area / FULL)),
+                                        Double.valueOf(breeze[1]),
+                                        Double.valueOf(breeze[2]))));
         }
     }
 
