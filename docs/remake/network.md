@@ -124,9 +124,10 @@ To the guest, 50 snapshots per second, the changes only, all numbers whole and b
 | Cell | A cell of the map whose tile changed |
 
 By reliable messages: the order of a stage (`StageOrder`: its number, the mode, then the story, the difficulty, the stage and the checkpoint
-as places in the lists of the game, the amulet, the kind of passage). Never a name or a path.
+as places in the lists of the game, the amulet, the kind of passage, and if both have the debug view). Never a name or a path.
 
-To the host: the buttons of the play, and 5 times per second a beat (`GuestBeat`): the last stage loaded and his two options of the jump. To
+To the host: the buttons of the play, and 5 times per second a beat (`GuestBeat`): the last stage loaded, his two options of the jump and if his
+game has the debug view. The first one leaves with his connection. To
 the guest, as often, a beat too (`HostBeat`), which says that the host is there when no stage is shown.
 
 | Measured, two heroes who run and fight | To the guest | From the guest |
@@ -193,7 +194,14 @@ in the save; in the versus the host wins. A guest cannot join again: the host st
 ## Input
 
 The first player of each machine: arrows or keys of its options, gamepad, touch controls. The pause belongs to the host. The button Quit asks
-each one on his own screen. The cheats of the original answer nothing in a network game.
+each one on his own screen.
+
+**Cheat mode** (requirement P13). Its keys answer nothing in a network game, unless both games were started with the debug view (`--debug`, or
+development builds). The guest tells that his was; the host decides it with the first stage, tells it in each order of a stage and keeps it to the end,
+even once the guest left (`HostLink.hasDebug`). Then the first player of the host has it as on one machine: his keys count but the one of the
+sky, those of the guest never do, and the guest is shown the same stage, flight, black and earthquake, without the clock
+of a duel, whose end then leads both to their launcher menu at once. The pose of the extro ends the
+game on both with the ending. A game with the debug view and one without play together, without the cheat mode.
 
 ## Events
 
@@ -215,7 +223,8 @@ Nothing received is trusted, on both sides:
   music, the players, the view, the limits of the camera, the picture and the colours of a boss, the cells of the map and their tiles. A value
   that his stage does not have, or a hero who waits for himself, for nobody of the play or in a duel, ends the session. A picture that a sheet does not have is not drawn, a sound that does not exist is not played.
 - He takes 2,048 objects at once. Whatever else fails while a state is put in the stage ends the session too, never the game.
-- The guest sends buttons, a stage number and two switches, no more. The host counts him lost when his beat is silent for 10 s, or when he does
+- The guest sends buttons, a stage number and three switches, no more. A guest who lies about his debug view only lets the host cheat on his own
+  machine. A beat which is not whole is refused, and says nothing. The host counts him lost when his beat is silent for 10 s, or when he does
   not load a stage in 60 s, even if his connection lives.
 - The host names nothing: a story, a stage and a sound are places in the lists of the game. No text received is drawn, no file is named or written.
 - The name of a player is a constant; the name of a game found is only compared with the two that exist.
@@ -250,6 +259,7 @@ the settings"), and the next try asks again. No permission for the storage, the 
 | `network.NetworkVersionTest` | Same files, same number; a changed file, another one |
 | `scene.PlayMirrorTest` | 22 stages of every story set, a duel and the bosses, played at random: same pictures; delay and loss; less than 40 kB/s |
 | `scene.PlayMirrorTest#testReady` | A hero who waits for the other one at an exit or a boss: the same pennant |
+| `scene.NetworkGameTest#testCheats`, `scene.PlayMirrorTest#testCheats` | The cheat mode with the debug view on none, one and both machines; what the guest is shown |
 | `scene.NetworkGameTest` | Two machines: stages, continue, game over, ending, duel, pause, quits, silence, save of the host only |
 | `scene.NetworkMenuTest`, `menu.LauncherNetworkTest` | From the menu to the play and back; what each panel opens and closes |
 

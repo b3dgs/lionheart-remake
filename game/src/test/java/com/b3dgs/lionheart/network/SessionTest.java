@@ -35,6 +35,8 @@ import com.b3dgs.lionengine.multiplayer.ReplicationSchema;
 import com.b3dgs.lionengine.multiplayer.ServerWorld;
 import com.b3dgs.lionengine.network.NetAddress;
 import com.b3dgs.lionengine.network.NetworkClient;
+import com.b3dgs.lionengine.network.NetReader;
+import com.b3dgs.lionengine.network.NetWriter;
 import com.b3dgs.lionengine.network.NetworkConditions;
 import com.b3dgs.lionengine.network.NetworkException;
 import com.b3dgs.lionengine.network.NetworkServer;
@@ -47,6 +49,8 @@ import com.b3dgs.lionheart.input.Actions;
  */
 final class SessionTest
 {
+    /** Largest news of a guest, bytes. */
+    private static final int BEAT = 32;
     /** Address of the network in the memory. */
     private static final NetAddress HOST = NetAddress.parse("100::", UdpTransport.DEFAULT_PORT);
     /** Version played. */
@@ -101,7 +105,7 @@ final class SessionTest
      */
     static StageOrder order(int epoch)
     {
-        return new StageOrder(epoch, GameKind.COOP, 1, 2, 3, -1, true, 1);
+        return new StageOrder(epoch, GameKind.COOP, 1, 2, 3, -1, true, 1, true);
     }
 
     /**
@@ -212,9 +216,42 @@ final class SessionTest
             pressed += read.wasPressed(Actions.JUMP) ? 1 : 0;
         }
         assertEquals(20, pressed, 1.0);
-        assertEquals(new GuestBeat(0, false, true), host.getBeat());
+        assertEquals(new GuestBeat(0, false, true, false), host.getBeat());
         assertNull(guest.getEnd());
         assertTrue(guest.getRoundTrip() > 0.1);
+    }
+
+    /**
+     * Test the debug view of the guest: not his until he tells it, told in his news and kept with his options and his
+     * stage; news cut before it are refused.
+     */
+    @Test
+    void testDebugTold()
+    {
+        assertFalse(GuestBeat.NONE.debug());
+        join();
+        assertFalse(host.getBeat().debug());
+        guest.setDebug(true);
+        guest.setOptions(false, true);
+        step(NetworkSchema.BEAT_STEPS * 2, null);
+        assertEquals(new GuestBeat(0, false, true, true), host.getBeat());
+        assertTrue(host.isGuestHere());
+
+        final GuestBeat.Codec codec = new GuestBeat.Codec();
+        final NetWriter writer = new NetWriter(BEAT);
+        codec.write(writer, host.getBeat());
+        final NetReader whole = new NetReader(BEAT);
+        whole.load(writer);
+        assertEquals(host.getBeat(), codec.read(whole));
+        assertFalse(whole.hasFailed());
+        final byte[] sent = new byte[BEAT];
+        whole.load(writer);
+        final int size = whole.getSize();
+        whole.readBytes(sent, 0, size);
+        final NetReader cut = new NetReader(BEAT);
+        cut.load(sent, 0, size - 1);
+        assertFalse(codec.read(cut).debug());
+        assertTrue(cut.hasFailed());
     }
 
     /**
@@ -441,7 +478,7 @@ final class SessionTest
         }
         assertTrue(host.isGuestHere());
         host.open(order(0));
-        silent.send(NetworkSchema.BEAT, new GuestBeat(0, true, false));
+        silent.send(NetworkSchema.BEAT, new GuestBeat(0, true, false, false));
         int waited = 0;
         for (int i = 0; i < TIMEOUT + 100 && host.isGuestHere(); i++)
         {

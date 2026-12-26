@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.scene;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Player;
@@ -67,6 +68,8 @@ final class CurrentStage
     private PendingLoad pending;
     /** The play closed by a load, its cheat mode kept in the next one, {@code null} for none. */
     private StagePlay previous;
+    /** Tells if the debug view is allowed to every machine of the play. */
+    private BooleanSupplier debugged;
     /** The run of a mode whose time counts, {@code null} outside them. */
     private ModeRun modeRun;
 
@@ -98,6 +101,7 @@ final class CurrentStage
         this.plan = plan;
         this.debug = debug;
         this.clock = clock;
+        debugged = services.developer()::hasDebug;
         views = plan.createViews(size, players.size(), original);
     }
 
@@ -177,6 +181,16 @@ final class CurrentStage
             sounds.close();
             sounds = null;
         }
+    }
+
+    /**
+     * Set who tells if the debug view is allowed to both machines of a network game, which opens the cheat mode.
+     * 
+     * @param told Tells it at each load.
+     */
+    void setDebugged(BooleanSupplier told)
+    {
+        debugged = told;
     }
 
     /**
@@ -441,7 +455,7 @@ final class CurrentStage
     }
 
     /**
-     * Keep the cheat mode of the play before in the play loaded.
+     * Keep the cheat mode of the play before in the play loaded, where the mode played has it ({@link CheatRule}).
      */
     private void keepCheats()
     {
@@ -450,6 +464,8 @@ final class CurrentStage
             play.setCheats(previous.getCheats());
             previous = null;
         }
+        final boolean allowed = CheatRule.isAllowed(players.size(), modeRun != null, debugged.getAsBoolean());
+        play.getCheats().allow(play, allowed);
     }
 
     /**

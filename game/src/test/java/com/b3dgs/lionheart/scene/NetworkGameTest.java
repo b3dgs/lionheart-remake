@@ -30,6 +30,8 @@ import java.util.function.BooleanSupplier;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.resources.ResourceKey;
@@ -62,7 +64,7 @@ final class NetworkGameTest
     /** The network. */
     private final TestNetwork network = new TestNetwork();
     /** The machine of the host. */
-    private final NetworkMachine host = new NetworkMachine(network.access(), false);
+    private NetworkMachine host = new NetworkMachine(network.access(), false);
     /** The machine of the guest, {@code null} once lost. */
     private NetworkMachine guest = new NetworkMachine(network.access(), false);
 
@@ -169,6 +171,8 @@ final class NetworkGameTest
         host.getLobby().host(game.kind());
         guest.getLobby().join("100::");
         await(this::isGuestHere);
+        // The first news of the guest arrive with him.
+        step(5);
         host.show(host.getNetwork().host(host.getLobby().takeHost(), game, fresh));
         await(() -> guest.getLobby().getGuest().hasOrder());
         guest.show(guest.getNetwork().join(guest.getLobby().takeGuest()));
@@ -202,6 +206,111 @@ final class NetworkGameTest
     private static boolean isLoadingShown(NetworkMachine machine)
     {
         return machine.getScene() instanceof final GuestScene scene && scene.isLoading();
+    }
+
+    /**
+     * Let the first player of the host press the keys of the cheat mode, or the guest.
+     * 
+     * @param machine The machine of the keys.
+     */
+    private void pressCheats(NetworkMachine machine)
+    {
+        machine.hold(Actions.DOWN, true);
+        step(60);
+        tap(host, Actions.PAUSE);
+        assertEquals(Prompt.PAUSE, host.getPlay().getPrompt());
+        machine.hold(Actions.CONTROL, true);
+        step(3);
+        tap(machine, Actions.HELP);
+        machine.hold(Actions.CONTROL, false);
+        machine.hold(Actions.DOWN, false);
+        step(3);
+    }
+
+    /**
+     * Test the cheat mode over the network: only when both games have the debug view, and only for the host, whose
+     * guest is shown the same stage and the same place. It is decided at the start and stays when the guest left.
+     * 
+     * @param own {@code true} for a host with the debug view.
+     * @param other {@code true} for a guest with it.
+     */
+    @ParameterizedTest
+    @CsvSource(
+    {
+        "false, false", "true, false", "false, true", "true, true"
+    })
+    void testCheats(boolean own, boolean other)
+    {
+        host.close();
+        guest.close();
+        host = new NetworkMachine(network.access(), false, own ? DeveloperMode.DEBUG : DeveloperMode.OFF);
+        guest = new NetworkMachine(network.access(), false, other ? DeveloperMode.DEBUG : DeveloperMode.OFF);
+        start(COOP);
+        final boolean both = own && other;
+        assertEquals(both, host.getPlay().getCheats().isAllowed());
+        assertEquals(both, guest.getPlay().getCheats().isAllowed());
+        pressCheats(guest);
+        assertFalse(host.getPlay().getCheats().isOn(), "the keys of the guest");
+        tap(host, Actions.PAUSE);
+        pressCheats(host);
+        assertEquals(both, host.getPlay().getCheats().isOn());
+        assertEquals(both ? Prompt.NONE : Prompt.PAUSE, host.getPlay().getPrompt());
+        if (!both)
+        {
+            tap(host, Actions.PAUSE);
+        }
+        tap(host, Actions.CONTROL);
+        assertEquals(both, host.getPlay().getCheats().getFlight().isFlying(0));
+        assertFalse(host.getPlay().getCheats().getFlight().isFlying(1));
+
+        final StagePlay before = host.getPlay();
+        host.hold(Actions.STAGES.get(2), true);
+        step(20);
+        host.hold(Actions.STAGES.get(2), false);
+        step(20);
+        if (both)
+        {
+            play();
+            assertTrue(host.getPlay().getCheats().isOn(), "kept in the next stage");
+        }
+        assertEquals(both, before != host.getPlay());
+        assertEquals(both ? "1-2" : "1-1", getStage(host));
+        assertEquals(getStage(host), getStage(guest));
+        guest.close();
+        guest = null;
+        await(() -> host.getPlay().getTeam().isOut(1));
+        assertEquals(both, host.getPlay().getCheats().isAllowed(), "decided at the start");
+    }
+
+    /**
+     * Test the end of a duel where the host cheated: no time nor winner is told, and both go back to their launcher
+     * menu, the guest without the word of a departure.
+     */
+    @Test
+    void testVersusCheats()
+    {
+        host.close();
+        guest.close();
+        host = new NetworkMachine(network.access(), false, DeveloperMode.DEBUG);
+        guest = new NetworkMachine(network.access(), false, DeveloperMode.DEBUG);
+        start(DUEL);
+        pressCheats(host);
+        assertTrue(host.getPlay().getCheats().isOn());
+        host.getPlay().getFights().kill(1);
+        await(() -> host.isHome() && guest.isHome());
+        assertNull(guest.getLobby().getEnd());
+    }
+
+    /**
+     * Get the name of the folder of the stage played.
+     * 
+     * @param machine The machine.
+     * @return The name.
+     */
+    private static String getStage(NetworkMachine machine)
+    {
+        final String[] path = machine.getPlay().getStage().getFile().level().path().split("/");
+        return path[path.length - 2];
     }
 
     /**

@@ -213,6 +213,7 @@ final class GuestScene implements LoadScene
                                    duel ? ScreenPlan.SHARED : ScreenPlan.GUEST,
                                    null,
                                    clock);
+        current.setDebugged(() -> order.debug());
         current.openSounds();
         if (duel)
         {
@@ -365,7 +366,7 @@ final class GuestScene implements LoadScene
         }
         if (modeRun != null && mirror.getDoing() == ShownPlay.TOLD)
         {
-            modeRun.end(clock.getSteps(), play.getArena().getWinner() != PlayArena.NOBODY);
+            modeRun.end(Math.max(0L, clock.getSteps()), play.getArena().getWinner() != PlayArena.NOBODY);
         }
     }
 

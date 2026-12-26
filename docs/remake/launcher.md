@@ -496,7 +496,7 @@ options.
 | Exit reached, or victory over the boss | The end of the run, with its time, until a button; then the launcher menu |
 | Quit | Launcher menu, without time |
 | Game over | No question: 2 lives are given back (`Stock.LIVES_NEW_GAME`), the stage goes on, the time too |
-| Pose of the extro in the cheat mode | Launcher menu, without time and without extro |
+| Pose of the extro in the cheat mode, with the debug view | Launcher menu, without time and without extro |
 
 **Start, training.** As the speedrun, on its own stage, and back to the launcher menu without time in every case.
 
@@ -537,7 +537,7 @@ drawing.
   option "Original game": Original game, View, Dynamic effects, Ambience and Sword level are disabled and show On, Original, Off, Off and Off; the display
   panel opens with its cursor on Filter. The members `originalGame`, `view`, `cinematicEffects`, `ambience` and `swordLevel` are kept in the file, and have no
   effect there.
-- **Debug view alone (`--debug`).** The launcher menu and the story are those of a player.
+- **Debug view alone (`--debug`).** The launcher menu and the story are those of a player. The cheat mode is in every mode (requirement P13).
 - **Development build.** The gallery comes first, then the launcher menu. The story plays the test level from "Start game" of the
   main menu, whatever the story set. A stage mode plays the stage chosen.
 - **Story set without stages, without difficulties, or an empty list of sets.** Refused when the file is read: each list has one
@@ -568,7 +568,7 @@ drawing.
   `refreshRate`: the mode of the screen on the desktop, the rate of the display on Android, 50 on the original display), read once
   at the start. With another rate, or a rate that is not known, the original game shows the mean of the alternating elements
   (`scene.MenuScenesTest#testFlicker`, `scene.OptionsPictureTest#testFlickerNotOffered`, `view.FlickerCoverageTest`).
-- **Cheat mode in a stage mode.** A stage key loads the stage that the story of the play names for it (`cheats` of its
+- **Cheat mode in a stage mode.** The training and the random levels have it, the others with the debug view only (requirement P13). A stage key loads the stage that the story of the play names for it (`cheats` of its
   `story.json`; a story without the member has no stage key), and its end comes back to the launcher menu without time.
 - **Clicks before the screen is shown** are lost, as every input during a fade.
 
@@ -615,7 +615,7 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `scene.LauncherFlowTest#testStageMode`, `#testStageQuit`, `#testStageModeNeedsAStage` | Stage played alone, its time told then its best time in the menu, quit without time, story refused |
 | `scene.LauncherFlowTest#testTraining`, `menu.LauncherModelTest#testOwnStage` | The stage of the training, the game over, the exit without time; the choices of the other modes kept |
 | `scene.LauncherFlowTest#testRandom`, `#testRandomQuit` | The level of the seed, the same after a game over; the next seed after the exit, the same after a quit |
-| `scene.LauncherFlowTest#testStageCheats` | No time once the cheat mode was on; the pose of the extro leaves for the launcher menu |
+| `scene.LauncherFlowTest#testStageCheats` | With the debug view, no time once the cheat mode was on; the pose of the extro leaves for the launcher menu |
 | `scene.LauncherFlowTest#testQuitWrites`, `#testTuneStopped`, `#testSystemCursor` | Options written before the fade of the quit; sound test stopped; system cursor shown |
 | `scene.GameTest#testCinematicEffects` | Start of the game with the real menu, up to the introduction |
 | `stage.StoryIndexTest#testExample`, `#testGame`, `#testRefused` | List of the story sets, documents refused |

@@ -53,6 +53,7 @@ final class StageOrderCodec implements MessageCodec<StageOrder>
         writer.writeVarInt(order.checkpoint() + 1);
         writer.writeBoolean(order.amulet());
         writer.writeVarInt(order.passage());
+        writer.writeBoolean(order.debug());
     }
 
     @Override
@@ -66,8 +67,9 @@ final class StageOrderCodec implements MessageCodec<StageOrder>
         final int checkpoint = readNumber(reader, CHECKPOINTS) - 1;
         final boolean amulet = reader.readBoolean();
         final int passage = readNumber(reader, PASSAGES);
+        final boolean debug = reader.readBoolean();
         final GameKind game = GameKind.values()[kind];
-        return new StageOrder(epoch, game, story, difficulty, stage, checkpoint, amulet, passage);
+        return new StageOrder(epoch, game, story, difficulty, stage, checkpoint, amulet, passage, debug);
     }
 
     /**

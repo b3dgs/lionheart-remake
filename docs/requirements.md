@@ -44,7 +44,7 @@ The specs give the numbers. Nothing has to be bit-perfect.
 | P10 | Bosses: phases, pauses, attacks and colours of the specs | Section 3 |
 | P11 | From the victory over a boss the hero cannot be hurt or die | B2 |
 | P12 | First boss: two flags in its data, "dies at the end of its attack" and "wrong flash colours", both on. Off, it dies at once and has the right colours | B16 |
-| P13 | Cheat mode of the original: switched on and off by the same keys, the same effects and keys once on (game-loop.md "Cheat mode", "Keys") | Owner, 2026-12-20 |
+| P13 | Cheat mode of the original: switched on and off by the same keys, the same effects and keys once on (game-loop.md "Cheat mode", "Keys"). In the story for one player, the training and the random levels only; in the speedrun, the battle, the versus, the co-op and every network game its keys answer nothing, but with `--debug` or in a development build, over the network when every machine has it | Owner, 2026-12-20; modes, owner, 2026-12-26 |
 
 ### Bugs of the original
 

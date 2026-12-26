@@ -135,7 +135,7 @@ The pause and the question of the quit stop the waves and the clock. The same bu
 
 - **Best time.** The longest one, where the speedrun keeps the shortest. Every victory has the same time, 2:56.70.
 - **Death at the last step.** A hero who is dying at the end of the waves has lost.
-- **Cheat mode.** One step with it on is enough: no clock, no time kept, and the launcher menu at once after the end.
+- **Cheat mode.** Its keys answer nothing (requirement P13). With the debug view (`--debug`) or in a development build, one step with it on is enough: no clock, no time kept, and the launcher menu at once after the end.
 - **Checkpoint.** A hero never comes back to it: there is no life.
 - **Hard and Normal.** The same battle, as only the strokes of Beginner (twice as strong) and Lionhard (half as strong) differ; each keeps its own best time.
 
@@ -158,6 +158,7 @@ The clock shows the time of the last step. The actors of the waves are drawn bet
 | `scene.BattleTest#testVictory` | From the launcher menu, the recorded route `playtests/stage-battle.json` to the victory, its time, the way back |
 | `scene.BattleTest#testDefeat` | A hero who does nothing: no life given back, the time held kept, a shorter one not |
 | `scene.BattleTest#testStart`, `#testPause`, `#testQuit`, `#testCheats`, `#testText` | Hearts and lives; what stops the waves and the clock; what keeps no time; the lines of the end |
+| `scene.CheatRuleTest` | The keys of the cheat mode, with and without the debug view |
 | `arena.WavesTest`, `arena.WaveFileTest` | Step and order of the objects, those that wait, the end; format, files refused, the waves of the arena |
 | `scene.PlaytestViewsTest#testLargerViews` | The same battle in the base and the wide views |
 | `actor.ActorSpawnTest#testWholeLevel`, `actor.pickup.PickupTest#testFalls`, `actor.boss.brood.BroodTest#testHatchlingTurns` | The actors kept in the whole arena, the potion that falls, the hatchling that turns |

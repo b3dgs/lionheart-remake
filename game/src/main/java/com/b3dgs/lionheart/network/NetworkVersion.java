@@ -38,7 +38,7 @@ import com.b3dgs.lionheart.stage.StoryStage;
 public final class NetworkVersion
 {
     /** Version of the rules of a network game: one more when a message or a step changes its meaning. */
-    static final int RULES = 1;
+    static final int RULES = 2;
     /** Largest file read. */
     private static final int LARGEST = 1 << 24;
 

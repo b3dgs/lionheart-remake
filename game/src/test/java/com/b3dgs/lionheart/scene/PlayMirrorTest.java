@@ -17,6 +17,8 @@
 package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -163,6 +165,46 @@ final class PlayMirrorTest
                 assertTrue(waits ? pennant > 30 && pennant <= PENNANT : pennant == 0, "Pennant of " + pennant);
             }
             assertTrue(stage.getPlayed().isEnded() || stage.getPlayed().getBossSwitch().isSwitched());
+        }
+    }
+
+    /**
+     * Test the cheat mode of the host: the flight by the mouse, the earthquake, the black of a stage key and the music
+     * off are shown to the guest as they are.
+     * 
+     * @throws IOException If a picture cannot be written.
+     */
+    @Test
+    void testCheats() throws IOException
+    {
+        try (MirroredStage stage = new MirroredStage(new TestNetwork(), getStart("lionheart", "1-1"), GameKind.COOP))
+        {
+            stage.step(1, play ->
+            {
+                play.getCheats().allow(play, true);
+                play.getCheats().toggle(play);
+            });
+            stage.press(0, List.of(Actions.CONTROL));
+            stage.step(1, PlayMirrorTest::protect);
+            stage.press(0, List.of());
+            stage.step(40, play -> play.getCheats().getFlight().setMotion(0, 3.0, -2.0));
+            assertTrue(stage.getPlayed().getCheats().getFlight().isFlying(0));
+            stage.settle(6);
+            assertEquals(0, stage.compare("cheat-flight"));
+            assertFalse(stage.getShownClock().hasTime(), "the clock hidden on both");
+            stage.press(0, List.of(Actions.MUSIC, Actions.QUAKE));
+            stage.step(1, PlayMirrorTest::protect);
+            stage.press(0, List.of());
+            stage.step(3, PlayMirrorTest::protect);
+            stage.settle(6);
+            assertEquals(0, stage.compare("cheat-quake"));
+            assertNull(stage.getPlayed().getMusic().getPlayed());
+            assertNull(stage.getShown().getMusic().getPlayed());
+            stage.press(0, List.of(Actions.STAGES.get(1)));
+            stage.step(4, PlayMirrorTest::protect);
+            stage.settle(6);
+            assertTrue(stage.getPlayed().isBlack() && stage.getShown().isBlack());
+            assertEquals(0, stage.compare("cheat-black"));
         }
     }
 

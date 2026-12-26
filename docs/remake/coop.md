@@ -202,7 +202,8 @@ passage without interruption ([passage.md](passage.md)) is for one player: with 
 
 ## Input
 
-The keys are those of [versus.md](versus.md), "Keys". The pause, the quit and the cheat mode are the first player's.
+The keys are those of [versus.md](versus.md), "Keys". The pause and the quit are the first player's. The keys of the cheat mode answer nothing (requirement P13), but with
+the debug view (`--debug`) or in a development build, where the first player has it.
 
 ## Events
 

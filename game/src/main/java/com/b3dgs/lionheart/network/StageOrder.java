@@ -27,8 +27,19 @@ package com.b3dgs.lionheart.network;
  * @param checkpoint The order of the checkpoint, -1 for the start.
  * @param amulet <code>true</code> when the amulet was found or the stage is a return to it.
  * @param passage The number of the passage to the stage, 0 for the loading picture.
+ * @param debug <code>true</code> if the host found that both have the debug view, which opens his cheat mode.
  */
 public record StageOrder(int epoch, GameKind kind, int story, int difficulty, int stage, int checkpoint, boolean amulet,
-                         int passage)
+                         int passage, boolean debug)
 {
+    /**
+     * Get the same order with what the host decided on the debug view.
+     * 
+     * @param allowed <code>true</code> if both machines have it.
+     * @return The order.
+     */
+    public StageOrder withDebug(boolean allowed)
+    {
+        return new StageOrder(epoch, kind, story, difficulty, stage, checkpoint, amulet, passage, allowed);
+    }
 }

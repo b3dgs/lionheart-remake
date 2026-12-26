@@ -98,7 +98,7 @@ final class SpeedrunClock
     /**
      * Show the time of the host of a network game.
      * 
-     * @param shown The steps counted.
+     * @param shown The steps counted, {@link PlayScene#NOT_ENDED} for a play without time.
      */
     void show(long shown)
     {

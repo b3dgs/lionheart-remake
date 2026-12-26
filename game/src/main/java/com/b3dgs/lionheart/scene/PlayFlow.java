@@ -311,6 +311,7 @@ final class PlayFlow
     private void extro()
     {
         final boolean amulet = getStocks().stream().anyMatch(Stock::hasAmulet);
+        tell(amulet ? SessionEnd.FINISHED_AMULET : SessionEnd.FINISHED);
         if (told != null)
         {
             leave(told);
@@ -434,6 +435,7 @@ final class PlayFlow
         }
         else if (told != null)
         {
+            tell(SessionEnd.FINISHED);
             leave(told);
         }
         else

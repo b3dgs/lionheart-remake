@@ -105,6 +105,17 @@ final class LauncherFlowTest
      */
     private void create(Runnable quit)
     {
+        create(quit, DeveloperMode.OFF);
+    }
+
+    /**
+     * Create the game.
+     * 
+     * @param quit Called when the launcher menu quits, {@code null} for no quit.
+     * @param developer What is added for a developer.
+     */
+    private void create(Runnable quit, DeveloperMode developer)
+    {
         saves.loadOptions();
         final PlayServices services = new PlayServices(RESOURCES,
                                                        new RecordingBackend(),
@@ -112,8 +123,11 @@ final class LauncherFlowTest
                                                        audio,
                                                        quit,
                                                        null,
-                                                       false,
-                                                       saves);
+                                                       developer,
+                                                       saves,
+                                                       null,
+                                                       null,
+                                                       null);
         menus = new MenuScenes(services, switched::add, new MenuScenes.Frame(frame, PLAY, wanted ->
         {
             frame.resize(wanted.width(), wanted.height());
@@ -382,13 +396,13 @@ final class LauncherFlowTest
     }
 
     /**
-     * Test the cheat mode in a stage mode: once it was on the stage has no time, and the extro of its pose key leaves
+     * Test the cheat mode in a stage mode, which has it with the debug view only: once it was on the stage has no time, and the extro of its pose key leaves
      * for the launcher menu, not for the extro and the main menu.
      */
     @Test
     void testStageCheats()
     {
-        create(null);
+        create(null, DeveloperMode.DEBUG);
         saves.setOptions(saves.getOptions().change().mode(GameMode.SPEEDRUN.getId()).build());
         final PlayScene play = (PlayScene) start();
         play.enter();

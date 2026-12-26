@@ -92,13 +92,26 @@ final class SpeedrunWalk
     }
 
     /**
-     * Create the game at the launcher menu.
+     * Create the game of a player at the launcher menu.
      * 
      * @param size The size of the frame of the play.
      * @param original {@code true} for the original display.
      * @param count The number of players.
      */
     SpeedrunWalk(ViewSize size, boolean original, int count)
+    {
+        this(size, original, count, DeveloperMode.OFF);
+    }
+
+    /**
+     * Create the game at the launcher menu.
+     * 
+     * @param size The size of the frame of the play.
+     * @param original {@code true} for the original display.
+     * @param count The number of players.
+     * @param developer What is added for a developer.
+     */
+    SpeedrunWalk(ViewSize size, boolean original, int count, DeveloperMode developer)
     {
         super();
 
@@ -112,8 +125,11 @@ final class SpeedrunWalk
                                                        AudioSetup.createSilent(RESOURCES),
                                                        null,
                                                        null,
-                                                       false,
-                                                       saves);
+                                                       developer,
+                                                       saves,
+                                                       null,
+                                                       null,
+                                                       null);
         menus = new MenuScenes(services, switched::add, new MenuScenes.Frame(frame, size, wanted ->
         {
             frame.resize(wanted.width(), wanted.height());

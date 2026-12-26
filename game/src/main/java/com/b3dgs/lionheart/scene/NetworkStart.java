@@ -60,6 +60,7 @@ final class NetworkStart
 
         this.menus = menus;
         lobby = new Lobby(access, () -> NetworkVersion.compute(menus.getServices().resources()));
+        lobby.setDebug(menus.getServices().developer().hasDebug());
         scenes = new NetworkScenes(menus, frame, player, lobby::setEnd);
     }
 

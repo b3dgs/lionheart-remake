@@ -162,7 +162,7 @@ rows is `launcher.hint.versus`.
 
 - **Death of the winner.** Once one hero is left alive the fight is decided: he cannot die any more.
 - **Death under a blow.** Two last hearts lost in the same step are a draw, whatever the order of the players.
-- **Cheat mode.** It is the first player's; once it was on, the end leads to the launcher menu at once and tells nothing.
+- **Cheat mode.** Its keys answer nothing (requirement P13). With the debug view (`--debug`) or in a development build, it is the first player's; once it was on, the end leads to the launcher menu at once and tells nothing.
 
 ## Display between steps
 

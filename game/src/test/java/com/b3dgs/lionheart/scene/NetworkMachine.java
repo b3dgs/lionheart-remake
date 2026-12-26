@@ -77,6 +77,18 @@ final class NetworkMachine implements AutoCloseable
      */
     NetworkMachine(NetworkAccess access, boolean launcher)
     {
+        this(access, launcher, DeveloperMode.OFF);
+    }
+
+    /**
+     * Create the machine, its launcher menu shown.
+     * 
+     * @param access The network.
+     * @param launcher {@code true} for the real launcher menu, {@code false} for an empty one.
+     * @param developer What is added for a developer.
+     */
+    NetworkMachine(NetworkAccess access, boolean launcher, DeveloperMode developer)
+    {
         super();
 
         saves.loadOptions();
@@ -91,8 +103,11 @@ final class NetworkMachine implements AutoCloseable
                                                        AudioSetup.createSilent(Game.createResources()),
                                                        null,
                                                        null,
-                                                       false,
-                                                       saves);
+                                                       developer,
+                                                       saves,
+                                                       null,
+                                                       null,
+                                                       null);
         menus = new MenuScenes(services,
                                scenes::switchTo,
                                FrameSwitch.frame(platform, frame, SIZE),
@@ -116,6 +131,7 @@ final class NetworkMachine implements AutoCloseable
         else
         {
             lobby = new Lobby(access, () -> NetworkVersion.compute(Game.createResources()));
+            lobby.setDebug(developer.hasDebug());
             menus.setLauncher(Home::new);
         }
         network = new NetworkScenes(menus, frame, players.get(0), lobby::setEnd);

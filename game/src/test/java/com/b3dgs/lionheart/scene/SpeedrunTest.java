@@ -231,12 +231,13 @@ final class SpeedrunTest
     }
 
     /**
-     * Test the cheat mode: once it was on, for one step here, the run keeps no best time and tells nothing at its end.
+     * Test the cheat mode, with the debug view: once it was on, for one step here, the run keeps no best time and tells nothing at its end.
      */
     @Test
     void testCheats()
     {
         final PlayScene play = walk.start(GameMode.SPEEDRUN, CUSTOM, DUSK, NORMAL);
+        play.getPlay().getCheats().allow(play.getPlay(), true);
         walk.replay(DUSK, step ->
         {
             if (step == 0 || step == 1)

@@ -89,6 +89,8 @@ final class MirroredStage implements AutoCloseable
     private final PlayMirror mirror;
     /** The time of the host. */
     private final SpeedrunClock hostClock = SpeedrunClock.create();
+    /** The time of the guest. */
+    private final SpeedrunClock guestClock = SpeedrunClock.create();
     /** The buttons of the host and of the guest as the host has them. */
     private final List<ActionFrame> inputs = List.of(new ActionFrame(Actions.LIST), new ActionFrame(Actions.LIST));
     /** The buttons of the guest. */
@@ -128,7 +130,7 @@ final class MirroredStage implements AutoCloseable
         {
             tick(null);
         }
-        final StageOrder order = new StageOrder(host.getNextEpoch(), kind, 0, 0, 0, -1, false, 0);
+        final StageOrder order = new StageOrder(host.getNextEpoch(), kind, 0, 0, 0, -1, false, 0, false);
         sent = host.open(order);
         final ScreenPlan plan = kind == GameKind.COOP ? ScreenPlan.GUEST : ScreenPlan.SHARED;
         played = create(start, plan);
@@ -139,7 +141,7 @@ final class MirroredStage implements AutoCloseable
         {
             tick(null);
         }
-        mirror = new PlayMirror(shown, guest.open(guest.takeOrder()), tracks, SpeedrunClock.create());
+        mirror = new PlayMirror(shown, guest.open(guest.takeOrder()), tracks, guestClock);
         for (int i = 0; i < JOIN && !(guest.isShown() && host.isGuestReady()); i++)
         {
             tick(null);
@@ -249,6 +251,16 @@ final class MirroredStage implements AutoCloseable
                 falsify.accept(sent);
             });
         }
+    }
+
+    /**
+     * Get the time that the guest shows.
+     * 
+     * @return The time.
+     */
+    SpeedrunClock getShownClock()
+    {
+        return guestClock;
     }
 
     /**

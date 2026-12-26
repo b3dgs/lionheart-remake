@@ -22,16 +22,17 @@ import com.b3dgs.lionengine.network.NetWriter;
 
 /**
  * What the guest says again and again beside its buttons: that it is there, the stage it has loaded and its options of
- * the joystick. A lost one is replaced by the next.
+ * the joystick, and if it runs with the debug view. A lost one is replaced by the next.
  * 
  * @param loaded The number of the last stage loaded, -1 for none.
  * @param jumpWithUp <code>true</code> to jump with up.
  * @param assistedJump <code>true</code> for the assisted jump.
+ * @param debug <code>true</code> if the debug view is allowed to the game of the guest.
  */
-public record GuestBeat(int loaded, boolean jumpWithUp, boolean assistedJump)
+public record GuestBeat(int loaded, boolean jumpWithUp, boolean assistedJump, boolean debug)
 {
     /** The beat before any other. */
-    static final GuestBeat NONE = new GuestBeat(-1, true, false);
+    static final GuestBeat NONE = new GuestBeat(-1, true, false, false);
 
     /**
      * Wire form of the beat.
@@ -52,6 +53,7 @@ public record GuestBeat(int loaded, boolean jumpWithUp, boolean assistedJump)
             writer.writeVarInt(beat.loaded() + 1);
             writer.writeBoolean(beat.jumpWithUp());
             writer.writeBoolean(beat.assistedJump());
+            writer.writeBoolean(beat.debug());
         }
 
         @Override
@@ -62,7 +64,10 @@ public record GuestBeat(int loaded, boolean jumpWithUp, boolean assistedJump)
             {
                 reader.fail();
             }
-            return new GuestBeat(Math.max(0, loaded) - 1, reader.readBoolean(), reader.readBoolean());
+            return new GuestBeat(Math.max(0, loaded) - 1,
+                                 reader.readBoolean(),
+                                 reader.readBoolean(),
+                                 reader.readBoolean());
         }
     }
 }

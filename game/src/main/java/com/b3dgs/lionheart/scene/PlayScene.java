@@ -294,6 +294,7 @@ public final class PlayScene implements LoadScene
         link = network;
         link.setClock(clock);
         flow.setLink(link);
+        current.setDebugged(link::hasDebug);
         return this;
     }
 

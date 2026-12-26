@@ -214,12 +214,13 @@ final class BattleTest
     }
 
     /**
-     * Test the cheat mode: once it was on, a defeat keeps no time and leads to the launcher menu at once.
+     * Test the cheat mode, with the debug view: once it was on, a defeat keeps no time and leads to the launcher menu at once.
      */
     @Test
     void testCheats()
     {
         final PlayScene play = start();
+        play.getPlay().getCheats().allow(play.getPlay(), true);
         play.getPlay().getCheats().toggle(play.getPlay());
         walk.step();
         play.getPlay().getCheats().toggle(play.getPlay());

@@ -66,7 +66,7 @@ and at the end of the last step (`Scale.interpolate`, the engine camera and tran
 In `scene`, `StagePlay` runs the play of a stage. `PlayCameras` (a system at `StagePlay.CAMERA_SLOT`, after the stage rules) moves
 the camera of each player, or the one that all share ([co-op](remake/coop.md), "View": `SharedFocus`), and places its view; `PlayMounts` gives the ride and the flight their forced scrolling and each rider his orders. `PlayTeam` follows the deaths: the start again of the stage, and with several heroes their returns and the game over. `stage.Arrivals` remembers who reached an exit or the point of a boss (`BossWait`), so that both wait for all. `PlayMusic` holds the sounds
 and the music of the stage, steps them after the simulation and plays the songs of the boss part. `PlayCheats` holds the cheat
-mode, which the play scene reads through `StagePlay.getCheats()`, and `CheatFlight` its flight by the mouse. In `PlayScene`,
+mode, which the play scene reads through `StagePlay.getCheats()`, and `CheatFlight` its flight by the mouse; `CheatRule` alone tells the plays that can have it. In `PlayScene`,
 `CurrentStage` holds the stage and its loads, `PlayFlow` what follows a step (story, stage mode, continue). `BossSwitch` starts the
 boss part with `BossPlace` (cage and camera), `BossMap` (a part with a map of its own) and `BossVictory` (its end). In `hero`, `HeroSteed` (`Hero.getSteed()`) holds the mount of
 the ride, the orders to the dragon and the cheat flight.

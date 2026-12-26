@@ -40,7 +40,7 @@ skips the installation when the installed engine is already the pinned one.
 bash scripts/install-engine.sh
 mvn clean verify
 java -jar desktop/target/lionheart-remake.jar
-java -jar desktop/target/lionheart-remake.jar --debug         # the game with the debug view in a play: keys H E L T B K W F (docs/remake/debug-view.md)
+java -jar desktop/target/lionheart-remake.jar --debug         # the game with the debug view in a play: keys H E L T B K W F, the cheat mode in every mode (docs/remake/debug-view.md)
 java -jar desktop/target/lionheart-remake.jar --development   # development build: starts on the gallery, plays the test level, with the debug view
 java -jar desktop/target/lionheart-remake.jar --original      # original display: 320 x 240 in a window at a whole scale, the play in 280 x 208 as on the Amiga (combinable)
 mvn -q -DskipTests package           # builds the editor launcher as well

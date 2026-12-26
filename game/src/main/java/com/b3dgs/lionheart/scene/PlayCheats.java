@@ -31,6 +31,9 @@ import com.b3dgs.lionheart.panel.Prompt;
  * per play of the game, kept from a stage to the next.
  *
  * <p>
+ * Only some modes have it ({@link CheatRule}): in the others neither the keys of its switch nor its own answer.
+ *
+ * <p>
  * It belongs to the first player. It is switched on and off in a pause that started while his hero kneeled: {@link
  * Actions#CONTROL} held, then {@link Actions#HELP}; the pause ends, and the screen shakes 16 steps, the picture moving
  * in the first 11 (checked on the recording {@code cheats.mp4}). Releasing {@link Actions#CONTROL} first ends the
@@ -60,6 +63,8 @@ final class PlayCheats
     private final CheatFlight flight;
     /** The ids of the stages of the keys F1 to F10 then 1 to 4, in the story played. */
     private List<String> stages = List.of();
+    /** The mode can be used in this play. */
+    private boolean allowed;
     /** The cheat mode is on. */
     private boolean on;
     /** The pause shown started while a hero kneeled. */
@@ -95,6 +100,7 @@ final class PlayCheats
         super();
 
         flight = new CheatFlight(players);
+        allowed = CheatRule.isAllowed(players, false, false);
     }
 
     /**
@@ -132,6 +138,31 @@ final class PlayCheats
     }
 
     /**
+     * Set if the mode can be used in the play ({@link CheatRule}): what was on is off when it cannot.
+     * 
+     * @param play The play.
+     * @param allowed {@code true} if it can.
+     */
+    void allow(StagePlay play, boolean allowed)
+    {
+        if (!allowed && on)
+        {
+            toggle(play);
+        }
+        this.allowed = allowed;
+    }
+
+    /**
+     * Tell whether the mode can be used in the play.
+     * 
+     * @return {@code true} if its keys answer.
+     */
+    boolean isAllowed()
+    {
+        return allowed;
+    }
+
+    /**
      * Get the stages the keys of the mode jump to.
      * 
      * @return The ids of the stages in the story played, in the order of the keys.
@@ -150,7 +181,7 @@ final class PlayCheats
      * @param input The actions of the first player in this step.
      * @param before The prompt before this step.
      * @param now The prompt after the actions of this step.
-     * @return {@code true} if the pause must end.
+     * @return {@code true} if the pause must end, never where the mode cannot be used.
      */
     boolean pause(StagePlay play, ActionFrame input, Prompt before, Prompt now)
     {
@@ -163,7 +194,7 @@ final class PlayCheats
         {
             kneeling = isKneeling(play);
         }
-        else if (kneeling)
+        else if (kneeling && allowed)
         {
             if (input.isDown(Actions.CONTROL) && input.wasPressed(Actions.HELP))
             {
@@ -193,13 +224,17 @@ final class PlayCheats
     }
 
     /**
-     * Switch the mode on or off: the screen shakes, the lives are kept or lost again; off, the flight and the single
-     * step end.
+     * Switch the mode on or off, where it can be used: the screen shakes, the lives are kept or lost again; off, the
+     * flight and the single step end.
      *
      * @param play The play.
      */
     void toggle(StagePlay play)
     {
+        if (!allowed)
+        {
+            return;
+        }
         on = !on;
         quake(play);
         play.getFights().setLivesKept(on);

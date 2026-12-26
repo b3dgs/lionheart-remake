@@ -105,7 +105,8 @@ record NetworkGame(GameKind kind, ResourceKey story, ResourceKey difficulty)
                               index,
                               start.checkpoint(),
                               start.amulet(),
-                              passage == null ? 0 : passage.ordinal() + 1);
+                              passage == null ? 0 : passage.ordinal() + 1,
+                              false);
     }
 
     /**

@@ -73,8 +73,8 @@ public final class ShownPlay
     public static final ShownKind CLOCK = new ShownKind("lionheart:play-clock");
     /** Steps of the play. */
     public static final ShownField STEPS = CLOCK.field(0, Integer.MAX_VALUE);
-    /** Steps of the clock of the mode. */
-    public static final ShownField TIME = CLOCK.field(0, Integer.MAX_VALUE);
+    /** Steps of the clock of the mode, -1 without time: after the cheat mode. */
+    public static final ShownField TIME = CLOCK.field(-1, Integer.MAX_VALUE);
     /** Line of the water, from the top of the map, in pixels. */
     public static final ShownField WATER = CLOCK.field(-ShownMap.FARTHEST, ShownMap.FARTHEST);
     /** Counter of the waves. */

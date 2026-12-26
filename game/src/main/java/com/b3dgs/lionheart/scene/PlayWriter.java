@@ -200,7 +200,7 @@ final class PlayWriter
         whole.set(ShownPlay.MUSIC, tracks.indexOf(play.getMusic().getPlayed()));
 
         times.set(ShownPlay.STEPS, (int) play.getActors().getSteps());
-        times.set(ShownPlay.TIME, (int) Math.max(0L, clock.getSteps()));
+        times.set(ShownPlay.TIME, (int) clock.getSteps());
         final WaterLine water = WaterLine.get(play.getActors());
         times.set(ShownPlay.WATER, water.getRealLine());
         times.set(ShownPlay.WAVES, water.getCounter());

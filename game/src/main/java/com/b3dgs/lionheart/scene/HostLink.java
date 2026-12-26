@@ -46,8 +46,13 @@ final class HostLink implements AutoCloseable
     /** Steps the text of the departure is shown. */
     static final int TEXT_STEPS = 200;
 
-    /** The buttons of the host that count: those of the play, the pause and the quit, none of the cheat mode. */
+    /** The buttons of the host that count beside those of the play: the pause and the quit, none of the cheat mode. */
     private static final List<Action> MENU = List.of(Actions.PAUSE, Actions.BACK);
+    /** Those that count with the cheat mode: all, but the key of the sky, which the guest is not told. */
+    private static final List<Action> CHEATS = Actions.LIST.stream()
+                                                           .filter(action -> action != Actions.SKY
+                                                                             && !PlayerBindings.PLAYED.contains(action))
+                                                           .toList();
 
     /** The session, {@code null} once ended. */
     private HostSession session;
@@ -77,6 +82,8 @@ final class HostLink implements AutoCloseable
     private StagePlay last;
     /** The play that goes on without the hero of the guest, {@code null} for none. */
     private StagePlay departed;
+    /** {@code true} if the debug view is allowed to both machines, decided at the first stage. */
+    private boolean debug;
     /** {@code true} once the guest left. */
     private boolean alone;
     /** {@code true} if the last step waited for the guest. */
@@ -114,6 +121,18 @@ final class HostLink implements AutoCloseable
     }
 
     /**
+     * Tell if the debug view is allowed to the host and to his guest, which opens the cheat mode of the host
+     * ({@link CheatRule}). Decided with the first stage and kept: neither a later word of the guest nor his departure
+     * changes it. A guest who lies about it lets the host cheat on his own machine, nothing more.
+     * 
+     * @return {@code true} if both have it.
+     */
+    boolean hasDebug()
+    {
+        return debug;
+    }
+
+    /**
      * Tell the guest the stage that is about to be loaded.
      * 
      * @param start How it starts.
@@ -125,7 +144,12 @@ final class HostLink implements AutoCloseable
         last = play;
         if (session != null)
         {
-            world = session.open(game.order(services.resources(), session.getNextEpoch(), start, passage));
+            if (world == null)
+            {
+                debug = services.developer().hasDebug() && session.getBeat().debug();
+            }
+            world = session.open(game.order(services.resources(), session.getNextEpoch(), start, passage)
+                                     .withDebug(debug));
             // Sent now: the load may block this machine from here on.
             session.update(null);
         }
@@ -276,7 +300,7 @@ final class HostLink implements AutoCloseable
         {
             copy(buttons, action);
         }
-        for (final Action action : MENU)
+        for (final Action action : debug ? CHEATS : MENU)
         {
             copy(buttons, action);
         }

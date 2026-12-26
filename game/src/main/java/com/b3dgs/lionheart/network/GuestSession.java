@@ -124,7 +124,17 @@ public final class GuestSession implements AutoCloseable
      */
     public void setOptions(boolean jumpWithUp, boolean assistedJump)
     {
-        beat = new GuestBeat(beat.loaded(), jumpWithUp, assistedJump);
+        beat = new GuestBeat(beat.loaded(), jumpWithUp, assistedJump, beat.debug());
+    }
+
+    /**
+     * Set if the debug view is allowed to this game, which the host is told from the first news on.
+     * 
+     * @param debug <code>true</code> if it is.
+     */
+    public void setDebug(boolean debug)
+    {
+        beat = new GuestBeat(beat.loaded(), beat.jumpWithUp(), beat.assistedJump(), debug);
     }
 
     /**
@@ -229,7 +239,7 @@ public final class GuestSession implements AutoCloseable
         shown.open(world::register);
         tick = ClientWorld.NO_SNAPSHOT;
         silent = 0;
-        beat = new GuestBeat(loaded.epoch(), beat.jumpWithUp(), beat.assistedJump());
+        beat = new GuestBeat(loaded.epoch(), beat.jumpWithUp(), beat.assistedJump(), beat.debug());
         beatSteps = NetworkSchema.BEAT_STEPS;
         return shown;
     }
@@ -355,6 +365,7 @@ public final class GuestSession implements AutoCloseable
         public void onConnected()
         {
             joined = true;
+            beatSteps = NetworkSchema.BEAT_STEPS;
         }
 
         @Override

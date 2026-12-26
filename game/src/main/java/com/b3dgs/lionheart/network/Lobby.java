@@ -55,6 +55,8 @@ public final class Lobby implements AutoCloseable
     private GameSearch search;
     /** The joined game. */
     private GuestSession guest;
+    /** <code>true</code> if the debug view is allowed to this game. */
+    private boolean debug;
     /** Why the last session is over, <code>null</code> for none. */
     private SessionEnd end;
 
@@ -183,9 +185,21 @@ public final class Lobby implements AutoCloseable
      */
     public void join(String address)
     {
-        prepare(number -> guest = new GuestSession(access,
-                                                   NetAddress.parse(address, UdpTransport.DEFAULT_PORT),
-                                                   number));
+        prepare(number ->
+        {
+            guest = new GuestSession(access, NetAddress.parse(address, UdpTransport.DEFAULT_PORT), number);
+            guest.setDebug(debug);
+        });
+    }
+
+    /**
+     * Set if the debug view is allowed to this game, which each host joined is told.
+     * 
+     * @param debug <code>true</code> if it is.
+     */
+    public void setDebug(boolean debug)
+    {
+        this.debug = debug;
     }
 
     /**
