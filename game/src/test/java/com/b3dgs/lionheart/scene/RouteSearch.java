@@ -938,7 +938,7 @@ public final class RouteSearch
             }
             for (int effect = 0; effect < StagePlay.EFFECTS; effect++)
             {
-                if (play.isHeard(effect))
+                if (play.getLog().isHeard(effect))
                 {
                     seen.putIfAbsent(SFX + effect, now);
                 }
@@ -947,7 +947,7 @@ public final class RouteSearch
             {
                 seen.putIfAbsent("carried", now);
             }
-            if (play.getPickups() > 0)
+            if (play.getLog().getPickups() > 0)
             {
                 seen.putIfAbsent("pickups", now);
             }

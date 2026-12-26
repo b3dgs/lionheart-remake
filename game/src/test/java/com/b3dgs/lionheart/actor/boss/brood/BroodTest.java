@@ -618,6 +618,42 @@ final class BroodTest
     }
 
     /**
+     * Test a hatchling whose type file has {@code turns}: it turns at its limits, facing its way, instead of being
+     * erased out of them.
+     */
+    @Test
+    void testHatchlingTurns()
+    {
+        final ActorFixture play = new ActorFixture(ActorFixture.kind(BroodRegistry.HATCHLING, 16, 32, 32,
+                                                                     "{\"ground\": 1088, \"limits\": [9300, 9340], "
+                                                                             + "\"turns\": 1}",
+                                                                     "move 8 4 loop",
+                                                                     "move-2 8 4 loop"));
+        BossPart.get(play.getActors()).start(play.getActors().getSet(), MAP_HEIGHT);
+        play.view(0, Scale.toMeters(9150), 0.0);
+        play.hero(0, Scale.toMeters(9200), Scale.toMeters(128));
+        final ActorKind kind = play.getActors().getSet().getEnemy(BroodRegistry.HATCHLING);
+        final long id = Brood.create(play.getActors(), kind, 9320, 1080, false);
+        int turns = 0;
+        int way = Actor.LEFT;
+        for (int i = 0; i < 200; i++)
+        {
+            play.step(1);
+            assertTrue(play.getActors().exists(id) || i == 0);
+            final int x = place(play, id)[0];
+            assertTrue(x >= 9298 && x <= 9342, "x " + x);
+            if (i > 0 && play.behaviour(id, Hatchling.class).getWay() != way)
+            {
+                way = -way;
+                turns++;
+                assertEquals(way == Actor.RIGHT ? Hatchling.PART_RIGHT : Hatchling.PART_LEFT,
+                             play.getActors().get(id).getAnimation().getPart());
+            }
+        }
+        assertTrue(turns >= 3, "turns " + turns);
+    }
+
+    /**
      * Test the flutterer: 1 pixel per step to the left, its overlay with it; hit, it stops 200 steps and can be stood
      * on, then leaves upwards at 2 pixels per step and hurts again; its overlay flashes with it (recording of 1_e: hit
      * at frame 997, stood on 1036-1084, leaves at 1197).

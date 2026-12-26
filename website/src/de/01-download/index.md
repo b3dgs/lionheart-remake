@@ -66,7 +66,7 @@ Unter Windows verwenden Sie `android/gradlew.bat`.
 | Zurück zum Menü | Escape | Back | |
 | Screenshot | F12 | | |
 
-Die Tasten und die Gamepad-Knöpfe jedes Spielers legen Sie im Launcher-Menü fest (Optionen, Steuerung, Tasten). Die
-Tasten des zweiten Spielers sind für die Modi mit zwei Spielern, die noch kommen. Die Optionen werden in
+Die Tasten und die Gamepad-Knöpfe jedes Spielers legen Sie im Launcher-Menü fest (Optionen, Steuerung, Tasten). In
+den Modi mit zwei Spielern gehört das zweite Gamepad dem zweiten Spieler. Die Optionen werden in
 `options.json` in Ihrem Benutzerdatenordner gespeichert (`~/.local/share/lionheart-remake/` unter Linux,
 `%APPDATA%\lionheart-remake\` unter Windows).

@@ -71,15 +71,17 @@ final class DesktopGamepadTest
             warnings.add(message.toString());
         }
     });
+    /** The players. */
+    private final List<Player> players = Actions.createPlayers(2);
     /** The first player. */
-    private final Player player = Actions.createPlayers(1).get(0);
+    private final Player player = players.get(0);
     /** The time of the clock, nanoseconds. */
     private long nanos;
-    /** The loop, a step of the player per frame. */
+    /** The loop, a step of the players per frame. */
     private final GameLoop loop = new GameLoop(Game.loop(Scale.RATE, LoopDriver.UNCAPPED),
                                                () -> nanos,
                                                log,
-                                               step -> player.getState().advance(),
+                                               step -> players.forEach(one -> one.getState().advance()),
                                                (alpha, delta) ->
                                                {
                                                    // Nothing to draw
@@ -103,14 +105,14 @@ final class DesktopGamepadTest
     }
 
     /**
-     * Open the devices of the launcher and give them to the player, as the start of the game does.
+     * Open the devices of the launcher and give them to the players, as the start of the game does.
      * 
      * @return The devices.
      */
     private DeviceSet open()
     {
         final DeviceSet devices = DesktopLaunch.withGamepads(platform, loop.getInbox(), keyboard, log);
-        devices.devices().forEach(player::assign);
+        devices.assign(players);
         return devices;
     }
 
@@ -182,6 +184,34 @@ final class DesktopGamepadTest
                 await(slot::isConnected, "plugged in again, in the same slot");
                 gamepad.press(GamepadButton.START);
                 await(() -> state.isDown(Actions.PAUSE), "start pauses");
+            }
+        }
+        finally
+        {
+            devices.closer().run();
+        }
+    }
+
+    /**
+     * Test two gamepads: each plays its own player.
+     */
+    @Test
+    void testTwoGamepads()
+    {
+        final DeviceSet devices = open();
+        final Player second = players.get(1);
+        try (VirtualGamepad one = new VirtualGamepad(NAME))
+        {
+            await(player::isGamepadConnected, "the first one");
+            try (VirtualGamepad two = new VirtualGamepad(NAME + " 2"))
+            {
+                await(second::isGamepadConnected, "the second one");
+                two.press(GamepadButton.A);
+                await(() -> second.getState().isDown(Actions.JUMP), "the second player jumps");
+                assertFalse(player.getState().isDown(Actions.JUMP));
+                one.press(GamepadButton.X);
+                await(() -> player.getState().isDown(Actions.ATTACK), "the first player strikes");
+                assertFalse(second.getState().isDown(Actions.ATTACK));
             }
         }
         finally

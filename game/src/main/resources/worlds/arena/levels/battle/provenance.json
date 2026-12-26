@@ -1,0 +1,41 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "level.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Level of the old remake (branch old, level/swamp/coop/stage1) in tiles of the original: arena-map.tsv"
+    },
+    "placement.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "The start of the hero"
+    },
+    "waves.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Waves of the old remake (branch old, stage/battle/stage1.xml) as records of the original: battle.xml"
+    },
+    "stage.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ]
+    }
+  }
+}

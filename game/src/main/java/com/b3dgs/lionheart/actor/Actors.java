@@ -333,6 +333,25 @@ public final class Actors
     }
 
     /**
+     * Find the player of a hero.
+     * 
+     * @param hero The hero, {@link World#NO_OBJECT} for none.
+     * @return The index of his player, {@link Event#NONE} for none.
+     */
+    public int findPlayer(long hero)
+    {
+        int found = Event.NONE;
+        for (int player = 0; player < simulation.getPlayerCount() && hero != World.NO_OBJECT; player++)
+        {
+            if (simulation.getHero(player) == hero)
+            {
+                found = player;
+            }
+        }
+        return found;
+    }
+
+    /**
      * Find a creation of this step.
      * 
      * @param id The object.
@@ -501,6 +520,42 @@ public final class Actors
         order[count] = id;
         count++;
         return id;
+    }
+
+    /**
+     * Create an actor that only shows what the host of a network game decides (docs/remake/network.md, "Mirror"): it is
+     * shown at once, its behaviour is not started and the play it belongs to is never stepped.
+     * 
+     * @param kind The kind.
+     * @param behaviour The behaviour, for what the drawing reads of it.
+     * @param shownSequence The number of its creation, for the order of drawing.
+     * @param front {@code true} to draw it among the objects in front.
+     * @return The object, alive at the next flush.
+     */
+    public long show(ActorKind kind, ActorBehaviour behaviour, long shownSequence, boolean front)
+    {
+        final long id = world.create();
+        final Actor actor = actorStorage.add(id);
+        final Transformable transformable = transformables.add(id);
+        transformable.setSize(kind.getSheet().cellWidth(), kind.getSheet().cellHeight());
+        actor.prepare(kind, behaviour, Placed.at(kind.getType(), 0.0, 0.0, 0), 0, shownSequence, front);
+        if (count == order.length)
+        {
+            order = Arrays.copyOf(order, order.length * 2);
+        }
+        order[count] = id;
+        count++;
+        return id;
+    }
+
+    /**
+     * Set the passes over the actors, those of the host of a network game.
+     * 
+     * @param shownSteps The count.
+     */
+    public void showSteps(long shownSteps)
+    {
+        steps = shownSteps;
     }
 
     /**
@@ -745,19 +800,16 @@ public final class Actors
     }
 
     /**
-     * Set the vertical window of the camera of a player ({@code yWindow}, camera-display.md, "Camera, vertical", and
-     * objects-common.md, "Spring", "Type 2"): a trembling platform he stands on keeps his view still while he moves by
-     * at most 4 pixels. Cleared at the start of each pass over the actors; the camera reads the flag of the last pass,
-     * as the original moves its camera before its objects in a frame (game-loop.md, steps 15 and 18).
+     * Set the vertical window of the camera of each player on a platform ({@code yWindow}, camera-display.md, "Camera,
+     * vertical", and objects-common.md, "Spring", "Type 2"): a trembling platform he stands on keeps his view still
+     * while he moves by at most 4 pixels. Cleared at the start of each pass over the actors; the camera reads the flag
+     * of the last pass, as the original moves its camera before its objects in a frame (game-loop.md, steps 15 and 18).
      * 
-     * @param player The index of the player, {@link Event#NONE} for none (ignored).
+     * @param contacts The contacts of the platform, with the heroes who stand on it.
      */
-    public void setWindow(int player)
+    public void setWindow(ActorContacts contacts)
     {
-        if (player >= 0)
-        {
-            windowsNext |= 1 << player;
-        }
+        windowsNext |= contacts.getStanders();
     }
 
     /**
@@ -835,7 +887,7 @@ public final class Actors
     /**
      * Forget the actors removed by the last flush.
      */
-    void compact()
+    public void compact()
     {
         int kept = 0;
         for (int i = 0; i < count; i++)
@@ -853,7 +905,7 @@ public final class Actors
     /**
      * Remove every actor, at the next flush: a restart of the stage.
      */
-    void removeAll()
+    public void removeAll()
     {
         for (int i = 0; i < count; i++)
         {

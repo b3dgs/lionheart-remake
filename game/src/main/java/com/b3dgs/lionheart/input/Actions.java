@@ -51,8 +51,6 @@ import com.b3dgs.lionengine.input.PointerButton;
  */
 public final class Actions
 {
-    /** Number of players with bindings of their own in the options: two on one device. */
-    public static final int PLAYERS = 2;
     /** Move left. */
     public static final Action LEFT = new Action(0, "left", ActionKind.DIGITAL);
     /** Move right. */
@@ -140,10 +138,10 @@ public final class Actions
     };
 
     /**
-     * Create the bindings of the first player before the options give his own: the arrows, space to jump, either
-     * control to strike, P to pause, escape to leave, and back on an Android device, where a back key bound to no
-     * action closes the game; the buttons of a gamepad ({@link #bindGamepad(BindingsBuilder)}); and the keys of the
-     * original for the cheat mode.
+     * Create the bindings of a player before the options give his own: the arrows, the pad and its left stick,
+     * space and A to jump, either control and X to strike, P and start to pause, escape and back to leave, back on a
+     * pad and on an Android device, where a back key bound to no action closes the game, and the keys of the original
+     * for the cheat mode.
      * 
      * @return The default bindings.
      */
@@ -156,7 +154,9 @@ public final class Actions
                                                              .bind(JUMP, Key.SPACE)
                                                              .bind(ATTACK, Key.CONTROL_LEFT, Key.CONTROL_RIGHT)
                                                              .bind(PAUSE, Key.P)
+                                                             .bind(PAUSE, GamepadButton.START)
                                                              .bind(BACK, Key.ESCAPE, Key.BACK)
+                                                             .bind(BACK, GamepadButton.BACK)
                                                              .bind(HELP, Key.PAGE_DOWN)
                                                              .bind(CONTROL, Key.CONTROL_LEFT, Key.CONTROL_RIGHT)
                                                              .bind(POSE, Key.DIGIT_5);
@@ -194,36 +194,39 @@ public final class Actions
     }
 
     /**
-     * Create the bindings of a player before the options give his own: those of {@link #createDefaultBindings()} for
-     * the first one; for the others the left of the keyboard, by letters at the same place on a QWERTY, an AZERTY and a
-     * QWERTZ one (E, S, D and F to move, G to strike, H to jump), and the same buttons on a gamepad of their own. They
-     * pause and leave with their gamepad only: P and escape, of the first player, serve everybody. The cheat mode, the
-     * debug view, the screenshot and the zoom are bound for the first player only.
+     * Create the bindings of a player before the options give his own. The second player has the left part of the
+     * keyboard, on keys that no other action has: Z and C to move, A and X for up and down, V to jump, G to strike,
+     * and a gamepad of his own, played as the one of the first player; his other actions have no button, the pause and
+     * the quit of the first player serve both. The other players have
+     * those of the first one ({@link #createDefaultBindings()}), of use on a pad.
      * 
-     * @param player The index of the player, from 0.
+     * @param player The index of the player.
      * @return The default bindings.
      */
     public static Bindings createDefaultBindings(int player)
     {
-        if (player == 0)
+        if (player != 1)
         {
             return createDefaultBindings();
         }
         final BindingsBuilder builder = new BindingsBuilder();
-        LIST.forEach(builder::declare);
-        builder.bind(LEFT, Key.S)
-               .bind(RIGHT, Key.F)
-               .bind(UP, Key.E)
-               .bind(DOWN, Key.D)
-               .bind(JUMP, Key.H)
+        for (final Action action : LIST)
+        {
+            builder.declare(action);
+        }
+        builder.bind(LEFT, Key.Z)
+               .bind(RIGHT, Key.C)
+               .bind(UP, Key.A)
+               .bind(DOWN, Key.X)
+               .bind(JUMP, Key.V)
                .bind(ATTACK, Key.G);
         bindGamepad(builder);
         return builder.build();
     }
 
     /**
-     * Bind a gamepad, the same for every player since each has his own: the direction pad and the left stick to move,
-     * A to jump, X to strike, start to pause, back to leave.
+     * Bind the actions that play a hero to a gamepad: the direction pad and the left stick to move, A to jump, X to
+     * strike.
      * 
      * @param builder The builder of the bindings of a player.
      */
@@ -236,9 +239,7 @@ public final class Actions
                .bindNegative(UP, GamepadAxis.LEFT_Y)
                .bind(DOWN, GamepadButton.DPAD_DOWN, GamepadAxis.LEFT_Y)
                .bind(JUMP, GamepadButton.A)
-               .bind(ATTACK, GamepadButton.X)
-               .bind(PAUSE, GamepadButton.START)
-               .bind(BACK, GamepadButton.BACK);
+               .bind(ATTACK, GamepadButton.X);
     }
 
     /**
@@ -286,7 +287,7 @@ public final class Actions
     }
 
     /**
-     * Create the players of a game, each with his default bindings and no device yet.
+     * Create the players of a game, each with the default bindings and no device yet.
      * 
      * @param count The number of players.
      * @return The players, by index.

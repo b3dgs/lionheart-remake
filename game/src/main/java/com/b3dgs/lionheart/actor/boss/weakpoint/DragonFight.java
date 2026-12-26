@@ -32,9 +32,9 @@ public final class DragonFight
     private static final int[] NONE = new int[0];
 
     /** The hero stands on the ground of the map, neither on an object nor jumping nor hanging. */
-    private boolean grounded;
+    private int grounded;
     /** The hero hangs on a rope. */
-    private boolean onRope;
+    private int onRope;
     /** Point 0 of the neck, x, pixels. */
     private int headX;
     /** Point 0 of the neck, y, pixels from the top of the map. */
@@ -49,6 +49,8 @@ public final class DragonFight
     private int flash;
     /** The colours of the flash, the registers from 0, 12-bit words {@code 0xRGB}, empty for none. */
     private int[] colours = NONE;
+    /** The colours of the host of a network game, {@code null} in a play of this machine. */
+    private int[] shown;
     /** The lantern, {@link World#NO_OBJECT} before it appears. */
     private long lantern = World.NO_OBJECT;
 
@@ -72,36 +74,59 @@ public final class DragonFight
     }
 
     /**
-     * Tell what the hero does, after his step.
+     * Tell that the hero of a player neither stands on the ground of the map nor hangs, after his step.
      *
-     * @param grounded {@code true} if he stands on the ground of the map ({@code ground >= 0}), not on an object, not
-     *            in the air, not hanging.
-     * @param onRope {@code true} if he hangs on a rope or a ledge ({@code HANGING_ON_ROPE}).
+     * @param player The index of the player.
      */
-    public void setHero(boolean grounded, boolean onRope)
+    public void setLoose(int player)
     {
-        this.grounded = grounded;
-        this.onRope = onRope;
+        grounded &= ~(1 << player);
+        onRope &= ~(1 << player);
     }
 
     /**
-     * Tell if the hero stands on the ground of the map.
+     * Tell that the hero of a player stands on the ground of the map ({@code ground >= 0}), not on an object, not in
+     * the air, not hanging.
      *
-     * @return {@code true} if he does.
+     * @param player The index of the player.
      */
-    public boolean isGrounded()
+    public void setGrounded(int player)
     {
-        return grounded;
+        setLoose(player);
+        grounded |= 1 << player;
     }
 
     /**
-     * Tell if the hero hangs on a rope.
+     * Tell that the hero of a player hangs on a rope or a ledge ({@code HANGING_ON_ROPE}).
      *
+     * @param player The index of the player.
+     */
+    public void setOnRope(int player)
+    {
+        setLoose(player);
+        onRope |= 1 << player;
+    }
+
+    /**
+     * Tell if the hero of a player stands on the ground of the map.
+     *
+     * @param player The index of the player, {@link com.b3dgs.lionheart.core.Event#NONE} for none.
      * @return {@code true} if he does.
      */
-    public boolean isOnRope()
+    public boolean isGrounded(int player)
     {
-        return onRope;
+        return player >= 0 && (grounded & 1 << player) != 0;
+    }
+
+    /**
+     * Tell if the hero of a player hangs on a rope.
+     *
+     * @param player The index of the player, {@link com.b3dgs.lionheart.core.Event#NONE} for none.
+     * @return {@code true} if he does.
+     */
+    public boolean isOnRope(int player)
+    {
+        return player >= 0 && (onRope & 1 << player) != 0;
     }
 
     /**
@@ -214,6 +239,16 @@ public final class DragonFight
     }
 
     /**
+     * Show the colours that the host of a network game writes, in a play that is never stepped.
+     *
+     * @param written The colours, as {@link #getFlashColours(Actors)} gives them.
+     */
+    public void show(int[] written)
+    {
+        shown = written.clone();
+    }
+
+    /**
      * Get the colours written to the registers of the map in this step. A lantern removed writes none.
      *
      * @param actors The actors of the play.
@@ -222,6 +257,10 @@ public final class DragonFight
      */
     public int[] getFlashColours(Actors actors)
     {
+        if (shown != null)
+        {
+            return shown.clone();
+        }
         return isFlashColors() && actors.exists(lantern) ? colours.clone() : NONE;
     }
 }

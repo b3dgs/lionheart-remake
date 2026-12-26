@@ -64,6 +64,10 @@ Training: `worlds/training/levels/training/`, written by hand for the mode of th
 blocks of the maps 1-1 and 1-2, over the tileset, the theme and the actors of world 1 and the dummy of the test world. Its stage file has
 the member `hints`: the texts shown along the way. Its places and the format of the hints are in [remake/training.md](remake/training.md).
 
+Arena: `worlds/arena/levels/battle/`, written by the converter `arena` for the battle: the map of the old remake in tiles of 1-1, and its waves in
+`waves.json`. Its playtest `stage-battle.json` holds until the last wave ([remake/battle.md](remake/battle.md)).
+`worlds/arena/levels/versus/` is a stage file by hand on the same map, without monsters ([remake/versus.md](remake/versus.md)).
+
 Random levels: `worlds/random/`, blocks cut from the maps 1-1, 1-2 and 1-3 by the editor and a stage file whose level is made
 from a seed at each start ([remake/random-levels.md](remake/random-levels.md)).
 

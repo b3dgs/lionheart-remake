@@ -127,7 +127,7 @@ final class StrokeRoutines
      * @param hero The hero.
      * @param fighter His fight.
      */
-    private static void bounce(Hero hero, Fighter fighter)
+    static void bounce(Hero hero, Fighter fighter)
     {
         if (fighter.type == Strokes.DOWNWARD)
         {

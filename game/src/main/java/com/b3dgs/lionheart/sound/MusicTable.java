@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.sound;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,6 +49,8 @@ public final class MusicTable
     public static final ResourceKey FILE = new ResourceKey("music/music.json");
     /** Folder of the modules. */
     private static final String FOLDER = "music/";
+    /** Songs named of a module with no song listed. */
+    private static final int PLAIN_SONGS = 16;
     /** Description of a position of the score. */
     private static final String POSITION = "Position of the score of the original.";
 
@@ -227,6 +231,26 @@ public final class MusicTable
     public static MusicTable load(Resources resources)
     {
         return new MusicTable(DataFiles.read(resources, FILE));
+    }
+
+    /**
+     * Get the songs of the file, in an order that depends on the file only: those listed, then the first ones of the
+     * modules with no song listed.
+     * 
+     * @return The songs.
+     */
+    public List<Track> getTracks()
+    {
+        final List<Track> tracks = new ArrayList<>(entries.keySet());
+        for (final String module : plain.keySet())
+        {
+            for (int song = 0; song < PLAIN_SONGS; song++)
+            {
+                tracks.add(new Track(module, song));
+            }
+        }
+        tracks.sort(Comparator.comparing(Track::module).thenComparingInt(Track::song));
+        return tracks;
     }
 
     /**

@@ -28,8 +28,6 @@ import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actors;
-import com.b3dgs.lionheart.actor.WaterLine;
-import com.b3dgs.lionheart.actor.scroller.Mount;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.core.Slots;
@@ -37,12 +35,13 @@ import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.fight.Fights;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.Heroes;
+import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.panel.Panel;
 import com.b3dgs.lionheart.panel.Prompt;
+import com.b3dgs.lionheart.stage.Arrivals;
 import com.b3dgs.lionheart.stage.StageProgress;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.StageCamera;
-import com.b3dgs.lionheart.view.ViewSize;
 
 // CHECKSTYLE OFF: ClassFanOutComplexity
 /**
@@ -53,7 +52,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  * player, the sounds, the pause and the prompt to quit. The play scene draws it, the playtests and the tests step it.
  * 
  * <p>
- * A step: the prompts read the actions of every player; unless a prompt is shown, the stage waits or has ended, the
+ * A step: the prompts read the actions of the first player; unless a prompt is shown, the stage waits or has ended, the
  * simulation steps (the water at {@link #WATER_SLOT}, the stage rules at {@link Slots#STAGE}, the cameras of the views
  * at {@link #CAMERA_SLOT}), the
  * sounds step, then each player whose death is over restarts at the farthest checkpoint, or the game is over when he
@@ -107,9 +106,11 @@ public final class StagePlay implements AutoCloseable
     private final PassageRules rules;
     /** The hero of each player. */
     private final long[] ids;
-    /** The view of each player. */
-    private final List<PlayerView> views;
-    /** The camera of the original of each player. */
+    /** Who reached an exit or the point of the boss. */
+    private final Arrivals arrivals;
+    /** The views and what each one shows. */
+    private final PlayViews views;
+    /** The camera of the original of each view. */
     private final PlayCameras cameras;
     /** The panel of each player. */
     private final List<Panel> panels = new ArrayList<>();
@@ -121,24 +122,24 @@ public final class StagePlay implements AutoCloseable
     private boolean stepped;
     /** The switch to the boss part of the stage. */
     private final BossSwitch boss;
-    /** The restarts of each player. */
-    private final int[] restarts;
+    /** The rules of an arena, {@code null} for a stage that is none. */
+    private final PlayArena arena;
+    /** The heroes through their deaths. */
+    private final PlayTeam team;
     /** The sounds and the music of the stage. */
     private final PlayMusic music;
-    /** The ids of the stages of the keys of the cheat mode, in the story. */
+    /** The ids of the stages of the keys of the cheat mode, in the story played, in the order of the keys. */
     private final List<String> cheatStages;
-    /** {@code true} for the waits of the original. */
-    private final boolean waits;
+    /** The steps without the game and those drawn black. */
+    private final PlayWaits waits;
+    /** Where the heroes start. */
+    private final PlayStarts starts = PlayStarts.create(this);
     /** {@code true} if the hero rides in the stage (hero.md, "Ride, world 5"). */
     private final boolean ride;
     /** {@code true} if the hero flies on his dragon in the stage (hero.md, "Flight, world 6"). */
     private final boolean flight;
-    /** Steps left without the game. */
-    private int wait;
-    /** Steps of the game left drawn black. */
-    private int black;
-    /** {@code true} when a player has no try left at the end of his death. */
-    private boolean gameOver;
+    /** What is drawn on this machine. */
+    private final PlayShown shown;
 
     /**
      * Create the play.
@@ -146,10 +147,11 @@ public final class StagePlay implements AutoCloseable
      * @param resources The resources of the game.
      * @param group The sheets of the scene.
      * @param start How the stage starts.
-     * @param players The players, one hero each.
-     * @param views The view of each player, in the same order.
+     * @param players The players, one hero each. The play never reads their devices: its own inputs take the actions of
+     *            each step ({@link #step(List)}), so that two plays given the same ones are the same.
+     * @param views The view of each player, in the same order, or one that all of them share.
      * @param strings The texts of the panel.
-     * @throws IllegalArgumentException If the counts of players and views differ.
+     * @throws IllegalArgumentException If the counts of players and views differ, with more than one view.
      */
     public StagePlay(Resources resources,
                      SheetGroup group,
@@ -160,19 +162,21 @@ public final class StagePlay implements AutoCloseable
     {
         super();
 
-        if (views.size() != players.size())
+        if (views.size() != 1 && views.size() != players.size())
         {
-            throw new IllegalArgumentException("One view per player: " + views.size() + FOR + players.size());
+            throw new IllegalArgumentException("One view per player, or one: " + views.size() + FOR + players.size());
         }
-        this.views = List.copyOf(views);
+        shown = PlayShown.create(players.size());
+        arrivals = Arrivals.create(players.size());
         stage = new StageLevel(resources, group, BossSwitch.getPlayed(resources, start), start.levels());
-        simulation = new Simulation(Simulation.DEFAULT_SEED, players);
+        simulation = new Simulation(Simulation.DEFAULT_SEED, Actions.createPlayers(players.size()));
         simulation.getEvents().addListener(log);
         stage.setCollision(simulation.getCollision());
         heroes = Heroes.load(simulation, resources);
         heroes.setWaterLine(stage.getWaterLine());
         ride = StageActors.startRide(heroes, stage);
         cameras = new PlayCameras(this, ride);
+        this.views = PlayViews.create(this, views, cameras);
         actors = StageActors.create(resources, simulation, stage);
         flight = StageActors.startFlight(actors, heroes, stage);
         fights = Fights.load(simulation, resources, heroes, actors);
@@ -180,22 +184,30 @@ public final class StagePlay implements AutoCloseable
         rules = new PassageRules(this, cameras, start.amulet());
         boss = BossSwitch.create(resources, start, simulation, heroes, actors, cameras.getList(), stage);
         rules.getProgress().setOrder(boss.getStartOrder());
+        boss.await(arrivals);
+        arena = PlayArena.create(resources, simulation, heroes, actors, fights, boss, stage);
         ids = new long[players.size()];
-        restarts = new int[players.size()];
+        team = PlayTeam.create(this, cameras, players.size());
         createPlayers(strings);
-        simulation.getWorld().addSystem(stepSeconds -> StageActors.stepWater(actors, heroes), WATER_SLOT);
-        simulation.getWorld().addSystem(rules, Slots.STAGE);
-        simulation.getWorld().addSystem(cameras, CAMERA_SLOT);
+        addSystems();
         music = PlayMusic.create(simulation.getEvents(), stage.getFile());
         cheatStages = start.loadCheats(resources);
-        waits = start.waits();
-        wait = waits ? LOAD_WAIT : 0;
-        black = waits ? BLACK_STEPS : 0;
+        waits = PlayWaits.create(start.waits());
         setCheats(PlayCheats.create(players.size()));
     }
 
     /**
-     * Create the hero, the camera and the panel of each player, at the farthest checkpoint.
+     * Add the systems of the play: the water, the rules of the stage and the cameras.
+     */
+    private void addSystems()
+    {
+        simulation.getWorld().addSystem(stepSeconds -> StageActors.stepWater(actors, heroes), WATER_SLOT);
+        simulation.getWorld().addSystem(rules, Slots.STAGE);
+        simulation.getWorld().addSystem(cameras, CAMERA_SLOT);
+    }
+
+    /**
+     * Create the hero and the panel of each player, and the camera of each view.
      * 
      * @param strings The texts of the panel.
      */
@@ -203,63 +215,48 @@ public final class StagePlay implements AutoCloseable
     {
         for (int player = 0; player < ids.length; player++)
         {
-            final double x = getRestartX();
-            ids[player] = heroes.create(player, x, getStartFeet(x, rules.getProgress().getRestartY()), false);
-            simulation.addCamera(views.get(player).getCamera());
-            cameras.add(player);
+            ids[player] = starts.createHero(player);
             final Panel panel = new Panel(simulation.getStock(player), strings);
+            panel.setLivesVisible(arena == null);
+            if (ids.length > 1)
+            {
+                panel.showPlayer(player);
+            }
             panels.add(panel);
             simulation.getEvents().addListener(panel);
         }
+        for (int view = 0; view < views.getViewCount(); view++)
+        {
+            simulation.addCamera(views.get(view).getCamera());
+            cameras.add(view);
+        }
+        if (views.isTogether())
+        {
+            heroes.setSpan(PlayCameras.SPAN, arena == null ? PlayCameras.JUMP : 0.0, arena != null);
+        }
         simulation.getWorld().flush();
+        team.spread();
+        for (int view = 0; view < views.getViewCount(); view++)
+        {
+            cameras.start(view);
+        }
         for (int player = 0; player < ids.length; player++)
         {
-            cameras.start(player);
-            createMount(player);
+            team.createMount(player);
         }
+        starts.lookAtOthers();
     }
 
     /**
-     * Create the dragon of the hero of a player at each start and restart of a stage of the flight
-     * (objects-castle-flight.md, "82 Flugdrache").
+     * Keep the play as it is in a step where the host of a network game waits for the guest: only the prompts are
+     * stepped, so that he may still pause or quit.
      * 
-     * @param player The index of the player.
+     * @param inputs The actions of each player in this step.
      */
-    private void createMount(int player)
+    void hold(List<ActionFrame> inputs)
     {
-        if (flight)
-        {
-            Mount.create(actors, ids[player]);
-        }
-    }
-
-    /**
-     * Get the x of the middle of a hero at the restart.
-     * 
-     * @return The x, m.
-     */
-    private double getRestartX()
-    {
-        return rules.getProgress().getRestartX() + Scale.toMeters(StageLevel.HERO_MIDDLE);
-    }
-
-    /**
-     * Get the feet of a hero at a start or a restart: on the ground under the entry or the checkpoint
-     * ({@link HeroPlace#findFeet(com.b3dgs.lionheart.actor.ActorGround, double, double, double)}), but in a stage of
-     * the flight, where the dragon is created over the feet of the entry (docs/game.md, "Open points": the start of the
-     * flight).
-     * 
-     * @param x The x of the middle of the hero, m.
-     * @param feet The feet of the entry or the checkpoint, m, y upwards.
-     * @return The feet where he starts, m, y upwards.
-     */
-    private double getStartFeet(double x, double feet)
-    {
-        if (flight)
-        {
-            return feet;
-        }
-        return HeroPlace.findFeet(actors.getGround(), x, feet, heroes.getRideGround());
+        stepPrompts(inputs);
+        stepped = false;
     }
 
     /**
@@ -277,7 +274,7 @@ public final class StagePlay implements AutoCloseable
             throw new IllegalArgumentException("One input per player: " + inputs.size() + FOR + ids.length);
         }
         stepPrompts(inputs);
-        final boolean free = prompts.getPrompt() == Prompt.NONE && !gameOver && !isEnded() && wait == 0;
+        final boolean free = prompts.getPrompt() == Prompt.NONE && !isGameOver() && !isEnded() && !waits.isWaiting();
         if (free)
         {
             log.clear();
@@ -287,9 +284,9 @@ public final class StagePlay implements AutoCloseable
         {
             run(inputs);
         }
-        else if (prompts.getPrompt() == Prompt.NONE && wait > 0)
+        else if (prompts.getPrompt() == Prompt.NONE)
         {
-            wait--;
+            waits.stepWait();
         }
         return stepped;
     }
@@ -305,8 +302,8 @@ public final class StagePlay implements AutoCloseable
         simulation.step(Scale.STEP_SECONDS, inputs);
         cheats.getFlight().moved(this);
         music.step(boss);
-        black = Math.max(0, black - 1);
-        stepRestarts();
+        waits.stepGame();
+        team.step();
     }
 
     /**
@@ -317,17 +314,27 @@ public final class StagePlay implements AutoCloseable
     void setCheats(PlayCheats cheats)
     {
         this.cheats = cheats;
-        cheats.start(this);
+        cheats.start(this, cheatStages);
     }
 
     /**
-     * Get the stages the keys of the cheat mode jump to, from the story played.
+     * Get the steps without the game and those drawn black.
      * 
-     * @return The ids of the stages in the story, in the order of the keys.
+     * @return The waits.
      */
-    List<String> getCheatStages()
+    PlayWaits getWaits()
     {
-        return cheatStages;
+        return waits;
+    }
+
+    /**
+     * Get where the heroes start.
+     * 
+     * @return The starts.
+     */
+    PlayStarts getStarts()
+    {
+        return starts;
     }
 
     /**
@@ -351,32 +358,16 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
-     * Show the play from its first step, without the steps of a load: after a link that names its passage.
-     */
-    void showAtOnce()
-    {
-        wait = 0;
-        black = 0;
-    }
-
-    /**
-     * Draw the play black for {@link #BLACK_STEPS} steps: the keys of no stage of the cheat mode.
-     */
-    void blacken()
-    {
-        black = BLACK_STEPS;
-    }
-
-    /**
-     * Update the prompts from the actions of every player, the pause read by the cheat mode, then step the panels.
+     * Update the prompts from the actions of the first player, the pause read by the cheat mode, then step the panels.
      * 
      * @param inputs The actions of each player in this step.
      */
     private void stepPrompts(List<ActionFrame> inputs)
     {
         final Prompt before = prompts.getPrompt();
-        final boolean changed = prompts.update(inputs);
-        if (cheats.pause(this, inputs, before, prompts.getPrompt()) && prompts.resume() || changed)
+        final ActionFrame first = inputs.get(0);
+        final boolean changed = prompts.update(first);
+        if (cheats.pause(this, first, before, prompts.getPrompt()) && prompts.resume() || changed)
         {
             for (final Panel panel : panels)
             {
@@ -386,27 +377,6 @@ public final class StagePlay implements AutoCloseable
         for (final Panel panel : panels)
         {
             panel.step();
-        }
-    }
-
-    /**
-     * Restart each player whose death is over, or end the game when he has no try left.
-     */
-    private void stepRestarts()
-    {
-        for (int player = 0; player < ids.length; player++)
-        {
-            if (fights.isRestartWanted(player))
-            {
-                if (simulation.getStock(player).getLives() < 0)
-                {
-                    gameOver = true;
-                }
-                else
-                {
-                    restart(player);
-                }
-            }
         }
     }
 
@@ -429,48 +399,7 @@ public final class StagePlay implements AutoCloseable
         place.setPreviousPosition(x, y);
         simulation.getMovables().get(id).setVelocity(0.0, 0.0);
         heroes.get(id).setSpeed(0.0, 0.0);
-        cameras.start(player);
-    }
-
-    /**
-     * Restart a player at the farthest checkpoint, after his death: the stage is not loaded again, the actors alive are
-     * created again, the killed ones stay dead, but on the ride before its boss part, in a stage whose water rises and
-     * in a stage whose whole fight starts again ({@link BossSwitch#isWholeFight()}) all come back (game-loop.md, "Start
-     * and restart", point 8: world 7; bosses.md, "The hero dies"), the water starts again at its rest line,
-     * and the scrolling is forced again. The music goes on. The waits of the original follow in the view of the
-     * original mode only (the class comment). In the map of a boss part the restart is at the start of its level
-     * (requirement B3: the original goes on to the far end of the airship).
-     * 
-     * @param player The index of the player.
-     */
-    private void restart(int player)
-    {
-        final long id = ids[player];
-        final Transformable place = simulation.getTransformables().get(id);
-        final double x = boss.hasOwnMap() ? stage.getStartX() : getRestartX();
-        final double line = boss.hasOwnMap() ? boss.getRestartFeet() : rules.getProgress().getRestartY();
-        final double feet = getStartFeet(x, line);
-        final double y = feet + place.getHeight() / 2.0;
-        place.setPosition(x, y);
-        place.setPreviousPosition(x, y);
-        simulation.getMovables().get(id).setVelocity(0.0, 0.0);
-        fights.restart(player);
-        heroes.get(id).setSpeed(0.0, 0.0);
-        StageActors.start(actors);
-        final boolean every = WaterLine.get(actors).isRising() || ride && !boss.isSwitched() || boss.isWholeFight();
-        actors.getSpawn().restart(every);
-        boss.restart();
-        rules.restart();
-        cameras.startRide(player);
-        cameras.start(player);
-        createMount(player);
-        panels.get(player).refresh();
-        restarts[player]++;
-        if (waits && views.get(player).isOriginal())
-        {
-            wait = RESTART_WAIT;
-            black = BLACK_STEPS;
-        }
+        cameras.restart(views.getViewIndex(player));
     }
 
     /**
@@ -482,34 +411,27 @@ public final class StagePlay implements AutoCloseable
      */
     public void continueGame()
     {
-        gameOver = false;
         if (!boss.isSwitched())
         {
             rules.getProgress().setOrder(LevelProgress.NO_ORDER);
         }
-        for (int player = 0; player < ids.length; player++)
-        {
-            if (fights.isRestartWanted(player))
-            {
-                restart(player);
-            }
-        }
+        team.continueGame();
         music.play();
     }
 
     /**
-     * Tell if the game is over: a player has no try left at the end of his death. The play stops until
+     * Tell if the game is over: no player has a try left at the end of his death. The play stops until
      * {@link #continueGame()}.
      * 
      * @return {@code true} if the game is over.
      */
     public boolean isGameOver()
     {
-        return gameOver;
+        return team.isGameOver();
     }
 
     /**
-     * Tell if the stage has ended: by an exit, or by the victory over its boss ({@link #isBossVictory()}).
+     * Tell if the stage has ended: by an exit, or by the victory over its boss ({@link BossSwitch#isEnded()}).
      * 
      * @return {@code true} once an exit is taken or the boss beaten.
      */
@@ -519,13 +441,23 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
-     * Tell if the stage has ended by the victory over its boss.
+     * Get the heroes through their deaths.
      * 
-     * @return {@code true} once the boss is beaten and the pose of the end is over.
+     * @return The team.
      */
-    public boolean isBossVictory()
+    PlayTeam getTeam()
     {
-        return boss.isEnded();
+        return team;
+    }
+
+    /**
+     * Tell if the stage is a ride (world 5).
+     * 
+     * @return {@code true} if it is.
+     */
+    boolean isRide()
+    {
+        return ride;
     }
 
     /**
@@ -536,6 +468,16 @@ public final class StagePlay implements AutoCloseable
     PassageRules getRules()
     {
         return rules;
+    }
+
+    /**
+     * Get the rules of the arena.
+     * 
+     * @return The rules, {@code null} for a stage that is no arena.
+     */
+    PlayArena getArena()
+    {
+        return arena;
     }
 
     /**
@@ -565,7 +507,7 @@ public final class StagePlay implements AutoCloseable
      */
     public boolean isBlack()
     {
-        return wait > 0 || black > 0 || cheats.isBlack();
+        return shown.isMirror() ? shown.isBlack() : waits.isBlack() || cheats.isBlack();
     }
 
     /**
@@ -596,6 +538,16 @@ public final class StagePlay implements AutoCloseable
     public StageProgress getProgress()
     {
         return rules.getProgress();
+    }
+
+    /**
+     * Get who reached an exit or the point of the boss.
+     * 
+     * @return The arrivals.
+     */
+    Arrivals getArrivals()
+    {
+        return arrivals;
     }
 
     /**
@@ -692,6 +644,17 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
+     * Tell if the hero of a player is in the play.
+     * 
+     * @param player The index of the player.
+     * @return {@code true} if he is.
+     */
+    public boolean isIn(int player)
+    {
+        return simulation.getHero(player) == ids[player];
+    }
+
+    /**
      * Get the view of a player.
      * 
      * @param player The index of the player.
@@ -703,14 +666,13 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
-     * Change the size of the view of a player, for the picture only ({@link PlayZoom}).
+     * Get the views and what each one shows.
      * 
-     * @param player The index of the player.
-     * @param size The size of the view, pixels.
+     * @return The views.
      */
-    void resizeView(int player, ViewSize size)
+    PlayViews getViews()
     {
-        cameras.resize(player, size);
+        return views;
     }
 
     /**
@@ -721,7 +683,7 @@ public final class StagePlay implements AutoCloseable
      */
     public StageCamera getCamera(int player)
     {
-        return cameras.get(player);
+        return cameras.get(views.getViewIndex(player));
     }
 
     /**
@@ -736,24 +698,13 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
-     * Tell whether an effect was asked in the last step, played or not (the events the sound service reads).
+     * Get what a playtest reads of the events: the effects asked in the last step, played or not, and the pickups.
      * 
-     * @param effect The number of the effect, from 0 to {@link #EFFECTS} excluded.
-     * @return {@code true} if it was asked.
+     * @return The log.
      */
-    public boolean isHeard(int effect)
+    public PlayLog getLog()
     {
-        return log.isHeard(effect);
-    }
-
-    /**
-     * Get the pickups taken since the start of the play: crystals, potions and the rest.
-     * 
-     * @return The count.
-     */
-    public int getPickups()
-    {
-        return log.getPickups();
+        return log;
     }
 
     /**
@@ -776,7 +727,7 @@ public final class StagePlay implements AutoCloseable
      */
     public int getRestarts(int player)
     {
-        return restarts[player];
+        return team.getRestarts(player);
     }
 
     /**
@@ -798,11 +749,32 @@ public final class StagePlay implements AutoCloseable
      */
     public boolean isStepped()
     {
-        return stepped;
+        return shown.isMirror() ? shown.isStepped() : stepped;
     }
 
     /**
-     * Tell if the players confirmed the quit.
+     * Get what is drawn on this machine.
+     * 
+     * @return The state.
+     */
+    PlayShown getShown()
+    {
+        return shown;
+    }
+
+    /**
+     * Get what the drawing reads of a hero.
+     * 
+     * @param player The index of the player.
+     * @return The look, read now.
+     */
+    HeroLook getLook(int player)
+    {
+        return shown.getLook(this, player);
+    }
+
+    /**
+     * Tell if the first player confirmed the quit.
      * 
      * @return {@code true} to leave the play.
      */

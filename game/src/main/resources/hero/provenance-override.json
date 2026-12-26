@@ -2,6 +2,15 @@
   "format": "game.provenance",
   "version": 1,
   "files": {
+    "colors.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.6"
+      ],
+      "comment": "Colours of the clothes of each player, those of the sheets of the hero of the old remake (branch old) in the 12 bits of the Amiga (docs/remake/versus.md, Colours)"
+    },
     "moves.json": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",

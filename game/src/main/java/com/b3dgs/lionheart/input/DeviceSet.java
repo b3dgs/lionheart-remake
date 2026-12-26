@@ -21,11 +21,13 @@ import java.util.List;
 
 import com.b3dgs.lionengine.input.Gamepads;
 import com.b3dgs.lionengine.input.InputDevice;
+import com.b3dgs.lionengine.input.Player;
 
 /**
  * The input devices a launcher gives the game, and how they are released at its end.
  * 
- * @param devices The devices, connected or not: a slot of a gamepad waits for one to be plugged in.
+ * @param devices The devices, connected or not: the keyboard and the mouse or the touch screen, then each slot of a
+ *            gamepad, which waits for one to be plugged in.
  * @param closer Releases the devices, once the loop has stopped.
  */
 public record DeviceSet(List<InputDevice> devices, Runnable closer)
@@ -72,5 +74,21 @@ public record DeviceSet(List<InputDevice> devices, Runnable closer)
             devices.add(gamepads.getGamepad(slot));
         }
         return new DeviceSet(devices, closer);
+    }
+
+    /**
+     * Give the devices to the players: each gamepad to the player of its slot, the first device and the gamepads that
+     * have no such player to the first one (docs/remake/versus.md, "Keys").
+     * 
+     * @param players The players on this machine, by index, at least one.
+     */
+    public void assign(List<Player> players)
+    {
+        for (int index = 0; index < devices.size(); index++)
+        {
+            final int slot = index - 1;
+            final int player = slot > 0 && slot < players.size() ? slot : 0;
+            players.get(player).assign(devices.get(index));
+        }
     }
 }

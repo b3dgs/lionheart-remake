@@ -3,7 +3,7 @@ title: Lo que añade el remake
 description: El menú del launcher y los efectos dinámicos de la introducción, donde el original no hace nada.
 ---
 
-<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/third-cave.md -->
+<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/third-cave.md, docs/remake/battle.md, docs/remake/versus.md, docs/remake/coop.md, docs/remake/network.md -->
 
 # Lo que añade el remake
 
@@ -12,8 +12,8 @@ juego viene una regla.
 
 ## El menú del launcher
 
-Es la primera pantalla. En ella se eligen el modo (historia, entrenamiento, un nivel aleatorio o un nivel suelto
-contra el reloj), el escenario, la dificultad y todas las opciones del remake. El menú principal del original aparece
+Es la primera pantalla. En ella se eligen el modo (historia, entrenamiento, un nivel aleatorio, un nivel suelto
+contra el reloj o uno de los modos de abajo), el escenario, la dificultad y todas las opciones del remake. El menú principal del original aparece
 después de la introducción, como antes.
 
 Su primera opción es «Juego original»: activada, el remake se juega como el original en todo, con su vista de 280 x 208,
@@ -21,6 +21,18 @@ sus reglas y sus tiempos, su parpadeo en una pantalla de 50 Hz y su vuelo a 25 i
 elige la vista 4:3 o la ancha, y se muestra la media de lo que alterna.
 
 <img src="/shots/remake-launcher.png" alt="El menú del launcher: modo de juego, escenario, dificultad">
+
+## Más modos
+
+| Modo | A qué se juega |
+|---|---|
+| Batalla | Una arena, 84 oleadas de enemigos, 8 corazones: sobreviva hasta la última |
+| Versus | Dos jugadores en la misma arena, gana el último en pie |
+| Cooperativo | Toda la historia para dos jugadores, en una pantalla común o dividida, con su propia partida guardada |
+| Red | El versus o el cooperativo en dos equipos con la misma versión: un jugador crea la partida, el otro se une por la lista o por una dirección |
+
+En un mismo equipo los dos jugadores comparten el teclado o tienen un mando cada uno; las teclas de cada uno están en las opciones. El juego en red
+no usa ningún servidor nuestro y no abre nada antes de que usted cree una partida o se una a ella.
 
 ## Efectos dinámicos en la introducción
 

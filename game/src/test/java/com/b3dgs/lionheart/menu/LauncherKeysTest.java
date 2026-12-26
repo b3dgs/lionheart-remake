@@ -32,6 +32,7 @@ import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.input.PlayerBindings;
 
 /**
  * Test {@link LauncherKeys}.
@@ -119,10 +120,10 @@ final class LauncherKeysTest
         final Bindings left = LauncherKeys.bind(defaults, Actions.LEFT, GamepadButton.LEFT_SHOULDER);
         assertEquals("LEFT / LB", LauncherKeys.getFullText(left, Actions.LEFT));
         assertEquals(-1, left.getSign(Actions.LEFT, GamepadAxis.LEFT_X), "the stick still moves");
-        assertTrue(LauncherKeys.isButton(GamepadButton.START));
-        assertFalse(LauncherKeys.isButton(GamepadAxis.LEFT_Y));
-        assertFalse(LauncherKeys.isButton(Key.A));
-        assertFalse(LauncherKeys.isButton(InputState.NO_CODE));
+        assertTrue(PlayerBindings.isButton(GamepadButton.START));
+        assertFalse(PlayerBindings.isButton(GamepadAxis.LEFT_Y));
+        assertFalse(PlayerBindings.isButton(Key.A));
+        assertFalse(PlayerBindings.isButton(InputState.NO_CODE));
     }
 
     /**

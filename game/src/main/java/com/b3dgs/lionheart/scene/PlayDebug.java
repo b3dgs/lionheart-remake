@@ -16,8 +16,6 @@
  */
 package com.b3dgs.lionheart.scene;
 
-import java.util.List;
-
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.debug.DebugFamily;
@@ -114,10 +112,9 @@ final class PlayDebug
      * 
      * @param frame The frame.
      * @param stage The stage drawn.
-     * @param views The view of each player.
      * @param alpha The part of a step elapsed since the last step.
      */
-    void render(CommandBuffer frame, PlayStage stage, List<PlayerView> views, double alpha)
+    void render(CommandBuffer frame, PlayStage stage, double alpha)
     {
         if (view == null || stage.getPlay().isBlack())
         {
@@ -126,12 +123,10 @@ final class PlayDebug
         final StageLevel level = stage.getPlay().getStage();
         final PlayDrawing drawing = stage.getDrawing();
         view.setLevel(level.getLevel(), level.getMap(), level.getParts());
-        for (int player = 0; player < views.size(); player++)
+        for (int drawn = 0; drawn < stage.getPlay().getViews().getDrawnCount(); drawn++)
         {
-            view.render(frame,
-                        views.get(player),
-                        drawing.getPicture(player).getCopper(),
-                        drawing.getShown(player, alpha));
+            final PlayerView shown = stage.getPlay().getViews().getDrawnView(drawn);
+            view.render(frame, shown, drawing.getPicture(drawn).getCopper(), drawing.getShown(shown, alpha));
         }
     }
 }

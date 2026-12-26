@@ -1,0 +1,26 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "pennant.json": {
+      "author": "Drawn with Claude for the owner of this repository, 2026",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.6",
+        "Pillow"
+      ],
+      "comment": "Pennant of a hero ready for the exit or the boss (docs/remake/coop.md, \"Ready\"): 4 pictures of 9 x 10 pixels. The cloth has the colours of the face of the panel, #000000 and #444477, which hero/colors.json changes for each player; the outline is #111111"
+    },
+    "pennant.png": {
+      "author": "Drawn with Claude for the owner of this repository, 2026",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Opus 5.6",
+        "Pillow"
+      ],
+      "comment": "Pennant of a hero ready for the exit or the boss (docs/remake/coop.md, \"Ready\"): 4 pictures of 9 x 10 pixels. The cloth has the colours of the face of the panel, #000000 and #444477, which hero/colors.json changes for each player; the outline is #111111"
+    }
+  }
+}

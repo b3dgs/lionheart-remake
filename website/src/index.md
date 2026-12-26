@@ -82,7 +82,7 @@ You can play in six languages: English, French, German, Spanish, Portuguese and 
 | Picture of the hero | Shown at once, without the delay of two steps |
 | Flicker | None by default: everything that takes turns, the sky colours and the waves of water and lava, is averaged. The option "Original game" brings the original back on a screen of 50 Hz |
 | Explosions and debris | The effects of a fast Amiga everywhere, and a fire arc with twice as many parts |
-| Extras | A launcher menu, the option "Original game", a beginner difficulty, an assisted jump, a speedrun mode and dynamic effects in the intro |
+| Extras | A launcher menu, the option "Original game", a beginner difficulty, an assisted jump, speedrun, battle, versus, co-op and network modes and dynamic effects in the intro |
 
 ::: tip What is not done yet
 A saved story cannot be resumed after you leave the game, and some texts of the intro and the

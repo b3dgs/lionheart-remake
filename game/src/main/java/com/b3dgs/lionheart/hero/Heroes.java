@@ -272,6 +272,30 @@ public final class Heroes
     }
 
     /**
+     * Set how far the hero of a player may go to the right, as a wall.
+     * 
+     * @param player The index of the player.
+     * @param right The greatest x of his middle, m, {@link Double#POSITIVE_INFINITY} for no limit.
+     */
+    public void setStop(int player, double right)
+    {
+        control.setStop(player, right);
+    }
+
+    /**
+     * Set the most distance between two heroes, for those who share a view (docs/remake/versus.md, "View"): its limits
+     * stop them as walls do.
+     * 
+     * @param span The distance between their middles, m, {@link Double#POSITIVE_INFINITY} for none.
+     * @param jumpRoom More distance for a hero in the air, m: a jump does not stop at once at the limit.
+     * @param deadCount {@code true} to stay near the dead ones too.
+     */
+    public void setSpan(double span, double jumpRoom, boolean deadCount)
+    {
+        control.setSpan(span, jumpRoom, deadCount);
+    }
+
+    /**
      * Set the flight of the stage (hero.md, "Flight, world 6"): none, the flight of a stage where the hero on the
      * ground flies, or the flight of a boss part where the saddle of the dragon decides it
      * ({@link HeroSteed#setFlying}).

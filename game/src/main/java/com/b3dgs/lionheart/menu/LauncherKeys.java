@@ -19,36 +19,27 @@ package com.b3dgs.lionheart.menu;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.function.IntPredicate;
 
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.Bindings;
-import com.b3dgs.lionengine.input.BindingsBuilder;
-import com.b3dgs.lionengine.input.GamepadAxis;
 import com.b3dgs.lionengine.input.InputCodes;
-import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.input.PlayerBindings;
+import com.b3dgs.lionheart.input.SharedKeyboard;
 
 /**
- * The keys of the keyboard and the buttons of the gamepad a player gives to the actions of the play (requirement P5):
- * the actions offered, the names of their keys and buttons, and the bindings with a key or a button given to an
- * action. The key given replaces the keys of the action, the button given its buttons, and is taken from the other
- * actions offered, so that a key or a button does one thing in the play. A key is taken from the other players too, who
- * share the keyboard; a button is not, as each player has his own gamepad. The buttons of the pointer, the stick that
- * moves and the keys of the cheat mode, which are those of the original, stay.
+ * The keys of the keyboard and the buttons of the gamepad the player gives to the actions of the play (requirement
+ * P5): the actions offered, the names of their keys and buttons, and the bindings with one given to an action. The key
+ * given replaces the keys of the action and is taken from the other actions offered, those of the other players of the
+ * keyboard too, so that a key does one thing in the play ({@link PlayerBindings}). The button given replaces the
+ * buttons of the action, and is taken from the other actions of the same player only. The buttons of the pointer and
+ * the stick that moves stay, and so do the keys of the cheat mode, which are those of the original.
  */
 public final class LauncherKeys
 {
-    /** The actions whose keys and buttons the player chooses, in the order of the panel. */
-    public static final List<Action> ACTIONS = List.of(Actions.LEFT,
-                                                       Actions.RIGHT,
-                                                       Actions.UP,
-                                                       Actions.DOWN,
-                                                       Actions.JUMP,
-                                                       Actions.ATTACK,
-                                                       Actions.PAUSE,
-                                                       Actions.BACK);
-    /** What is shown for an action without key or without button. */
+    /** The actions whose keys the first player chooses, in the order of the panel. */
+    public static final List<Action> ACTIONS = List.copyOf(PlayerBindings.getActions(0));
+    /** What is shown for an action without key. */
     public static final String NONE = "-";
     /** Between two keys of an action. */
     private static final String SEPARATOR = ", ";
@@ -93,23 +84,11 @@ public final class LauncherKeys
      * neither shown nor given, and stays on its action, since unbound it closes the game.
      * 
      * @param code The code of a button.
-     * @return {@code true} for a key, {@code false} for a button of the gamepad or of the pointer.
+     * @return {@code true} for a key, {@code false} for a button of the pad or of the pointer.
      */
     public static boolean isKey(int code)
     {
-        return code != Key.BACK && InputCodes.isKey(code);
-    }
-
-    /**
-     * Tell if a code is a button of the gamepad. A trigger is one; a stick is not: it is neither shown nor given.
-     * 
-     * @param code The code of a button.
-     * @return {@code true} for a button or a trigger of the gamepad.
-     */
-    public static boolean isButton(int code)
-    {
-        return code == GamepadAxis.LEFT_TRIGGER || code == GamepadAxis.RIGHT_TRIGGER
-               || InputCodes.isGamepad(code) && !InputCodes.isAxis(code);
+        return PlayerBindings.isKey(code);
     }
 
     /**
@@ -123,7 +102,11 @@ public final class LauncherKeys
     public static String getName(int code)
     {
         final String name = InputCodes.getShortName(code).replace('_', ' ');
-        return isButton(code) ? BUTTONS.getOrDefault(name, name.replace(DPAD, PAD)) : name.replace(NUMPAD, NUM);
+        if (PlayerBindings.isButton(code))
+        {
+            return BUTTONS.getOrDefault(name, name.replace(DPAD, PAD));
+        }
+        return name.replace(NUMPAD, NUM);
     }
 
     /**
@@ -135,7 +118,11 @@ public final class LauncherKeys
      */
     public static String getText(Bindings bindings, Action action)
     {
-        final List<String> names = getNames(bindings, action, LauncherKeys::isKey);
+        final List<String> names = new ArrayList<>();
+        for (final int code : PlayerBindings.getKeys(bindings, action))
+        {
+            names.add(getName(code));
+        }
         joinSides(names);
         return join(names);
     }
@@ -149,31 +136,12 @@ public final class LauncherKeys
      */
     public static String getFullText(Bindings bindings, Action action)
     {
-        return getText(bindings, action) + DEVICES + join(getNames(bindings, action, LauncherKeys::isButton));
-    }
-
-    /**
-     * Get the names of the codes of an action.
-     * 
-     * @param bindings The bindings of the player.
-     * @param action The action.
-     * @param kind Tells the codes to name.
-     * @return The names.
-     */
-    private static List<String> getNames(Bindings bindings, Action action, IntPredicate kind)
-    {
-        final List<String> names = new ArrayList<>();
-        if (bindings.contains(action))
+        final List<String> buttons = new ArrayList<>();
+        for (final int code : PlayerBindings.getButtons(bindings, action))
         {
-            for (final int code : bindings.getCodes(action))
-            {
-                if (kind.test(code))
-                {
-                    names.add(getName(code));
-                }
-            }
+            buttons.add(getName(code));
         }
-        return names;
+        return getText(bindings, action) + DEVICES + join(buttons);
     }
 
     /**
@@ -210,122 +178,59 @@ public final class LauncherKeys
     }
 
     /**
-     * Give a key or a button to an action of a player of a model, who has it at once; a code that is neither changes
-     * nothing.
+     * Give a key or a button of the gamepad to an action of a player of a model, who has it at once
+     * ({@link PlayerBindings#give}, {@link PlayerBindings#giveButton}); a code that is neither changes nothing.
      * 
      * @param model The model of the launcher menu.
-     * @param player The index of the player, below {@link Actions#PLAYERS}.
-     * @param action The action, one of {@link #ACTIONS}.
+     * @param player The index of the player.
+     * @param action The action, one of {@link PlayerBindings#getActions(int)}.
      * @param code The code of the button pressed.
      */
     public static void give(LauncherModel model, int player, Action action, int code)
     {
-        if (isKey(code) || isButton(code))
+        if (isKey(code))
         {
-            final List<Bindings> bindings = model.getControls().getBindings();
-            keep(model, bindings, player, bind(bindings.get(player), action, code));
+            final List<Bindings> players = model.getOptions().getBindingsOf(SharedKeyboard.PLAYERS);
+            model.getControls().setKeys(PlayerBindings.give(players, player, action, code));
+        }
+        else if (PlayerBindings.isButton(code))
+        {
+            final List<Bindings> players = model.getOptions().getBindingsOf(SharedKeyboard.PLAYERS);
+            players.set(player, PlayerBindings.giveButton(players.get(player), action, code));
+            model.getControls().setKeys(players);
         }
     }
 
     /**
-     * Give a player of a model the keys and the buttons of a first start.
+     * Give a player of a model the keys and the buttons of a first start; a later player who has one of these keys gets
+     * another one.
      * 
      * @param model The model of the launcher menu.
-     * @param player The index of the player, below {@link Actions#PLAYERS}.
+     * @param player The index of the player.
      */
     public static void reset(LauncherModel model, int player)
     {
-        keep(model, model.getControls().getBindings(), player, Actions.createDefaultBindings(player));
+        final List<Bindings> players = model.getOptions().getBindingsOf(SharedKeyboard.PLAYERS);
+        players.set(player, Actions.createDefaultBindings(player));
+        model.getControls().setKeys(players);
     }
 
     /**
-     * Keep the bindings of a player in a model, the keys of his actions taken from the other players.
-     * 
-     * @param model The model of the launcher menu.
-     * @param bindings The bindings by player, changed.
-     * @param player The index of the player.
-     * @param own The new bindings of the player.
-     */
-    private static void keep(LauncherModel model, List<Bindings> bindings, int player, Bindings own)
-    {
-        for (int other = 0; other < bindings.size(); other++)
-        {
-            if (other != player)
-            {
-                bindings.set(other, takeKeys(bindings.get(other), own));
-            }
-        }
-        bindings.set(player, own);
-        model.getControls().setBindings(bindings);
-    }
-
-    /**
-     * Take from a player the keys that the actions of another one have.
-     * 
-     * @param bindings The bindings of the player.
-     * @param taker The bindings of the other player.
-     * @return The bindings without these keys on {@link #ACTIONS}.
-     */
-    private static Bindings takeKeys(Bindings bindings, Bindings taker)
-    {
-        final BindingsBuilder builder = new BindingsBuilder(bindings);
-        for (final Action action : ACTIONS)
-        {
-            for (final int code : taker.getCodes(action))
-            {
-                if (isKey(code))
-                {
-                    take(builder, bindings, code);
-                }
-            }
-        }
-        return builder.build();
-    }
-
-    /**
-     * Take a key or a button from the actions the player chooses.
-     * 
-     * @param builder The builder of the bindings.
-     * @param bindings The bindings it started from.
-     * @param code The code of the key or of the button.
-     */
-    private static void take(BindingsBuilder builder, Bindings bindings, int code)
-    {
-        for (final Action other : bindings.getActions(code))
-        {
-            if (ACTIONS.contains(other))
-            {
-                builder.unbind(other, code);
-            }
-        }
-    }
-
-    /**
-     * Give a key or a button to an action.
+     * Give a key or a button of the gamepad to an action of the first player alone.
      * 
      * @param bindings The bindings of the player.
      * @param action The action, one of {@link #ACTIONS}.
      * @param code The code of the key or of the button.
-     * @return The bindings with the key as the only key of the action, or the button as its only button, taken from
-     *         the other actions of {@link #ACTIONS}; the codes of the other kind and the other actions are kept.
+     * @return The bindings with the key as the only key of the action, or the button as its only button, taken from the
+     *         other actions of {@link #ACTIONS}; the codes of the other kind and the other actions are kept.
      * @throws IllegalArgumentException If the code is neither a key nor a button of the gamepad.
      */
     public static Bindings bind(Bindings bindings, Action action, int code)
     {
-        if (!isKey(code) && !isButton(code))
+        if (isKey(code))
         {
-            throw new IllegalArgumentException("Not a key nor a button of the gamepad: " + code);
+            return PlayerBindings.give(List.of(bindings), 0, action, code).get(0);
         }
-        final IntPredicate kind = isKey(code) ? LauncherKeys::isKey : LauncherKeys::isButton;
-        final BindingsBuilder builder = new BindingsBuilder(bindings);
-        take(builder, bindings, code);
-        for (final int old : bindings.getCodes(action))
-        {
-            if (kind.test(old) && old != code)
-            {
-                builder.unbind(action, old);
-            }
-        }
-        return builder.bind(action, code).build();
+        return PlayerBindings.giveButton(bindings, action, code);
     }
 }

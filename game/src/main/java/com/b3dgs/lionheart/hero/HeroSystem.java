@@ -16,6 +16,9 @@
  */
 package com.b3dgs.lionheart.hero;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import com.b3dgs.lionengine.ecs.GameSystem;
 import com.b3dgs.lionengine.ecs.Query;
 import com.b3dgs.lionengine.ecs.TraitReader;
@@ -109,6 +112,14 @@ final class HeroSystem implements GameSystem
     private double cageLeft = Double.NEGATIVE_INFINITY;
     /** Right of the cage, the greatest x of the middle of the hero, m. */
     private double cageRight = Double.POSITIVE_INFINITY;
+    /** The greatest x of the middle of a hero by player, m: the end of the ground (docs/remake/coop.md, "Arrivals"). */
+    private final Map<Integer, Double> stops = new HashMap<>();
+    /** Most distance between the middles of two heroes, m, positive infinity for none. */
+    private double span = Double.POSITIVE_INFINITY;
+    /** More distance for a hero in the air, meters. */
+    private double jumpRoom;
+    /** {@code true} if the heroes stay near the dead ones too. */
+    private boolean deadCount;
     /** The flight of the stage: {@link HeroFlight#NONE}, {@link HeroFlight#STAGE} or {@link HeroFlight#PART}. */
     private int flight = HeroFlight.NONE;
     /** The fight. */
@@ -247,14 +258,75 @@ final class HeroSystem implements GameSystem
     }
 
     /**
-     * Put a hero out of the cage on its limit.
+     * Set how far the hero of a player may go to the right, as a wall.
      * 
+     * @param player The index of the player.
+     * @param right The greatest x of his middle, m, positive infinity for no limit.
+     */
+    void setStop(int player, double right)
+    {
+        stops.put(Integer.valueOf(player), Double.valueOf(right));
+    }
+
+    /**
+     * Set the most distance between two heroes, whose limits stop them as walls.
+     * 
+     * @param span The distance between their middles, m, positive infinity for none.
+     * @param jumpRoom More distance for a hero in the air, m.
+     * @param deadCount {@code true} to stay near the dead ones too.
+     */
+    void setSpan(double span, double jumpRoom, boolean deadCount)
+    {
+        this.span = span;
+        this.jumpRoom = jumpRoom;
+        this.deadCount = deadCount;
+    }
+
+    /**
+     * Tell if a hero is in the play: the simulation has him as the one of his player.
+     * 
+     * @param id The object of the hero.
+     * @param hero The hero.
+     * @return {@code true} if he is, {@code false} while he waits after a death.
+     */
+    boolean isIn(long id, Hero hero)
+    {
+        return simulation.getHero(hero.player) == id;
+    }
+
+    /**
+     * Put a hero out of the cage on its limit, and a hero too far from another one where he may be: the distance is
+     * the one to the place of the other at the start of the step, so that the order of the heroes changes nothing, and
+     * he is never moved behind his own place at the start of the step.
+     * 
+     * @param hero The hero.
      * @param transformable His position.
      * @return {@code true} if he was out of it.
      */
-    boolean cage(Transformable transformable)
+    boolean cage(Hero hero, Transformable transformable)
     {
-        final double x = Math.clamp(transformable.getX(), cageLeft, cageRight);
+        double left = cageLeft;
+        double right = Math.min(cageRight,
+                                stops.getOrDefault(Integer.valueOf(hero.player), Double.POSITIVE_INFINITY)
+                                     .doubleValue());
+        if (!Double.isInfinite(span))
+        {
+            final double start = transformable.getPreviousX();
+            for (int i = 0; i < query.getCount(); i++)
+            {
+                final Hero near = heroes.get(i);
+                if (near != hero && isIn(query.getId(i), near) && (deadCount || near.isLiving()))
+                {
+                    final double other = transformables.get(i).getPreviousX();
+                    final double room = hero.air ? span + jumpRoom : span;
+                    final double back = Math.min(start, other - room);
+                    final double front = Math.max(start, other + room);
+                    left = Math.max(left, back);
+                    right = Math.min(right, front);
+                }
+            }
+        }
+        final double x = Math.clamp(transformable.getX(), left, Math.max(left, right));
         final boolean out = Double.compare(x, transformable.getX()) != 0;
         if (out)
         {
@@ -346,6 +418,12 @@ final class HeroSystem implements GameSystem
             if (collidables.has(id))
             {
                 collidables.get(id).setTrigger(hero.hurt.dead > 0);
+            }
+            if (!isIn(id, hero))
+            {
+                movables.get(i).setVelocity(0.0, 0.0);
+                ropes.prepare(id, hero, true);
+                continue;
             }
             step(hero, transformables.get(i), movables.get(i));
             if (noGround)

@@ -60,7 +60,8 @@ final class PlayTouch implements AutoCloseable
     }
 
     /**
-     * Create the views of the players, side by side.
+     * Create the views of the players, side by side, of the same even width: the middle of a view is a whole pixel. The
+     * columns left are between them, under the separation ({@link PlayDrawing#SEPARATION}).
      * 
      * @param size The size of the frame.
      * @param players The number of players.
@@ -69,10 +70,11 @@ final class PlayTouch implements AutoCloseable
     static List<PlayerView> split(ViewSize size, int players)
     {
         final List<PlayerView> views = new ArrayList<>(players);
-        final int width = size.width() / players;
+        final int width = players == 1 ? size.width() : size.width() / players / 2 * 2;
         for (int player = 0; player < players; player++)
         {
-            views.add(new PlayerView(player, new Viewport(player * width, 0, width, size.height())));
+            final int left = player == 0 ? 0 : player * (size.width() - width) / (players - 1);
+            views.add(new PlayerView(player, new Viewport(left, 0, width, size.height())));
         }
         return views;
     }

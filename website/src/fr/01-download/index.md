@@ -66,6 +66,6 @@ Sous Windows, utilisez `android/gradlew.bat`.
 | Capture d'écran | F12 | | |
 
 Vous réglez les touches et les boutons de manette de chaque joueur dans le menu du launcher (Options, Commandes,
-Touches). Les touches du second joueur servent aux modes à deux joueurs, encore à venir. Les options sont
+Touches). Dans les modes à deux joueurs, la seconde manette est pour le second joueur. Les options sont
 conservées dans `options.json`, dans votre dossier de données utilisateur (`~/.local/share/lionheart-remake/` sous
 Linux, `%APPDATA%\lionheart-remake\` sous Windows).

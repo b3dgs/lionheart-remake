@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.debug;
 
 import com.b3dgs.lionengine.camera.CameraView;
 import com.b3dgs.lionengine.debug.drawing.CollisionBoxes;
+import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.Shapes;
 import com.b3dgs.lionengine.traits.Transformable;
@@ -78,7 +79,7 @@ final class BoxesDrawing
         for (int player = 0; player < simulation.getPlayerCount(); player++)
         {
             final long hero = simulation.getHero(player);
-            if (body.isTouching(hero))
+            if (hero != World.NO_OBJECT && body.isTouching(hero))
             {
                 final Transformable place = simulation.getTransformables().get(hero);
                 final double moveX = place.getX(alpha) - place.getX();

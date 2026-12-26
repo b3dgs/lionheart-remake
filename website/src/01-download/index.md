@@ -64,7 +64,7 @@ On Windows, use `android/gradlew.bat`.
 | Back to the menu | Escape | Back | |
 | Screenshot | F12 | | |
 
-You set the keys and the gamepad buttons of each player in the launcher menu (Options, Controls, Keys). The keys of the
-second player are for the modes with two players, still to come. The options are kept in
+You set the keys and the gamepad buttons of each player in the launcher menu (Options, Controls, Keys). In the modes
+with two players the second gamepad is for the second player. The options are kept in
 `options.json` in your user data folder (`~/.local/share/lionheart-remake/` on Linux, `%APPDATA%\lionheart-remake\`
 on Windows).

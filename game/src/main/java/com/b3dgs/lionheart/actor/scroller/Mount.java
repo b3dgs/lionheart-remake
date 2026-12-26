@@ -39,7 +39,7 @@ import com.b3dgs.lionheart.core.Scale;
  * boss part. In its first step it creates its parts (the enemies of its value {@value #PARTS}, passive parts of
  * type 25, the last one the saddle the hero stands on). Each next step:
  * <ol>
- * <li>the fire ball tested goes to the next of 0, 1, 2 ({@link Flight#getTested()});</li>
+ * <li>the fire ball tested goes to the next of 0, 1, 2 ({@link FlightRider#getTested()});</li>
  * <li>in a boss part, near the metal dragon ({@code x - 400 >= 0}): from the line 170 down it is kept at
  * {@code min(d + 170, 300)} at most; there is no shot;</li>
  * <li>outside a boss part its counter of shots, {@value #SHOTS_FIRST} at the start, decreases; below 0 it becomes
@@ -103,6 +103,8 @@ public final class Mount implements ActorBehaviour
 
     /** Its parts, the saddle last, empty before its first step. */
     private long[] partIds = new long[0];
+    /** Player of its rider. */
+    private int player;
     /** Counter of the shots. */
     private int shots = SHOTS_FIRST;
     /** Number of the next fire ball. */
@@ -133,7 +135,7 @@ public final class Mount implements ActorBehaviour
     /**
      * Create the dragon of a hero, at ({@code heroX}, {@code heroY} - {@value #START_Y}), {@code heroY} the line of his
      * feet: from the set of the boss part once started, else from the set of the stage. Its saddle is drawn 73 lines
-     * lower, under his feet.
+     * lower, under his feet. It keeps the player of this hero, whatever the others do.
      * 
      * @param actors The actors of the play.
      * @param hero The hero.
@@ -151,7 +153,8 @@ public final class Mount implements ActorBehaviour
                             kind,
                             ActorUnits.heroX(actors, hero),
                             ActorUnits.heroY(actors, hero) - START_Y,
-                            Placed.LARGE_WINDOW);
+                            Placed.LARGE_WINDOW,
+                            Math.max(0, actors.findPlayer(hero)));
     }
 
     /**
@@ -167,6 +170,7 @@ public final class Mount implements ActorBehaviour
     {
         actor.setBits(0);
         actor.getAnimation().start(Chunks.MOVE);
+        player = actor.getRecord().getParamCount() > 0 ? actor.getRecord().getParam(1) : 0;
         partIds = new long[0];
         started = false;
         shots = SHOTS_FIRST;
@@ -177,15 +181,35 @@ public final class Mount implements ActorBehaviour
     @Override
     public void step(Actors actors, long id, Actor actor)
     {
-        if (!started)
+        final long hero = actors.getSimulation().getHero(player);
+        if (hero == World.NO_OBJECT)
+        {
+            leave(actors, id);
+        }
+        else if (started)
+        {
+            fly(actors, id, actor, hero);
+        }
+        else
         {
             started = true;
-            settle(actors, id);
+            settle(actors, id, hero);
             createParts(actors, id, actor);
             move(actors, id, 0);
-            return;
         }
-        final Flight flight = Flight.get(actors);
+    }
+
+    /**
+     * Fly under its rider: shoot, obey his orders and follow him.
+     * 
+     * @param actors The actors of the play.
+     * @param id The dragon.
+     * @param actor Its trait.
+     * @param hero Its rider.
+     */
+    private void fly(Actors actors, long id, Actor actor, long hero)
+    {
+        final FlightRider flight = Flight.get(actors).getRider(player);
         flight.nextTested();
         final int y = getLine(actors, id);
         final boolean boss = ShotField.get(actors).isBoss();
@@ -202,10 +226,28 @@ public final class Mount implements ActorBehaviour
             picture = RATE - 1;
             actor.getAnimation().advance();
         }
-        follow(actors, id);
+        follow(actors, id, hero);
         actor.setFrameOffset(0.0);
         move(actors, id, limit > y ? limit - y : getMove(up, down));
         tell(actors, flight);
+    }
+
+    /**
+     * Leave with its parts, once its rider is no more in the play.
+     * 
+     * @param actors The actors of the play.
+     * @param id The dragon.
+     */
+    private void leave(Actors actors, long id)
+    {
+        for (final long part : partIds)
+        {
+            if (actors.exists(part))
+            {
+                actors.erase(part);
+            }
+        }
+        actors.erase(id);
     }
 
     /**
@@ -257,6 +299,7 @@ public final class Mount implements ActorBehaviour
                 actors.get(created[i]).getAnimation().start(Chunks.MOVE);
                 if (saddle)
                 {
+                    p.setRider(player);
                     actors.get(created[i]).set(Actor.WALKABLE);
                 }
             }
@@ -291,7 +334,8 @@ public final class Mount implements ActorBehaviour
                              Placed.LARGE_WINDOW,
                              ball,
                              place[2],
-                             getOrder(up, down) + 1);
+                             getOrder(up, down) + 1,
+                             player);
                 ball = (ball + 1) % Flight.FIRE_BALLS;
             }
         }
@@ -341,14 +385,10 @@ public final class Mount implements ActorBehaviour
      * 
      * @param actors The actors of the play.
      * @param id The dragon.
+     * @param hero Its rider.
      */
-    private void follow(Actors actors, long id)
+    private void follow(Actors actors, long id, long hero)
     {
-        final long hero = actors.findHero(id);
-        if (hero == World.NO_OBJECT)
-        {
-            return;
-        }
         final int column = ActorUnits.heroX(actors, hero) + (ShotField.get(actors).getForceX() >> 16) - SHIFT_X;
         final double x = Scale.toMeters(column);
         place(actors.getTransformable(id), x);
@@ -367,17 +407,14 @@ public final class Mount implements ActorBehaviour
      * 
      * @param actors The actors of the play.
      * @param id The dragon.
+     * @param hero Its rider.
      */
-    private static void settle(Actors actors, long id)
+    private static void settle(Actors actors, long id, long hero)
     {
-        final long hero = actors.findHero(id);
-        if (hero != World.NO_OBJECT)
-        {
-            final Transformable self = actors.getTransformable(id);
-            final double y = ActorUnits.feet(actors, hero) + Scale.toMeters((double) START_Y - SETTLE_Y);
-            self.setPosition(self.getX(), y);
-            self.setPreviousPosition(self.getPreviousX(), y);
-        }
+        final Transformable self = actors.getTransformable(id);
+        final double y = ActorUnits.feet(actors, hero) + Scale.toMeters((double) START_Y - SETTLE_Y);
+        self.setPosition(self.getX(), y);
+        self.setPreviousPosition(self.getPreviousX(), y);
     }
 
     /**
@@ -417,9 +454,9 @@ public final class Mount implements ActorBehaviour
      * Tell the flight what the saddle tells: whether it carries the hero, and its {@code dracheOffset}.
      * 
      * @param actors The actors of the play.
-     * @param flight The facts of the flight.
+     * @param flight The facts of its rider.
      */
-    private void tell(Actors actors, Flight flight)
+    private void tell(Actors actors, FlightRider flight)
     {
         final long saddle = partIds.length == 0 ? World.NO_OBJECT : partIds[partIds.length - 1];
         if (saddle != World.NO_OBJECT

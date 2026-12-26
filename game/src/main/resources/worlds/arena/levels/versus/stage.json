@@ -1,0 +1,40 @@
+{
+  "format": "lionheart.stage",
+  "version": 1,
+  "theme": "worlds/world-1/theme/1-1.json",
+  "level": "worlds/arena/levels/battle/level.json",
+  "difficulties": [
+    {
+      "levels": "normal"
+    }
+  ],
+  "actors": {
+    "5": "worlds/world-1/sprites/pickup-2-type.json",
+    "13": "worlds/world-1/sprites/explosion-2-type.json",
+    "14": "worlds/world-1/sprites/explosion-3-type.json",
+    "15": "worlds/world-1/sprites/checkpoint-type.json",
+    "35": "worlds/world-1/sprites/explosion-4-type.json"
+  },
+  "objects": {
+    "explosion-big": "worlds/world-1/sprites/explosion-2-type.json",
+    "explosion-small": "worlds/world-1/sprites/explosion-3-type.json",
+    "crystal-stars": "worlds/world-1/sprites/explosion-4-type.json"
+  },
+  "rules": {
+    "world": 1,
+    "music": "7-x",
+    "song": 0,
+    "water": 48,
+    "victoryMusic": "1-e",
+    "victorySong": 2
+  },
+  "arena": {
+    "hearts": 8,
+    "supply": "worlds/arena/levels/versus/supply.json",
+    "duel": true,
+    "starts": [
+      25.5,
+      36.5
+    ]
+  }
+}

@@ -65,7 +65,7 @@ No Windows, use `android/gradlew.bat`.
 | Voltar ao menu | Escape | Back | |
 | Captura de ecrã | F12 | | |
 
-Define as teclas e os botões do comando de cada jogador no menu do launcher (Opções, Controles, Teclas). As teclas do
-segundo jogador são para os modos de dois jogadores, ainda por vir. As opções são guardadas em
+Define as teclas e os botões do comando de cada jogador no menu do launcher (Opções, Controles, Teclas). Nos modos
+de dois jogadores, o segundo comando é para o segundo jogador. As opções são guardadas em
 `options.json` na sua pasta de dados de utilizador (`~/.local/share/lionheart-remake/` no Linux,
 `%APPDATA%\lionheart-remake\` no Windows).

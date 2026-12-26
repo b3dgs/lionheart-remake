@@ -34,8 +34,8 @@ public final class ActorContacts
     private boolean headBang;
     /** {@code true} if the hero touching it hits it with his head, seen in the next step. */
     private boolean headBangNext;
-    /** Player whose hero stands on it, {@link Event#NONE} for none. */
-    private int standing = Event.NONE;
+    /** Players whose heroes stand on it, one bit by player. */
+    private int standing;
     /** Top of its box at the start of the step, meters. */
     private double standTop;
     /** {@code true} if a stroke hit it at the last test ({@code GOT_HIT}). */
@@ -90,13 +90,34 @@ public final class ActorContacts
     }
 
     /**
-     * Get the player whose hero stands on it.
+     * Get the first player whose hero stands on it.
      * 
      * @return The index of the player, {@link Event#NONE} for none.
      */
     public int getStanding()
     {
+        return standing == 0 ? Event.NONE : Integer.numberOfTrailingZeros(standing);
+    }
+
+    /**
+     * Get the players whose heroes stand on it.
+     * 
+     * @return One bit by player.
+     */
+    int getStanders()
+    {
         return standing;
+    }
+
+    /**
+     * Tell if the hero of a player stands on it.
+     * 
+     * @param player The index of the player.
+     * @return {@code true} if he stands on it.
+     */
+    public boolean isStoodOnBy(int player)
+    {
+        return (standing & 1 << player) != 0;
     }
 
     /**
@@ -106,7 +127,7 @@ public final class ActorContacts
      */
     public boolean isStoodOn()
     {
-        return standing != Event.NONE;
+        return standing != 0;
     }
 
     /**
@@ -189,13 +210,13 @@ public final class ActorContacts
     }
 
     /**
-     * Set the player whose hero stands on it.
+     * Set the players whose heroes stand on it.
      * 
-     * @param player The index of the player, {@link Event#NONE} for none.
+     * @param players One bit by player, 0 for none.
      */
-    void setStanding(int player)
+    void setStanding(int players)
     {
-        standing = player;
+        standing = players;
     }
 
     /**
@@ -222,7 +243,7 @@ public final class ActorContacts
         contactNext = Event.NONE;
         headBang = false;
         headBangNext = false;
-        standing = Event.NONE;
+        standing = 0;
         gotHit = false;
         gotHitNext = false;
         strength = 0;

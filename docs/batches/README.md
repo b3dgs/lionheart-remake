@@ -12,8 +12,7 @@ column names is there. The blocks are in [game-6-more.md](game-6-more.md).
 
 | Order | Session | Orchestrator | Paste | After |
 |---|---|---|---|---|
-| 1 | G29, battle, versus, co-op, network: one session, the main agent as orchestrator. **You play** the four modes before the merge | Opus, high | `Run batch G29 of docs/batches/game-6-more.md.` | |
-| 2 | G35, sound of the remake | Opus, high | `Run batch G35 of docs/batches/game-6-more.md.` | |
+| 1 | G35, sound of the remake | Opus, high | `Run batch G35 of docs/batches/game-6-more.md.` | |
 
 ## Which model does what
 

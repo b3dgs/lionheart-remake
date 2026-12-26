@@ -37,7 +37,7 @@ import com.b3dgs.lionheart.core.Scale;
  * reaches the right edge of a wider view while the head is beyond it. Its box stays the one of its picture.
  * </p>
  */
-public final class HeadBeam implements ActorBehaviour
+public final class HeadBeam implements ActorBehaviour, BeamBody
 {
     /** Steps of the beam. */
     static final int STEPS = 66;
@@ -146,6 +146,7 @@ public final class HeadBeam implements ActorBehaviour
      *
      * @return The columns, {@value #WIDTH} at least.
      */
+    @Override
     public int getReach()
     {
         return reach;

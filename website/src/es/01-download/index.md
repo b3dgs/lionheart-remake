@@ -66,6 +66,6 @@ En Windows, use `android/gradlew.bat`.
 | Captura de pantalla | F12 | | |
 
 Las teclas y los botones del mando de cada jugador se configuran en el menú del launcher (Opciones, Controles, Teclas).
-Las teclas del segundo jugador son para los modos de dos jugadores, que aún están por llegar. Las opciones se
+En los modos de dos jugadores, el segundo mando es para el segundo jugador. Las opciones se
 guardan en `options.json`, en su carpeta de datos de usuario (`~/.local/share/lionheart-remake/` en Linux,
 `%APPDATA%\lionheart-remake\` en Windows).

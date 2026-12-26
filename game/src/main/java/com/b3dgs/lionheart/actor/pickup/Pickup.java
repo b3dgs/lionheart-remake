@@ -18,10 +18,12 @@ package com.b3dgs.lionheart.actor.pickup;
 
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorGround;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.core.CollisionLayers;
+import com.b3dgs.lionheart.core.Scale;
 
 /**
  * Types 5, 38, 39, 40, 54, 60: what the hero takes by touching it (docs/reference/specs/objects-common.md, "Pickups").
@@ -36,12 +38,25 @@ import com.b3dgs.lionheart.core.CollisionLayers;
  */
 public final class Pickup implements ActorBehaviour
 {
+    /**
+     * Bit of the record: it falls from its place to the first ground under it and stays there (docs/remake/battle.md,
+     * "Actors"). No record of the original has it.
+     */
+    public static final int FALLS = 1 << 7;
     /** Effect of a crystal, a sword and an extra life (objects-common.md, "Type 5", "Type 54", "Type 40"). */
     public static final int SOUND_PICKUP = 0;
     /** Effect of the big potion (objects-common.md, "Type 39: big potion"). */
     public static final int SOUND_BIG_POTION = 3;
     /** Effect of the small potion (objects-common.md, "Type 38: small potion"). */
     public static final int SOUND_SMALL_POTION = 4;
+    /** Gain of speed of the fall per step, 0.125 pixel, that of the walkers, 16.16. */
+    static final int GRAVITY = 0x2000;
+    /** Fastest fall, 6 pixels per step, that of the walkers, 16.16. */
+    static final int FALL_MAX = 0x60000;
+    /** Cells searched for the ground, from the bottom of the picture. */
+    private static final int GROUND_CELLS = 1;
+    /** One pixel in 16.16. */
+    private static final double ONE = 0x10000;
     /** No effect: the amulet starts a song instead (objects-common.md, "Type 60: amulet"). */
     public static final int NO_SOUND = -1;
 
@@ -62,6 +77,11 @@ public final class Pickup implements ActorBehaviour
         };
     }
 
+    /** Speed of the fall, 16.16 pixels per step, downwards. */
+    private int speed;
+    /** It falls. */
+    private boolean falling;
+
     /**
      * Create the behaviour.
      */
@@ -75,12 +95,17 @@ public final class Pickup implements ActorBehaviour
     {
         actor.getAnimation().start(Chunks.STAR);
         actor.setBits(Actor.CHECKING);
+        falling = actor.getRecord() != null && actor.getRecord().hasFlag(FALLS);
     }
 
     @Override
     public void step(Actors actors, long id, Actor actor)
     {
         actor.getAnimation().advance();
+        if (falling)
+        {
+            fall(actors, id, actor);
+        }
         if (actor.getContacts().isTouched())
         {
             final int player = actor.getContacts().getContact();
@@ -95,6 +120,27 @@ public final class Pickup implements ActorBehaviour
             }
             actors.stars(id);
         }
+    }
+
+    /**
+     * Fall to the ground under the middle of the picture, then stay on it.
+     * 
+     * @param actors The actors of the play.
+     * @param id The object.
+     * @param actor Its trait.
+     */
+    private void fall(Actors actors, long id, Actor actor)
+    {
+        speed = Math.min(FALL_MAX, speed + GRAVITY);
+        final double bottom = actors.getTransformable(id).getY() - Scale.TILE_METERS;
+        double motion = -Scale.toMeters(speed / ONE);
+        final ActorGround ground = actors.getGround();
+        if (ground.find(actors.getCenterX(id), bottom, GROUND_CELLS) && ground.getHeight() >= bottom + motion)
+        {
+            motion = ground.getHeight() - bottom;
+            falling = false;
+        }
+        actor.setMotion(0.0, motion);
     }
 
     @Override

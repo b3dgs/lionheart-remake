@@ -329,7 +329,7 @@ public final class Hero
 
     /**
      * Start the invulnerability of a hit: from 135, the first 11 steps are without control (hero.md, "9. Pushed"). It
-     * keeps whether he flew on his dragon at the hit ({@link #isHurtFlying()}).
+     * keeps whether he flew on his dragon at the hit ({@link HeroSteed#isHurtFlying()}).
      * 
      * @param steps The steps of invulnerability.
      */
@@ -337,17 +337,6 @@ public final class Hero
     {
         hurt.pushed = steps;
         hurt.flying = counters.flying;
-    }
-
-    /**
-     * Tell whether his last hit came while he flew on his dragon: he then blinks while he is invincible, thrown off
-     * his saddle and back on it, whatever the rule of the stage (owner).
-     * 
-     * @return {@code true} if hit on his dragon.
-     */
-    public boolean isHurtFlying()
-    {
-        return hurt.flying;
     }
 
     /**
@@ -413,6 +402,17 @@ public final class Hero
     }
 
     /**
+     * Keep his death from ending, for a play that goes on without him: he keeps the pictures of a frozen death, is
+     * always dying and never asks for a restart, until he is no longer out.
+     * 
+     * @param out {@code true} to keep him dying, {@code false} to let his death end.
+     */
+    public void setOut(boolean out)
+    {
+        hurt.out = out;
+    }
+
+    /**
      * Get the steps of the death left.
      * 
      * @return The steps, {@link HeroDeath#DEATH_STEPS} at the start of the death, 0 alive or at its end.
@@ -440,6 +440,26 @@ public final class Hero
     public boolean isReallyDead()
     {
         return hurt.reallyDead;
+    }
+
+    /**
+     * Tell if he stands on something: neither in the air nor holding a line.
+     * 
+     * @return {@code true} if he does.
+     */
+    public boolean isStanding()
+    {
+        return !air && !hang && !onRope;
+    }
+
+    /**
+     * Tell if he is alive: neither dying, dead, eaten nor drowning.
+     * 
+     * @return {@code true} if he is.
+     */
+    public boolean isLiving()
+    {
+        return hurt.dead == 0 && hurt.eaten == 0 && !hurt.reallyDead;
     }
 
     /**

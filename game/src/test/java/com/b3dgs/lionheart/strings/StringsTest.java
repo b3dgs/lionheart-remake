@@ -58,7 +58,10 @@ final class StringsTest
     private static final Set<String> LAUNCHER_HEADINGS = Set.of("launcher.display",
                                                                 "launcher.sound",
                                                                 "launcher.controls",
-                                                                "launcher.keys");
+                                                                "launcher.keys",
+                                                                "launcher.host",
+                                                                "launcher.join",
+                                                                "launcher.address");
     /** The keys of the values on and off of the launcher menu. */
     private static final Set<String> LAUNCHER_SWITCH = Set.of("launcher.on", "launcher.off");
     /** Counts that reach every plural form of the languages of the game. */
@@ -328,7 +331,7 @@ final class StringsTest
                         problems.addAll(fit(table, key, large, false, launcherLargeWidth(key), 1));
                     }
                 }
-                else if (key.startsWith("training."))
+                else if (key.startsWith("training.") || key.startsWith("network."))
                 {
                     problems.addAll(fit(table, key, loading, false, HintView.getLineWidth(320), 2));
                 }

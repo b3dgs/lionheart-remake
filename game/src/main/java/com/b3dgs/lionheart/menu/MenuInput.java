@@ -23,6 +23,7 @@ import com.b3dgs.lionengine.input.Bindings;
 import com.b3dgs.lionengine.input.GamepadAxis;
 import com.b3dgs.lionengine.input.InputCodes;
 import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionheart.input.Actions;
 
@@ -46,6 +47,12 @@ public final class MenuInput
     public static final int REPEAT_INTERVAL = 7;
     /** Value of {@link #getCode()} when no button was pressed. */
     public static final int NO_CODE = InputState.NO_CODE;
+    /** Value of {@link #getDigit()} when no digit was typed. */
+    public static final int NO_DIGIT = -1;
+    /** Value of {@link #getDigit()} when the last digit is erased. */
+    public static final int ERASE = -2;
+    /** Number of digits. */
+    private static final int DIGITS = 10;
     /** Number of directions. */
     private static final int DIRECTIONS = 4;
     /** Index of the pointer of the mouse and of the first finger. */
@@ -400,6 +407,29 @@ public final class MenuInput
     public double getPointerY()
     {
         return pointerY;
+    }
+
+    /**
+     * Get the digit typed on the keyboard in this step.
+     * 
+     * @return The digit, {@link #ERASE} for the key that erases, {@link #NO_DIGIT} for none.
+     */
+    public int getDigit()
+    {
+        final int digit;
+        if (code >= Key.DIGIT_0 && code < Key.DIGIT_0 + DIGITS)
+        {
+            digit = code - Key.DIGIT_0;
+        }
+        else if (code >= Key.NUMPAD_0 && code < Key.NUMPAD_0 + DIGITS)
+        {
+            digit = code - Key.NUMPAD_0;
+        }
+        else
+        {
+            digit = code == Key.BACKSPACE ? ERASE : NO_DIGIT;
+        }
+        return digit;
     }
 
     /**

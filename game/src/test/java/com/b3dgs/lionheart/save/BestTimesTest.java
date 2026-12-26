@@ -107,6 +107,20 @@ final class BestTimesTest
     }
 
     /**
+     * Test the longest times: a time is replaced by a longer one only.
+     */
+    @Test
+    void testLongest()
+    {
+        assertSame(TIMES, TIMES.withLongest(new BestTime("custom", "dusk", "normal", 641L)), "shorter");
+        assertSame(TIMES, TIMES.withLongest(DUSK), "the same time");
+        final BestTimes better = TIMES.withLongest(new BestTime("custom", "dusk", "normal", 643L));
+        assertEquals(643L, better.get("custom", "dusk", "normal"));
+        assertEquals(3, better.times().size());
+        assertEquals(1L, TIMES.withLongest(new BestTime("battle", "battle", "normal", 1L)).get("battle", "battle", "normal"));
+    }
+
+    /**
      * Test the file: the times written are read again, a stage written twice has its shortest time.
      */
     @Test

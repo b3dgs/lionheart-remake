@@ -1,31 +1,11 @@
-# G29 to G35: after the story
+# G35: after the story
 
 What is still to do, one session per batch; the owner chooses the order ([README.md](README.md)). The names of the engine below are those of
 the lionengine skill: read it before any call.
 
 | Batch | Subject | Model, effort | Waits for | Can run with |
 |---|---|---|---|---|
-| G29 | Battle, versus, co-op, network | Opus, high | The owner plays each mode before the next | |
 | G35 | Sound of the remake | Opus, high | | |
-
-## G29: other modes
-
-One session for the four modes (owner, 2026-12-25), the main agent as orchestrator: a sequential run file
-([template](../templates/orchestration-run.md)), one block per mode in this order, each started from the commit of the one before, built
-and tested before the next: battle, versus, co-op on one screen then split, network with `lionengine-multiplayer`. A point only a play of
-the owner can settle takes the simplest choice, written TO BE DEFINED in [game.md](../game.md), and the run goes on. One pull request; the
-owner plays the four modes from it before it is merged. The speedrun is built ([remake/speedrun.md](../remake/speedrun.md)).
-
-[remake/modes.md](../remake/modes.md) has what the old remake had, what the game has today, the places of the code written for one player,
-and the questions, whose defaults are taken (owner, 2026-12-22). The modes are listed in `menu.GameMode` and cannot be started; a mode
-starts in `scene.LauncherFlow`. Each mode built gets its own page in `docs/remake/`.
-
-- Battle: one player, one arena and its waves. No rule of several players.
-- Versus: two players, so two devices (the keys and the gamepad of the second are chosen in the menu, `Options.getBindings(1)`: attach them), colours, strokes that hurt a hero (`fight.FightRules` tests the actors only).
-- Co-op: the places written for one player are corrected first: the stock of the story, one game over and one restart for all, the
-  screen of the first player read by the actors of the ride and the flight, one `Flight` and one `DragonFight` for all, the dragon
-  that follows the nearest hero and not its rider.
-- Network: last.
 
 ## G35: sound of the remake
 

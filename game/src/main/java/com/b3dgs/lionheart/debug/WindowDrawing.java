@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.debug;
 
 import com.b3dgs.lionengine.camera.CameraView;
+import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.Shapes;
 import com.b3dgs.lionengine.traits.Transformable;
@@ -121,7 +122,10 @@ final class WindowDrawing
         shapes.color(COLOR_HERO);
         for (int i = 0; i < simulation.getPlayerCount(); i++)
         {
-            point(frame, simulation.getTransformables().get(simulation.getHero(i)));
+            if (simulation.getHero(i) != World.NO_OBJECT)
+            {
+                point(frame, simulation.getTransformables().get(simulation.getHero(i)));
+            }
         }
     }
 

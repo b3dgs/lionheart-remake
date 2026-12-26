@@ -194,7 +194,7 @@ final class World6DragonTest
                 step(play);
                 end++;
             }
-            assertTrue(play.isBossVictory(), "the stage ends");
+            assertTrue(play.getBossSwitch().isEnded(), "the stage ends");
             final int last = end;
             assertTrue(last >= 200 && last <= 203, () -> "the pose of 200 steps at once: " + last);
         }

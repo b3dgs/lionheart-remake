@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.stage;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import com.b3dgs.lionengine.composition.level.LevelProgress;
@@ -54,10 +55,11 @@ import com.b3dgs.lionheart.hero.Heroes;
  * {@code Events.checkpoint}. Where the revive points of the stage are reached by the column of the hero
  * ({@link Checkpoint#VALUE_COLUMN}, the flight), a checkpoint is too: his x at or right of the left of its area, the
  * place of the object, at any height (objects-common.md, "Type 12: revive point", "Conditions", 1).</li>
- * <li>An exit ends the stage once: {@code Events.stageEnd} with the index of the exit in the level file, then
- * {@link #getExit()}. A hero who dies, drowns or is eaten meets neither: he dies and restarts (requirement B1, the
- * edge case "Dying at the exit" of the original is fixed). A hero flying by the mouse of the cheat mode meets neither
- * (owner): the exit is met once he lands on it.</li>
+ * <li>An exit ends the stage once every player awaited reached it ({@link Arrivals}, docs/remake/coop.md, "Arrivals"),
+ * at once for one player: {@code Events.stageEnd} with the index of the exit in the level file, then {@link
+ * #getExit()}. Two exits to the same stage are one place. A hero who dies, drowns or is eaten meets neither: he dies
+ * and restarts (requirement B1, the edge case "Dying at the exit" of the original is fixed). A hero flying by the
+ * mouse of the cheat mode meets neither (owner): the exit is met once he lands on it.</li>
  * </ul>
  */
 public final class StageProgress implements GameSystem
@@ -91,10 +93,14 @@ public final class StageProgress implements GameSystem
     private final boolean atAmulet;
     /** {@code true} when the column of a hero reaches the checkpoints, at any height. */
     private boolean column;
+    /** Who reached the exits. */
+    private Arrivals arrivals;
+    /** The last exit met, its index. */
+    private int metExit;
+    /** The player who met it. */
+    private int metPlayer = -1;
     /** The exit taken, {@code null} until the stage ends. */
     private LevelExit exit;
-    /** The player who took the exit, -1 for none. */
-    private int exitPlayer = -1;
 
     /**
      * Create the rules over a level, started at its entry {@value #START}.
@@ -131,6 +137,7 @@ public final class StageProgress implements GameSystem
         this.body = body;
         atAmulet = amulet && hasEntry(level, AMULET);
         progress = new LevelProgress(level, atAmulet ? AMULET : START);
+        arrivals = Arrivals.create(simulation.getPlayerCount());
         for (final LevelLayer layer : level.layers())
         {
             if (layer instanceof final ObjectLayer objects)
@@ -201,6 +208,19 @@ public final class StageProgress implements GameSystem
     }
 
     /**
+     * Set the arrivals of the play, forgotten at the start of the stage.
+     * 
+     * @param places Who reached the exits and the point of the boss.
+     * @return This.
+     */
+    public StageProgress withArrivals(Arrivals places)
+    {
+        arrivals = places;
+        arrivals.clear();
+        return this;
+    }
+
+    /**
      * Tell if the heroes start at the entry {@value #AMULET}.
      * 
      * @return {@code true} if they do: the stage has no loading picture and its exits end nothing.
@@ -264,13 +284,13 @@ public final class StageProgress implements GameSystem
     }
 
     /**
-     * Get the player who took the exit.
+     * Get the player who took the exit, the last one who met it.
      * 
      * @return The index of the player, -1 while the stage goes on.
      */
     public int getExitPlayer()
     {
-        return exitPlayer;
+        return exit == null ? -1 : metPlayer;
     }
 
     /**
@@ -359,9 +379,49 @@ public final class StageProgress implements GameSystem
         }
         if (met != null && !atAmulet)
         {
-            exit = met;
-            exitPlayer = player;
-            simulation.getEvents().stageEnd(player, exits.indexOf(met));
+            metExit = exits.indexOf(met);
+            metPlayer = player;
+            arrivals.reach(player, getPlace(metExit));
+        }
+    }
+
+    /**
+     * Get the height of an exit.
+     * 
+     * @param index The index of the exit in the level file.
+     * @return Its bottom, meters, y upwards.
+     */
+    public double getLine(int index)
+    {
+        return exits.get(index).area().y();
+    }
+
+    /**
+     * Get the place of an exit: the first exit that leads to the same stage.
+     * 
+     * @param index The index of the exit.
+     * @return The index of the first one.
+     */
+    private int getPlace(int index)
+    {
+        int place = 0;
+        while (!Objects.equals(exits.get(place).level(), exits.get(index).level()))
+        {
+            place++;
+        }
+        return place;
+    }
+
+    /**
+     * End the stage by the exit that every player awaited reached.
+     */
+    private void leave()
+    {
+        final int place = arrivals.getReached();
+        if (place != Arrivals.NONE && place != Arrivals.BOSS)
+        {
+            exit = exits.get(getPlace(metExit) == place ? metExit : place);
+            simulation.getEvents().stageEnd(metPlayer, exits.indexOf(exit));
         }
     }
 
@@ -372,13 +432,19 @@ public final class StageProgress implements GameSystem
         {
             return;
         }
-        for (int player = 0; player < simulation.getPlayerCount() && exit == null; player++)
+        for (int player = 0; player < simulation.getPlayerCount(); player++)
         {
             final long id = simulation.getHero(player);
-            if (id != World.NO_OBJECT && simulation.getWorld().isAlive(id) && isActive(heroes.get(id)))
+            final boolean played = id != World.NO_OBJECT && simulation.getWorld().isAlive(id);
+            if (played && isActive(heroes.get(id)))
             {
                 meet(player, id);
             }
+            else if (!played || !heroes.get(id).isLiving())
+            {
+                arrivals.forget(player);
+            }
         }
+        leave();
     }
 }

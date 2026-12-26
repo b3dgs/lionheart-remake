@@ -298,9 +298,9 @@ public final class LauncherLayout
 
     /**
      * Place the columns of the rows of a panel in a font: the texts of the rows that have a value in a column as wide
-     * as the widest of them, the values in a column of the room of a value, or of the widest one if it needs more. The
-     * two are centred together as if the values took half their room, as most do, so that the rows look centred; a wide
-     * text is put further left, to keep the whole room of the values inside the box.
+     * as the widest of them, the values in a column of the room of a value, or of the widest one shown if it needs
+     * more. The two are centred together as if the values took half their room, as most do, so that the rows look
+     * centred; a wide text is put further left, to keep the whole room of the values inside the box.
      * 
      * @param panel The panel.
      * @param measure Gives the width of a text in each font.
@@ -319,7 +319,7 @@ public final class LauncherLayout
             if (row.hasValue())
             {
                 label = Math.max(label, rowWidth);
-                final String value = row.getReserved();
+                final String value = row.isShown() ? row.getReserved() : null;
                 room = Math.max(room, value == null ? 0 : measure.getWidth(value, large));
             }
             else

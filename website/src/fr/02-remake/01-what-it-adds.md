@@ -3,7 +3,7 @@ title: Ce que le remake ajoute
 description: Le menu du launcher et les effets dynamiques de l'intro, là où l'original ne fait rien.
 ---
 
-<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/third-cave.md -->
+<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/third-cave.md, docs/remake/battle.md, docs/remake/versus.md, docs/remake/coop.md, docs/remake/network.md -->
 
 # Ce que le remake ajoute
 
@@ -12,8 +12,8 @@ vous sachiez toujours de quel jeu vient une règle.
 
 ## Le menu du launcher
 
-C'est le premier écran. Vous y choisissez le mode (histoire, entraînement, un niveau aléatoire, ou un niveau seul
-contre la montre), le scénario, la difficulté et toutes les options du remake. Le menu principal de l'original vient
+C'est le premier écran. Vous y choisissez le mode (histoire, entraînement, un niveau aléatoire, un niveau seul
+contre la montre, ou l'un des modes ci-dessous), le scénario, la difficulté et toutes les options du remake. Le menu principal de l'original vient
 après l'introduction, comme avant.
 
 Sa première option est « Jeu original » : activée, le remake se joue comme l'original en tout, avec sa vue de 280 x 208,
@@ -21,6 +21,18 @@ ses règles et ses temps, son scintillement sur un écran à 50 Hz et son vol en
 choisissez la vue 4:3 ou large, et ce qui alterne est affiché en moyenne.
 
 <img src="/shots/remake-launcher.png" alt="Le menu du launcher : mode de jeu, scénario, difficulté">
+
+## Plus de modes
+
+| Mode | Ce que vous jouez |
+|---|---|
+| Combat | Une arène, 84 vagues d'ennemis, 8 cœurs : restez en vie jusqu'à la dernière |
+| Versus | Deux joueurs dans la même arène, le dernier en vie gagne |
+| Coopération | Toute l'histoire à deux joueurs, sur un écran commun ou partagé en deux, avec sa propre sauvegarde |
+| Réseau | Le versus ou la coopération sur deux machines de même version : un joueur héberge, l'autre rejoint par la liste ou par une adresse |
+
+Sur une même machine, les deux joueurs partagent le clavier ou ont chacun une manette ; les touches de chacun sont dans les options. Le jeu en
+réseau n'utilise aucun serveur à nous et n'ouvre rien avant que vous hébergiez ou rejoigniez une partie.
 
 ## Effets dynamiques dans l'intro
 

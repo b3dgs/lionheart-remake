@@ -168,7 +168,7 @@ final class World7PlaytestTest
             assertTrue(play.isEnded(), () -> "state " + fight.getState());
             assertFalse(play.isGameOver());
             assertEquals(0, play.getRestarts(0));
-            assertTrue(play.isBossVictory());
+            assertTrue(play.getBossSwitch().isEnded());
             assertTrue(BossPart.get(play.getActors()).isVictory());
             assertNull(play.getExit());
             assertEquals(PhasedBoss.DEAD, state);

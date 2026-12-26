@@ -1,0 +1,20 @@
+{
+  "format": "lionheart.story",
+  "version": 1,
+  "title": "launcher.mode.versus",
+  "difficulties": [
+    "difficulties/normal.json"
+  ],
+  "start": "versus",
+  "stages": [
+    {
+      "id": "versus",
+      "stage": "worlds/arena/levels/versus/stage.json",
+      "links": [
+        {
+          "kind": "next"
+        }
+      ]
+    }
+  ]
+}

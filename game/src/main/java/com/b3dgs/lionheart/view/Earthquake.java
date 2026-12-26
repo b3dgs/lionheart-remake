@@ -108,4 +108,16 @@ public final class Earthquake
     {
         return offsetY;
     }
+
+    /**
+     * Show the offsets of another camera.
+     * 
+     * @param x The offset to the right, pixels.
+     * @param y The offset downwards, pixels.
+     */
+    void show(int x, int y)
+    {
+        offsetX = x;
+        offsetY = y;
+    }
 }

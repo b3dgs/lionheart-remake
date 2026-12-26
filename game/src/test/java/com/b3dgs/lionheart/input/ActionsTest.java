@@ -134,8 +134,8 @@ final class ActionsTest
     }
 
     /**
-     * Test the default bindings of the second player: every action declared, those of the play on keys that no action of
-     * the first player has and on the same buttons, the others without key.
+     * Test the default bindings of the second player: the gamepad of the first one to play a hero, the stick included,
+     * and no button to pause or to leave.
      */
     @Test
     void testSecondPlayer()
@@ -146,27 +146,13 @@ final class ActionsTest
         assertEquals(Actions.LIST, second.getActions());
         for (final Action action : Actions.LIST)
         {
-            final int[] codes = second.getCodes(action);
-            if (action.id() > Actions.BACK.id())
-            {
-                assertEquals(0, codes.length, action.name());
-                continue;
-            }
-            final int[] keys = IntStream.of(codes).filter(InputCodes::isKey).toArray();
-            assertEquals(action == Actions.PAUSE || action == Actions.BACK ? 0 : 1, keys.length, action.name());
-            for (final int key : keys)
-            {
-                assertTrue(first.getActions(key).stream().allMatch(other -> other.id() > Actions.BACK.id()),
-                           action.name());
-            }
-            assertArrayEquals(IntStream.of(first.getCodes(action)).filter(InputCodes::isGamepad).toArray(),
-                              IntStream.of(codes).filter(InputCodes::isGamepad).toArray(),
+            final int[] expected = PlayerBindings.PLAYED.contains(action) ? first.getCodes(action) : new int[0];
+            assertArrayEquals(IntStream.of(expected).filter(InputCodes::isGamepad).toArray(),
+                              IntStream.of(second.getCodes(action)).filter(InputCodes::isGamepad).toArray(),
                               action.name());
         }
         assertEquals(-1, second.getSign(Actions.UP, GamepadAxis.LEFT_Y));
         assertEquals(1, second.getSign(Actions.DOWN, GamepadAxis.LEFT_Y));
-        assertArrayEquals(second.getCodes(Actions.JUMP),
-                          Actions.createPlayers(2).get(1).getState().getBindings().getCodes(Actions.JUMP));
     }
 
     /**

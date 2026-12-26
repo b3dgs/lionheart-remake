@@ -251,7 +251,7 @@ final class World4StagesTest
                 step(play, 1);
                 end++;
             }
-            assertTrue(play.isBossVictory());
+            assertTrue(play.getBossSwitch().isEnded());
             assertTrue(end >= 200 - 1 && end <= 400, () -> "the pose of 200 steps once the hero stands");
             assertTrue(Scale.toPixels(play.getPlace(0).getX()) > 0.0);
         }
@@ -297,7 +297,7 @@ final class World4StagesTest
                 assertFalse(hero(play).isEaten() || hero(play).isDying());
                 assertEquals(hearts, play.getStock(0).getHitPoints());
             }
-            assertTrue(play.isBossVictory(), "the pose taken in the lava");
+            assertTrue(play.getBossSwitch().isEnded(), "the pose taken in the lava");
             assertTrue(steps >= WAIT - 1);
             assertEquals(lives, play.getStock(0).getLives());
             assertEquals(0, play.getRestarts(0));
@@ -329,7 +329,7 @@ final class World4StagesTest
                 steps++;
             }
             assertFalse(play.isGameOver());
-            assertTrue(play.isBossVictory());
+            assertTrue(play.getBossSwitch().isEnded());
             assertEquals(1, play.getRestarts(0));
             assertEquals(0, play.getStock(0).getLives());
             assertTrue(hero(play).isProtected(), "kept by the restart");

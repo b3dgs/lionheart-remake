@@ -82,7 +82,7 @@ Puoi giocare in sei lingue: inglese, francese, tedesco, spagnolo, portoghese e i
 | Immagine dell'eroe | Mostrata subito, senza il ritardo di due step |
 | Sfarfallio | Assente in modo predefinito: si mostra la media di tutto ciò che si alterna, i colori del cielo e le onde dell'acqua e della lava. L'opzione "Gioco originale" ripristina l'originale su uno schermo a 50 Hz |
 | Esplosioni e detriti | Gli effetti di un Amiga veloce ovunque, e un arco di fuoco con il doppio degli elementi |
-| Extra | Un menu di launcher, l'opzione "Gioco originale", una difficoltà Principiante, un salto assistito, una modalità Speedrun ed effetti dinamici nell'intro |
+| Extra | Un menu di launcher, l'opzione "Gioco originale", una difficoltà Principiante, un salto assistito, le modalità Speedrun, Battaglia, Versus, Cooperativa e Rete ed effetti dinamici nell'intro |
 
 ::: tip Che cosa non è ancora fatto
 Una storia salvata non si può riprendere dopo essere usciti dal gioco, e alcuni testi

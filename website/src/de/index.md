@@ -82,7 +82,7 @@ Sie können in sechs Sprachen spielen: Englisch, Französisch, Deutsch, Spanisch
 | Bild des Helden | Sofort angezeigt, ohne die Verzögerung von zwei Steps |
 | Flimmern | Standardmäßig keines: alles, was sich abwechselt, die Himmelsfarben und die Wellen von Wasser und Lava, wird gemittelt. Die Option „Originalspiel“ bringt das Original auf einem Bildschirm mit 50 Hz zurück |
 | Explosionen und Trümmer | Überall die Effekte eines schnellen Amiga und ein Feuerbogen mit doppelt so vielen Teilen |
-| Extras | Ein Launcher-Menü, die Option „Originalspiel“, eine Stufe für Anfänger, eine Sprunghilfe, ein Speedrun-Modus und dynamische Effekte im Intro |
+| Extras | Ein Launcher-Menü, die Option „Originalspiel“, eine Stufe für Anfänger, eine Sprunghilfe, die Modi Speedrun, Kampf, Versus, Koop und Netzwerk und dynamische Effekte im Intro |
 
 ::: tip Was noch nicht fertig ist
 Eine gespeicherte Geschichte lässt sich nach dem Verlassen des Spiels nicht fortsetzen,

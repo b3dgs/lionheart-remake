@@ -3,7 +3,7 @@ title: Che cosa aggiunge il remake
 description: Il menu del launcher e gli effetti dinamici dell'intro, dove l'originale non fa nulla.
 ---
 
-<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/third-cave.md -->
+<!-- Sources: docs/remake/README.md, docs/remake/launcher.md, docs/remake/cinematic-effects.md, docs/remake/third-cave.md, docs/remake/battle.md, docs/remake/versus.md, docs/remake/coop.md, docs/remake/network.md -->
 
 # Che cosa aggiunge il remake
 
@@ -12,8 +12,8 @@ da quale gioco viene una regola.
 
 ## Il menu del launcher
 
-È la prima schermata. Scegli la modalità (storia, allenamento, un livello casuale, oppure un livello da solo contro il
-tempo), lo scenario, la difficoltà e ogni opzione del remake. Il menu principale dell'originale arriva dopo
+È la prima schermata. Scegli la modalità (storia, allenamento, un livello casuale, un livello da solo contro il
+tempo, oppure una delle modalità qui sotto), lo scenario, la difficoltà e ogni opzione del remake. Il menu principale dell'originale arriva dopo
 l'introduzione, come prima.
 
 La sua prima opzione è "Gioco originale": attiva, il remake si gioca come l'originale in tutto, con la sua vista di 280
@@ -21,6 +21,18 @@ x 208, le sue regole e i suoi tempi, il suo sfarfallio su uno schermo a 50 Hz e 
 Disattiva, scegli la vista 4:3 o larga, e si mostra la media di ciò che si alterna.
 
 <img src="/shots/remake-launcher.png" alt="Il menu del launcher: modalità, scenario, difficoltà">
+
+## Altre modalità
+
+| Modalità | A cosa giochi |
+|---|---|
+| Battaglia | Un'arena, 84 ondate di nemici, 8 cuori: resta in vita fino all'ultima |
+| Versus | Due giocatori nella stessa arena, vince l'ultimo in vita |
+| Cooperativa | Tutta la storia per due giocatori, su uno schermo comune o diviso, con il proprio salvataggio |
+| Rete | Il versus o la cooperativa su due macchine con la stessa versione: un giocatore ospita, l'altro si unisce dalla lista o con un indirizzo |
+
+Su una stessa macchina i due giocatori condividono la tastiera o hanno un gamepad ciascuno; i tasti di ciascuno sono nelle opzioni. Il gioco in rete
+non usa alcun server nostro e non apre nulla prima che tu ospiti una partita o ti unisca a essa.
 
 ## Effetti dinamici nell'intro
 

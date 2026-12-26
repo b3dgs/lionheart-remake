@@ -34,7 +34,7 @@ import org.xml.sax.SAXException;
 /**
  * Reads the XML files of the old remake.
  */
-final class OldXml
+public final class OldXml
 {
     /**
      * Read a file.
@@ -43,9 +43,25 @@ final class OldXml
      * @return Its root.
      * @throws IOException If it cannot be read.
      */
-    static Element read(Path file) throws IOException
+    public static Element read(Path file) throws IOException
     {
         try (InputStream input = Files.newInputStream(file))
+        {
+            return read(input, file.toString());
+        }
+    }
+
+    /**
+     * Read a file from its bytes.
+     * 
+     * @param input The bytes.
+     * @param name The name of the file, for the refusal.
+     * @return Its root.
+     * @throws IOException If it cannot be read.
+     */
+    public static Element read(InputStream input, String name) throws IOException
+    {
+        try
         {
             final DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
@@ -55,7 +71,7 @@ final class OldXml
         }
         catch (final ParserConfigurationException | SAXException exception)
         {
-            throw new IOException(file + ": " + exception.getMessage(), exception);
+            throw new IOException(name + ": " + exception.getMessage(), exception);
         }
     }
 
@@ -66,7 +82,7 @@ final class OldXml
      * @param name The name.
      * @return The elements, in the order of the file.
      */
-    static List<Element> getAll(Element element, String name)
+    public static List<Element> getAll(Element element, String name)
     {
         final NodeList nodes = element.getElementsByTagName(name);
         final List<Element> all = new ArrayList<>();
@@ -84,7 +100,7 @@ final class OldXml
      * @param name The attribute.
      * @return The number, 0 without the attribute.
      */
-    static double getNumber(Element element, String name)
+    public static double getNumber(Element element, String name)
     {
         return element.hasAttribute(name) ? Double.parseDouble(element.getAttribute(name)) : 0.0;
     }

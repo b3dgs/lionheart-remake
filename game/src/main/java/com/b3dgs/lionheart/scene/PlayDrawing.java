@@ -33,7 +33,6 @@ import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.actor.boss.weakpoint.DragonFight;
 import com.b3dgs.lionheart.core.Scale;
-import com.b3dgs.lionheart.fight.Fighter;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.stage.StageFile;
@@ -70,6 +69,8 @@ final class PlayDrawing implements AutoCloseable
      * the picture at the borders, as the Amiga fetched its playfields beyond the window (lionengine ADR-0452).
      */
     static final int GUARD = WaterWobble.MAX_SHIFT;
+    /** Least width of the black line between two views side by side, over the columns no view draws. */
+    static final int SEPARATION = 2;
     /** Layer of the masks of the guard columns inside the frame: after the line scroll and the particles. */
     static final int LAYER_MASK = StagePicture.LAYER_AMBIENCE + 1;
     /** Colour of the masks: black, the colour outside the window of the play. */
@@ -109,8 +110,8 @@ final class PlayDrawing implements AutoCloseable
     private final boolean[] hanging;
     /** Whether the hero of each player caught or left a rope or a ledge in the last step. */
     private final boolean[] caught;
-    /** The restarts of each player at the end of the last step. */
-    private final int[] restarts;
+    /** The starts of each view after a death, at the end of the last step. */
+    private final int[] starts;
     /** The texture of one black pixel of the masks. */
     private final int mask;
 
@@ -164,16 +165,19 @@ final class PlayDrawing implements AutoCloseable
         this.group = group;
         this.textures = textures;
         this.frameHeight = frameHeight;
-        heroes = new HeroSprites(resources, cache, kept);
+        heroes = new HeroSprites(resources, cache, kept, play.getPlayerCount());
         boss = new BossDrawing(play, resources, cache, group);
         panels = new PlayPanels(play, cache, resources);
         hanging = new boolean[play.getPlayerCount()];
         caught = new boolean[play.getPlayerCount()];
-        restarts = new int[play.getPlayerCount()];
+        starts = new int[play.getViews().getViewCount()];
         for (int player = 0; player < hanging.length; player++)
         {
-            hanging[player] = play.getHeroes().get(play.getHero(player)).isHanging();
-            setGuard(play.getView(player), player, hanging.length);
+            hanging[player] = play.getLook(player).hanging;
+        }
+        for (int drawn = 0; drawn < play.getViews().getDrawnCount(); drawn++)
+        {
+            setGuard(play.getViews().getDrawnView(drawn), drawn, play.getViews().getDrawnCount());
         }
         mask = textures.create(1, 1, new int[]
         {
@@ -193,6 +197,16 @@ final class PlayDrawing implements AutoCloseable
     static void setGuard(PlayerView view, int player, int players)
     {
         view.setGuard(player == 0 ? GUARD : 0, player == players - 1 ? GUARD : 0);
+    }
+
+    /**
+     * Get the drawing of the boss.
+     * 
+     * @return The drawing.
+     */
+    BossDrawing getBoss()
+    {
+        return boss;
     }
 
     /**
@@ -221,9 +235,10 @@ final class PlayDrawing implements AutoCloseable
                                   textures,
                                   setup,
                                   tileset);
-        for (int player = 0; player < play.getPlayerCount(); player++)
+        for (int drawn = 0; drawn < play.getViews().getDrawnCount(); drawn++)
         {
-            final PlayerView view = play.getView(player);
+            final int player = play.getViews().getDrawnIndex(drawn);
+            final PlayerView view = play.getViews().getDrawnView(drawn);
             final StagePicture picture = new StagePicture(setup,
                                                           view,
                                                           play.getCamera(player),
@@ -236,7 +251,7 @@ final class PlayDrawing implements AutoCloseable
                                       ? null
                                       : createWater(stage.getParts().water().fade());
             add(view, picture, water);
-            picture.followHero(play.getPlace(player).getX());
+            picture.followHero(play.getViews().getShownX(player));
             picture.settle();
         }
     }
@@ -410,11 +425,31 @@ final class PlayDrawing implements AutoCloseable
                 }
                 for (int player = 0; player < play.getPlayerCount(); player++)
                 {
-                    renderMount(commands, frame, view, picture, player);
-                    renderHero(commands, frame, view, water, player);
+                    if (play.isIn(player))
+                    {
+                        renderMount(commands, frame, view, picture, player);
+                        renderHero(commands, frame, view, water, player);
+                        renderHead(commands, frame, view, player);
+                    }
                 }
             }
         };
+    }
+
+    /**
+     * Draw what is over the head of a hero.
+     * 
+     * @param commands The buffer of the frame.
+     * @param frame The frame of the view.
+     * @param view The view.
+     * @param player The index of the player.
+     */
+    private void renderHead(CommandBuffer commands, ViewFrame frame, PlayerView view, int player)
+    {
+        panels.renderHead(commands,
+                          player,
+                          getHeroX(view, player, frame.getAlpha()) + view.getGuardLeft(),
+                          getHeroFeet(view, player, frame.getAlpha()));
     }
 
     /**
@@ -431,9 +466,9 @@ final class PlayDrawing implements AutoCloseable
     {
         if (picture.hasMount())
         {
-            final int mount = play.getHeroes().get(play.getHero(player)).getSteed().getMount();
+            final HeroLook look = play.getLook(player);
             final int column = (int) Math.round(getHeroX(view, player, frame.getAlpha()));
-            picture.renderMount(commands, column, mount, Heroes.getMountOffset(mount));
+            picture.renderMount(commands, column, look.mount, look.getMountHeight());
         }
     }
 
@@ -454,26 +489,25 @@ final class PlayDrawing implements AutoCloseable
                             SpriteWater water,
                             int player)
     {
-        final Hero hero = play.getHeroes().get(play.getHero(player));
-        if (isHidden(hero, play.getBossSwitch().getFile().rules().blink()))
+        final HeroLook look = play.getLook(player);
+        if (look.hidden)
         {
             return;
         }
         final double alpha = frame.getAlpha();
         final double feet = getHeroFeet(view, player, alpha)
-                            + Scale.toPixels(hero.getSink())
-                            + hero.getSteed().getMountOffset();
+                            + Scale.toPixels(look.sink)
+                            + look.mountOffset;
         final double x = getHeroX(view, player, alpha) + view.getGuardLeft() + Scale.toPixels(Heroes.PIVOT_X);
-        final Fighter fighter = play.getFights().get(player);
-        final int trail = fighter.isTrailShown() ? fighter.getTrailPicture() : HeroSprites.NO_TRAIL;
         heroes.render(commands,
+                      player,
                       x,
                       feet,
-                      hero.getPicture(),
-                      hero.isFacingRight(),
-                      fighter.getSword(),
-                      trail,
-                      getHeroLayer(player),
+                      look.picture,
+                      look.right,
+                      look.sword,
+                      look.trail,
+                      getHeroLayer(look),
                       water);
     }
 
@@ -483,12 +517,12 @@ final class PlayDrawing implements AutoCloseable
      * plant included, in front of the second playfield or of the sky (camera-display.md, "Layers, from front to
      * back": "hero swallowed by the Mampfer").
      * 
-     * @param player The player.
+     * @param look The look of the hero.
      * @return The layer of his commands.
      */
-    private int getHeroLayer(int player)
+    private static int getHeroLayer(HeroLook look)
     {
-        return play.getFights().isSwallowed(player) ? StagePicture.LAYER_BACKGROUND : StagePicture.LAYER_HERO;
+        return look.swallowed ? StagePicture.LAYER_BACKGROUND : StagePicture.LAYER_HERO;
     }
 
     /**
@@ -534,7 +568,7 @@ final class PlayDrawing implements AutoCloseable
      * for the same steps: the original runs two steps of the hero per picture there, so {@code pushed} falls by 2
      * between two pictures and the multiples of 4 may never be shown (hero-fight.md, "Not established"); the recording
      * of 6_1 of the owner shows its hits without a blink (frames 4778 to 4840 and 8868 to 8994). A hero hit on his
-     * dragon ({@link Hero#isHurtFlying()}) blinks whatever the rule, by pictures of the flight of two steps: hidden
+     * dragon ({@code HeroSteed.isHurtFlying}) blinks whatever the rule, by pictures of the flight of two steps: hidden
      * when {@code pushed / 2} is a multiple of {@value #BLINK}, so the option of 25 pictures shows it too (owner,
      * 2026-12-24, a departure from the recording; docs/game.md, "World 6 and the boss maps").
      *
@@ -550,7 +584,7 @@ final class PlayDrawing implements AutoCloseable
         {
             hidden = false;
         }
-        else if (hero.isHurtFlying())
+        else if (hero.getSteed().isHurtFlying())
         {
             hidden = (pushed >> 1) % BLINK == 0;
         }
@@ -590,18 +624,19 @@ final class PlayDrawing implements AutoCloseable
         }
         final int line = getHeroLine();
         final boolean toggled = play.getCheats().isSkySwitched() != skySwitched;
-        for (int player = 0; player < restarts.length; player++)
+        for (int drawn = 0; drawn < pictures.size(); drawn++)
         {
-            final StagePicture picture = pictures.get(player);
+            final int player = play.getViews().getDrawnIndex(drawn);
+            final StagePicture picture = pictures.get(drawn);
             picture.setHeroLine(line);
-            picture.followHero(play.getPlace(player).getX());
+            picture.followHero(play.getViews().getShownX(player));
             if (toggled)
             {
                 picture.toggleAlternation();
             }
-            if (play.getRestarts(player) != restarts[player])
+            if (play.getTeam().getStarts(player) != starts[player])
             {
-                restarts[player] = play.getRestarts(player);
+                starts[player] = play.getTeam().getStarts(player);
                 picture.settle();
             }
             picture.step();
@@ -609,7 +644,7 @@ final class PlayDrawing implements AutoCloseable
         skySwitched = play.getCheats().isSkySwitched();
         for (int player = 0; player < hanging.length; player++)
         {
-            final boolean now = play.getHeroes().get(play.getHero(player)).isHanging();
+            final boolean now = play.getLook(player).hanging;
             caught[player] = now != hanging[player];
             hanging[player] = now;
         }
@@ -635,12 +670,13 @@ final class PlayDrawing implements AutoCloseable
         for (int player = 0; player < pictures.size(); player++)
         {
             pictures.get(player).setWritten(written);
-            final PlayerView view = play.getView(player);
-            view.getView().render(frame, getShown(player, alpha), renderers.get(player));
+            final PlayerView view = play.getViews().getDrawnView(player);
+            view.getView().render(frame, getShown(view, alpha), renderers.get(player));
         }
         for (int player = 0; player < pictures.size(); player++)
         {
-            renderMasks(frame, play.getView(player));
+            renderMasks(frame, play.getViews().getDrawnView(player));
+            renderSeparation(frame, player);
         }
         panels.render(frame);
     }
@@ -666,6 +702,24 @@ final class PlayDrawing implements AutoCloseable
     }
 
     /**
+     * Draw the black line between a view and the one at its left ({@link #SEPARATION}).
+     * 
+     * @param frame The frame, with the viewport of the whole frame.
+     * @param player The player of the view, the first one has no line.
+     */
+    private void renderSeparation(CommandBuffer frame, int player)
+    {
+        if (player > 0)
+        {
+            final Viewport before = play.getViews().getDrawnView(player - 1).getView().getViewport();
+            final Viewport view = play.getViews().getDrawnView(player).getView().getViewport();
+            final int end = before.x() + before.width();
+            final int width = Math.max(SEPARATION, view.x() - end);
+            renderMask(frame, (end + view.x() - width) / 2, view.y(), width, view.height());
+        }
+    }
+
+    /**
      * Draw a black rectangle on the frame.
      * 
      * @param frame The frame.
@@ -686,14 +740,13 @@ final class PlayDrawing implements AutoCloseable
      * Get the part of the step a view is drawn at: {@link #getMoving(double)}, or the one of the last picture of the
      * flight at 25 pictures a second (requirement V5).
      * 
-     * @param player The player of the view.
+     * @param view The view.
      * @param alpha The part of the step of the loop, in [0, 1].
      * @return The part of the step to draw, in [0, 1].
      */
-    double getShown(int player, double alpha)
+    double getShown(PlayerView view, double alpha)
     {
-        return play.getView(player)
-                   .getPictureOptions()
+        return view.getPictureOptions()
                    .getAlpha(play.isFlight(), play.getSteps(), getMoving(alpha));
     }
 
