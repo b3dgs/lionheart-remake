@@ -42,7 +42,7 @@ final class ThemeAmbiences
         new Choice(ThemeAmbience.Kind.SAND, 4.0, -4.0, 0.5, 0xAA8855, 0xEECC99, 0xFFEEDD),
         // Leaves, few at once, in the tones of the foliage of the swamp, blown to the right by gusts
         new Choice(ThemeAmbience.Kind.LEAVES,
-                   0.006,
+                   0.0063,
                    0.8,
                    0.5,
                    0x000000,
@@ -58,9 +58,9 @@ final class ThemeAmbiences
         // Drops from the ceilings: water, the lights in it, a gleam
         new Choice(ThemeAmbience.Kind.DROPS, 0.015, 0.0, 0.0, 0x000077, 0x555566, 0x888899, 0xCCCCCC),
         // Wisps, two tones of glow, green and blue, and a light heart
-        new Choice(ThemeAmbience.Kind.WISPS, 0.0075, 0.0, 0.0, 0x445522, 0x335577, 0xCCCCCC),
+        new Choice(ThemeAmbience.Kind.WISPS, 0.00825, 0.0, 0.0, 0x445522, 0x335577, 0xCCCCCC),
         // Breaths of wind to the left
-        new Choice(ThemeAmbience.Kind.WIND, 0.03, -7.0, 0.7, 0xDDFFFF));
+        new Choice(ThemeAmbience.Kind.WIND, 0.033, -7.7, 0.7, 0xDDFFFF));
 
     /**
      * Get the names of the ambiences, as a file and a command write them.

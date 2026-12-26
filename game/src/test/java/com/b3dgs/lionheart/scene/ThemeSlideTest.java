@@ -57,10 +57,10 @@ final class ThemeSlideTest
               "themeChange": {"theme": "%s", "from": 10, "to": 20}
             }""";
 
-    /** The density of the leaves of 1-1. */
-    private static final String FEW = "\"density\": 0.006";
-    /** A density of leaves with some in any picture. */
-    private static final String MANY = "\"density\": 0.1";
+    /** The kind of the ambience of 1-1. */
+    private static final String LEAVES = "\"kind\": \"leaves\"";
+    /** A kind with something in any picture: no tree is near the seam, so no leaf either. */
+    private static final String SNOW = "\"kind\": \"snow\"";
 
     /**
      * Get the picture of the stage played.
@@ -159,25 +159,25 @@ final class ThemeSlideTest
     }
 
     /**
-     * Test the leaves in a passage: at the seam to a theme without them, the picture is the one of two stages of the
-     * first theme, whose leaves go on without a jump, and nothing of them is left after the slide. There are more
-     * leaves than in the stage, so that some are seen at the seam.
+     * Test the ambience in a passage: at the seam to a theme without one, the picture is the one of two stages of the
+     * first theme, whose ambience goes on without a jump, and nothing of it is left after the slide. It snows in place
+     * of the leaves, which come from the trees only: none is near the seam.
      */
     @Test
-    void testLeaves()
+    void testAmbience()
     {
         final List<PixelBuffer> slide = drawPassage(PassagePlay.WIDE,
-                                                    new ChangedFiles().with(new ResourceKey(ChangedFiles.SWAMP), FEW, MANY)
+                                                    new ChangedFiles().with(new ResourceKey(ChangedFiles.SWAMP), LEAVES, SNOW)
                                                                       .toResources());
         final List<PixelBuffer> same = drawPassage(PassagePlay.WIDE,
-                                                   new ChangedFiles().with(new ResourceKey(ChangedFiles.SWAMP), FEW, MANY)
+                                                   new ChangedFiles().with(new ResourceKey(ChangedFiles.SWAMP), LEAVES, SNOW)
                                                                      .with(ChangedFiles.MEET_2,
                                                                            ChangedFiles.DUSK,
                                                                            ChangedFiles.SWAMP)
                                                                      .toResources());
         final List<PixelBuffer> dry = drawPassage(PassagePlay.WIDE, new ChangedFiles().withoutLeaves().toResources());
         assertArrayEquals(same.get(0).copyPixels(), slide.get(0).copyPixels());
-        assertFalse(Arrays.equals(dry.get(0).copyPixels(), slide.get(0).copyPixels()), "leaves at the seam");
+        assertFalse(Arrays.equals(dry.get(0).copyPixels(), slide.get(0).copyPixels()), "snow at the seam");
         assertArrayEquals(dry.get(2).copyPixels(), slide.get(2).copyPixels());
     }
 

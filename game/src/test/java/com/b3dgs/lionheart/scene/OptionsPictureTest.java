@@ -221,7 +221,7 @@ final class OptionsPictureTest
         {
             for (final DrawnStage stage : List.of(first, off, original, plain))
             {
-                stage.step(FLIGHT_STEPS);
+                stage.step(4 * FLIGHT_STEPS);
             }
             assertTrue(first.getPlay().getView(0).getPictureOptions().ambience());
             assertFalse(original.getPlay().getView(0).getPictureOptions().ambience());
