@@ -232,22 +232,19 @@ final class DropFieldTest
                     assertTrue(hanging[i] <= shortest * DropField.LONGEST_SWELL, "time to swell: " + hanging[i]);
                 }
                 hanging[i] = field.isShown(i) && !field.isFalling(i) ? hanging[i] + 1 : 0;
-                if (places[i] > 0.0 && !field.isFalling(i))
+                if (places[i] > 0.0 && !field.isFalling(i) && field.getSplash(i) < DropPictures.SPLASHES)
                 {
-                    if (field.getSplash(i) < DropPictures.SPLASHES)
-                    {
-                        final double end = field.getSplashLine(air, i);
-                        final boolean wet = end == air.getSurface();
-                        assertEquals(field.getSize(i), field.getSplashSize(i));
-                        assertTrue(end >= heads[i] - 1.0 && end <= heads[i] + 8.0, () -> "where it fell at " + at);
-                        assertTrue(wet
-                                   || Math.abs(AirGround.getGround(air, field.getSplashColumn(i), end + 0.01) - end)
-                                      < SMALL,
-                                   () -> "on a ground at " + at);
-                        onWater += wet ? 1 : 0;
-                        onGround += wet ? 0 : 1;
-                        sizes[field.getSplashSize(i)]++;
-                    }
+                    final double end = field.getSplashLine(air, i);
+                    final boolean wet = end == air.getSurface();
+                    assertEquals(field.getSize(i), field.getSplashSize(i));
+                    assertTrue(end >= heads[i] - 1.0 && end <= heads[i] + 8.0, () -> "where it fell at " + at);
+                    assertTrue(wet
+                               || Math.abs(AirGround.getGround(air, field.getSplashColumn(i), end + 0.01) - end)
+                                  < SMALL,
+                               () -> "on a ground at " + at);
+                    onWater += wet ? 1 : 0;
+                    onGround += wet ? 0 : 1;
+                    sizes[field.getSplashSize(i)]++;
                 }
             }
         }

@@ -198,8 +198,10 @@ final class LeafField
     {
         final double column = x[index] - getLeft(air);
         final double line = y[index] - getTop(air);
-        return Math.clamp(column, -LOST, air.getDrawnWidth() + LOST) == column
-               && Math.clamp(line, -LOST, air.getHeight() + LOST) == line;
+        return column >= -LOST
+               && column <= air.getDrawnWidth() + LOST
+               && line >= -LOST
+               && line <= air.getHeight() + LOST;
     }
 
     /**
@@ -240,21 +242,34 @@ final class LeafField
         {
             wait += nextWait();
             final boolean side = random.nextDouble() * through < aside;
-            final double along = random.nextDouble();
-            final double out = BORDER;
-            add(air, side, side ? speedX : speedY, out, along * (side ? air.getHeight() : air.getDrawnWidth()));
+            final double speed = side ? speedX : speedY;
+            final double along = random.nextDouble() * (side ? air.getHeight() : air.getDrawnWidth());
+            add(air, side, speed, BORDER, along);
             if (air.getStrength() > GUST)
             {
-                final int companions = random.nextInt(COMPANIONS + 1);
-                for (int i = 1; i <= companions; i++)
-                {
-                    add(air,
-                        side,
-                        side ? speedX : speedY,
-                        out + random.nextDouble(0.0, i * APART),
-                        along * (side ? air.getHeight() : air.getDrawnWidth()) + random.nextDouble(-APART, APART));
-                }
+                addCompanions(air, side, speed, along);
             }
+        }
+    }
+
+    /**
+     * Add the leaves that come with another one in a gust.
+     * 
+     * @param air The air.
+     * @param side {@code true} at the left or the right of the view, {@code false} above or under it.
+     * @param speed The speed of the leaves through this edge: positive at the left or above.
+     * @param along The place of the first leaf along the edge, pixels from its left or its top.
+     */
+    private void addCompanions(Air air, boolean side, double speed, double along)
+    {
+        final int companions = random.nextInt(COMPANIONS + 1);
+        for (int i = 1; i <= companions; i++)
+        {
+            add(air,
+                side,
+                speed,
+                BORDER + random.nextDouble(0.0, i * APART),
+                along + random.nextDouble(-APART, APART));
         }
     }
 
@@ -274,7 +289,8 @@ final class LeafField
         {
             return;
         }
-        final double across = speed > 0.0 ? -out : out + (side ? air.getDrawnWidth() : air.getHeight());
+        final double edge = side ? air.getDrawnWidth() : air.getHeight();
+        final double across = speed > 0.0 ? -out : out + edge;
         x[index] = getLeft(air) + (side ? across : along);
         y[index] = getTop(air) + (side ? along : across);
         previousX[index] = x[index];
@@ -384,7 +400,9 @@ final class LeafField
     double getOpacity(Air air, int index)
     {
         final double sunk = 1.0 - Math.clamp(getDepthInWater(air, index) / SINK, 0.0, 1.0);
-        final double left = rest[index] > 0 ? Math.min(1.0, rest[index] / Scale.toSteps(LEAVE)) : 1.0;
+        // Whole steps of leaving: the division is an integer one
+        final long whole = rest[index] / Scale.toSteps(LEAVE);
+        final double left = rest[index] > 0 ? Math.min(1.0, whole) : 1.0;
         return air.getPart() * sunk * left;
     }
 

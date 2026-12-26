@@ -120,7 +120,7 @@ final class BreezeCpu extends CpuEffect
     /** The time since the line shaded came, seconds. */
     private double time;
     /** The life of the line shaded, seconds. */
-    private double life;
+    private double duration;
 
     /**
      * Create the effect.
@@ -166,14 +166,14 @@ final class BreezeCpu extends CpuEffect
         final double speed = value(WIND) * (LOW + FASTER * force) * (1.0 + Shading.HALF * number(SPEED))
                              + value(FLIGHT);
         final double span = SHORT + LONGER * number(SPAN);
-        final double middle = value(0) * number(COLUMN) - speed * (time - life * Shading.HALF);
+        final double middle = value(0) * number(COLUMN) - speed * (time - duration * Shading.HALF);
         final double head = Math.floor(middle - span * Shading.HALF + Shading.HALF);
         final int pieces = (int) (span / PIECE);
         final double angle = FULL_TURN / (WAVE_SHORT + WAVE_LONGER * number(WAVE));
         final double wave = WAVE_HIGHEST * number(WAVE_HEIGHT);
         final double row = value(1) * number(ROW);
         final double opacity = Shading.HALF * (1.0 - Shading.HALF * number(OPACITY))
-                               * Math.sin(Math.PI * time / life) * getStrength();
+                               * Math.sin(Math.PI * time / duration) * getStrength();
         for (int i = 0; i < pieces; i++)
         {
             final double column = head + (double) i * PIECE;
@@ -217,10 +217,10 @@ final class BreezeCpu extends CpuEffect
             final double shift = Shading.number(line, 2.0);
             final double lives = getClock() / turn + shift;
             count = Math.floor(lives);
-            life = LIFE + LIFE * number(1);
-            time = (lives - count) * turn - (turn - life) * number(2);
+            duration = LIFE + LIFE * number(1);
+            time = (lives - count) * turn - (turn - duration) * number(2);
             final double force = force((count - shift) * turn / BREATH);
-            if (time > 0.0 && time < life && number(PRESENCE) < Shading.mix(FEWEST, 1.0, force))
+            if (time > 0.0 && time < duration && number(PRESENCE) < Shading.mix(FEWEST, 1.0, force))
             {
                 draw(force);
             }

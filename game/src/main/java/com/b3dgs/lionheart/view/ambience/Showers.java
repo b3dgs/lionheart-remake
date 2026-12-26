@@ -108,8 +108,8 @@ final class Showers
             if (raining)
             {
                 length = next(SHORTEST_SHOWER, LONGEST_SHOWER);
-                coming = next(SHORTEST_FADE, LONGEST_FADE);
-                going = next(SHORTEST_FADE, LONGEST_FADE);
+                coming = (double) next(SHORTEST_FADE, LONGEST_FADE);
+                going = (double) next(SHORTEST_FADE, LONGEST_FADE);
                 storm = random.nextDouble() < STORMS;
             }
             else

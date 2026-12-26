@@ -258,7 +258,8 @@ final class DropField
     private boolean isPlace(Air air, int index)
     {
         final double column = columns[index] - air.getLeft();
-        return Math.clamp(column, -AROUND, air.getDrawnWidth() + AROUND) == column
+        final boolean near = column >= -AROUND && column <= air.getDrawnWidth() + (double) AROUND;
+        return near
                && Math.abs(places[index] - air.getY()) <= air.getHeight() / 2.0 + OVER
                && places[index] + DropPictures.HEIGHT < air.getSurface()
                && air.getCeilings()

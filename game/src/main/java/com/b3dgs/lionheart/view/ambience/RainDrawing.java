@@ -191,6 +191,7 @@ final class RainDrawing implements AmbienceEffect
         for (int i = 0; i < lightning.getCount(); i++)
         {
             final int row = lightning.getShape(i) + (lightning.isBranch(i) ? BoltPictures.SHAPES : 0);
+            final long column = Math.round(lightning.getDrawnX(air, i)) - BoltPictures.CELL / 2;
             pictures.add(commands,
                          air,
                          BOLT,
@@ -198,7 +199,7 @@ final class RainDrawing implements AmbienceEffect
                          row * BoltPictures.HEIGHT,
                          BoltPictures.CELL,
                          lightning.getHeight(i))
-                    .position((float) (Math.round(lightning.getDrawnX(air, i)) - BoltPictures.CELL / 2),
+                    .position((float) column,
                               (float) Math.round(lightning.getDrawnY(air, i)))
                     .alpha((float) opacity)
                     .layer(layer);

@@ -63,13 +63,14 @@ final class WispPictures
             final int x = column % SIDE - SIDE / 2;
             final int y = line % SIDE - SIDE / 2;
             final double flame = Math.hypot(x, y < 0 ? y / LONGER : y);
-            final double shade = line / SIDE == TONES ? FLAME * soften(flame / HEARTS[size])
+            final int tone = line / SIDE;
+            final double shade = tone == TONES ? FLAME * soften(flame / HEARTS[size])
                                                       : Math.max(GLOW * soften(Math.hypot(x, y) / GLOWS[size]),
                                                                  FLAME * soften(flame / FLAMES[size]));
             final int opacity = (int) Math.round(shade);
             if (opacity > 0)
             {
-                registers[i] = (byte) theme.getRegister(line / SIDE, REGISTERS);
+                registers[i] = (byte) theme.getRegister(tone, REGISTERS);
                 opacities[i] = (byte) opacity;
             }
         }

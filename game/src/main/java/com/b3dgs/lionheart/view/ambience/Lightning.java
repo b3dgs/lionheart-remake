@@ -118,7 +118,7 @@ final class Lightning
      */
     private double nextWait()
     {
-        return Scale.toSteps(random.nextDouble(SHORTEST, LONGEST));
+        return (double) Scale.toSteps(random.nextDouble(SHORTEST, LONGEST));
     }
 
     /**
@@ -131,7 +131,7 @@ final class Lightning
     boolean step(Air air, double strength)
     {
         age = Math.min(LIFE, age + 1);
-        wait--;
+        wait -= 1.0;
         if (wait > 0.0 || strength < HEAVY || age < LIFE)
         {
             return false;
@@ -149,7 +149,7 @@ final class Lightning
         }
         else
         {
-            wait = Scale.toSteps(RETRY);
+            wait = (double) Scale.toSteps(RETRY);
         }
         return found;
     }
@@ -169,10 +169,11 @@ final class Lightning
         double ground = Double.POSITIVE_INFINITY;
         double covered = Double.POSITIVE_INFINITY;
         trunk = 0;
-        while (trunk < most && ground == Double.POSITIVE_INFINITY)
+        while (trunk < most && Double.compare(ground, Double.POSITIVE_INFINITY) == 0)
         {
             place(trunk, column, line, random.nextInt(-BoltPictures.LEAN, BoltPictures.LEAN));
-            for (int i = 0; i < BoltPictures.HEIGHT && ground == Double.POSITIVE_INFINITY; i++)
+            for (int i = 0; i < BoltPictures.HEIGHT
+                            && Double.compare(ground, Double.POSITIVE_INFINITY) == 0; i++)
             {
                 final double here = column + BoltPictures.getColumn(lean[trunk], shape[trunk], i);
                 covered = AirGround.isSky(air, here, line + i) ? covered : Math.min(covered, line + i);
@@ -185,11 +186,22 @@ final class Lightning
             trunk++;
         }
         count = trunk;
-        final double end = getEndX() - air.getLeft();
         return ground >= top + LOWEST
                && ground < top + air.getHeight()
                && ground - covered <= PLANTS
-               && Math.clamp(end, SIDE, air.getDrawnWidth() - SIDE) == end;
+               && isInside(air);
+    }
+
+    /**
+     * Tell if the bolt ends away from the sides of the view.
+     * 
+     * @param air The air.
+     * @return {@code true} if it does.
+     */
+    private boolean isInside(Air air)
+    {
+        final double end = getEndX() - air.getLeft();
+        return end >= SIDE && end <= air.getDrawnWidth() - SIDE;
     }
 
     /**
@@ -322,7 +334,8 @@ final class Lightning
      */
     double getEndX()
     {
-        final int last = trunk - 1;
+        // A bolt has one piece at least; none before the first one
+        final int last = Math.max(0, trunk - 1);
         return x[last] + BoltPictures.getColumn(lean[last], shape[last], height[last] - 1);
     }
 
@@ -333,7 +346,8 @@ final class Lightning
      */
     double getEndY()
     {
-        return y[trunk - 1] + height[trunk - 1];
+        final int last = Math.max(0, trunk - 1);
+        return y[last] + height[last];
     }
 
     /**

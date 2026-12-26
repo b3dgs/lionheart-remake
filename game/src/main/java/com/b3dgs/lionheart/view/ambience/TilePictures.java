@@ -38,8 +38,8 @@ final class TilePictures
     /** Pieces of a picture: its texture, then its index map. */
     private static final int PIECES = 2;
 
-    /** The pieces. */
-    private final Pieces pieces;
+    /** The handles. */
+    private final Pieces handles;
     /** The pictures, {@code null} once given. */
     private final TilePicture[] pictures;
 
@@ -61,7 +61,7 @@ final class TilePictures
             given.add(() -> createTexture(textures, index, makers.get(index).get()));
             given.add(() -> createIndexMap(textures, index));
         }
-        pieces = new Pieces(textures, given);
+        handles = new Pieces(textures, given);
     }
 
     /**
@@ -99,7 +99,7 @@ final class TilePictures
      */
     boolean makeNext()
     {
-        return pieces.makeNext();
+        return handles.makeNext();
     }
 
     /**
@@ -117,8 +117,8 @@ final class TilePictures
      */
     CommandBuffer add(CommandBuffer commands, Air air, int picture, int x, int y, int width, int height)
     {
-        return commands.add(pieces.get(picture * PIECES), x, y, width, height)
-                       .raster(pieces.get(picture * PIECES + 1), air.getPalette());
+        return commands.add(handles.get(picture * PIECES), x, y, width, height)
+                       .raster(handles.get(picture * PIECES + 1), air.getPalette());
     }
 
     /**
@@ -128,6 +128,6 @@ final class TilePictures
      */
     List<Runnable> getReleases()
     {
-        return pieces.getReleases();
+        return handles.getReleases();
     }
 }

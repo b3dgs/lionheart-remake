@@ -92,7 +92,7 @@ final class DropPictures
             final char pixel = DROPS.charAt(line * CELLS * (WIDTH + 1) + column / WIDTH * (WIDTH + 1) + column % WIDTH);
             registers[i] = (byte) (pixel == NONE ? 0 : theme.getRegister(pixel - '1', TONES));
         }
-        return TilePicture.opaque(CELLS * WIDTH, HEIGHT, registers);
+        return TilePicture.solid(CELLS * WIDTH, HEIGHT, registers);
     }
 
     /**
@@ -118,23 +118,37 @@ final class DropPictures
                 set(registers, i, side - 1, 0, theme.getRegister(0, TONES));
                 set(registers, i, 1 - side, 0, theme.getRegister(0, TONES));
             }
-            for (int j = 0; j < CROWNS[size].length; j++)
+            setCrown(theme, registers, i, size, picture);
+        }
+        return TilePicture.solid(SPLASHES * SPLASH_WIDTH, SIZES * SPLASH_HEIGHT, registers);
+    }
+
+    /**
+     * Set the drops that a splash throws up.
+     * 
+     * @param theme The ambience of the theme: the registers of the tones.
+     * @param registers The register of each pixel, changed.
+     * @param cell The index of the cell.
+     * @param size The size of the splash.
+     * @param picture The index of the picture of the splash.
+     */
+    private static void setCrown(ThemeAmbience theme, byte[] registers, int cell, int size, int picture)
+    {
+        for (int j = 0; j < CROWNS[size].length; j++)
+        {
+            final double[] speed = CROWNS[size][j];
+            final int column = (int) Math.round(speed[0] * (picture + 0.5));
+            final int line = (int) Math.round(speed[1] * picture - GRAVITY * picture * picture / 2.0);
+            final int tone = Math.max(1, TONES - 1 - j % 3 / 2 - picture / 3);
+            if (line > 0)
             {
-                final double[] speed = CROWNS[size][j];
-                final int column = (int) Math.round(speed[0] * (picture + 0.5));
-                final int line = (int) Math.round(speed[1] * picture - GRAVITY * picture * picture / 2.0);
-                final int tone = Math.max(1, TONES - 1 - j % 3 / 2 - picture / 3);
-                if (line > 0)
+                set(registers, cell, column, line, theme.getRegister(tone, TONES));
+                if (size == SIZES - 1 && picture < 2)
                 {
-                    set(registers, i, column, line, theme.getRegister(tone, TONES));
-                    if (size == SIZES - 1 && picture < 2)
-                    {
-                        set(registers, i, column, line - 1, theme.getRegister(1, TONES));
-                    }
+                    set(registers, cell, column, line - 1, theme.getRegister(1, TONES));
                 }
             }
         }
-        return TilePicture.opaque(SPLASHES * SPLASH_WIDTH, SIZES * SPLASH_HEIGHT, registers);
     }
 
     /**

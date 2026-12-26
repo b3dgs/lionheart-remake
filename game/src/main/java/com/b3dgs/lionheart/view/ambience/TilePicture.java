@@ -66,7 +66,7 @@ final class TilePicture
      * @param registers The register of each pixel by line, 0 for a transparent one, not copied.
      * @return The picture.
      */
-    static TilePicture opaque(int width, int height, byte[] registers)
+    static TilePicture solid(int width, int height, byte[] registers)
     {
         final byte[] opacities = new byte[registers.length];
         Arrays.fill(opacities, (byte) OPAQUE);
@@ -102,7 +102,7 @@ final class TilePicture
         {
             pixels[i] = (byte) registers[i];
         }
-        return opaque(pixels.length, 1, pixels);
+        return solid(pixels.length, 1, pixels);
     }
 
     /**

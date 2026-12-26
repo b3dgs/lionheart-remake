@@ -74,7 +74,7 @@ final class DustDrawing implements AmbienceEffect
     /** The puffs. */
     private final Puffs puffs;
     /** The clouds. */
-    private final DustField clouds;
+    private final DustField banks;
     /** The grains by depth, the farthest first. */
     private final DustField[] grains = new DustField[DEPTHS];
     /** The layers by depth. */
@@ -110,12 +110,12 @@ final class DustDrawing implements AmbienceEffect
         };
         final double width = setup.width() + 2.0 * BORDER;
         puffs = new Puffs(width, random);
-        clouds = new DustField(width,
-                               (int) Math.ceil(width / APART),
-                               CLOUDS,
-                               sand,
-                               puffs,
-                               random);
+        banks = new DustField(width,
+                              (int) Math.ceil(width / APART),
+                              CLOUDS,
+                              sand,
+                              puffs,
+                              random);
         for (int i = 0; i < DEPTHS; i++)
         {
             final DustField.Look look = sand ? SAND[i] : DUST[i];
@@ -150,7 +150,7 @@ final class DustDrawing implements AmbienceEffect
     public void step(Air air)
     {
         puffs.step(air);
-        clouds.step(air);
+        banks.step(air);
         for (final DustField field : grains)
         {
             field.step(air);
@@ -168,7 +168,7 @@ final class DustDrawing implements AmbienceEffect
         {
             wind.render(commands, air);
         }
-        for (int i = 0; i < clouds.getCount(); i++)
+        for (int i = 0; i < banks.getCount(); i++)
         {
             renderCloud(commands, air, i);
         }
@@ -190,18 +190,18 @@ final class DustDrawing implements AmbienceEffect
      */
     private void renderCloud(CommandBuffer commands, Air air, int index)
     {
-        final double opacity = clouds.getLook().opacity() * clouds.getOpacity(air, index);
-        final long left = Math.round(clouds.getX(air, index)) - WIDTH / 2;
-        final double column = air.getDrawnX(left, 1.0);
+        final double opacity = banks.getLook().opacity() * banks.getOpacity(air, index);
+        final long left = Math.round(banks.getX(air, index)) - WIDTH / 2;
+        final double column = air.getDrawnX((double) left, 1.0);
         if (opacity > FAINT && column > -WIDTH && column < air.getDrawnWidth())
         {
-            if (clouds.isOnGround(index))
+            if (banks.isOnGround(index))
             {
                 renderPieces(commands, air, index, left, opacity);
             }
             else
             {
-                renderPiece(commands, air, index, left, left, WIDTH, clouds.getFloor(index), opacity);
+                renderPiece(commands, air, index, left, left, WIDTH, banks.getFloor(index), opacity);
             }
         }
     }
@@ -219,10 +219,10 @@ final class DustDrawing implements AmbienceEffect
      */
     private void renderPieces(CommandBuffer commands, Air air, int index, long left, double opacity)
     {
-        final long middle = Math.floorDiv(left + WIDTH / 2, PIECE) * (long) PIECE;
+        final long middle = Math.floorDiv(left + WIDTH / 2, PIECE) * PIECE;
         for (int way = -PIECE; way <= PIECE; way += 2 * PIECE)
         {
-            double floor = clouds.getFloor(index);
+            double floor = banks.getFloor(index);
             double strength = opacity;
             final long first = way < 0 ? middle - PIECE : middle;
             for (long piece = first; piece > left - PIECE && piece < left + WIDTH; piece += way)
@@ -264,13 +264,13 @@ final class DustDrawing implements AmbienceEffect
                              double floor,
                              double opacity)
     {
-        final long column = Math.round(air.getDrawnX(from, 1.0));
+        final long column = Math.round(air.getDrawnX((double) from, 1.0));
         final long line = Math.round(air.getDrawnY(floor, 1.0)) - FogBanks.GROUND * HEIGHT / FogBanks.HEIGHT + depth;
         if (Math.clamp(column, 1 - width, air.getDrawnWidth() - 1) == column
             && Math.clamp(line, 1 - HEIGHT, air.getHeight() - 1) == line)
         {
             pictures.add(commands, air, index % FogBanks.COUNT, (int) (from - left), 0, width, HEIGHT)
-                    .position(column, line)
+                    .position((float) column, (float) line)
                     .alpha((float) opacity)
                     .layer(layers[1]);
         }
@@ -297,7 +297,7 @@ final class DustDrawing implements AmbienceEffect
         {
             pictures.add(commands, air, FogBanks.COUNT, index % 2, 0, 1, 1)
                     .position((float) column, (float) line)
-                    .scale(size, 1.0F)
+                    .scale((float) size, 1.0F)
                     .alpha((float) opacity)
                     .layer(layers[plane]);
         }

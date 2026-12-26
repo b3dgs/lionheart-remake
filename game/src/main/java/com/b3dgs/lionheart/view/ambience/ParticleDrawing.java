@@ -100,7 +100,7 @@ final class ParticleDrawing implements AmbienceEffect
                 {
                     pictures.add(commands, air, 0, i, 0, 1, 1)
                             .position((float) column, (float) line)
-                            .scale(size, size)
+                            .scale((float) size, (float) size)
                             .alpha(opacity)
                             .layer(layer);
                 }

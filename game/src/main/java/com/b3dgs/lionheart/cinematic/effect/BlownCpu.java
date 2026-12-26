@@ -126,7 +126,7 @@ final class BlownCpu extends CpuEffect
     /** The part of its life the grain shaded has lived. */
     private double time;
     /** The way the grain shaded made, from 0 to 1. */
-    private double way;
+    private double made;
     /** The horizontal place of the grain shaded in the frame. */
     private double grainX;
     /** The vertical place of the grain shaded in the frame, on the ground. */
@@ -150,10 +150,10 @@ final class BlownCpu extends CpuEffect
     {
         final double life = (SHORTEST + LONGER * Shading.hash(grain, LIFE)) * value(1);
         time = (value(0) - Shading.hash(grain, DELAY) * RAISED * value(1)) / life;
-        way = time * (2.0 - time);
+        made = time * (2.0 - time);
         final double most = FARTHEST * (LIGHTEST + (1.0 - LIGHTEST) * value(2));
         grainX = getOriginX() + (Shading.hash(grain, ASIDE) - Shading.HALF) * 2.0 * value(WIDTH)
-                 - (NEAREST + (1.0 - NEAREST) * Shading.hash(grain, WAY)) * most * way;
+                 - (NEAREST + (1.0 - NEAREST) * Shading.hash(grain, WAY)) * most * made;
         grainY = getOriginY() + GROUND * Shading.hash(grain, DEPTH);
         return time > 0.0 && time < 1.0;
     }
@@ -180,8 +180,8 @@ final class BlownCpu extends CpuEffect
      */
     private void drawCloud(int grain)
     {
-        final double centreY = grainY - CLOUD_LIFT * way * Shading.hash(grain, HEIGHT);
-        final double size = CLOUD_SIZE + CLOUD_GROWTH * way;
+        final double centreY = grainY - CLOUD_LIFT * made * Shading.hash(grain, HEIGHT);
+        final double size = CLOUD_SIZE + CLOUD_GROWTH * made;
         final double shown = Math.min(time * CLOUD_IN, 1.0) * (1.0 - time * time);
         final int left = Math.clamp((long) Math.floor(grainX - size), 0, getWidth());
         final int right = Math.clamp((long) Math.ceil(grainX + size), 0, getWidth());
@@ -210,7 +210,7 @@ final class BlownCpu extends CpuEffect
     {
         final boolean earth = Shading.hash(grain, KIND) < EARTH;
         final double lift = LIFT * (LOWEST + (1.0 - LOWEST) * Shading.hash(grain, HEIGHT));
-        final double centreY = grainY - lift * (earth ? ARC * time * (1.0 - time) : way);
+        final double centreY = grainY - lift * (earth ? ARC * time * (1.0 - time) : made);
         final double size = earth ? 1.0 : Shading.HALF;
         final double shown = Math.min(time * FADE_IN, 1.0) * Math.min((1.0 - time) * FADE_OUT, 1.0);
         final int left = Math.clamp((long) Math.floor(grainX) - 1, 0, getWidth());

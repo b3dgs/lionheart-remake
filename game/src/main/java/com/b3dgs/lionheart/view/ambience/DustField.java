@@ -164,7 +164,7 @@ final class DustField
         x[index] += air.getWind() * speed[index];
         final double column = x[index] - left;
         final double around = column - Math.floor(column / width) * width;
-        if (around != column)
+        if (Double.compare(around, column) != 0)
         {
             place(air, index, left + around);
             shown[index] = getTarget(index);
@@ -202,7 +202,7 @@ final class DustField
         {
             line = AirGround.choose(air, random, column, air.getY() - lines, Math.min(air.getSurface(), bottom));
         }
-        onWater[index] = line == Double.POSITIVE_INFINITY;
+        onWater[index] = Double.compare(line, Double.POSITIVE_INFINITY) == 0;
         floor[index] = onWater[index] ? air.getSurface() : line;
         held[index] = floor[index] < Double.POSITIVE_INFINITY;
         height[index] = Math.min(HIGHEST, -Math.log(1.0 - random.nextDouble())) * look.height();
@@ -224,7 +224,7 @@ final class DustField
      */
     private boolean isGrounded(Air air)
     {
-        return grounded || air.getSurface() == Double.POSITIVE_INFINITY;
+        return grounded || Double.compare(air.getSurface(), Double.POSITIVE_INFINITY) == 0;
     }
 
     /**

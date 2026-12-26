@@ -158,7 +158,8 @@ final class RainField extends DriftField
     void addSplash(Air air, double x, double y, boolean large)
     {
         final double column = x - air.getLeft();
-        if (Math.clamp(column, -AROUND, air.getDrawnWidth() + AROUND) == column
+        if (column >= -AROUND
+            && column <= air.getDrawnWidth() + AROUND
             && Math.abs(y - air.getY()) <= air.getHeight() / 2.0 + AROUND)
         {
             splashX[splash] = x;

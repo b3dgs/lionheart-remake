@@ -108,7 +108,7 @@ final class LeafPictures
             final int tone = getTone(line / SIZE, column / SIZE, column % SIZE, line % SIZE);
             registers[i] = (byte) (tone == 0 ? 0 : theme.getRegister(tone - 1, TONES));
         }
-        return TilePicture.opaque(width, SIZE * SHAPE_COUNT, registers);
+        return TilePicture.solid(width, SIZE * SHAPE_COUNT, registers);
     }
 
     /**

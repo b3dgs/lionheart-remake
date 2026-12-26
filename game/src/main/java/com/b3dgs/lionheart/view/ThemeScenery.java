@@ -301,14 +301,20 @@ final class ThemeScenery
      */
     void flash(int frameLine, ThemeScenery lit, double part)
     {
-        final int light = lit.ambience.getFlashRegister() - 1;
+        final AmbienceDrawing thrower = lit.ambience;
+        if (thrower == null)
+        {
+            // No light without an ambience
+            return;
+        }
+        final int register = thrower.getFlashRegister() - 1;
         final int[] tiles = given.getForegroundTable();
         final int[] objects = given.getObjectsTable();
         final double near = part * FLASH_NEAR;
         for (int line = frameLine; line < frameLine + view.getHeight(); line++)
         {
             final int first = line * Copper.FOREGROUND_COLORS;
-            final int color = tiles[first + light];
+            final int color = tiles[first + register];
             final double far = line - frameLine < copper.getWaterLine() ? part : near;
             lighten(given.getSkyTable(), line, 1, color, far);
             lighten(given.getBackgroundTable(), line * Copper.BACKGROUND_COLORS, Copper.BACKGROUND_COLORS, color, far);

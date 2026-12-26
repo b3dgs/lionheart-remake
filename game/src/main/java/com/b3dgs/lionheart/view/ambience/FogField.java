@@ -169,7 +169,8 @@ final class FogField
     private boolean isAround(Air air, int index)
     {
         final double column = x[index] - air.getLeft();
-        return Math.clamp(column, -BORDER - LOST, air.getDrawnWidth() + BORDER + LOST) == column
+        return column >= -BORDER - LOST
+               && column <= air.getDrawnWidth() + BORDER + LOST
                && Math.abs(y[index] - air.getY()) <= air.getHeight() / 2.0 + BORDER_LINES + LOST;
     }
 
@@ -197,7 +198,7 @@ final class FogField
             final double ground = AirGround.choose(air, random, column, top, Math.min(air.getSurface(), top + height));
             if (ground < Double.POSITIVE_INFINITY && isClear(column, ground))
             {
-                addBank(air, column, ground, part == 1.0);
+                addBank(air, column, ground, Double.compare(part, 1.0) == 0);
             }
         }
     }
@@ -240,9 +241,9 @@ final class FogField
                 y[i] = ground;
                 speed[i] = way * random.nextDouble(SLOW, FAST);
                 picture[i] = random.nextInt(FogBanks.COUNT);
-                coming[i] = Scale.toSteps(random.nextDouble(SHORT_FADE, LONG_FADE));
+                coming[i] = (double) Scale.toSteps(random.nextDouble(SHORT_FADE, LONG_FADE));
                 leaving[i] = coming[i] + Scale.toSteps(random.nextDouble(SHORT_STAY, LONG_STAY));
-                going[i] = Scale.toSteps(random.nextDouble(SHORT_FADE, LONG_FADE));
+                going[i] = (double) Scale.toSteps(random.nextDouble(SHORT_FADE, LONG_FADE));
                 age[i] = old ? random.nextDouble() * (leaving[i] + going[i]) : 0.0;
                 opacity[i] = getFade(i) * air.getStrength();
                 previousX[i] = x[i];
