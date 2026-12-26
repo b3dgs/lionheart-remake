@@ -513,7 +513,10 @@ final class StrokeRoutines
         }
         if (index == SOUND_INDEX && number != Strokes.DOWNWARD)
         {
-            simulation.getEvents().sound(SOUND_STROKE, transformable.getX(), transformable.getY());
+            simulation.getEvents().heroSound(hero.getPlayer(),
+                                             SOUND_STROKE,
+                                             transformable.getX(),
+                                             transformable.getY());
         }
         final int picture = strokes.getPicture(number, index);
         if (picture != Strokes.NO_PICTURE)

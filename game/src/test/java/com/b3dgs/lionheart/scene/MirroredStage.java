@@ -48,6 +48,7 @@ import com.b3dgs.lionheart.network.StageOrder;
 import com.b3dgs.lionheart.network.TestNetwork;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.sound.MusicTable;
+import com.b3dgs.lionheart.sound.SoundService;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -95,6 +96,8 @@ final class MirroredStage implements AutoCloseable
     private final List<ActionFrame> inputs = List.of(new ActionFrame(Actions.LIST), new ActionFrame(Actions.LIST));
     /** The buttons of the guest. */
     private final ActionFrame buttons = new ActionFrame(Actions.LIST);
+    /** What hears the sounds of the guest, {@code null} for nobody. */
+    private SoundService ears;
 
     /**
      * Start a stage on both sides.
@@ -175,10 +178,20 @@ final class MirroredStage implements AutoCloseable
         network.step();
         host.update(step);
         guest.update(buttons);
-        if (mirror != null && guest.isShown() && mirror.step(null, false))
+        if (mirror != null && guest.isShown() && mirror.step(ears, false))
         {
             shown.step();
         }
+    }
+
+    /**
+     * Set what hears the sounds of the guest.
+     * 
+     * @param sounds The sounds.
+     */
+    void setEars(SoundService sounds)
+    {
+        ears = sounds;
     }
 
     /**

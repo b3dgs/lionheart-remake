@@ -41,6 +41,7 @@ import com.b3dgs.lionheart.menu.MenuScene;
 import com.b3dgs.lionheart.menu.MenuSound;
 import com.b3dgs.lionheart.menu.TouchSizes;
 import com.b3dgs.lionheart.save.Options;
+import com.b3dgs.lionheart.sound.SoundPan;
 import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.sound.Tracks;
 import com.b3dgs.lionheart.view.OriginalScreen;
@@ -756,7 +757,7 @@ public final class MenuScenes
                 pings = services.audio().createSounds();
                 pings.setEffects(Tracks.MENU);
             }
-            pings.getEffects().play(Tracks.MENU_PING, 0.0, 0.0);
+            pings.getEffects().play(Tracks.MENU_PING, SoundPan.CENTER);
             pings.step();
         }
     }

@@ -168,7 +168,7 @@ final class CurrentStage
      */
     void openSounds()
     {
-        sounds = services.audio().createSounds();
+        sounds = services.createSounds(original);
     }
 
     /**

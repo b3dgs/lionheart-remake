@@ -44,6 +44,7 @@ Engine: the modules `network` (transport UDP, connection, discovery) and `multip
 | `ActorWriter.MARGIN` | 96 pixels | Around the view of the guest, where the actors are sent |
 | `ActorMirror.LEAP` | 48 pixels | Move in one step drawn as a jump, not as a slide |
 | `ShownPlay.SOUNDS` | 12 | Last sounds sent with each snapshot |
+| `ShownPlay.SIDE` | 50 | Most of the side of a sound, to the left (-50) or to the right |
 | `NetworkGame.VIEW` | 426 x 240 | View of each player, on both machines |
 
 ## Version
@@ -117,7 +118,7 @@ To the guest, 50 snapshots per second, the changes only, all numbers whole and b
 
 | Object | Fields |
 |---|---|
-| Play | What it does (runs, paused, waits, asks the continue, told), black flash, boss switched, winner, music and its changes, steps, clock, water, waves, the 12 last sounds |
+| Play | What it does (runs, paused, waits, asks the continue, told), black flash, boss switched, winner, music and its changes, steps, clock, water, waves, the 12 last sounds and their sides |
 | View | The state of the camera of the guest, the count of its cuts |
 | Hero, one by player | Look and animation, place, stock and panel, the player he waits for at an exit or a boss |
 | Actor, near the view of the guest | Type, picture, state of its look, place; the weak point of a boss and its colours |
@@ -154,7 +155,8 @@ panels what the last snapshot says. The drawing is the one of every mode: the sa
 
 - A place is drawn between two snapshots by the engine, two intervals late; a move of more than 48 pixels in a step is a jump.
 - An actor appears and vanishes at once, up to 2 steps before its place is reached.
-- The sounds and the music start on the guest from the numbers received; a sound lost with its datagram is found in the next one.
+- The sounds and the music start on the guest from the numbers received; a sound lost with its datagram is found in the next one. The host gives
+  each sound its side in the view of the guest ([sound.md](sound.md), "Two players").
 
 ## Guest
 

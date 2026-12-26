@@ -116,7 +116,10 @@ final class HeroWounds
             }
             if (!hero.isEaten())
             {
-                simulation.getEvents().sound(SOUND_DEATH, transformable.getX(), transformable.getY());
+                simulation.getEvents().heroSound(hero.getPlayer(),
+                                                 SOUND_DEATH,
+                                                 transformable.getX(),
+                                                 transformable.getY());
             }
         }
     }
@@ -199,7 +202,10 @@ final class HeroWounds
         }
         else
         {
-            simulation.getEvents().sound(SOUND_HURT, transformable.getX(), transformable.getY());
+            simulation.getEvents().heroSound(hero.getPlayer(),
+                                                 SOUND_HURT,
+                                                 transformable.getX(),
+                                                 transformable.getY());
             hero.setPushed(PUSHED);
         }
     }

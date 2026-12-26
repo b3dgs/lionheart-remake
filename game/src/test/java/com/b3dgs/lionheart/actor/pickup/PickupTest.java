@@ -65,7 +65,7 @@ final class PickupTest
 
         final List<String> events = play.takeEvents();
         assertTrue(events.contains(EventKind.PICKUP + " " + PickupRegistry.CRYSTAL + " 1"), events::toString);
-        assertTrue(events.contains(EventKind.SOUND + " " + Pickup.SOUND_PICKUP + " -1"), events::toString);
+        assertTrue(events.contains(EventKind.SOUND + " " + Pickup.SOUND_PICKUP + " 1"), events::toString);
         assertFalse(play.getSimulation().getWorld().isAlive(id) && !play.getActors().get(id).isErased());
         assertEquals(1, play.count(11), "the stars of a crystal");
         assertEquals(1, play.getSimulation().getStock(1).getCrystals(), "the stock of the second player");
@@ -86,7 +86,7 @@ final class PickupTest
                                                                 Map.of(ActorSet.CRYSTAL_STARS, stars)));
         final List<String> heard = new ArrayList<>();
         final EffectService sounds = new EffectService(SoundBank.load(Game.createResources()),
-                                                       (effect, notes, x, y) -> heard.add(effect.file().path()));
+                                                       (effect, notes, pan) -> heard.add(effect.file().path()));
         sounds.setModule("1-x");
         play.getSimulation().getEvents().addListener(sounds);
         play.create(crystal, 5.0, 8.0);

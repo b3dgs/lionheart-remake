@@ -36,6 +36,7 @@ import com.b3dgs.lionheart.network.ShownMap;
 import com.b3dgs.lionheart.network.ShownPlay;
 import com.b3dgs.lionheart.network.ShownView;
 import com.b3dgs.lionheart.network.ShownWorld;
+import com.b3dgs.lionheart.sound.SoundPan;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.view.StageCamera;
 
@@ -58,6 +59,8 @@ final class PlayWriter
     private final int view;
     /** The numbers of the kinds. */
     private final PlayKinds kinds = new PlayKinds();
+    /** Where the guest hears the sounds. */
+    private final SoundPan pan;
     /** The actors. */
     private final ActorWriter actors;
     /** The object of each cell sent. */
@@ -110,6 +113,7 @@ final class PlayWriter
         this.tracks = tracks;
         this.clock = clock;
         view = play.getViews().getViewCount() - 1;
+        pan = PlayPan.of(play.getViews(), view);
         kinds.add(play);
         actors = new ActorWriter(play, world, kinds);
         final long object = world.create(ShownPlay.OBJECT);
@@ -141,11 +145,12 @@ final class PlayWriter
     {
         if (event.getKind() == EventKind.SOUND)
         {
-            keep(event.getValue());
+            final double side = pan.getPan(event.getPlayer(), event.getX(), event.getY());
+            keep(event.getValue(), ShownPlay.toSide(side));
         }
         else if (event.getKind() == EventKind.SOUND_NOTE)
         {
-            keep(ShownPlay.toHeard(event.getValue()));
+            keep(ShownPlay.toHeard(event.getValue()), 0);
         }
     }
 
@@ -153,9 +158,11 @@ final class PlayWriter
      * Keep a sound in the ring.
      * 
      * @param sound The sound.
+     * @param side Where the guest hears it.
      */
-    private void keep(int sound)
+    private void keep(int sound, int side)
     {
+        sounds.set(ShownPlay.LAST_SIDES.get(heard % ShownPlay.SOUNDS), side);
         sounds.set(ShownPlay.LAST_SOUNDS.get(heard % ShownPlay.SOUNDS), sound);
         heard++;
         sounds.set(ShownPlay.HEARD_COUNT, heard);

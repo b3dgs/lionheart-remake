@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.actor.walker;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Meals;
@@ -72,7 +73,7 @@ public final class Eater implements ActorBehaviour
         final int player = findMeal(actors, meals, actor);
         if (player != Event.NONE)
         {
-            actors.soundAlways(id, SOUND_BITE);
+            ActorUnits.soundOfHero(actors, player, id, SOUND_BITE);
             actors.getSimulation().getEvents().eaten(player, id);
             meals.setPlant(player, id);
             eating = player;

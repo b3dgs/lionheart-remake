@@ -20,6 +20,7 @@ import java.util.Objects;
 
 import com.b3dgs.lionheart.core.Events;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.sound.SoundPan;
 import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.stage.StageFile;
@@ -34,6 +35,8 @@ final class PlayMusic
 {
     /** The events of the play, heard by the effects. */
     private final Events events;
+    /** Tells where the effects are heard. */
+    private final SoundPan pan;
     /** The music of the stage, then of its boss part. */
     private Track music;
     /** The sounds, {@code null} until set. */
@@ -50,12 +53,14 @@ final class PlayMusic
      * 
      * @param events The events of the play.
      * @param music The music of the stage.
+     * @param pan Tells where the effects are heard.
      */
-    PlayMusic(Events events, Track music)
+    PlayMusic(Events events, Track music, SoundPan pan)
     {
         super();
 
         this.events = events;
+        this.pan = pan;
         this.music = music;
         played = music;
     }
@@ -65,11 +70,12 @@ final class PlayMusic
      * 
      * @param events The events of the play.
      * @param file The stage file.
+     * @param pan Tells where the effects are heard.
      * @return The music.
      */
-    static PlayMusic create(Events events, StageFile file)
+    static PlayMusic create(Events events, StageFile file, SoundPan pan)
     {
-        return new PlayMusic(events, PlaySetup.getMusic(file));
+        return new PlayMusic(events, PlaySetup.getMusic(file), pan);
     }
 
     /**
@@ -80,6 +86,7 @@ final class PlayMusic
     void setSounds(Sounds sounds)
     {
         this.sounds = sounds;
+        sounds.setPan(pan);
         events.addListener(sounds.getEffects());
         sounds.play(music);
     }

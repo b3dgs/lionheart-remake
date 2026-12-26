@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.actor.pickup;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.ActorGround;
+import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.Placed;
@@ -116,7 +117,7 @@ public final class Pickup implements ActorBehaviour
             final int sound = getSound(actor.getType());
             if (sound != NO_SOUND)
             {
-                actors.soundAlways(id, sound);
+                ActorUnits.soundOfHero(actors, player, id, sound);
             }
             actors.stars(id);
         }
