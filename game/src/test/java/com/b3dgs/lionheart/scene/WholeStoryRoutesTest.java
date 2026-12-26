@@ -25,6 +25,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelCheckpoint;
@@ -34,8 +36,8 @@ import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionheart.save.Progress;
 
 /**
- * Play the whole story in its normal difficulty with the recorded routes of its stages ({@code playtests/}), chained
- * through the scenes of the game from the launcher menu to the victory of 7-2 and the ending without the amulet. The
+ * Play the whole story in its normal and its hard difficulty with the recorded routes of its stages ({@code playtests/}),
+ * chained through the scenes of the game from the launcher menu to the victory of 7-2 and the ending without the amulet. The
  * stock goes from a stage to the next as in a play: hearts, lives, crystals, sword and continues are never set.
  * 
  * <p>
@@ -58,6 +60,12 @@ final class WholeStoryRoutesTest
 {
     /** The normal difficulty, the one of the routes. */
     private static final String NORMAL = "normal";
+    /** The hard difficulty, whose stages have routes of their own where their levels are not the normal ones. */
+    private static final String HARD = "hard";
+    /** The stock of a new game in the hard difficulty. */
+    private static final StoryWalk.Kept NEW_HARD = new StoryWalk.Kept(3, 2, 0, 1, 3, false);
+    /** The last stage, the same level in the normal and the hard difficulty. */
+    private static final String LAST = "7-2";
     /** The stage of the flight. */
     private static final String FLIGHT = "6-1";
     /** The order of the boss point of 6-1, reached by the column of the hero as every checkpoint of the flight. */
@@ -66,22 +74,37 @@ final class WholeStoryRoutesTest
     private static final double EXACT = 1.0E-9;
 
     /**
+     * Get the name of the route of a stage in a difficulty.
+     * 
+     * @param difficulty The difficulty.
+     * @param id The id of the stage, or of its boss part.
+     * @return The id, followed by {@code -hard} for the hard level of a stage that has one, and for the last stage, whose
+     *         normal route is hurt too often for the hearts of the hard difficulty.
+     */
+    private static String getRoute(String difficulty, String id)
+    {
+        final boolean hard = WholeStoryTest.HARDER.contains(id) || LAST.equals(id);
+        return HARD.equals(difficulty) && hard ? id + "-hard" : id;
+    }
+
+    /**
      * Play the route of a stage to its switch to the boss part, then start the game again from its save at the boss point,
      * until the first step of the route of the boss part.
      * 
      * @param walk The game, at the first step of the stage.
+     * @param difficulty The difficulty.
      * @param id The id of the stage.
      */
-    private static void playToBoss(StoryWalk walk, String id)
+    private static void playToBoss(StoryWalk walk, String difficulty, String id)
     {
         final Level level = walk.getPlay().getStage().getLevel();
         final int point = BossPoints.getBossPointOrder(walk.getPlay().getStage());
-        walk.playRoute(id, play -> play.getBossSwitch().isSwitched());
+        walk.playRoute(getRoute(difficulty, id), play -> play.getBossSwitch().isSwitched());
 
         final StoryWalk.Kept kept = walk.getKept(walk.getPlay());
         final int reached = walk.getRun().getCheckpoint();
         walk.toBackground();
-        assertEquals(kept.toProgress(id, reached), walk.readSave(NORMAL), "the save in the background");
+        assertEquals(kept.toProgress(id, reached), walk.readSave(difficulty), "the save in the background");
         assertEquals(getRestartX(level, point), getRestartX(level, reached), EXACT, "the save is at the boss point");
         if (FLIGHT.equals(id))
         {
@@ -124,24 +147,31 @@ final class WholeStoryRoutesTest
      * stage or the end of the story.
      * 
      * @param walk The game, at the load of the stage.
+     * @param difficulty The difficulty.
      * @param id The id of the stage.
+     * @param start The stock it starts with.
      * @param played The ids of the routes played, filled.
      * @return The stock at the end of the stage.
      */
-    private static StoryWalk.Kept playStage(StoryWalk walk, String id, List<String> played)
+    private static StoryWalk.Kept playStage(StoryWalk walk,
+                                            String difficulty,
+                                            String id,
+                                            StoryWalk.Kept start,
+                                            List<String> played)
     {
         walk.passLoading();
         walk.awaitFirstStep(0L);
+        assertEquals(start, walk.getKept(walk.getPlay()));
         if (WholeStoryTest.PARTS.containsKey(id))
         {
-            playToBoss(walk, id);
+            playToBoss(walk, difficulty, id);
             played.add(id);
         }
         final StagePlay play = walk.getPlay();
         final PlayScene scene = walk.getScene();
         final int loads = scene.getLoads();
         final String route = WholeStoryTest.PARTS.getOrDefault(id, id);
-        walk.playRoute(route, StagePlay::isEnded);
+        walk.playRoute(getRoute(difficulty, route), StagePlay::isEnded);
         played.add(route);
         if (walk.getActive() == scene && scene.getLoads() == loads)
         {
@@ -152,25 +182,46 @@ final class WholeStoryRoutesTest
     }
 
     /**
-     * Test the chain of the routes: each stage of the story ends by its route with no death, the next one starts with the
-     * stock it ends with, and the story ends with the extro.
+     * Test the chain of the routes in the normal difficulty.
      */
     @Test
     void testRoutes()
     {
+        assertRoutes(NORMAL, StoryWalk.NEW_GAME);
+    }
+
+    /**
+     * Test the chain of the routes in the hard difficulty: those of the hard levels, that of 7-2 found with the
+     * hearts of the hard difficulty, and the normal ones of the other stages, whose levels are the same.
+     */
+    @Test
+    void testHardRoutes()
+    {
+        assertRoutes(HARD, NEW_HARD);
+    }
+
+    /**
+     * Check the chain of the routes: each stage of the story ends by its route with no death, the next one starts with
+     * the stock it ends with, and the story ends with the extro.
+     * 
+     * @param difficulty The difficulty.
+     * @param start The stock of a new game.
+     */
+    private static void assertRoutes(String difficulty, StoryWalk.Kept start)
+    {
         final List<String> played = new ArrayList<>();
-        try (StoryWalk walk = new StoryWalk(new MemoryProvider(), NORMAL))
+        try (StoryWalk walk = new StoryWalk(new MemoryProvider(), difficulty))
         {
             walk.start();
-            StoryWalk.Kept kept = StoryWalk.NEW_GAME;
+            StoryWalk.Kept kept = start;
             for (final String id : WholeStoryTest.ORDER)
             {
                 assertEquals(id, walk.getRun().getStage().id());
                 if (!played.isEmpty())
                 {
-                    assertEquals(kept.toProgress(id, Progress.NO_CHECKPOINT), walk.readSave(NORMAL));
+                    assertEquals(kept.toProgress(id, Progress.NO_CHECKPOINT), walk.readSave(difficulty));
                 }
-                kept = playStage(walk, id, played);
+                kept = playStage(walk, difficulty, id, kept, played);
             }
             assertInstanceOf(CinematicScene.class, walk.getActive(), "the extro");
             assertFalse(walk.getMenus().hasAmulet());
@@ -185,18 +236,25 @@ final class WholeStoryRoutesTest
      * Test the route of the secret stage in the story: the secret exit of 4-1 taken by the hero put in it, the route of
      * 8-1 played to the amulet with the stock of the game, then 4-1 again with the amulet. The route of 4-1 starts at the
      * start of the stage and goes to its boss without the secret exit, so it is not played from the entry of the amulet.
+     * 
+     * @param difficulty The difficulty.
      */
-    @Test
-    void testSecretRoute()
+    @ParameterizedTest
+    @ValueSource(strings =
     {
-        try (StoryWalk walk = new StoryWalk(new MemoryProvider(), NORMAL))
+        NORMAL, HARD
+    })
+    void testSecretRoute(String difficulty)
+    {
+        try (StoryWalk walk = new StoryWalk(new MemoryProvider(), difficulty))
         {
-            walk.resumeAt(WholeStoryTest.CAVE, Progress.NO_CHECKPOINT, StoryWalk.NEW_GAME);
+            final StoryWalk.Kept start = HARD.equals(difficulty) ? NEW_HARD : StoryWalk.NEW_GAME;
+            walk.resumeAt(WholeStoryTest.CAVE, Progress.NO_CHECKPOINT, start);
             walk.passLoading();
             walk.passBlack();
             walk.takeExit(WholeStoryTest.SECRET);
             final List<String> played = new ArrayList<>();
-            final StoryWalk.Kept kept = playStage(walk, WholeStoryTest.SECRET, played);
+            final StoryWalk.Kept kept = playStage(walk, difficulty, WholeStoryTest.SECRET, start, played);
             assertEquals(List.of(WholeStoryTest.SECRET), played);
             assertTrue(kept.amulet());
             assertEquals(WholeStoryTest.CAVE, walk.getRun().getStage().id());

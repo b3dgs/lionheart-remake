@@ -145,12 +145,14 @@ public final class LevelConverter implements Converter
         for (final Stage stage : Stage.ALL)
         {
             final Levels normal = new Levels(stage, maps.get(stage.id() + SLASH + 0), tilesets.get(stage.tileset()),
-                                             objects(stage, placements, 0), types, exits);
+                                             objects(stage, placements, 0), types, exits,
+                                             CheckpointOrder.load(stage));
             Levels hard = null;
             if (stage.hard() != Stage.Hard.NONE)
             {
                 hard = new Levels(stage, maps.get(stage.id() + SLASH + 1), tilesets.get(stage.tileset()),
-                                  objects(stage, placements, 1), types, exits);
+                                  objects(stage, placements, 1), types, exits,
+                                  CheckpointOrder.loadHard(stage));
             }
             convert(stage, normal, hard, typeFiles);
         }

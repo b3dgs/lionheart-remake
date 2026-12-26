@@ -256,7 +256,7 @@ final class HardLevelsTest
 
     /**
      * Test the boss points of the hard levels: the in-place points of 4_1, and the point 284 of 1_3 (248 in the normal
-     * one), whose checkpoint is the last of the hard level.
+     * one).
      */
     @Test
     void testBossPoints()
@@ -268,7 +268,8 @@ final class HardLevelsTest
             assertTrue(BossPoints.hasInPlacePoint(cave.getStage()));
             assertEquals(BossCheckpoints.findOrder(normal.getStage(), "checkpoint-248"),
                          BossPoints.getBossPointOrder(normal.getStage()));
-            assertEquals(19, BossPoints.getBossPointOrder(hard.getStage()));
+            assertEquals(BossCheckpoints.findOrder(hard.getStage(), "checkpoint-284"),
+                         BossPoints.getBossPointOrder(hard.getStage()));
         }
     }
 

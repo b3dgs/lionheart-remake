@@ -57,20 +57,6 @@
       "path": "/layers/1/checkpoints",
       "value": [
         {
-          "name": "checkpoint-18",
-          "area": [
-            25.0,
-            52.0,
-            2.0,
-            2.0
-          ],
-          "restart": [
-            24.625,
-            53.875
-          ],
-          "order": 0
-        },
-        {
           "name": "checkpoint-25",
           "area": [
             43.0,
@@ -82,7 +68,7 @@
             42.625,
             45.875
           ],
-          "order": 1
+          "order": 0
         },
         {
           "name": "checkpoint-32",
@@ -96,21 +82,7 @@
             91.625,
             45.875
           ],
-          "order": 2
-        },
-        {
-          "name": "checkpoint-107",
-          "area": [
-            143.0,
-            31.0,
-            2.0,
-            2.0
-          ],
-          "restart": [
-            142.625,
-            32.875
-          ],
-          "order": 3
+          "order": 1
         },
         {
           "name": "checkpoint-38",
@@ -124,7 +96,7 @@
             147.625,
             45.875
           ],
-          "order": 4
+          "order": 2
         },
         {
           "name": "checkpoint-108",
@@ -138,7 +110,7 @@
             161.625,
             32.875
           ],
-          "order": 5
+          "order": 3
         },
         {
           "name": "checkpoint-114",
@@ -152,7 +124,7 @@
             199.625,
             16.875
           ],
-          "order": 6
+          "order": 4
         },
         {
           "name": "checkpoint-122",
@@ -166,7 +138,7 @@
             288.625,
             15.875
           ],
-          "order": 7
+          "order": 5
         },
         {
           "name": "checkpoint-123",
@@ -180,7 +152,7 @@
             291.625,
             32.875
           ],
-          "order": 8
+          "order": 6
         },
         {
           "name": "checkpoint-124",
@@ -194,21 +166,7 @@
             294.625,
             32.875
           ],
-          "order": 9
-        },
-        {
-          "name": "checkpoint-128",
-          "area": [
-            298.0,
-            31.0,
-            2.0,
-            2.0
-          ],
-          "restart": [
-            297.625,
-            32.875
-          ],
-          "order": 10
+          "order": 7
         },
         {
           "name": "checkpoint-49",
@@ -222,7 +180,7 @@
             306.625,
             46.875
           ],
-          "order": 11
+          "order": 8
         },
         {
           "name": "checkpoint-60",
@@ -236,7 +194,7 @@
             357.625,
             42.875
           ],
-          "order": 12
+          "order": 9
         },
         {
           "name": "checkpoint-134",
@@ -250,7 +208,7 @@
             381.625,
             32.875
           ],
-          "order": 13
+          "order": 10
         },
         {
           "name": "checkpoint-142",
@@ -264,7 +222,7 @@
             432.625,
             32.875
           ],
-          "order": 14
+          "order": 11
         },
         {
           "name": "checkpoint-158",
@@ -278,7 +236,7 @@
             474.625,
             12.875
           ],
-          "order": 15
+          "order": 12
         },
         {
           "name": "checkpoint-67",
@@ -291,6 +249,48 @@
           "restart": [
             555.625,
             44.875
+          ],
+          "order": 13
+        },
+        {
+          "name": "checkpoint-18",
+          "area": [
+            25.0,
+            52.0,
+            2.0,
+            2.0
+          ],
+          "restart": [
+            24.625,
+            53.875
+          ],
+          "order": 14
+        },
+        {
+          "name": "checkpoint-107",
+          "area": [
+            143.0,
+            31.0,
+            2.0,
+            2.0
+          ],
+          "restart": [
+            142.625,
+            32.875
+          ],
+          "order": 15
+        },
+        {
+          "name": "checkpoint-128",
+          "area": [
+            298.0,
+            31.0,
+            2.0,
+            2.0
+          ],
+          "restart": [
+            297.625,
+            32.875
           ],
           "order": 16
         },

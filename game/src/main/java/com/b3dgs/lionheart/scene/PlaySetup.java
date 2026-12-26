@@ -24,7 +24,8 @@ import com.b3dgs.lionheart.stage.StageRules;
 /**
  * What a play scene plays: one stage, or a story in a difficulty (requirement P1).
  * 
- * @param stage The key of the stage file played alone, {@code null} for a story.
+ * @param stage The key of the stage file played alone, or of its levels in a difficulty
+ *            ({@link StageStart#ofLevel}), {@code null} for a story.
  * @param story The key of the story file, {@code null} for a stage alone.
  * @param difficulty The key of the difficulty file of the story, {@code null} for a stage alone.
  */

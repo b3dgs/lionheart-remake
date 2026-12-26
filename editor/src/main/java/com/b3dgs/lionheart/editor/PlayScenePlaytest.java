@@ -37,6 +37,7 @@ import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.scene.PlayScene;
 import com.b3dgs.lionheart.scene.PlayServices;
 import com.b3dgs.lionheart.scene.PlaySetup;
+import com.b3dgs.lionheart.scene.StageStart;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.strings.Strings;
@@ -186,7 +187,7 @@ final class PlayScenePlaytest implements PlaytestGame
     {
         try
         {
-            StageFile.load(context.resources(), context.level());
+            StageFile.load(context.resources(), StageStart.ofLevel(context.resources(), context.level()).stage());
         }
         catch (final ResourceException | DefinitionException exception)
         {

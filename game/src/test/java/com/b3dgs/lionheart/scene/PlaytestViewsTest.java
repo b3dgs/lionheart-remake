@@ -72,7 +72,7 @@ final class PlaytestViewsTest
      * Get the playtests with the hash of their trace in the view of the original mode, measured with the code before the
      * window of the logic (commit 0102680); those of 1-3, 3-2, 3-3, 5-1 and 5-e again since the boxes of the actors
      * follow the offsets of their frames and the shots end on the ground of the ride, rules of the original for its mode
-     * too.
+     * too; those of the hard levels, which the first code cannot start, with the code that recorded them.
      * 
      * @return The file and the hash of each playtest.
      */
@@ -104,7 +104,19 @@ final class PlaytestViewsTest
                          Arguments.of("stage-training.json", "d4da53b46f29530e"),
                          Arguments.of("stage-u-1.json", "554b3c9c2a97e044"),
                          Arguments.of("stage-u-2.json", "cf1fe3ecf9381acd"),
-                         Arguments.of("stage-u-e.json", "7d0dd190ecc8d11f"));
+                         Arguments.of("stage-u-e.json", "7d0dd190ecc8d11f"),
+                         Arguments.of("stage-1-1-hard.json", "6ad904a7a52f2671"),
+                         Arguments.of("stage-1-2-hard.json", "47c44d09b17d6c47"),
+                         Arguments.of("stage-1-3-hard.json", "b36bebcc1b56f86f"),
+                         Arguments.of("stage-2-1-hard.json", "6bc88ae278870686"),
+                         Arguments.of("stage-2-2-hard.json", "b46734d0e4ed7176"),
+                         Arguments.of("stage-3-1-hard.json", "df52e74c88b71a7c"),
+                         Arguments.of("stage-3-2-hard.json", "5ca62a62bb6895f9"),
+                         Arguments.of("stage-3-3-hard.json", "5b0f67e0722ffdbe"),
+                         Arguments.of("stage-4-1-hard.json", "dbe94a3abeb4625d"),
+                         Arguments.of("stage-7-1-hard.json", "23faa4e3d9ed01fa"),
+                         Arguments.of("stage-7-2-hard.json", "b6541e8d71bf6458"),
+                         Arguments.of("stage-8-1-hard.json", "c47bd569c38a8905"));
     }
 
     /**

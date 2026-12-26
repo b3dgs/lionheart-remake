@@ -586,8 +586,8 @@ final class LevelConverterTest
     }
 
     /**
-     * Test that the normal level of a stage with an order file has the listed checkpoints first, in their order, then
-     * the others by x, and that the hard level of its own of 3_1, with other records, stays by x.
+     * Test that the normal levels with an order file have the listed checkpoints first, in their order, then the others
+     * by x.
      */
     @Test
     void testCheckpointOrder()
@@ -596,33 +596,56 @@ final class LevelConverterTest
         for (final Stage stage : Stage.ALL)
         {
             final List<Integer> records = CheckpointOrder.load(stage).records();
-            if (records.isEmpty())
+            if (!records.isEmpty())
             {
-                continue;
-            }
-            listed++;
-            final ObjectLayer layer = (ObjectLayer) read(version(stage, false, "level")).layers().get(1);
-            final List<LevelCheckpoint> checkpoints = layer.checkpoints();
-            for (int i = 0; i < checkpoints.size(); i++)
-            {
-                assertEquals(i, checkpoints.get(i).order(), stage.id());
-                if (i < records.size())
-                {
-                    assertEquals("checkpoint-" + records.get(i), checkpoints.get(i).name(), stage.id());
-                }
-                else if (i > records.size())
-                {
-                    assertTrue(checkpoints.get(i - 1).area().x() <= checkpoints.get(i).area().x(), stage.id());
-                }
+                assertOrder(stage, false, records);
+                listed++;
             }
         }
         assertEquals(12, listed);
-        final ObjectLayer own = (ObjectLayer) read(files.get("worlds/world-3/levels/3-1/hard/level.json")).layers()
-                                                                                                         .get(1);
-        final List<LevelCheckpoint> hard = own.checkpoints();
-        for (int i = 1; i < hard.size(); i++)
+    }
+
+    /**
+     * Test the same of the hard levels, of their own or made of differences, which have order files of their own.
+     */
+    @Test
+    void testCheckpointOrderHard()
+    {
+        final List<String> listed = new ArrayList<>();
+        for (final Stage stage : Stage.ALL)
         {
-            assertTrue(hard.get(i - 1).area().x() <= hard.get(i).area().x());
+            final List<Integer> records = CheckpointOrder.loadHard(stage).records();
+            if (!records.isEmpty())
+            {
+                assertOrder(stage, true, records);
+                listed.add(stage.id());
+            }
+        }
+        assertEquals(List.of("1_1", "2_1", "1_2", "2_2", "1_3", "3_1", "3_2", "3_3", "4_1", "8_1"), listed);
+    }
+
+    /**
+     * Check the order of the checkpoints of a level.
+     * 
+     * @param stage The stage.
+     * @param hard {@code true} for its hard level.
+     * @param records The records listed.
+     */
+    private static void assertOrder(Stage stage, boolean hard, List<Integer> records)
+    {
+        final ObjectLayer layer = (ObjectLayer) read(version(stage, hard, "level")).layers().get(1);
+        final List<LevelCheckpoint> checkpoints = layer.checkpoints();
+        for (int i = 0; i < checkpoints.size(); i++)
+        {
+            assertEquals(i, checkpoints.get(i).order(), stage.id());
+            if (i < records.size())
+            {
+                assertEquals("checkpoint-" + records.get(i), checkpoints.get(i).name(), stage.id());
+            }
+            else if (i > records.size())
+            {
+                assertTrue(checkpoints.get(i - 1).area().x() <= checkpoints.get(i).area().x(), stage.id());
+            }
         }
     }
 
@@ -946,7 +969,8 @@ final class LevelConverterTest
                                                material.tilesets().get(stage.tileset()),
                                                StorageRecords.keep(stage.id(), 1, placements.get(stage.id() + "/1")),
                                                types,
-                                               exits);
+                                               exits,
+                                               CheckpointOrder.loadHard(stage));
                 final DifferencesFile differences = DifferencesFile.read(READER.read(written, stage.id()));
                 final ResourceKey level = new ResourceKey(stage.getFolder() + "/level.json");
                 final ResourceKey placement = new ResourceKey(stage.getFolder() + "/placement.json");

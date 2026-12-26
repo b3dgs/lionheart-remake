@@ -70,7 +70,7 @@ final class WholeStoryTest
     /** The boss part of the stages that switch to another set, 4-1 and 7-2 having their boss in their own. */
     static final Map<String, String> PARTS = Map.of("1-3", "1-e", "5-1", "5-e", "6-1", "6-e");
     /** The stages whose hard level or objects are not the normal ones (docs/levels.md, "Hard levels"). */
-    private static final Set<String> HARDER = Set.of("1-1", "2-1", "1-2", "2-2", "1-3", "3-1", "3-2", "3-3", CAVE, "7-1",
+    static final Set<String> HARDER = Set.of("1-1", "2-1", "1-2", "2-2", "1-3", "3-1", "3-2", "3-3", CAVE, "7-1",
                                                      SECRET);
     /** The beginner difficulty, which has a story of its own (docs/remake/beginner.md, "The chain"). */
     private static final String BEGINNER = "beginner";
