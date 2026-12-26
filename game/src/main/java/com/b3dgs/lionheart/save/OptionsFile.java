@@ -141,7 +141,7 @@ public final class OptionsFile
               .defaultValue(Boolean.FALSE);
     /** The ambience of the themes. */
     private static final Parameter<Boolean> AMBIENCE =
-        SCHEMA.bool("ambience").description("Ambience of the themes in the play: leaves, fog, rain, dust, wind.")
+        SCHEMA.bool("ambience").description("Ambience of the themes in the play, as leaves, fog, rain or dust.")
               .defaultValue(Boolean.TRUE);
     /** The mode of the game. */
     private static final Parameter<String> MODE = SCHEMA.text("mode")

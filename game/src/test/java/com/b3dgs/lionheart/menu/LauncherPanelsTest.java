@@ -267,12 +267,12 @@ final class LauncherPanelsTest
         assertEquals("Off", row(panel, "Dynamic effects").getValue());
         row(panel, "Dynamic effects").activate();
         assertTrue(fixture.options().cinematicEffects());
-        assertEquals("Light, dust and wind in the introduction", row(panel, "Dynamic effects").getHint());
+        assertEquals("Light, dust and wind in the cinematics", row(panel, "Dynamic effects").getHint());
         assertEquals("On", row(panel, "Ambience").getValue());
         row(panel, "Ambience").activate();
         assertEquals("Off", row(panel, "Ambience").getValue());
         assertFalse(fixture.options().ambience());
-        assertEquals("Leaves, fog, rain, dust and wind", row(panel, "Ambience").getHint());
+        assertEquals("Leaves, fog, rain, lightning, wind", row(panel, "Ambience").getHint());
     }
 
     /**

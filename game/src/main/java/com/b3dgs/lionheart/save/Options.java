@@ -48,9 +48,10 @@ import com.b3dgs.lionheart.view.ViewMode;
  * @param jumpWithUp {@code true} if the stick up jumps (one button, the original default), {@code false}
  *            if only the jump button does (two buttons, menu.md, "What the values change in the game").
  * @param cinematicEffects {@code true} for the dynamic effects of the remake in the cinematics (rays of the sun,
- *            flame of the candle, dust, wind of the wings), {@code false} for the pictures of the original alone.
- * @param ambience {@code true} for the ambience of the themes in the play (leaves, fog, rain, dust, wind:
- *            docs/remake/themes.md), never in the original game.
+ *            flame of the candle, dust, wind of the wings and of the flight), {@code false} for the pictures of
+ *            the original alone.
+ * @param ambience {@code true} for the ambience of the themes in the play (the kinds of docs/remake/themes.md, as
+ *            leaves, fog, rain or dust), never in the original game.
  * @param mode The id of the mode of the game chosen in the launcher menu ({@code menu.GameMode}).
  * @param stage The id of the stage a stage mode plays, in the story chosen; empty for the first stage of the story.
  * @param seed The seed of the level of the mode that makes it from one, from 0 to {@link #SEEDS} - 1.

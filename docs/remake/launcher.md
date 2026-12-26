@@ -212,7 +212,7 @@ The line under the rows, the keys starting with `launcher.hint.`:
 | View | `view` "Applied when the game starts" | `set-by-original` "Set by Original game" | `view-fixed` |
 | Filter | None | None | None |
 | Whole scaling | `scaling` "Whole pixels only, with borders" | The same | The same |
-| Dynamic effects | `cinematic-effects` "Light, dust and wind in the introduction" | `set-by-original` | `view-fixed` |
+| Dynamic effects | `cinematic-effects` "Light, dust and wind in the cinematics" | `set-by-original` | `view-fixed` |
 | Ambience | `ambience` "Leaves, fog, rain, lightning, wind" | `set-by-original` | `view-fixed` |
 
 **Original game** (owner, 2026-12-24; [views.md](views.md), "Decisions"). On, the remake is the original game in every aspect: the
