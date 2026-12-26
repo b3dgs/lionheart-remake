@@ -16,9 +16,7 @@
  */
 package com.b3dgs.lionheart.sound;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import com.b3dgs.lionengine.audio.Audio;
@@ -30,89 +28,51 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
- * The effects on the engine audio, at full gain. The remake has {@value #VOICES} voices and hears an effect on its side
- * (docs/remake/sound.md); the original game has one voice, so an effect cuts the one that plays, always in the middle
- * (docs/reference/specs/audio.md, "Sound effects"). A change of the note plays the sample faster or slower, by 2^(1/12)
- * a half tone, as the periods of the original. The samples are decoded when first played.
+ * The effects on the engine audio: one voice, as the original (an effect cuts the one that plays,
+ * docs/reference/specs/audio.md, "Sound effects"), at full gain, each on its side (docs/remake/sound.md). A change of
+ * the note plays the sample faster or slower, by 2^(1/12) a half tone, as the periods of the original. The samples are
+ * decoded when first played.
  */
 public final class AudioEffects implements EffectOutput, AutoCloseable
 {
-    /** Voices of the effects of the remake (owner, 2026-12-25). */
-    static final int VOICES = 4;
-    /** Half tones in an octave. */
-    private static final double OCTAVE = 12.0;
-
     /** The audio. */
     private final Audio audio;
     /** The samples. */
     private final ShortSoundCache cache;
     /** The sounds decoded. */
     private final Map<ResourceKey, ShortSound> sounds = new HashMap<>();
-    /** The voices. */
-    private final List<Voice> pool = new ArrayList<>();
-    /** {@code true} for the sound of the original. */
-    private final boolean original;
-    /** Effects played. */
-    private long played;
+    /** Half tones in an octave. */
+    private static final double OCTAVE = 12.0;
+    /** The pitch and the side of the effect that plays. */
+    private final SoundEmitter emitter = new SoundEmitter();
+    /** The voice of the effect that plays. */
+    private int voice = AudioBackend.NO_VOICE;
 
     /**
      * Create the output.
      * 
      * @param setup The audio of the launcher.
      * @param resources The resources of the game.
-     * @param original {@code true} for the sound of the original: one voice, in the middle.
      */
-    public AudioEffects(AudioSetup setup, Resources resources, boolean original)
+    public AudioEffects(AudioSetup setup, Resources resources)
     {
         super();
 
         audio = setup.getAudio();
         cache = new ShortSoundCache(resources, setup.getDecoders());
-        this.original = original;
-        final int count = original ? 1 : VOICES;
-        for (int i = 0; i < count; i++)
-        {
-            pool.add(new Voice());
-        }
-    }
-
-    /**
-     * Get the voice of the next effect: a free one, else the one of the lowest priority, the oldest of them.
-     * 
-     * @return The voice.
-     */
-    private Voice choose()
-    {
-        Voice chosen = pool.get(0);
-        for (final Voice voice : pool)
-        {
-            if (!audio.isPlaying(voice.id))
-            {
-                return voice;
-            }
-            if (voice.priority < chosen.priority || voice.priority == chosen.priority && voice.rank < chosen.rank)
-            {
-                chosen = voice;
-            }
-        }
-        return chosen;
     }
 
     @Override
     public void play(SoundEffect effect, int notes, double pan)
     {
-        final Voice voice = choose();
-        if (voice.id != AudioBackend.NO_VOICE)
+        if (voice != AudioBackend.NO_VOICE)
         {
-            audio.stop(voice.id);
+            audio.stop(voice);
         }
         final ShortSound sound = sounds.computeIfAbsent(effect.file(), cache::loadLazily);
-        voice.emitter.setPitch(pitch(notes));
-        voice.emitter.setPan(original ? Audio.CENTER_PAN : Math.clamp(pan, -SoundPan.MOST, SoundPan.MOST));
-        voice.priority = effect.priority();
-        voice.rank = played;
-        played++;
-        voice.id = audio.play(sound, effect.priority() + effect.lock(), voice.emitter);
+        emitter.setPitch(pitch(notes));
+        emitter.setPan(Math.clamp(pan, -SoundPan.MOST, SoundPan.MOST));
+        voice = audio.play(sound, effect.priority() + effect.lock(), emitter);
     }
 
     /**
@@ -135,28 +95,5 @@ public final class AudioEffects implements EffectOutput, AutoCloseable
             sound.release();
         }
         sounds.clear();
-    }
-
-    /**
-     * A voice: what it plays.
-     */
-    private static final class Voice
-    {
-        /** The pitch and the pan, its own: a voice follows its emitter while it plays. */
-        private final SoundEmitter emitter = new SoundEmitter();
-        /** The voice of the engine, {@link AudioBackend#NO_VOICE} for none. */
-        private int id = AudioBackend.NO_VOICE;
-        /** The priority of its effect. */
-        private int priority;
-        /** The rank of its effect among those played: the lowest is the oldest. */
-        private long rank;
-
-        /**
-         * Create a voice that plays nothing.
-         */
-        Voice()
-        {
-            super();
-        }
     }
 }

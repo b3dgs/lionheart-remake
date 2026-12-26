@@ -27,19 +27,16 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.InboxEvent;
-import com.b3dgs.lionengine.Log;
-import com.b3dgs.lionengine.audio.Audio;
 import com.b3dgs.lionengine.audio.FakeAudioBackend;
 import com.b3dgs.lionengine.camera.CameraView;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
-import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.actor.pickup.Pickup;
 import com.b3dgs.lionheart.core.Event;
 import com.b3dgs.lionheart.core.EventKind;
 import com.b3dgs.lionheart.input.Actions;
-import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.sound.SoundPan;
 import com.b3dgs.lionheart.sound.Sounds;
@@ -48,7 +45,7 @@ import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * Test {@link PlayPan}: where an effect is heard, by the views (docs/remake/sound.md, "Stereo", "Two players"), and the
- * sounds of the remake and of the original game.
+ * one voice they share.
  */
 final class PlayPanTest
 {
@@ -60,6 +57,8 @@ final class PlayPanTest
     private static final double EXACT = 1.0E-6;
     /** The hero is hit, of the highest priority. */
     private static final int HURT = 1;
+    /** Talismans taken in a row. */
+    private static final int TAKEN = 8;
 
     /** The play. */
     private StagePlay play;
@@ -229,56 +228,40 @@ final class PlayPanTest
     }
 
     /**
-     * Test the sounds of a play by the option "Original game" and on the original display: one voice in the middle
-     * there, else two effects together, each on its side.
+     * Test talismans taken one after the other, then an enemy at the right edge of the view: one effect plays at a time,
+     * those of the hero in the middle, the last one on its side.
      */
     @Test
-    void testOriginalGame()
+    void testOneAtATime()
     {
-        assertEquals(2, count(false, false));
-        assertEquals(1, count(true, false));
-        assertEquals(1, count(false, true));
+        start(1, ScreenPlan.SPLIT);
+        final FakeAudioBackend backend = new FakeAudioBackend(new NoInbox());
+        try (Sounds sounds = new AudioSetup(backend, null, RESOURCES).createSounds())
+        {
+            play.getMusic().setSounds(sounds);
+            for (int i = 0; i < TAKEN; i++)
+            {
+                play.getSimulation().getEvents().heroSound(0, Pickup.SOUND_PICKUP, column(0, 1.0), 0.0);
+                checkOne(backend, sounds, SoundPan.CENTER);
+            }
+            play.getSimulation().getEvents().sound(HURT, column(0, 1.0), numbers(0).getBottom());
+            checkOne(backend, sounds, SoundPan.MOST);
+        }
     }
 
     /**
-     * Play two effects at the right edge of the view of a play and count those heard together.
+     * Do the step of the sounds, then check that one effect plays.
      * 
-     * @param option The option "Original game".
-     * @param display {@code true} for the original display.
-     * @return The voices.
+     * @param backend The backend.
+     * @param sounds The sounds.
+     * @param side The side expected.
      */
-    private int count(boolean option, boolean display)
+    private void checkOne(FakeAudioBackend backend, Sounds sounds, double side)
     {
-        close();
-        start(1, ScreenPlan.SPLIT);
-        final Saves saves = new Saves(new MemoryProvider(), new Log());
-        saves.loadOptions();
-        saves.setOptions(saves.getOptions().change().originalGame(option).build());
-        final FakeAudioBackend backend = new FakeAudioBackend(new NoInbox());
-        final PlayServices services = new PlayServices(RESOURCES,
-                                                       new RecordingBackend(),
-                                                       Strings.load(RESOURCES, Strings.REFERENCE),
-                                                       new AudioSetup(backend, null, RESOURCES),
-                                                       null,
-                                                       null,
-                                                       false,
-                                                       saves);
-        try (Sounds sounds = services.createSounds(display))
-        {
-            play.getMusic().setSounds(sounds);
-            for (int i = 0; i < 2; i++)
-            {
-                play.getSimulation().getEvents().sound(HURT, column(0, 1.0), numbers(0).getBottom());
-                play.getSimulation().getEvents().dispatch();
-                sounds.step();
-            }
-            final double side = option || display ? Audio.CENTER_PAN : SoundPan.MOST;
-            for (final Integer voice : backend.getPlayingVoices())
-            {
-                assertEquals(side, backend.getPan(voice.intValue()), EXACT);
-            }
-            return backend.getPlayingCount();
-        }
+        play.getSimulation().getEvents().dispatch();
+        sounds.step();
+        assertEquals(1, backend.getPlayingCount());
+        assertEquals(side, backend.getPan(backend.getPlayingVoices().iterator().next().intValue()), EXACT);
     }
 
     /**
