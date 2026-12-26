@@ -279,6 +279,18 @@ public final class NeckHead implements ActorBehaviour
     }
 
     /**
+     * Tell if the hero it looks at stands on the ground of the map.
+     * 
+     * @param actors The actors of the play.
+     * @param id The head.
+     * @return {@code true} if he does.
+     */
+    private static boolean isHeroGrounded(Actors actors, long id)
+    {
+        return DragonFight.get(actors).isGrounded(actors.findPlayer(actors.findHero(id)));
+    }
+
+    /**
      * Get the place of the hero: {@code heroX} and his feet, the point 0 and {@code specialHeroY} without hero.
      *
      * @param actors The actors of the play.
@@ -389,7 +401,7 @@ public final class NeckHead implements ActorBehaviour
         {
             leaveAttack(actors, id, actor, heroX);
         }
-        else if (pauseSteps == 0 && DragonFight.get(actors).isGrounded())
+        else if (pauseSteps == 0 && isHeroGrounded(actors, id))
         {
             attacking = true;
             actor.set(Actor.HITABLE);

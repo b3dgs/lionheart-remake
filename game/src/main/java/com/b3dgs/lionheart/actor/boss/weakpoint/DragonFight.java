@@ -32,9 +32,9 @@ public final class DragonFight
     private static final int[] NONE = new int[0];
 
     /** The hero stands on the ground of the map, neither on an object nor jumping nor hanging. */
-    private boolean grounded;
+    private int grounded;
     /** The hero hangs on a rope. */
-    private boolean onRope;
+    private int onRope;
     /** Point 0 of the neck, x, pixels. */
     private int headX;
     /** Point 0 of the neck, y, pixels from the top of the map. */
@@ -72,36 +72,40 @@ public final class DragonFight
     }
 
     /**
-     * Tell what the hero does, after his step.
+     * Tell what the hero of a player does, after his step.
      *
+     * @param player The index of the player.
      * @param grounded {@code true} if he stands on the ground of the map ({@code ground >= 0}), not on an object, not
      *            in the air, not hanging.
      * @param onRope {@code true} if he hangs on a rope or a ledge ({@code HANGING_ON_ROPE}).
      */
-    public void setHero(boolean grounded, boolean onRope)
+    public void setHero(int player, boolean grounded, boolean onRope)
     {
-        this.grounded = grounded;
-        this.onRope = onRope;
+        final int bit = 1 << player;
+        this.grounded = grounded ? this.grounded | bit : this.grounded & ~bit;
+        this.onRope = onRope ? this.onRope | bit : this.onRope & ~bit;
     }
 
     /**
-     * Tell if the hero stands on the ground of the map.
+     * Tell if the hero of a player stands on the ground of the map.
      *
+     * @param player The index of the player, {@link com.b3dgs.lionheart.core.Event#NONE} for none.
      * @return {@code true} if he does.
      */
-    public boolean isGrounded()
+    public boolean isGrounded(int player)
     {
-        return grounded;
+        return player >= 0 && (grounded & 1 << player) != 0;
     }
 
     /**
-     * Tell if the hero hangs on a rope.
+     * Tell if the hero of a player hangs on a rope.
      *
+     * @param player The index of the player, {@link com.b3dgs.lionheart.core.Event#NONE} for none.
      * @return {@code true} if he does.
      */
-    public boolean isOnRope()
+    public boolean isOnRope(int player)
     {
-        return onRope;
+        return player >= 0 && (onRope & 1 << player) != 0;
     }
 
     /**

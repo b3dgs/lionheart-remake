@@ -20,7 +20,6 @@ import com.b3dgs.lionengine.ecs.TraitStorage;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.traits.Collidable;
 import com.b3dgs.lionengine.traits.Transformable;
-import com.b3dgs.lionheart.core.Event;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
 
@@ -94,7 +93,7 @@ final class ActorTouches
                     touch(id, actor);
                 }
                 final boolean walkable = actor.isShown() && actor.has(Actor.WALKABLE);
-                actor.getContacts().setStanding(walkable ? findStanding(id) : Event.NONE);
+                actor.getContacts().setStanding(walkable ? findStanding(id) : 0);
             }
         }
     }
@@ -153,11 +152,11 @@ final class ActorTouches
     }
 
     /**
-     * Find the hero standing on an actor: the bottom of his box on the top of its box, now or at the start of the step
-     * (it may have sunk or moved under him), the two boxes side by side.
+     * Find the heroes standing on an actor: the bottom of their box on the top of its box, now or at the start of the
+     * step (it may have sunk or moved under them), the two boxes side by side.
      * 
      * @param id The actor.
-     * @return The player, {@link Event#NONE} for none.
+     * @return One bit by player.
      */
     private int findStanding(long id)
     {
@@ -165,8 +164,8 @@ final class ActorTouches
         final double before = actors.get(id).getContacts().getStandTop();
         final double left = owner.getLeft(id);
         final double right = owner.getRight(id);
-        int found = Event.NONE;
-        for (int player = simulation.getPlayerCount() - 1; player >= 0; player--)
+        int found = 0;
+        for (int player = 0; player < simulation.getPlayerCount(); player++)
         {
             final long hero = simulation.getHero(player);
             if (isTouching(hero))
@@ -178,7 +177,7 @@ final class ActorTouches
                 final double distance = Math.min(Math.abs(bottom - top), Math.abs(bottom - before));
                 if (distance <= STANDING && x + half > left && x - half < right)
                 {
-                    found = player;
+                    found |= 1 << player;
                 }
             }
         }

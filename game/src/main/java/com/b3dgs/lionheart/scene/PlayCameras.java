@@ -23,12 +23,8 @@ import com.b3dgs.lionengine.camera.Camera;
 import com.b3dgs.lionengine.ecs.GameSystem;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actors;
-import com.b3dgs.lionheart.actor.ShotField;
-import com.b3dgs.lionheart.actor.boss.weakpoint.DragonFight;
-import com.b3dgs.lionheart.actor.scroller.Flight;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.Hero;
-import com.b3dgs.lionheart.hero.HeroSteed;
 import com.b3dgs.lionheart.view.ClimbOffset;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.StageCamera;
@@ -63,6 +59,8 @@ final class PlayCameras implements GameSystem
     private final StagePlay play;
     /** {@code true} if the hero rides in the stage (hero.md, "Ride, world 5"). */
     private final boolean ride;
+    /** The scrolling of the ride and of the flight. */
+    private final PlayMounts mounts;
 
     /**
      * Create the cameras of a play, none until {@link #add(int)}.
@@ -76,6 +74,7 @@ final class PlayCameras implements GameSystem
 
         this.play = play;
         this.ride = ride;
+        mounts = new PlayMounts(play, ride);
     }
 
     /**
@@ -231,10 +230,7 @@ final class PlayCameras implements GameSystem
      * hero ({@link ClimbOffset#get(Hero)}) and the vertical window set by the trembling platforms under him
      * ({@link Actors#isWindow(int)}). On the ride the hero on the ground forces the scrolling while he sits on the
      * mount, and keeps it in the air (hero.md, "19. Picture", case 2); the forced scrolling carries him
-     * (camera-display.md, "Camera, horizontal", A.4 and A.5); the actors read the left of the screen of the first
-     * player ({@link com.b3dgs.lionheart.actor.ActorGround#setScreenX(double)}) and the edges of his window of the
-     * logic in the base and the wide views ({@link com.b3dgs.lionheart.actor.ActorGround#setWindow(double, double,
-     * double)}: the fire balls of the dragon live to its right edge, owner 2026-12-24; {@link #setGround(StageLevel)}).
+     * (camera-display.md, "Camera, horizontal", A.4 and A.5); the actors read the screen ({@link PlayMounts}).
      * In the step of the switch to the map of a boss part the views jump to their cameras. The spawn reads the window
      * of the original of each player ({@link com.b3dgs.lionheart.actor.ActorSpawn#setWindow(int, double, double)}).
      * 
@@ -245,20 +241,10 @@ final class PlayCameras implements GameSystem
     {
         final boolean snap = play.getBossSwitch().takeSnap();
         final StageLevel stage = play.getStage();
-        final Actors actors = play.getActors();
-        final boolean flight = play.isFlight();
         for (int player = 0; player < cameras.size(); player++)
         {
-            final Hero hero = play.getHeroes().get(play.getHero(player));
             final StageCamera camera = cameras.get(player);
-            if (ride && !hero.isInAir())
-            {
-                camera.setForced(hero.isRiding());
-            }
-            if (flight)
-            {
-                stepFlight(hero, camera);
-            }
+            mounts.step(player, camera);
             final int heroX = getFocusX(player);
             final int carried = camera.step(heroX,
                                             getFocusY(player),
@@ -277,86 +263,7 @@ final class PlayCameras implements GameSystem
             placeWindow(player);
             setWindow(player);
         }
-        if (ride || flight)
-        {
-            setGround(stage);
-        }
-        if (flight)
-        {
-            Flight.get(actors).setScreenTop(Scale.toMetersY(cameras.get(0).getScreenY(), stage.getHeightPixels()));
-        }
-    }
-
-    /**
-     * Give the ground of the ride and the flight the left of the screen of the first player and, in the base and the
-     * wide views, the edges of his window of the logic (docs/remake/views.md, "Decisions"); the view of the original
-     * mode keeps the screen of the original only.
-     * 
-     * @param stage The stage played.
-     */
-    private void setGround(StageLevel stage)
-    {
-        final Actors actors = play.getActors();
-        actors.getGround().setScreenX(Scale.toMeters(cameras.get(0).getScreenX()));
-        if (!play.getView(0).isOriginal())
-        {
-            final int left = cameras.get(0).getWindowLeft(stage.getMargin());
-            final int right = left + StageCamera.WINDOW.width();
-            actors.getGround()
-                  .setWindow(Scale.toMeters(left),
-                             Scale.toMeters(right),
-                             Scale.toMeters(stage.getMargin()));
-        }
-    }
-
-    /**
-     * Give the flight its facts after the actors moved (hero.md, "Flight, world 6", "8. Flight", "19. Picture", case
-     * 1): the orders of the joystick of the hero, which the dragon obeys at its next step; in a boss part the
-     * saddle tells if he flies; the {@code dracheOffset} of a flying hero, read from the saddle after the actors moved
-     * ({@link Flight#readSaddle(Actors)}), drops the camera of the same step, so a carried hero does not shake it; on
-     * the dragon the scrolling is forced while its speed is not 0 ({@code dir_flag} = {@code currForceX} not 0), off it
-     * while {@code forceX} is below 0, the retreat of the metal dragon (hero.md, "19. Picture", case 1.2). The metal
-     * dragon is told whether the hero stands on the ground of the map and whether he hangs on a rope
-     * ({@link DragonFight#setHero(boolean, boolean)}); once its lantern was hit, it gives the forced scrolling and the
-     * ground of the heroes (objects-castle-flight.md, "101 Laterne", 3 and 6).
-     * 
-     * @param hero The hero.
-     * @param camera His camera.
-     */
-    private void stepFlight(Hero hero, StageCamera camera)
-    {
-        final Actors actors = play.getActors();
-        final Flight facts = Flight.get(actors);
-        final HeroSteed steed = hero.getSteed();
-        facts.setOrders(steed.isFlyingUp(), steed.isFlyingDown());
-        facts.readSaddle(actors);
-        if (play.getBossSwitch().isSwitched())
-        {
-            steed.setFlying(facts.isCarried());
-        }
-        camera.setDrop(hero.isFlying() ? facts.getDrop() : 0);
-        if (!hero.isInAir())
-        {
-            final boolean forced;
-            if (hero.isFlying())
-            {
-                forced = camera.getForce() != 0;
-            }
-            else
-            {
-                forced = ShotField.get(actors).getForceX() < 0;
-            }
-            camera.setForced(forced);
-        }
-        final DragonFight fight = DragonFight.get(actors);
-        final boolean standing = !hero.isInAir() && hero.getGround() >= 0 && !hero.isFlying();
-        fight.setHero(standing && !hero.isHanging() && !hero.isOnRope(), hero.isHanging());
-        if (fight.isControlled())
-        {
-            ShotField.get(actors).setForceX(fight.getForceX());
-            camera.setForced(camera.isForced(), fight.getForceX());
-            play.getHeroes().setNoGround(fight.isNoGround());
-        }
+        mounts.tellScreen(play.getView(0), cameras.get(0));
     }
 
     /**

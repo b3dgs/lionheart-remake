@@ -785,6 +785,29 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
+     * Tell if the hero of a player is in the play.
+     * 
+     * @param player The index of the player.
+     * @return {@code true} if he is.
+     */
+    public boolean isIn(int player)
+    {
+        return simulation.getHero(player) == ids[player];
+    }
+
+    /**
+     * Tell if a view follows the hero of a player.
+     * 
+     * @param view The index of the view.
+     * @param player The index of the player.
+     * @return {@code true} if he is in the play and in this view.
+     */
+    boolean isWatched(int view, int player)
+    {
+        return getViewIndex(player) == view && isIn(player);
+    }
+
+    /**
      * Get the index of the view of a player: the view of an index is the one of the player of this index.
      * 
      * @param player The index of the player.

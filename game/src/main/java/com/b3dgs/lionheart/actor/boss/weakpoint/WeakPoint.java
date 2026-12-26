@@ -175,7 +175,7 @@ public final class WeakPoint implements ActorBehaviour
         {
             final double feet = ActorUnits.feet(actors, hero);
             final int line = (int) Math.floor(BossPart.get(actors).toPixelsY(feet) + EPSILON);
-            now = DragonFight.get(actors).isOnRope() && line == HANG_LINE;
+            now = DragonFight.get(actors).isOnRope(actors.findPlayer(hero)) && line == HANG_LINE;
         }
         if (now != guarded)
         {

@@ -65,7 +65,7 @@ public final class FreezablePlatform implements ActorBehaviour
         final ActorAnimation animation = actor.getAnimation();
         if (animation.is(Chunks.WARN))
         {
-            actors.setWindow(actor.getContacts().getStanding());
+            actors.setWindow(actor.getContacts());
         }
         final int code = animation.advance();
         if (code == ActorAnimation.END && animation.is(Chunks.WARN))

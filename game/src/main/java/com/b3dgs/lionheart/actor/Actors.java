@@ -333,6 +333,25 @@ public final class Actors
     }
 
     /**
+     * Find the player of a hero.
+     * 
+     * @param hero The hero, {@link World#NO_OBJECT} for none.
+     * @return The index of his player, {@link Event#NONE} for none.
+     */
+    public int findPlayer(long hero)
+    {
+        int found = Event.NONE;
+        for (int player = 0; player < simulation.getPlayerCount() && hero != World.NO_OBJECT; player++)
+        {
+            if (simulation.getHero(player) == hero)
+            {
+                found = player;
+            }
+        }
+        return found;
+    }
+
+    /**
      * Find a creation of this step.
      * 
      * @param id The object.
@@ -745,19 +764,16 @@ public final class Actors
     }
 
     /**
-     * Set the vertical window of the camera of a player ({@code yWindow}, camera-display.md, "Camera, vertical", and
-     * objects-common.md, "Spring", "Type 2"): a trembling platform he stands on keeps his view still while he moves by
-     * at most 4 pixels. Cleared at the start of each pass over the actors; the camera reads the flag of the last pass,
-     * as the original moves its camera before its objects in a frame (game-loop.md, steps 15 and 18).
+     * Set the vertical window of the camera of each player on a platform ({@code yWindow}, camera-display.md, "Camera,
+     * vertical", and objects-common.md, "Spring", "Type 2"): a trembling platform he stands on keeps his view still
+     * while he moves by at most 4 pixels. Cleared at the start of each pass over the actors; the camera reads the flag
+     * of the last pass, as the original moves its camera before its objects in a frame (game-loop.md, steps 15 and 18).
      * 
-     * @param player The index of the player, {@link Event#NONE} for none (ignored).
+     * @param contacts The contacts of the platform, with the heroes who stand on it.
      */
-    public void setWindow(int player)
+    public void setWindow(ActorContacts contacts)
     {
-        if (player >= 0)
-        {
-            windowsNext |= 1 << player;
-        }
+        windowsNext |= contacts.getStanders();
     }
 
     /**

@@ -279,7 +279,7 @@ public final class PathPlatform implements ActorBehaviour
         }
         if (!bumped && actor.getAnimation().is(Chunks.WARN))
         {
-            actors.setWindow(actor.getContacts().getStanding());
+            actors.setWindow(actor.getContacts());
         }
         final int before = spring;
         press(actor, bumped || actor.getContacts().isStoodOn());
