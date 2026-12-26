@@ -115,6 +115,34 @@ final class TracksTest
     }
 
     /**
+     * Test the module of sounds of the effects (docs/remake/sound.md, "Effects of a stage"): the one of the module of
+     * the song that plays, its own for a module of the original, the one it names for a module written for the remake,
+     * none without a song.
+     */
+    @Test
+    void testEffects()
+    {
+        assertNull(service.getEffects());
+
+        service.play(new Track("8-x", 0));
+        assertEquals("8-x", service.getEffects());
+        service.play(new Track("1-e", 2));
+        assertEquals("1-e", service.getEffects());
+
+        service.play(new Track("underworld", 0));
+        assertEquals("underworld", service.getModule());
+        assertEquals("2-x", service.getEffects());
+        service.play(new Track("desert", 0));
+        assertEquals("desert", service.getModule());
+        assertEquals("2-x", service.getEffects());
+
+        service.stop();
+        assertNull(service.getEffects());
+        service.play(new Track("9-x", 0));
+        assertNull(service.getEffects(), "a song the file does not have");
+    }
+
+    /**
      * Test the length of one play of the jingles, awaited by the end of a boss stage (owner, 2026-12-21): positions x 16
      * rows x speed ticks at 49.534 ticks per second (specs/audio.md, "Songs of each module", "Timer"); the poses of 200
      * and 400 steps are shorter.

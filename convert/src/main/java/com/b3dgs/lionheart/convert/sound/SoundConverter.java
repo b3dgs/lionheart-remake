@@ -48,7 +48,7 @@ import com.b3dgs.lionheart.convert.Tables;
  * <li>{@code music/<module>.sa}: each Sonic Arranger module of {@code original/music}, copied as it is, and
  * {@code music/replay.bin}, the replay program given to {@code SonicArrangerDecoder};</li>
  * <li>{@code music/music.json} ({@code lionheart.music}): the modules, their file and their songs of
- * {@code songs.tsv} (track = song + 1).</li>
+ * {@code songs.tsv} (track = song + 1); a module written for the remake names the module of sounds of its effects.</li>
  * </ul>
  */
 public final class SoundConverter implements Converter
@@ -128,6 +128,21 @@ public final class SoundConverter implements Converter
      * is read from its own table, {@code songs.tsv} being of the original.
      */
     private static final String DESERT_MODULE = "desert";
+    /** Name of the member of the effects of a module of sounds, and of the module of sounds of a module of music. */
+    private static final String EFFECTS = "effects";
+    /**
+     * The module of sounds of world 2: the only one with the effect of the urchin of Underworld, and a module from
+     * which the two modules written for the remake take samples.
+     */
+    private static final String EFFECT_MODULE = "2-x";
+    /**
+     * The module of sounds of the effects heard while a module written for the remake plays, which holds no instrument
+     * of an effect (docs/remake/sound.md, "Effects of a stage").
+     */
+    private static final Map<String, String> EFFECT_MODULES = Map.of(NEW_MODULE,
+                                                                     EFFECT_MODULE,
+                                                                     DESERT_MODULE,
+                                                                     EFFECT_MODULE);
 
     /**
      * Create the converter.
@@ -202,7 +217,7 @@ public final class SoundConverter implements Converter
             final String name = name(module.getKey());
             writer.beginObject();
             writer.name(MODULE).value(name);
-            writer.name("effects").beginArray();
+            writer.name(EFFECTS).beginArray();
             for (final String[] row : module.getValue())
             {
                 writeEffect(writer, effects, row);
@@ -355,6 +370,10 @@ public final class SoundConverter implements Converter
             writer.beginObject();
             writer.name(MODULE).value(name(module));
             writer.name(FILE).value(file);
+            if (EFFECT_MODULES.containsKey(module))
+            {
+                writer.name(EFFECTS).value(EFFECT_MODULES.get(module));
+            }
             writeSongs(writer, module, rows, folder);
             writer.endObject();
         }

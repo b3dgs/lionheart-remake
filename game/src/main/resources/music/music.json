@@ -336,6 +336,7 @@
     {
       "module": "desert",
       "file": "desert.sa",
+      "effects": "2-x",
       "songs": [
         {
           "song": 0,
@@ -362,6 +363,7 @@
     {
       "module": "underworld",
       "file": "underworld.sa",
+      "effects": "2-x",
       "songs": []
     }
   ]
