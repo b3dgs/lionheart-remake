@@ -33,7 +33,7 @@ import com.b3dgs.lionheart.view.StageCamera;
  */
 final class PlayMounts
 {
-    /** Most height between two dragons of a view, meters: both stay in the picture (docs/remake/coop.md, "Flight"). */
+    /** Most height between two dragons of a view, meters: both stay in the picture (docs/remake/coop.md, "Height"). */
     static final double SPAN = Scale.toMeters(80.0);
 
     /** The play. */
