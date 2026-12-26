@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.view.ambience;
 
+import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.physics.TileSides;
 import com.b3dgs.lionengine.tilemap.TileCollision;
 import com.b3dgs.lionengine.tilemap.TileMap;
@@ -118,6 +119,37 @@ final class AirGround
             ground = getGround(air, x, to);
         }
         return ground >= from && ground < to ? ground : Double.POSITIVE_INFINITY;
+    }
+
+    /**
+     * Choose a ground of a column, any of them as often.
+     * 
+     * @param air The air.
+     * @param random The source of the choice.
+     * @param x The column in the air.
+     * @param top The first line where it may be.
+     * @param bottom The line where it may not be any more.
+     * @return The line of the ground in the air, {@link Double#POSITIVE_INFINITY} for none.
+     */
+    static double choose(Air air, RandomSource random, double x, double top, double bottom)
+    {
+        double chosen = Double.POSITIVE_INFINITY;
+        int count = 0;
+        for (double line = top; line < bottom + Scale.PIXELS_PER_METER; line += Scale.PIXELS_PER_METER)
+        {
+            final double ground = getGround(air, x, line);
+            if (ground >= top
+                && ground < bottom
+                && !isGround(air, x, line - Scale.PIXELS_PER_METER))
+            {
+                count++;
+                if (random.nextInt(count) == 0)
+                {
+                    chosen = ground;
+                }
+            }
+        }
+        return chosen;
     }
 
     /**

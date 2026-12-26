@@ -26,8 +26,8 @@ import com.b3dgs.lionheart.theme.ThemeAmbience.Kind;
 /**
  * The ambience of a stage as the member {@code ambience} of its theme (docs/remake/themes.md, "Ambience"), an addition
  * of the remake by world: leaves in the swamp, fog in the spider cave, rain on the ancient town, dust over the lava,
- * breaths of wind around the dragonfly. The other worlds have none. Its colours are registers of the palette of the
- * tiles.
+ * breaths of wind around the dragonfly, sand over the desert. The other worlds have none. Its colours are registers of
+ * the palette of the tiles.
  */
 public final class Ambience
 {
@@ -41,11 +41,13 @@ public final class Ambience
     private static final ThemeAmbience CAVE = new ThemeAmbience(Kind.FOG, 0.4, List.of(2), 0.0, 0.3);
     /** Rain by showers, with storms, in the two light tones of the stones. */
     private static final ThemeAmbience TOWN = new ThemeAmbience(Kind.RAIN, 0.6, List.of(2, 1), -4.0, 0.6);
-    /** Warm dust. */
-    private static final ThemeAmbience LAVA = new ThemeAmbience(Kind.DUST, 0.35, List.of(1), 1.6, 0.7);
+    /** Puffs of dust over the lava: dark stone, the orange and the yellow of its light on the stones. */
+    private static final ThemeAmbience LAVA = new ThemeAmbience(Kind.DUST, 1.5, List.of(6, 2, 1), 1.6, 0.5);
     /** Breaths against the flight. */
     private static final ThemeAmbience DRAGONFLY = new ThemeAmbience(Kind.WIND, 0.03, List.of(1), -7.0, 0.7);
-    /** The ambience of each world, from world 1, none for the worlds after the last one. */
+    /** Sand of the desert, a shadow and two lights of its stones, against the way of the stages. */
+    private static final ThemeAmbience DESERT = new ThemeAmbience(Kind.SAND, 4.0, List.of(4, 2, 1), -4.0, 0.5);
+    /** The ambience of each world of the original, from world 1, none for the worlds after the last one. */
     private static final List<Optional<ThemeAmbience>> WORLDS = List.of(Optional.of(SWAMP),
                                                                         Optional.of(CAVE),
                                                                         Optional.of(TOWN),
@@ -65,6 +67,16 @@ public final class Ambience
         {
             WORLDS.get(world - 1).ifPresent(ambience -> write(writer, ambience));
         }
+    }
+
+    /**
+     * Write the ambience of the desert, the same at dawn, by day and at dusk.
+     * 
+     * @param writer The writer, in the root of the theme.
+     */
+    public static void writeDesert(JsonWriter writer)
+    {
+        write(writer, DESERT);
     }
 
     /**

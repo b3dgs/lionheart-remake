@@ -194,42 +194,12 @@ final class FogField
         {
             wait += nextWait();
             final double column = left + random.nextDouble() * width;
-            final double ground = chooseGround(air, column, top, Math.min(air.getSurface(), top + height));
+            final double ground = AirGround.choose(air, random, column, top, Math.min(air.getSurface(), top + height));
             if (ground < Double.POSITIVE_INFINITY && isClear(column, ground))
             {
                 addBank(air, column, ground, part == 1.0);
             }
         }
-    }
-
-    /**
-     * Choose a ground of a column, any of them as often.
-     * 
-     * @param air The air.
-     * @param column The column of the air.
-     * @param top The first line where it may be.
-     * @param bottom The line where it may not be any more.
-     * @return The line of the ground in the air, {@link Double#POSITIVE_INFINITY} for none.
-     */
-    private double chooseGround(Air air, double column, double top, double bottom)
-    {
-        double chosen = Double.POSITIVE_INFINITY;
-        int count = 0;
-        for (double line = top; line < bottom + Scale.PIXELS_PER_METER; line += Scale.PIXELS_PER_METER)
-        {
-            final double ground = AirGround.getGround(air, column, line);
-            if (ground >= top
-                && ground < bottom
-                && !AirGround.isGround(air, column, line - Scale.PIXELS_PER_METER))
-            {
-                count++;
-                if (random.nextInt(count) == 0)
-                {
-                    chosen = ground;
-                }
-            }
-        }
-        return chosen;
     }
 
     /**

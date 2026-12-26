@@ -20,7 +20,7 @@ import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * The grains of a depth, snow, embers or dust: each one goes straight, carried by the wind.
+ * The grains of a depth, snow or embers: each one goes straight, carried by the wind.
  */
 final class GrainField extends DriftField
 {

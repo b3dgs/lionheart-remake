@@ -67,10 +67,10 @@ public final class AmbienceDrawing implements AutoCloseable
         {
             case SNOW, EMBERS -> new ParticleDrawing(theme, setup, random);
             case LEAVES -> new LeafDrawing(theme, setup, random);
-            case FOG -> new FogDrawing(theme, theme.density(), setup, random);
-            case DUST -> new DustDrawing(theme, setup, random);
+            case FOG -> new FogDrawing(theme, setup, random);
+            case DUST, SAND -> new DustDrawing(theme, setup, random);
             case RAIN -> new RainDrawing(theme, setup, random);
-            case WIND -> new WindDrawing(theme, setup, random);
+            case WIND -> new WindDrawing(theme, theme.density(), setup.among(), setup, random);
         };
         gusts = theme.gusts() > 0.0 ? new Swell(new RandomSource(SEED + 1L), SHORTEST, LONGEST) : null;
     }

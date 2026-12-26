@@ -35,7 +35,8 @@ import com.b3dgs.lionengine.JsonValue;
  * 
  * @param kind The kind.
  * @param density The particles by square meter, a square meter being a tile, above 0 to {@value #MAX_DENSITY}.
- *            For leaves, how many are in the view on average; for a rain, those of the strongest one; for a fog, the
+ *            For leaves, how many are in the view on average; for a rain, those of the strongest one; for a dust or a
+ *            sand, the grains just over their floor in each of two depths, where they are the thickest; for a fog, the
  *            opacity of a cloud where it is the thickest.
  * @param registers The registers of the palette of the tiles that it is drawn with, from the darkest tone to the
  *            lightest: what it draws has the colours of the tiles on its lines, whatever changes them.
@@ -46,8 +47,8 @@ import com.b3dgs.lionengine.JsonValue;
  */
 public record ThemeAmbience(Kind kind, double density, List<Integer> registers, double wind, double gusts)
 {
-    /** Largest density: a view of 400 x 240 pixels then holds 375 particles. */
-    public static final double MAX_DENSITY = 1.0;
+    /** Largest density: a view of 400 x 240 pixels then holds 1,500 particles. */
+    public static final double MAX_DENSITY = 4.0;
     /** Largest speed of the air. */
     public static final double MAX_WIND = 10.0;
     /** Smallest density: about one particle in a view. */
@@ -181,8 +182,10 @@ public record ThemeAmbience(Kind kind, double density, List<Integer> registers, 
         SNOW,
         /** Sparks that rise: over a lava. */
         EMBERS,
-        /** Grains that float, carried by the wind: a desert, a cave. */
+        /** Grains and low clouds by puffs over the water or the lava, the thinner the higher, the density over it. */
         DUST,
+        /** The dust of a desert, that runs low over the ground, and breaths of wind. */
+        SAND,
         /** Leaves of the trees that fall now and then, from side to side: a forest. */
         LEAVES,
         /** Banks of fog on the ground, here and there, the density being their opacity: a cave. */

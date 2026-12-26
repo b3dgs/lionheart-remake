@@ -25,8 +25,8 @@ import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
- * Breaths of wind: thin lines that run with the wind over the tiles, behind the actors, along a slow wave, fading at
- * both ends. They come by gusts: many, then none.
+ * Breaths of wind: thin lines that run with the wind along a slow wave, fading at both ends. They come by gusts: many,
+ * then none. In a flight they are over the tiles, behind the actors; over a desert, behind the tiles.
  */
 final class WindDrawing implements AmbienceEffect
 {
@@ -92,18 +92,20 @@ final class WindDrawing implements AmbienceEffect
      * Create the lines, none before the first step.
      * 
      * @param theme The ambience of the theme.
+     * @param density The lines by square meter in the strongest breath.
+     * @param layer The layer.
      * @param setup What the ambience is drawn from.
      * @param random The source of the ambience.
      */
-    WindDrawing(ThemeAmbience theme, AmbienceSetup setup, RandomSource random)
+    WindDrawing(ThemeAmbience theme, double density, int layer, AmbienceSetup setup, RandomSource random)
     {
         super();
 
         this.random = random;
         pictures = new TilePictures(setup.textures(), List.of(() -> TilePicture.dots(theme.getRegister(0, 1))));
-        layer = setup.among();
+        this.layer = layer;
         final double area = Scale.toMeters(setup.width()) * Scale.toMeters(setup.height());
-        final int count = (int) Math.ceil(theme.density() * area);
+        final int count = (int) Math.ceil(density * area);
         x = new double[count];
         previousX = new double[count];
         y = new double[count];

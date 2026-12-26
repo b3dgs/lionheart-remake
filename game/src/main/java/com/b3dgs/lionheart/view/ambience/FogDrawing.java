@@ -43,11 +43,10 @@ final class FogDrawing implements AmbienceEffect
      * Create the fog.
      * 
      * @param theme The ambience of the theme.
-     * @param opacity The opacity of a cloud where it is the thickest, from 0 to 1.
      * @param setup What the ambience is drawn from.
      * @param random The source of the ambience.
      */
-    FogDrawing(ThemeAmbience theme, double opacity, AmbienceSetup setup, RandomSource random)
+    FogDrawing(ThemeAmbience theme, AmbienceSetup setup, RandomSource random)
     {
         super();
 
@@ -61,7 +60,7 @@ final class FogDrawing implements AmbienceEffect
                                                 register,
                                                 FogBanks.create(new RandomSource(seed))));
         }
-        this.opacity = opacity;
+        opacity = theme.density();
         layer = setup.among();
         pictures = new TilePictures(setup.textures(), clouds);
         field = new FogField(random);

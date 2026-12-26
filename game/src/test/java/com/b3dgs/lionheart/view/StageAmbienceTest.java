@@ -21,8 +21,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -32,6 +34,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.RenderCommand;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.stage.ThemeChange;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 import com.b3dgs.lionheart.theme.ThemeParts;
@@ -57,6 +60,10 @@ final class StageAmbienceTest
     private static final int MOVED = 30;
     /** Largest error of a component in a blend, rounded once or twice. */
     private static final double ROUNDING = 2.0;
+    /** Most of the pixels of an ambience under the waves, drawn over it, or with three things over each other. */
+    private static final double SEVERAL = 0.03;
+    /** Error of the parts of a blend, from its rounding. */
+    private static final double SLACK = 0.05;
     /** Largest mean difference of the components: subtle. */
     private static final double LIMIT = 20.0;
 
@@ -116,7 +123,7 @@ final class StageAmbienceTest
     @ParameterizedTest
     @ValueSource(strings =
     {
-        "1-1", "2-1", "3-1", "4-1", "6-1", "6-e"
+        "1-1", "2-1", "3-1", "4-1", "6-1", "6-e", "d-1", "d-2", "d-e"
     })
     void testWorlds(String stage)
     {
@@ -168,8 +175,80 @@ final class StageAmbienceTest
     }
 
     /**
+     * Tell if a colour is one of the blends of two others over a third one, in any part of each: two things of an
+     * ambience, a grain before a cloud.
+     * 
+     * @param under The colour behind.
+     * @param first The first colour over it.
+     * @param second The second colour over it.
+     * @param seen The colour.
+     * @return {@code true} if it is, but for the rounding.
+     */
+    private static boolean isBlend(int under, int first, int second, int seen)
+    {
+        final double[] sums = new double[5];
+        for (int shift = 0; shift <= 16; shift += 8)
+        {
+            final double from = under >> shift & 0xFF;
+            final double one = (first >> shift & 0xFF) - from;
+            final double two = (second >> shift & 0xFF) - from;
+            final double way = (seen >> shift & 0xFF) - from;
+            sums[0] += one * one;
+            sums[1] += one * two;
+            sums[2] += two * two;
+            sums[3] += one * way;
+            sums[4] += two * way;
+        }
+        final double scale = sums[0] * sums[2] - sums[1] * sums[1];
+        if (scale < 1.0)
+        {
+            return isBlend(under, first, seen) || isBlend(under, second, seen);
+        }
+        final double part = (sums[3] * sums[2] - sums[4] * sums[1]) / scale;
+        final double other = (sums[4] * sums[0] - sums[3] * sums[1]) / scale;
+        boolean blend = part >= -SLACK && other >= -SLACK && part + other <= 1.0 + SLACK;
+        for (int shift = 0; shift <= 16; shift += 8)
+        {
+            final double from = under >> shift & 0xFF;
+            final double expected = from
+                                    + part * ((first >> shift & 0xFF) - from)
+                                    + other * ((second >> shift & 0xFF) - from);
+            blend = blend && Math.abs(expected - (seen >> shift & 0xFF)) <= ROUNDING;
+        }
+        return blend;
+    }
+
+    /**
+     * Tell if a colour is made of the colours of an ambience on a line.
+     * 
+     * @param copper The colours by line.
+     * @param line The line.
+     * @param registers The registers of the ambience.
+     * @param under The colour behind.
+     * @param seen The colour.
+     * @return {@code true} if it is one of them or two of them over what is behind.
+     */
+    private static boolean isOfTiles(Copper copper, int line, List<Integer> registers, int under, int seen)
+    {
+        for (final Integer first : registers)
+        {
+            for (final Integer second : registers)
+            {
+                if (isBlend(under,
+                            copper.getForeground(line, first.intValue()),
+                            copper.getForeground(line, second.intValue()),
+                            seen))
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * Test the colours: each pixel that an ambience changes has the colour that a pixel of a tile of one of its
-     * registers has on the same line, or a blend of it over what is behind, wherever the camera is, over the water and
+     * registers has on the same line, or a blend of one or two of them over what is behind, wherever the camera is, over the water and
      * under it.
      * 
      * @param stage The stage.
@@ -182,16 +261,22 @@ final class StageAmbienceTest
     {
         "1-1, 1010, 460, true", "1-1, 1010, 560, true", "1-1, 1010, 700, true", "1-1, 1010, 1040, true",
         "1-3, 900, 600, true", "2-1, 600, 400, false", "3-1, 1000, 600, false", "4-1, 600, 500, false",
-        "6-1, 600, 400, false"
+        "4-1, 6100, 730, false", "6-1, 600, 400, false", "d-1, 1000, 170, false", "d-2, 900, 130, false"
     })
     void testColours(String stage, int x, int y, boolean whole)
     {
-        try (PictureRig rig = load(stage, PictureOptions.DEFAULT); PictureRig plain = load(stage, ThemeVariant.PLAIN))
+        final List<Integer> registers = new ArrayList<>();
+        try (PictureRig rig = new PictureRig(stage, SIZE, PictureOptions.DEFAULT, Copper.HERO_LINE, parts ->
+        {
+            registers.addAll(parts.ambience().registers());
+            return parts;
+        }, PictureHook.NONE); PictureRig plain = load(stage, ThemeVariant.PLAIN))
         {
             rig.lookAt(x, y);
             plain.lookAt(x, y);
             int count = 0;
             int same = 0;
+            int others = 0;
             for (int i = 0; i < 2 * STEPS / MOVED || count == 0; i++)
             {
                 assertTrue(i < LONGEST / MOVED, "seen");
@@ -203,18 +288,16 @@ final class StageAmbienceTest
                     if (air[pixel] != without[pixel])
                     {
                         final int line = pixel / SIZE.width();
-                        boolean found = false;
                         count++;
-                        for (int register = 1; register < 9; register++)
+                        for (final Integer register : registers)
                         {
-                            final int tile = copper.getForeground(line, register);
-                            found = found || isBlend(without[pixel], tile, air[pixel]);
-                            same += (air[pixel] & 0xFFFFFF) == tile ? 1 : 0;
+                            same += (air[pixel] & 0xFFFFFF) == copper.getForeground(line, register.intValue()) ? 1 : 0;
                         }
-                        assertTrue(found, () -> "not a colour of the tiles on the line " + line);
+                        others += isOfTiles(copper, line, registers, without[pixel], air[pixel]) ? 0 : 1;
                     }
                 }
             }
+            assertTrue(others <= count * SEVERAL, others + " of " + count + " are no tile of their line");
             assertTrue(!whole || same > count / 2, same + " of " + count);
         }
     }
@@ -295,6 +378,51 @@ final class StageAmbienceTest
     }
 
     /**
+     * Test the desert at its three hours: grains of sand before the tiles and lines of wind behind them, low clouds,
+     * nothing over the actors.
+     * 
+     * @param theme The name of the theme.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"d-1-dawn", "d-1-day", "d-1-dusk", "d-2-dawn", "d-2-day", "d-2-dusk"})
+    void testDesert(String theme)
+    {
+        final UnaryOperator<ThemeParts> change = parts -> ThemeParts.load(Game.createResources(),
+                                                                          new ResourceKey("worlds/desert/theme/"
+                                                                                          + theme
+                                                                                          + ".json"));
+        try (PictureRig rig = new PictureRig(theme.substring(0, 3),
+                                             SIZE,
+                                             PictureOptions.DEFAULT,
+                                             Copper.HERO_LINE,
+                                             change,
+                                             PictureHook.NONE))
+        {
+            rig.lookAt(900, 170);
+            final int palette = rig.getPicture().getForegroundPalette();
+            final RenderCommand command = new RenderCommand();
+            int grains = 0;
+            int lines = 0;
+            int clouds = 0;
+            for (int i = 0; i < LONGEST; i += STEPS)
+            {
+                draw(rig, STEPS);
+                for (int j = 0; j < rig.getCommands().size(); j++)
+                {
+                    rig.getCommands().readEntry(j, command);
+                    if (command.getLinePalette() == palette && command.getSourceHeight() == 1)
+                    {
+                        grains += command.getScaleX() == 3.0F && command.getLayer() == StagePicture.LAYER_TILES ? 1 : 0;
+                        lines += command.getScaleX() == 4.0F && command.getLayer() < StagePicture.LAYER_TILES ? 1 : 0;
+                    }
+                    clouds += command.getLinePalette() == palette && command.getSourceHeight() == 40 ? 1 : 0;
+                }
+            }
+            assertTrue(grains > 0 && lines > 0 && clouds > 0, grains + " " + lines + " " + clouds);
+        }
+    }
+
+    /**
      * Test the ambience in a slide to another theme: every kind, of both themes, is drawn with the line palette of the
      * tiles, whose colours are mixed.
      */
@@ -345,7 +473,7 @@ final class StageAmbienceTest
     @ParameterizedTest
     @ValueSource(strings =
     {
-        "5-1", "7-1", "8-1", "d-1", "u-1"
+        "5-1", "7-1", "8-1", "u-1"
     })
     void testOthers(String stage)
     {

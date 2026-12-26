@@ -36,8 +36,10 @@ final class ThemeAmbiences
         new Choice(ThemeAmbience.Kind.SNOW, 0.25, -0.6, 0.0, 0xFFFFFF),
         // Embers
         new Choice(ThemeAmbience.Kind.EMBERS, 0.12, 0.3, 0.0, 0xFFAA44),
-        // Dust, blown to the right
-        new Choice(ThemeAmbience.Kind.DUST, 0.3, 1.5, 0.0, 0xEEDDBB),
+        // Dust over the water, by puffs, blown to the right
+        new Choice(ThemeAmbience.Kind.DUST, 1.5, 1.6, 0.5, 0x443322, 0xDDAA77, 0xEEDDBB),
+        // Sand over the ground and breaths of wind, blown to the left
+        new Choice(ThemeAmbience.Kind.SAND, 4.0, -4.0, 0.5, 0xAA8855, 0xEECC99, 0xFFEEDD),
         // Leaves, few at once, in the tones of the foliage of the swamp, blown to the right by gusts
         new Choice(ThemeAmbience.Kind.LEAVES,
                    0.006,

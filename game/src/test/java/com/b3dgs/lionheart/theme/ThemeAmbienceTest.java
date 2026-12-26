@@ -108,7 +108,7 @@ final class ThemeAmbienceTest
         "\"kind\": \"hail\", \"density\": 0.3, \"registers\": [1]", "\"kind\": 1, \"density\": 0.3, \"registers\": [1]",
         "\"density\": 0.3, \"registers\": [1]", "\"kind\": \"snow\", \"registers\": [1]",
         "\"kind\": \"snow\", \"density\": 0, \"registers\": [1]",
-        "\"kind\": \"snow\", \"density\": 1.1, \"registers\": [1]",
+        "\"kind\": \"snow\", \"density\": 4.1, \"registers\": [1]",
         "\"kind\": \"snow\", \"density\": \"0.3\", \"registers\": [1]", "\"kind\": \"snow\", \"density\": 0.3",
         "\"kind\": \"snow\", \"density\": 0.3, \"registers\": [64]",
         "\"kind\": \"snow\", \"density\": 0.3, \"registers\": [0]",

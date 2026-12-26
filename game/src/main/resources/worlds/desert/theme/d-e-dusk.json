@@ -1551,5 +1551,16 @@
         "offset": 36
       }
     ]
+  },
+  "ambience": {
+    "kind": "sand",
+    "density": 4.0,
+    "registers": [
+      4,
+      2,
+      1
+    ],
+    "wind": -4.0,
+    "gusts": 0.5
   }
 }
