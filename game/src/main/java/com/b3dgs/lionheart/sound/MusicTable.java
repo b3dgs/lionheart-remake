@@ -152,7 +152,7 @@ public final class MusicTable
     /** The file of the modules that list no song, such as the intro: they play their songs by number. */
     private final Map<String, ResourceKey> plain = new HashMap<>();
     /** The module of sounds of the modules that name one. */
-    private final Map<String, String> effects = new HashMap<>();
+    private final Map<String, String> effectModules = new HashMap<>();
     /** Key of the player. */
     private final ResourceKey playerKey;
 
@@ -174,7 +174,7 @@ public final class MusicTable
             final ResourceKey file = new ResourceKey(FOLDER + MODULE_FILE.read(module));
             if (EFFECTS.isPresent(module))
             {
-                effects.put(name, EFFECTS.read(module));
+                effectModules.put(name, EFFECTS.read(module));
             }
             final List<Configuration> songs = SONGS.read(module);
             if (songs.isEmpty())
@@ -307,7 +307,7 @@ public final class MusicTable
      */
     public String getEffects(String module)
     {
-        return effects.getOrDefault(module, module);
+        return effectModules.getOrDefault(module, module);
     }
 
     /**
