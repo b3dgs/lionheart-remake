@@ -69,6 +69,8 @@ public final class Mount implements ActorBehaviour
     static final int SHOTS_FIRST = 10;
     /** Steps of the counter of shots after a shot. */
     static final int SHOTS_NEXT = 20;
+    /** Effect of a fire ball, never asked by the original (requirement S6; audio.md, "Which instrument"). */
+    static final int SOUND_SPIT = 57;
     /** Vertical move by an order, pixels by step. */
     static final int SPEED = 2;
     /** Lowest line before the order down is cancelled. */
@@ -325,6 +327,7 @@ public final class Mount implements ActorBehaviour
             final ActorKind kind = ActorUnits.getKind(actors, actor, FIRE_BALL);
             if (kind != null)
             {
+                ActorUnits.soundOfHero(actors, player, id, SOUND_SPIT);
                 final int[] place = BALLS[getOrder(up, down)];
                 final Transformable transformable = actors.getTransformable(id);
                 ActorUnits.launch(actors,

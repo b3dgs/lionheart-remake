@@ -23,6 +23,7 @@ the decision of the owner, after playing the whole game ([game.md](game.md), "Wa
 - The picture of the original line by line (colours, layers, water, moon), in three views: 320 x 240, as wide as the screen up to
   426 x 240, and the original 280 x 208 on its screen of 320 x 240 (`--original`, 50 pictures per second in a window).
 - The music of the original modules played by their own replay program, the effects with the priorities of the original.
+  They overlap, up to 4, each on its side of the picture; with "Original game", one at a time in the middle ([sound](remake/sound.md)).
 - Six languages: English, French, German, Spanish, Portuguese, Italian.
 - In the story for two, a boss fight and the exit of a stage start once both heroes are there; a pennant shows the one who waits.
 - The cheat mode of the original, with its keys, in the story for one player, the training and the random levels.

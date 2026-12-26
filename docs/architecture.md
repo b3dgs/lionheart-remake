@@ -89,7 +89,8 @@ systems of the scene: the water at `WATER_SLOT`, before the heroes, the rules at
   `view.ThemeScenery` holds what one theme draws, `view.ThemeSlide` mixes two of them by `view.SlideSteps`; `scene.StageFade` is the black of a
   link `fade`.
 - **Sound.** `sound.AudioSetup` is made once at the start, over the backend of the launcher (silent without a sound line), paused in the
-  background and closed at the end with the scenes (`scene.GameRun`). `sound.Sounds` listens to the events of the play and steps after the simulation.
+  background and closed at the end with the scenes (`scene.GameRun`). `sound.Sounds` listens to the events of the play and steps after the simulation. A play has 4 voices, or one with the
+  option "Original game", and `scene.PlayPan` gives the side of each effect in the view ([sound](remake/sound.md)).
 
 ## From one scene to the next
 

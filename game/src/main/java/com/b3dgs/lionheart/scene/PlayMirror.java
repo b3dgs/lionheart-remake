@@ -377,7 +377,7 @@ final class PlayMirror
             final int sound = shown.get(ShownPlay.LAST_SOUNDS.get(i % ShownPlay.SOUNDS));
             if (sound < ShownPlay.NOTES)
             {
-                sounds.play(sound, 0.0, 0.0);
+                sounds.play(sound, ShownPlay.toPan(shown.get(ShownPlay.LAST_SIDES.get(i % ShownPlay.SOUNDS))));
             }
             else
             {

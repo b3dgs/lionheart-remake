@@ -183,7 +183,7 @@ final class MetalDragonTest
 
     /**
      * Test the beam: with the heading at 0 the counter of 100 starts the beam; the mouth opens 24 steps, the beam of
-     * type 98 comes, the state lasts 89 steps; the beam hurts from its 24th to its 41st step and lasts 66 steps; the
+     * type 98 comes with the sound 23, the state lasts 89 steps; the beam hurts from its 24th to its 41st step and lasts 66 steps; the
      * next counter is 50 + random 0 to 127.
      */
     @Test
@@ -200,8 +200,11 @@ final class MetalDragonTest
         assertEquals(NeckHead.BEAM, head.getState(), "100 steps");
         play.step(NeckHead.BEAM_OPEN - 1);
         assertEquals(0, play.count(WeakPointRegistry.HEAD_BEAM));
+        assertEquals(0, play.countEvents(EventKind.SOUND, NeckHead.SOUND_BEAM));
         play.step(1);
+        assertEquals(1, play.countEvents(EventKind.SOUND, NeckHead.SOUND_BEAM), "the sound 23 of requirement S6");
         play.step(1);
+        assertEquals(0, play.countEvents(EventKind.SOUND, NeckHead.SOUND_BEAM), "once");
         assertEquals(1, play.count(WeakPointRegistry.HEAD_BEAM), "24 steps of the open mouth");
         long beam = -1;
         for (int i = 0; i < play.getActors().getCount(); i++)

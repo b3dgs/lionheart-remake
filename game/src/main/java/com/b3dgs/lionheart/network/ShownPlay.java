@@ -19,6 +19,8 @@ package com.b3dgs.lionheart.network;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.b3dgs.lionheart.sound.SoundPan;
+
 /**
  * What the host shows of the play as a whole.
  */
@@ -49,6 +51,8 @@ public final class ShownPlay
     private static final int MOST_SOUND = 4096;
     /** Number of the sound for no note: a lower one is an effect, those around the notes under and over it. */
     public static final int NOTES = 2048;
+    /** Number of the most of a sound to one side: its pan is sent in parts of it. */
+    public static final int SIDE = 50;
     /** Ways a boss part starts. */
     private static final int SWITCHES = 3;
     /** Music tracks at most. */
@@ -85,19 +89,23 @@ public final class ShownPlay
     /** Sounds since the start of the stage. */
     public static final ShownField HEARD_COUNT = HEARD.field(0, Integer.MAX_VALUE);
     /** The last sounds: the sound {@code n} at the place {@code n} modulo {@link #SOUNDS}. */
-    public static final List<ShownField> LAST_SOUNDS = List.copyOf(createSounds());
+    public static final List<ShownField> LAST_SOUNDS = List.copyOf(createSounds(0, MOST_SOUND));
+    /** Where each of the last sounds is heard by the guest, at the same places, from {@link #SIDE} left to right. */
+    public static final List<ShownField> LAST_SIDES = List.copyOf(createSounds(-SIDE, SIDE));
 
     /**
-     * Declare the sounds.
+     * Declare a number of each of the last sounds.
      * 
+     * @param low The lowest number.
+     * @param high The highest number.
      * @return The fields.
      */
-    private static List<ShownField> createSounds()
+    private static List<ShownField> createSounds(int low, int high)
     {
         final List<ShownField> sounds = new ArrayList<>(SOUNDS);
         for (int i = 0; i < SOUNDS; i++)
         {
-            sounds.add(HEARD.field(0, MOST_SOUND));
+            sounds.add(HEARD.field(low, high));
         }
         return sounds;
     }
@@ -122,6 +130,28 @@ public final class ShownPlay
     public static int toShift(int number)
     {
         return number - NOTES - NOTES / 2;
+    }
+
+    /**
+     * Get the number sent for the pan of a sound.
+     * 
+     * @param pan The pan ({@link SoundPan}).
+     * @return The number, from {@code -}{@link #SIDE} to {@link #SIDE}.
+     */
+    public static int toSide(double pan)
+    {
+        return (int) Math.round(pan / SoundPan.MOST * SIDE);
+    }
+
+    /**
+     * Get the pan of a number sent.
+     * 
+     * @param side The number.
+     * @return The pan.
+     */
+    public static double toPan(int side)
+    {
+        return side * SoundPan.MOST / SIDE;
     }
 
     /**

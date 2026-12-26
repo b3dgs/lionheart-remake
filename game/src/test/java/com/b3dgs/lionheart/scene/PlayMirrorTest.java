@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
@@ -32,10 +33,12 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.camera.CameraView;
 import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.network.NetworkConditions;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionheart.core.Events;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.network.GameKind;
 import com.b3dgs.lionheart.network.TestNetwork;
@@ -254,6 +257,35 @@ final class PlayMirrorTest
     void testVersus() throws IOException
     {
         play(getStart("versus", "versus"), GameKind.VERSUS, "versus");
+    }
+
+    /**
+     * Test the sounds of a guest whose hero is far from the one of the host (docs/remake/sound.md, "Two players"): each
+     * on its side in the view of the guest, his own hero in the middle, the one of the host as any other source.
+     */
+    @Test
+    void testSounds()
+    {
+        final List<String> heard = new ArrayList<>();
+        try (MirroredStage stage = new MirroredStage(new TestNetwork(), getStart("lionheart", "1-1"), GameKind.COOP))
+        {
+            stage.step(1, play -> play.place(1, SplitScreenTest.FAR, SplitScreenTest.FAR_FEET));
+            stage.step(6, PlayMirrorTest::protect);
+            stage.setEars((effect, pan) -> heard.add(effect + " " + Math.round(pan * 100.0)));
+            stage.step(1, play ->
+            {
+                final CameraView view = new CameraView();
+                view.sample(play.getViews().get(1).getCamera(), 1.0);
+                final double right = view.getLeft() + view.getWidth();
+                final Events events = play.getSimulation().getEvents();
+                events.sound(70, right + 1.0, view.getBottom());
+                events.sound(71, view.getLeft() + view.getWidth() / 4.0, view.getBottom());
+                events.heroSound(1, 72, right, view.getBottom());
+                events.heroSound(0, 73, play.getPlace(0).getX(), play.getPlace(0).getY());
+            });
+            stage.settle(6);
+        }
+        assertEquals(List.of("70 50", "71 -25", "72 0", "73 -50"), heard);
     }
 
     /**

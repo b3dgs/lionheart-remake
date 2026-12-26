@@ -65,7 +65,7 @@ final class AudioSetupTest
         {
             sounds.play(Tracks.introSong());
             sounds.setEffects(Tracks.MENU);
-            sounds.getEffects().play(Tracks.MENU_PING, 0.0, 0.0);
+            sounds.getEffects().play(Tracks.MENU_PING, SoundPan.CENTER);
             sounds.step();
             assertEquals(Tracks.introSong(), sounds.getPlaying());
             assertEquals(0, silent.getAudio().getPlayingCount());

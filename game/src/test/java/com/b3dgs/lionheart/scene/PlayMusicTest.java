@@ -31,6 +31,7 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.core.Events;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.sound.AudioSetup;
+import com.b3dgs.lionheart.sound.SoundPan;
 import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.sound.Track;
 
@@ -56,7 +57,7 @@ final class PlayMusicTest
     void testJingle()
     {
         final Track stage = new Track("1-e", 0);
-        final PlayMusic music = new PlayMusic(new Events(), stage);
+        final PlayMusic music = new PlayMusic(new Events(), stage, SoundPan.CENTERED);
         try (Sounds sounds = AudioSetup.create(new FakeAudioBackend(new NoInbox()), RESOURCES, LOG).createSounds())
         {
             music.setSounds(sounds);
@@ -94,7 +95,7 @@ final class PlayMusicTest
     void testJingleWithoutSoundLine()
     {
         final Track stage = new Track("1-e", 0);
-        final PlayMusic music = new PlayMusic(new Events(), stage);
+        final PlayMusic music = new PlayMusic(new Events(), stage, SoundPan.CENTERED);
         final AudioSetup setup = AudioSetup.create(new SilentAudioBackend(), RESOURCES, LOG);
         try (Sounds sounds = setup.createSounds())
         {

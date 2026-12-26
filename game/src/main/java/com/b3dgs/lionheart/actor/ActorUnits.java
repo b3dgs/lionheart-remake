@@ -205,6 +205,21 @@ public final class ActorUnits
     }
 
     /**
+     * Ask for a sound effect of a hero at the place of an actor, visible or not: what he takes, who eats him, what his
+     * dragon does.
+     * 
+     * @param actors The actors of the play.
+     * @param player The index of the player.
+     * @param id The object.
+     * @param effect The number of the effect (docs/reference/specs/audio.md).
+     */
+    public static void soundOfHero(Actors actors, int player, long id, int effect)
+    {
+        final double y = actors.getTransformable(id).getY();
+        actors.getSimulation().getEvents().heroSound(player, effect, actors.getCenterX(id), y);
+    }
+
+    /**
      * Create an object made by another one, seen from its second step ("Creation"), in front of the hero with the flag
      * {@link Placed#FORE_ENEMY}.
      * 

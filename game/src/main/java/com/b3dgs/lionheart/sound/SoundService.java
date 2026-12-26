@@ -33,10 +33,20 @@ public interface SoundService extends Consumer<Event>
      * Play an effect.
      * 
      * @param effect The number of the effect (docs/reference/specs/audio.md).
-     * @param x The horizontal place of the source, in meters, for the stereo.
-     * @param y The vertical place of the source, in meters, y upwards.
+     * @param pan Where it is heard ({@link SoundPan}).
      */
-    void play(int effect, double x, double y);
+    void play(int effect, double pan);
+
+    /**
+     * Get where the effect of an event is heard. The middle by default.
+     * 
+     * @param event The event.
+     * @return The pan ({@link SoundPan}).
+     */
+    default double getPan(Event event)
+    {
+        return SoundPan.CENTER;
+    }
 
     /**
      * Change the note of the effect that waits for the end of the step, the last accepted one of this step: the
@@ -62,7 +72,7 @@ public interface SoundService extends Consumer<Event>
     {
         if (event.getKind() == EventKind.SOUND)
         {
-            play(event.getValue(), event.getX(), event.getY());
+            play(event.getValue(), getPan(event));
         }
         else if (event.getKind() == EventKind.SOUND_NOTE)
         {

@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.sound;
 
+import com.b3dgs.lionheart.core.Event;
+
 /**
  * The sound events of the steps, played through an {@link EffectOutput}: the effects asked in a step go through the
  * {@link SoundArbiter}, and {@link #step()}, called after the dispatch of the events, plays the one that is kept. The
@@ -34,10 +36,10 @@ public final class EffectService implements SoundService
     private String module;
     /** Change of the note of the kept effect, in half tones. */
     private int notes;
-    /** Place of the source of the kept effect. */
-    private double sourceX;
-    /** Place of the source of the kept effect. */
-    private double sourceY;
+    /** Where the kept effect is heard. */
+    private double side;
+    /** Tells where the effects of the events are heard. */
+    private SoundPan pan = SoundPan.CENTERED;
 
     /**
      * Create the service.
@@ -64,8 +66,24 @@ public final class EffectService implements SoundService
         arbiter.reset();
     }
 
+    /**
+     * Set who tells where the effects of the events are heard: the play whose events come.
+     * 
+     * @param pan Tells the pan of an event.
+     */
+    public void setPan(SoundPan pan)
+    {
+        this.pan = pan;
+    }
+
     @Override
-    public void play(int effect, double x, double y)
+    public double getPan(Event event)
+    {
+        return pan.getPan(event.getPlayer(), event.getX(), event.getY());
+    }
+
+    @Override
+    public void play(int effect, double pan)
     {
         if (module != null)
         {
@@ -73,15 +91,11 @@ public final class EffectService implements SoundService
             if (row != null && arbiter.offer(row))
             {
                 notes = 0;
-                sourceX = x;
-                sourceY = y;
+                side = pan;
             }
         }
     }
 
-    /**
-     * End the step: play the effect kept, if it has a sample.
-     */
     @Override
     public void shift(int notes)
     {
@@ -99,7 +113,7 @@ public final class EffectService implements SoundService
         final SoundEffect kept = arbiter.step();
         if (kept != null && kept.isAudible())
         {
-            output.play(kept, notes, sourceX, sourceY);
+            output.play(kept, notes, side);
         }
         notes = 0;
     }

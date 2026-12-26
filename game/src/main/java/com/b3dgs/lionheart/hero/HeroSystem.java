@@ -56,6 +56,13 @@ final class HeroSystem implements GameSystem
     static final int PICTURE_HIT = 103;
     /** Effect of the water (hero.md, "4. Water and lava": sound 13). */
     static final int SOUND_WATER = 13;
+    /** Effect of the hero who sinks, never asked by the original (requirement S6; audio.md, "Which instrument"). */
+    static final int SOUND_SINK = 9;
+    /**
+     * Step of the drowning, of 50, at which {@link #SOUND_SINK} is asked: once the lock of 20 steps of
+     * {@link #SOUND_WATER}, of a higher priority, is over (docs/remake/sound.md, "The three effects").
+     */
+    static final int SINK_STEP = 25;
     /** Push counter from which he has no control (hero.md, "9. Pushed"). */
     private static final int PUSH_CONTROL = 125;
 
@@ -475,12 +482,18 @@ final class HeroSystem implements GameSystem
         {
             if (hero.hurt.dead == 0)
             {
-                simulation.getEvents().sound(SOUND_WATER, transformable.getX(), hero.step.startFeet);
+                simulation.getEvents()
+                          .heroSound(hero.player, SOUND_WATER, transformable.getX(), hero.step.startFeet);
             }
             hero.hurt.eaten = 1;
+            hero.hurt.sinking = true;
         }
         if (hero.hurt.eaten > 0)
         {
+            if (hero.hurt.sinking && hero.hurt.eaten == SINK_STEP)
+            {
+                simulation.getEvents().heroSound(hero.player, SOUND_SINK, transformable.getX(), hero.step.startFeet);
+            }
             HeroDeath.drown(hero);
             movable.setVelocity(0.0, 0.0);
         }

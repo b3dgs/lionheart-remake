@@ -27,6 +27,7 @@ import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.input.TouchLayout;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
+import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.view.PictureOptions;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -378,6 +379,18 @@ public record PlayServices(Resources resources,
     private boolean isOriginalGame()
     {
         return menus == null ? saves.getOptions().originalGame() : menus.isOriginalGame();
+    }
+
+    /**
+     * Create the sounds of a play: the effects of the remake, or those of the original in the original game
+     * (docs/remake/sound.md).
+     * 
+     * @param display {@code true} for a play in the original display.
+     * @return The sounds.
+     */
+    Sounds createSounds(boolean display)
+    {
+        return audio.createSounds(display || saves != null && isOriginalGame());
     }
 
     /**

@@ -7,12 +7,13 @@ and the merged pull requests, never here. Format and rules are those of LionEngi
 
 ## What to start, and when
 
-The order is a proposal: the owner chooses. One session at a time. A session starts when what its last
-column names is there. The blocks are in [game-6-more.md](game-6-more.md).
+Nothing is waiting: every batch written is done. The next ones come from the owner, in a batch file of this folder, with a row here:
 
 | Order | Session | Orchestrator | Paste | After |
 |---|---|---|---|---|
-| 1 | G35, sound of the remake | Opus, high | `Run batch G35 of docs/batches/game-6-more.md.` | |
+
+The order is a proposal: the owner chooses. One session at a time. A session starts when what its last
+column names is there.
 
 ## Which model does what
 

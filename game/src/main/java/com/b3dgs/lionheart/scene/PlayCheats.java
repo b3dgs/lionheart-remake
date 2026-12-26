@@ -477,7 +477,7 @@ final class PlayCheats
         if (input.wasPressed(Actions.SOUND_TEST))
         {
             final Transformable place = play.getPlace(player);
-            play.getSimulation().getEvents().sound(sound, place.getX(), place.getY());
+            play.getSimulation().getEvents().heroSound(player, sound, place.getX(), place.getY());
         }
     }
 

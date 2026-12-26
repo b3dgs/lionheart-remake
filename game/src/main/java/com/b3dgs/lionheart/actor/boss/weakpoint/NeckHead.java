@@ -94,6 +94,8 @@ public final class NeckHead implements ActorBehaviour
     static final int BEAM_NEXT = 50;
     /** Steps of the open mouth before the beam. */
     static final int BEAM_OPEN = 24;
+    /** Effect of the beam, never asked by the original (requirement S6; audio.md, "Which instrument"). */
+    static final int SOUND_BEAM = 23;
     /** Steps after the beam. */
     static final int BEAM_WAIT = 65;
     /** Steps of the beam state. */
@@ -357,7 +359,7 @@ public final class NeckHead implements ActorBehaviour
         final int[] ideal;
         if (beamPhase >= 0)
         {
-            ideal = stepBeam(actors, actor);
+            ideal = stepBeam(actors, id, actor);
         }
         else if (heading == 0 && beamCounter <= 1)
         {
@@ -421,10 +423,11 @@ public final class NeckHead implements ActorBehaviour
      * A step of the beam: the remembered point, the beam after the open mouth, the end after 89 steps.
      *
      * @param actors The actors of the play.
+     * @param id The head.
      * @param actor Its trait.
      * @return The ideal point.
      */
-    private int[] stepBeam(Actors actors, Actor actor)
+    private int[] stepBeam(Actors actors, long id, Actor actor)
     {
         beamPhase++;
         if (beamPhase == BEAM_OPEN)
@@ -433,6 +436,7 @@ public final class NeckHead implements ActorBehaviour
             final ActorKind kind = enemy < 0 ? null : actors.getSet().getEnemy(enemy);
             if (kind != null)
             {
+                actors.soundAlways(id, SOUND_BEAM);
                 final double left = Scale.toMeters(x);
                 final double top = BossPart.get(actors).toMetersY(y >> FRACTION);
                 actors.create(kind, Placed.at(kind.getType(), left, top, 0), left, top);

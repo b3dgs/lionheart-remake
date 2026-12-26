@@ -680,8 +680,7 @@ public final class Actors
      */
     public void soundAlways(long id, int effect)
     {
-        final Transformable transformable = getTransformable(id);
-        simulation.getEvents().sound(effect, transformable.getX(), transformable.getY());
+        simulation.getEvents().sound(effect, getCenterX(id), getTransformable(id).getY());
     }
 
     /**

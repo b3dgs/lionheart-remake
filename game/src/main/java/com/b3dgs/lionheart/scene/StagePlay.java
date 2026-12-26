@@ -190,7 +190,7 @@ public final class StagePlay implements AutoCloseable
         team = PlayTeam.create(this, cameras, players.size());
         createPlayers(strings);
         addSystems();
-        music = PlayMusic.create(simulation.getEvents(), stage.getFile());
+        music = PlayMusic.create(simulation.getEvents(), stage.getFile(), PlayPan.ofDrawn(this.views));
         cheatStages = start.loadCheats(resources);
         waits = PlayWaits.create(start.waits());
         setCheats(PlayCheats.create(players.size()));
