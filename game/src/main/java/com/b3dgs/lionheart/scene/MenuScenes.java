@@ -540,7 +540,7 @@ public final class MenuScenes
         if (model.isStartOver())
         {
             model.setStartOver(false);
-            StorySaves.reset(services, setup);
+            StorySaves.reset(services, setup, Game.PLAYERS);
         }
         return services.createPlay(frame, size, players.subList(0, Game.PLAYERS), original, setup);
     }

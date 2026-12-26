@@ -18,10 +18,12 @@ package com.b3dgs.lionheart.save;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -64,6 +66,25 @@ final class ProgressFileTest
         final String before = text.replaceFirst(",\\s*\"returned\": false", "");
         assertNotEquals(text, before);
         assertEquals(PROGRESS, ProgressFile.decode(KEY, before.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    /**
+     * Test what the other players of a co-op keep: written after the members of one player, whose file has no such
+     * member; a value out of range is refused.
+     */
+    @Test
+    void testOthers()
+    {
+        final Progress shared = new Progress("two", 1, 4, 4, 3, 6, 12, 2, 2500L, true, false, List.of(
+            new Progress.Other(5, 1, 20, 3),
+            new Progress.Other(4, 2, 0, 1)));
+        final byte[] bytes = ProgressFile.write(shared);
+        assertEquals(shared, ProgressFile.decode(KEY, bytes));
+
+        final String text = new String(bytes, StandardCharsets.UTF_8);
+        assertFalse(new String(ProgressFile.write(PROGRESS), StandardCharsets.UTF_8).contains("others"));
+        final byte[] refused = text.replace("\"sword\": 3", "\"sword\": 0").getBytes(StandardCharsets.UTF_8);
+        assertThrows(DefinitionException.class, () -> ProgressFile.decode(KEY, refused));
     }
 
     /**

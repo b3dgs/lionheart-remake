@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.scene;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Player;
@@ -92,7 +93,7 @@ final class PlayFlow
     {
         if (setup.isStory())
         {
-            run = StorySaves.start(services, setup);
+            run = StorySaves.start(services, setup, players.size());
             StorySaves.keep(services.saves(), setup, run, false);
             loadStory();
         }
@@ -202,6 +203,17 @@ final class PlayFlow
     }
 
     /**
+     * Get the stock of each player of the play: each keeps his own to the next stage.
+     * 
+     * @return The stocks, by index of the player.
+     */
+    private List<Stock> getStocks()
+    {
+        final StagePlay play = current.getPlay();
+        return IntStream.range(0, play.getPlayerCount()).mapToObj(play::getStock).toList();
+    }
+
+    /**
      * Get how the stage played alone starts.
      * 
      * @return The start of the stage mode, else the start of the stage at once in the levels its key names,
@@ -232,7 +244,7 @@ final class PlayFlow
         else if (run != null && current.getPlay().getProgress().getOrder() != run.getCheckpoint())
         {
             run.setCheckpoint(current.getPlay().getProgress().getOrder());
-            run.take(current.getPlay().getStock(0));
+            run.take(getStocks());
             StorySaves.keep(services.saves(), setup, run, false);
         }
     }
@@ -270,7 +282,7 @@ final class PlayFlow
         }
         else
         {
-            run.take(current.getPlay().getStock(0));
+            run.take(getStocks());
             run.jump(id);
             StorySaves.keep(services.saves(), setup, run, false);
             loadStory();
@@ -283,7 +295,7 @@ final class PlayFlow
      */
     private void extro()
     {
-        final boolean amulet = current.getPlay().getStock(0).hasAmulet();
+        final boolean amulet = getStocks().stream().anyMatch(Stock::hasAmulet);
         if (told != null)
         {
             leave(told);
@@ -344,7 +356,7 @@ final class PlayFlow
      */
     private void follow(StoryLink link)
     {
-        run.take(current.getPlay().getStock(0));
+        run.take(getStocks());
         run.follow(link);
         StorySaves.keep(services.saves(), setup, run, true);
     }
@@ -363,15 +375,14 @@ final class PlayFlow
             endAlone(true);
             return;
         }
+        run.take(getStocks());
         final StoryLink link;
         if (current.getPlay().isBossVictory())
         {
-            run.take(current.getPlay().getStock(0));
             link = run.followBossVictory();
         }
         else
         {
-            run.take(current.getPlay().getStock(current.getPlay().getProgress().getExitPlayer()));
             link = run.chooseLink(exit.level(), this::getLevelOf);
             run.follow(link);
         }
@@ -487,7 +498,7 @@ final class PlayFlow
     {
         for (int player = 0; player < players.size(); player++)
         {
-            run.give(current.getPlay().getStock(player));
+            run.give(player, current.getPlay().getStock(player));
             current.getPlay().getPanel(player).refresh();
         }
         current.getPlay().continueGame();

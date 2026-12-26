@@ -429,7 +429,7 @@ final class CurrentStage
         {
             for (int player = 0; player < players.size(); player++)
             {
-                game.give(play.getStock(player));
+                game.give(player, play.getStock(player));
                 play.getPanel(player).refresh();
             }
         }

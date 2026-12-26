@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -315,5 +316,46 @@ final class StoryRunTest
         assertEquals(CONTINUES_NORMAL, run.getContinues());
         assertEquals(HEARTS_NORMAL, run.getHearts());
         assertNull(run.getStory().getStage("none"));
+    }
+
+    /**
+     * Test the stocks of two players (docs/remake/coop.md, "Stocks"): each keeps his own through the story, one amulet
+     * is the amulet of both, a player without a try has one again in the next stage; a continue is for both.
+     */
+    @Test
+    void testTwoPlayers()
+    {
+        final StoryRun run = new StoryRun(STORY, difficulty("normal"), 2);
+        final Stock first = run.getStock(0);
+        final Stock second = run.getStock(1);
+        first.setCrystals(12);
+        first.setSword(3);
+        first.setLives(-1);
+        second.setCrystals(5);
+        second.setHearts(6);
+        second.setAmulet(true);
+        run.take(List.of(first, second));
+        assertTrue(run.hasAmulet());
+
+        final Stock next = Stock.createNewGame();
+        run.give(0, next);
+        assertEquals(0, next.getLives());
+        assertEquals(12, next.getCrystals());
+        assertEquals(3, next.getSword());
+        assertTrue(next.hasAmulet());
+        run.give(1, next);
+        assertEquals(TRIES - 1, next.getLives());
+        assertEquals(5, next.getCrystals());
+        assertEquals(6, next.getHitPoints());
+        assertEquals(1, next.getSword());
+
+        assertTrue(run.useContinue());
+        for (int player = 0; player < run.getPlayers(); player++)
+        {
+            assertEquals(TRIES - 1, run.getStock(player).getLives());
+            assertEquals(0, run.getStock(player).getCrystals());
+        }
+        assertEquals(3, run.getStock(0).getSword());
+        assertEquals(6, run.getStock(1).getHearts());
     }
 }

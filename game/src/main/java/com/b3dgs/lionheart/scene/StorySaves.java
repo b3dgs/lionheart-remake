@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import com.b3dgs.lionengine.resources.ResourceKey;
@@ -33,6 +35,9 @@ import com.b3dgs.lionheart.stage.StoryRun;
  */
 final class StorySaves
 {
+    /** End of the name of the save of a game of several players: it is never the one of a single player. */
+    private static final String SHARED = "-coop";
+
     /**
      * Get the name of a story: the folder of its file.
      * 
@@ -44,6 +49,18 @@ final class StorySaves
         final String path = story.path();
         final int end = path.lastIndexOf('/');
         return path.substring(path.lastIndexOf('/', end - 1) + 1, end);
+    }
+
+    /**
+     * Get the name of the save of a story: the one of its folder, another one for several players.
+     * 
+     * @param story The key of the story file.
+     * @param players The count of players.
+     * @return The name.
+     */
+    static String getSaveName(ResourceKey story, int players)
+    {
+        return players > 1 ? getStoryName(story) + SHARED : getStoryName(story);
     }
 
     /**
@@ -65,18 +82,19 @@ final class StorySaves
      * 
      * @param services The services of the launcher, with the saves if any.
      * @param setup The story played and its difficulty.
+     * @param players The count of players.
      * @return The game.
      */
-    static StoryRun start(PlayServices services, PlaySetup setup)
+    static StoryRun start(PlayServices services, PlaySetup setup, int players)
     {
         final StoryFile story = StoryFile.load(services.resources(), setup.story());
         final DifficultyFile difficulty = DifficultyFile.load(services.resources(), setup.difficulty());
         final Optional<Progress> progress = services.saves() == null
                                             ? Optional.empty()
                                             : services.saves()
-                                                      .loadProgress(getStoryName(setup.story()),
+                                                      .loadProgress(getSaveName(setup.story(), players),
                                                                     getDifficultyName(setup.difficulty()));
-        return start(story, difficulty, progress);
+        return start(story, difficulty, progress, players);
     }
 
     /**
@@ -85,26 +103,31 @@ final class StorySaves
      * @param story The story.
      * @param difficulty The difficulty.
      * @param progress The saved progress, empty for a new game.
+     * @param players The count of players.
      * @return The game.
      */
-    static StoryRun start(StoryFile story, DifficultyFile difficulty, Optional<Progress> progress)
+    static StoryRun start(StoryFile story, DifficultyFile difficulty, Optional<Progress> progress, int players)
     {
+        final StoryRun run = new StoryRun(story, difficulty, players);
         if (progress.isEmpty())
         {
-            return new StoryRun(story, difficulty);
+            return run;
         }
         final Progress saved = progress.get();
-        final Stock stock = new Stock(saved.maxHearts(), saved.hearts(), saved.tries() - 1, saved.sword());
-        stock.setCrystals(saved.crystals());
-        stock.setAmulet(saved.amulet());
-        final StoryRun run = StoryRun.resume(story,
-                                             difficulty,
-                                             saved.stage(),
-                                             saved.checkpoint(),
-                                             stock,
-                                             saved.tries(),
-                                             saved.continues(),
-                                             saved.points());
+        if (run.resume(saved.stage(), saved.checkpoint(), saved.continues(), saved.points()))
+        {
+            final Stock stock = new Stock(saved.maxHearts(), saved.hearts(), saved.tries() - 1, saved.sword());
+            stock.setCrystals(saved.crystals());
+            stock.setAmulet(saved.amulet());
+            run.resume(0, stock, saved.tries());
+            for (int player = 1; player < players && player <= saved.others().size(); player++)
+            {
+                final Progress.Other other = saved.others().get(player - 1);
+                final Stock kept = new Stock(other.maxHearts(), other.maxHearts(), other.tries() - 1, other.sword());
+                kept.setCrystals(other.crystals());
+                run.resume(player, kept, other.tries());
+            }
+        }
         run.setReturned(saved.returned() && run.getStage().id().equals(saved.stage()));
         return run;
     }
@@ -117,6 +140,15 @@ final class StorySaves
      */
     static Progress toProgress(StoryRun run)
     {
+        final List<Progress.Other> others = new ArrayList<>();
+        for (int player = 1; player < run.getPlayers(); player++)
+        {
+            final Stock stock = run.getStock(player);
+            others.add(new Progress.Other(stock.getHearts(),
+                                          stock.getLives() + 1,
+                                          stock.getCrystals(),
+                                          stock.getSword()));
+        }
         return new Progress(run.getStage().id(),
                             run.getCheckpoint(),
                             run.getHearts(),
@@ -127,7 +159,8 @@ final class StorySaves
                             run.getSword(),
                             run.getPoints(),
                             run.hasAmulet(),
-                            run.isReturned());
+                            run.isReturned(),
+                            others);
     }
 
     /**
@@ -148,12 +181,13 @@ final class StorySaves
      * 
      * @param services The services of the launcher.
      * @param setup The story and the difficulty.
+     * @param players The count of players.
      */
-    static void reset(PlayServices services, PlaySetup setup)
+    static void reset(PlayServices services, PlaySetup setup, int players)
     {
         final StoryFile story = StoryFile.load(services.resources(), setup.story());
         final DifficultyFile difficulty = DifficultyFile.load(services.resources(), setup.difficulty());
-        keep(services.saves(), setup, new StoryRun(story, difficulty), true);
+        keep(services.saves(), setup, new StoryRun(story, difficulty, players), true);
     }
 
     /**
@@ -168,7 +202,9 @@ final class StorySaves
     {
         if (saves != null)
         {
-            saves.setProgress(getStoryName(setup.story()), getDifficultyName(setup.difficulty()), toProgress(run));
+            saves.setProgress(getSaveName(setup.story(), run.getPlayers()),
+                              getDifficultyName(setup.difficulty()),
+                              toProgress(run));
             if (write)
             {
                 saves.write();
