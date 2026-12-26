@@ -16,7 +16,7 @@
  */
 /**
  * The ambience of a theme in the view of a player (docs/remake/themes.md, "Ambience"): leaves, fog, rain, dust, drops
- * of the ceilings, breaths of wind, snow and embers. It draws alone, from a random source of its own: the play never
- * reads it. It calls core, theme and the engine.
+ * of the ceilings, wisps, breaths of wind, snow and embers. It draws alone, from a random source of its own: the play
+ * never reads it. It calls core, theme and the engine.
  */
 package com.b3dgs.lionheart.view.ambience;

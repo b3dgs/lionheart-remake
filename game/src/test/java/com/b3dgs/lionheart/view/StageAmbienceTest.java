@@ -124,7 +124,7 @@ final class StageAmbienceTest
     @ValueSource(strings =
     {
         "1-1", "2-1", "3-1", "4-1", "6-1", "6-e", "d-1", "d-2", "d-e", "u-1",
-        "u-2", "u-e"
+        "u-2", "u-e", "8-1"
     })
     void testWorlds(String stage)
     {
@@ -263,7 +263,8 @@ final class StageAmbienceTest
         "1-1, 1010, 460, true", "1-1, 1010, 560, true", "1-1, 1010, 700, true", "1-1, 1010, 1040, true",
         "1-3, 900, 600, true", "2-1, 600, 400, false", "3-1, 1000, 600, false", "4-1, 600, 500, false",
         "4-1, 6100, 730, false", "6-1, 600, 400, false", "d-1, 1000, 170, false", "d-2, 900, 130, false",
-        "u-1, 200, 160, true", "u-1, 1850, 300, true", "u-2, 600, 100, true", "u-e, 280, 100, true"
+        "u-1, 200, 160, true", "u-1, 1850, 300, true", "u-2, 600, 100, true", "u-e, 280, 100, true",
+        "8-1, 170, 780, false", "8-1, 1150, 1500, false", "8-1, 4080, 230, false"
     })
     void testColours(String stage, int x, int y, boolean whole)
     {
@@ -475,7 +476,7 @@ final class StageAmbienceTest
     @ParameterizedTest
     @ValueSource(strings =
     {
-        "5-1", "7-1", "8-1"
+        "5-1", "7-1"
     })
     void testOthers(String stage)
     {

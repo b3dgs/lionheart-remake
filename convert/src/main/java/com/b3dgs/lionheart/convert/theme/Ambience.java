@@ -26,8 +26,8 @@ import com.b3dgs.lionheart.theme.ThemeAmbience.Kind;
 /**
  * The ambience of a stage as the member {@code ambience} of its theme (docs/remake/themes.md, "Ambience"), an addition
  * of the remake by world: leaves in the swamp, fog in the spider cave, rain on the ancient town, dust over the lava,
- * breaths of wind around the dragonfly, sand over the desert, drops of water in Underworld. The other worlds have none.
- * Its colours are registers of the palette of the tiles.
+ * breaths of wind around the dragonfly, sand over the desert, drops of water in Underworld, wisps in the secret stage.
+ * The other worlds have none. Its colours are registers of the palette of the tiles.
  */
 public final class Ambience
 {
@@ -49,13 +49,17 @@ public final class Ambience
     private static final ThemeAmbience DESERT = new ThemeAmbience(Kind.SAND, 4.0, List.of(4, 2, 1), -4.0, 0.5);
     /** Drops of water from the ceilings of Underworld, no wind there. */
     private static final ThemeAmbience UNDERWORLD = new ThemeAmbience(Kind.DROPS, 0.015, List.of(5, 28, 30, 22), 0.0);
+    /** Wisps of the secret stage: the green of the plants, the blue of the roots, the light on both. */
+    private static final ThemeAmbience SECRET = new ThemeAmbience(Kind.WISPS, 0.0075, List.of(12, 2, 1), 0.0);
     /** The ambience of each world of the original, from world 1, none for the worlds after the last one. */
     private static final List<Optional<ThemeAmbience>> WORLDS = List.of(Optional.of(SWAMP),
                                                                         Optional.of(CAVE),
                                                                         Optional.of(TOWN),
                                                                         Optional.of(LAVA),
                                                                         Optional.empty(),
-                                                                        Optional.of(DRAGONFLY));
+                                                                        Optional.of(DRAGONFLY),
+                                                                        Optional.empty(),
+                                                                        Optional.of(SECRET));
 
     /**
      * Write the ambience of a world, nothing for a world without one.

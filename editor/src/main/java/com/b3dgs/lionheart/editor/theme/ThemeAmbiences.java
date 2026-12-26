@@ -57,6 +57,8 @@ final class ThemeAmbiences
         new Choice(ThemeAmbience.Kind.RAIN, 0.6, -4.0, 0.6, 0x88AA99, 0xCCDDFF),
         // Drops from the ceilings: water, the lights in it, a gleam
         new Choice(ThemeAmbience.Kind.DROPS, 0.015, 0.0, 0.0, 0x000077, 0x555566, 0x888899, 0xCCCCCC),
+        // Wisps, two tones of glow, green and blue, and a light heart
+        new Choice(ThemeAmbience.Kind.WISPS, 0.0075, 0.0, 0.0, 0x445522, 0x335577, 0xCCCCCC),
         // Breaths of wind to the left
         new Choice(ThemeAmbience.Kind.WIND, 0.03, -7.0, 0.7, 0xDDFFFF));
 

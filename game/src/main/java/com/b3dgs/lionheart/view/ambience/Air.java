@@ -72,6 +72,8 @@ final class Air
     private double strength = 1.0;
     /** The part of the ambience shown while another theme comes or goes, from 0 to 1. */
     private double part = 1.0;
+    /** The number of times that the level changed under the air. */
+    private int cuts;
     /** {@code true} once the view was placed. */
     private boolean placed;
 
@@ -96,6 +98,7 @@ final class Air
     {
         map = setup.map();
         ceilings = setup.ceilings();
+        cuts++;
     }
 
     /**
@@ -120,6 +123,10 @@ final class Air
         {
             x += nextX - levelX;
             y += nextY - levelY;
+        }
+        else
+        {
+            cuts++;
         }
         levelX = nextX;
         levelY = nextY;
@@ -212,6 +219,17 @@ final class Air
     Ceilings getCeilings()
     {
         return ceilings;
+    }
+
+    /**
+     * Get the number of times that the level changed under the air: a jump of the camera or another map. A place
+     * that was in the open before may be in a wall or under the water since.
+     * 
+     * @return The number, only to be compared with the one of another step.
+     */
+    int getCuts()
+    {
+        return cuts;
     }
 
     /**

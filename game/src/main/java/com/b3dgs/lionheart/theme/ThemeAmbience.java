@@ -37,7 +37,8 @@ import com.b3dgs.lionengine.JsonValue;
  * @param density The particles by square meter, a square meter being a tile, above 0 to {@value #MAX_DENSITY}.
  *            For leaves, how many are in the view on average; for a rain, those of the strongest one; for a dust or a
  *            sand, the grains just over their floor in each of two depths, where they are the thickest; for drops, the
- *            places that drip at once; for a fog, the opacity of a cloud where it is the thickest.
+ *            places that drip at once; for wisps, those that live at once where all is open air; for a fog, the
+ *            opacity of a cloud where it is the thickest.
  * @param registers The registers of the palette of the tiles that it is drawn with, from the darkest tone to the
  *            lightest: what it draws has the colours of the tiles on its lines, whatever changes them.
  * @param wind The speed of the air, meters per second, positive to the right, at most {@value #MAX_WIND} on both sides,
@@ -194,6 +195,8 @@ public record ThemeAmbience(Kind kind, double density, List<Integer> registers, 
         RAIN,
         /** Drops that fall from the ceilings now and then, the density being the places that drip at once: a cave. */
         DROPS,
+        /** Small lights that wander in the open air and pulse, the density being those at once: a dark garden. */
+        WISPS,
         /** Lines that run with the wind: a flight. */
         WIND;
 

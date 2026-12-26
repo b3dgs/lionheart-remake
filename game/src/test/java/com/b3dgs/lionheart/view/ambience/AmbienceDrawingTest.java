@@ -28,6 +28,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.EnumSource.Mode;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.RandomSource;
@@ -311,7 +312,7 @@ final class AmbienceDrawingTest
      * @param kind The kind.
      */
     @ParameterizedTest
-    @EnumSource(value = Kind.class, names = {"LEAVES", "FOG", "RAIN", "WIND", "DUST", "SAND", "DROPS"})
+    @EnumSource(value = Kind.class, names = {"LEAVES", "FOG", "RAIN", "WIND", "DUST", "SAND", "DROPS", "WISPS"})
     void testLayers(Kind kind)
     {
         try (AmbienceDrawing drawing = create(kind, -2.0, 0.5))
@@ -384,10 +385,10 @@ final class AmbienceDrawingTest
      * 
      * @param kind The kind, without those that are over the ground of the level: the drops of a rain end on it, a fog
      *            comes on it ({@link FogFieldTest}), a dust follows it ({@link DustFieldTest}), nor the drops of its
-     *            ceilings ({@link DropFieldTest}).
+     *            ceilings ({@link DropFieldTest}), nor the wisps of its open air ({@link WispFieldTest}).
      */
     @ParameterizedTest
-    @EnumSource(value = Kind.class, names = {"RAIN", "FOG", "DUST", "SAND", "DROPS"}, mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(value = Kind.class, names = {"RAIN", "FOG", "DUST", "SAND", "DROPS", "WISPS"}, mode = Mode.EXCLUDE)
     void testCut(Kind kind)
     {
         final PlacedView still = new PlacedView(LEFT, TOP, WIDTH, HEIGHT);
@@ -595,7 +596,7 @@ final class AmbienceDrawingTest
      * @param kind The kind.
      */
     @ParameterizedTest
-    @EnumSource(value = Kind.class, names = {"LEAVES", "FOG", "RAIN", "WIND", "DROPS"})
+    @EnumSource(value = Kind.class, names = {"LEAVES", "FOG", "RAIN", "WIND", "DROPS", "WISPS"})
     void testPart(Kind kind)
     {
         try (AmbienceDrawing drawing = create(kind, -2.0, 0.0))
