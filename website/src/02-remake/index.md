@@ -27,7 +27,7 @@ seconds. One class, `core.Scale`, does every conversion.
 | Module | Holds | Shipped |
 |---|---|---|
 | `game` | All the logic, the drawing and the resources, free of platform | In both launchers |
-| `desktop` | The AWT launcher: window, keyboard, mouse and gamepads | Yes |
+| `desktop` | The desktop launcher: an OpenGL window, or AWT where OpenGL is not available, keyboard, mouse and gamepads | Yes |
 | `android` | The Gradle build of `game` with its activity | Yes |
 | `editor` | The editor of the data, with playtests | Never |
 | `convert` | The converters from the original files to the resources | Never |

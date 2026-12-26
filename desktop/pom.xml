@@ -134,18 +134,21 @@
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-test-support</artifactId>
         </dependency>
-        <!-- Tests only: the renderer drawing on the GPU, to compare the shaders of the game with their CPU twins. -->
+        <!-- The OpenGL window, with its natives, and the renderer drawing on the GPU: AWT is the fallback. -->
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-platform-lwjgl</artifactId>
             <version>${lionengine.version}</version>
-            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-render-opengl</artifactId>
             <version>${lionengine.version}</version>
-            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-input-glfw</artifactId>
+            <version>${lionengine.version}</version>
         </dependency>
     </dependencies>
     <build>
