@@ -198,19 +198,6 @@ final class AmbienceDrawingTest
     }
 
     /**
-     * Do the first steps, until it is seen.
-     * 
-     * @param drawing The ambience.
-     */
-    private void start(AmbienceDrawing drawing)
-    {
-        for (int i = 0; i < READY; i++)
-        {
-            drawing.step(view, Double.NEGATIVE_INFINITY);
-        }
-    }
-
-    /**
      * Get the mean line of what is seen.
      * 
      * @param seen What is seen.

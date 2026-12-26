@@ -239,15 +239,15 @@ final class CeilingFinder
      */
     private boolean isWall(int x, int tip)
     {
-        int count = 0;
+        int light = 0;
         for (int column = x - WALL_WIDTH; column <= x + WALL_WIDTH; column++)
         {
             for (int line = tip; line < tip + WALL_HEIGHT; line++)
             {
-                count += getLight(column, line) >= LIGHT ? 1 : 0;
+                light += getLight(column, line) >= LIGHT ? 1 : 0;
             }
         }
-        return count >= WALL;
+        return light >= WALL;
     }
 
     /**

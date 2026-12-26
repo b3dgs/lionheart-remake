@@ -149,20 +149,8 @@ public final class Copper
     private final int[] end;
     /** The registers while the lines are computed. */
     private final CopperRegisters registers = new CopperRegisters();
-    /** Left of the view, in pixels of the map. */
-    private int left;
-    /** Top of the view, in pixels of the map. */
-    private int top;
-    /** Columns of the view left of the picture of the original. */
-    private int shiftX;
-    /** Lines of the view above the picture of the original. */
-    private int shiftY;
-    /** Horizontal camera of the original. */
-    private int cameraX;
-    /** Vertical camera of the original. */
-    private int cameraY;
-    /** Horizontal camera of the layers: the camera, or the counter of the ride. */
-    private int layersX;
+    /** The view on the map and the cameras of the original in it. */
+    private final CopperCamera camera = new CopperCamera();
     /** Line of the horizon, {@code bergePos}, 0 without horizon. */
     private int horizon;
     /** First line of the view under the water, the height of the view without water. */
@@ -227,7 +215,7 @@ public final class Copper
         place(viewLeft, viewTop, viewShiftX, viewShiftY, counters);
         water = level == null || level.getLine() == WaterLevel.NONE
                 ? height
-                : Math.clamp((long) level.getFirstDrawnLine() - top, 0, height);
+                : Math.clamp((long) level.getFirstDrawnLine() - camera.getTop(), 0, height);
         computeLines(shown);
     }
 
@@ -247,7 +235,11 @@ public final class Copper
         heroStart = drawn.heroStart;
         written = drawn.written;
         steps = drawn.steps;
-        place(drawn.left + columns, drawn.top + lines, drawn.shiftX, drawn.shiftY, counters);
+        place(drawn.camera.getLeft() + columns,
+              drawn.camera.getTop() + lines,
+              drawn.camera.getShiftX(),
+              drawn.camera.getShiftY(),
+              counters);
         water = parts.water() == null ? height : drawn.water;
         computeLines(shown);
     }
@@ -263,15 +255,9 @@ public final class Copper
      */
     private void place(int viewLeft, int viewTop, int viewShiftX, int viewShiftY, LayerCounters counters)
     {
-        left = viewLeft;
-        top = viewTop;
-        shiftX = viewShiftX;
-        shiftY = viewShiftY;
-        cameraX = left - margin + shiftX;
-        cameraY = top - StageCamera.TOP + shiftY;
-        layersX = counters.isRide() ? counters.getRide() : cameraX;
+        camera.set(viewLeft, viewTop, viewShiftX, viewShiftY, margin, counters);
         horizon = parts.layers() != null && parts.layers().horizon() != null
-                  ? parts.layers().horizon().line(map.height(), cameraY)
+                  ? parts.layers().horizon().line(map.height(), camera.getCameraY())
                   : 0;
     }
 
@@ -295,12 +281,12 @@ public final class Copper
      */
     private void spans()
     {
-        final int bottom = height - shiftY;
+        final int bottom = height - camera.getShiftY();
         for (int i = 0; i < layers.size(); i++)
         {
             final ThemeLayer layer = layers.get(i);
             final ThemePlace place = layer.place();
-            final int rise = layer.rise().lines(map.height() - StageCamera.BOTTOM - cameraY);
+            final int rise = layer.rise().lines(map.height() - StageCamera.BOTTOM - camera.getCameraY());
             first[i] = anchor(place.anchor()) + place.offset() + getFirstRise(place, rise);
             if (!layer.bands().isEmpty())
             {
@@ -354,7 +340,7 @@ public final class Copper
      */
     private void endAtNext()
     {
-        final int bottom = height - shiftY;
+        final int bottom = height - camera.getShiftY();
         for (int i = 0; i < layers.size(); i++)
         {
             final ThemeLayer layer = layers.get(i);
@@ -473,10 +459,10 @@ public final class Copper
      */
     private int anchor(String anchor)
     {
-        final int h = map.height() - cameraY;
+        final int h = map.height() - camera.getCameraY();
         return switch (anchor)
         {
-            case ThemePlace.TOP -> -shiftY;
+            case ThemePlace.TOP -> -camera.getShiftY();
             case ThemePlace.HORIZON -> horizon;
             case ThemePlace.RIDE_U -> horizon + RIDE_U;
             case ThemePlace.RIDE_H -> h;
@@ -494,11 +480,11 @@ public final class Copper
     private void computeSky(SkyColor shown)
     {
         final boolean anchored = parts.layers() != null && parts.layers().horizon() != null;
-        final int start = anchored ? SKY_LINE - horizon : Math.floorDiv(cameraY, parts.sky().divisor());
+        final int start = anchored ? SKY_LINE - horizon : Math.floorDiv(camera.getCameraY(), parts.sky().divisor());
         final boolean taller = height > ORIGINAL_LINES;
         for (int line = 0; line < height; line++)
         {
-            final int entry = start + line - shiftY;
+            final int entry = start + line - camera.getShiftY();
             sky[line] = taller ? parts.sky().colorWithoutEnd(entry, shown) : parts.sky().color(entry, shown);
         }
         if (water < height)
@@ -518,12 +504,12 @@ public final class Copper
             palette[pulse.register()] = pulse.getColor(steps);
         }
         final ThemeList list = parts.foreground();
-        registers.start(palette, list, top);
-        int change = list.first(top);
+        registers.start(palette, list, camera.getTop());
+        int change = list.first(camera.getTop());
         for (int line = 0; line < height; line++)
         {
-            final int mapLine = top + line;
-            change = registers.applyLine(list, change, mapLine, isLost(line - shiftY));
+            final int mapLine = camera.getTop() + line;
+            change = registers.applyLine(list, change, mapLine, isLost(line - camera.getShiftY()));
             final int offset = line * FOREGROUND_COLORS;
             if (line < water)
             {
@@ -547,12 +533,12 @@ public final class Copper
     private void computeBackground()
     {
         final ThemeList list = parts.background();
-        final int start = BACKGROUND_LINE - horizon - shiftY;
+        final int start = BACKGROUND_LINE - horizon - camera.getShiftY();
         registers.start(parts.palette(), list, start);
         int change = list.first(start);
         for (int line = 0; line < height; line++)
         {
-            final int original = line - shiftY;
+            final int original = line - camera.getShiftY();
             resetLayers(original, line == 0);
             change = registers.applyLine(list, change, start + line, isLost(original));
             final int offset = line * BACKGROUND_COLORS;
@@ -777,7 +763,7 @@ public final class Copper
      */
     public int getCameraX()
     {
-        return cameraX;
+        return camera.getCameraX();
     }
 
     /**
@@ -787,7 +773,7 @@ public final class Copper
      */
     public int getCameraY()
     {
-        return cameraY;
+        return camera.getCameraY();
     }
 
     /**
@@ -797,7 +783,7 @@ public final class Copper
      */
     public int getLayersX()
     {
-        return layersX;
+        return camera.getLayersX();
     }
 
     /**
@@ -827,7 +813,7 @@ public final class Copper
      */
     public int getShiftX()
     {
-        return shiftX;
+        return camera.getShiftX();
     }
 
     /**
@@ -837,7 +823,7 @@ public final class Copper
      */
     public int getShiftY()
     {
-        return shiftY;
+        return camera.getShiftY();
     }
 
     /**
@@ -847,7 +833,7 @@ public final class Copper
      */
     public int getLeft()
     {
-        return left;
+        return camera.getLeft();
     }
 
     /**
@@ -857,7 +843,7 @@ public final class Copper
      */
     public int getTop()
     {
-        return top;
+        return camera.getTop();
     }
 
     /**

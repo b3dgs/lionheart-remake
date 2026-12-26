@@ -116,11 +116,11 @@ final class FireflyField
     /** The places in the curves at the birth, radians. */
     private final double[] phases;
     /** What is behind the tiles. */
-    private final boolean[] behind;
+    private final boolean[] behindTiles;
     /** The sizes. */
     private final int[] sizes;
     /** The number of those that are needed for the view of now, the first ones. */
-    private int count;
+    private int limit;
     /** The cuts of the air at the last step. */
     private int cuts;
 
@@ -137,20 +137,20 @@ final class FireflyField
 
         this.density = density;
         this.random = random;
-        count = getCount(setup.width(), setup.height());
-        here = new boolean[count];
-        steps = new int[count];
-        lengths = new int[count];
-        times = new int[count];
-        darks = new int[count];
-        lights = new int[count];
-        columns = new double[count];
-        lines = new double[count];
-        turnsX = new double[count];
-        turnsY = new double[count];
-        phases = new double[count];
-        behind = new boolean[count];
-        sizes = new int[count];
+        limit = getCount(setup.width(), setup.height());
+        here = new boolean[limit];
+        steps = new int[limit];
+        lengths = new int[limit];
+        times = new int[limit];
+        darks = new int[limit];
+        lights = new int[limit];
+        columns = new double[limit];
+        lines = new double[limit];
+        turnsX = new double[limit];
+        turnsY = new double[limit];
+        phases = new double[limit];
+        behindTiles = new boolean[limit];
+        sizes = new int[limit];
         Arrays.fill(lengths, 1);
     }
 
@@ -173,7 +173,7 @@ final class FireflyField
      */
     void step(Air air)
     {
-        count = getCount(air.getDrawnWidth(), air.getHeight());
+        limit = getCount(air.getDrawnWidth(), air.getHeight());
         final boolean cut = cuts != air.getCuts();
         cuts = air.getCuts();
         for (int i = 0; i < here.length; i++)
@@ -183,7 +183,7 @@ final class FireflyField
             {
                 live(air, i, cut);
             }
-            if (!here[i] && steps[i] >= lengths[i] && i < count)
+            if (!here[i] && steps[i] >= lengths[i] && i < limit)
             {
                 final double left = air.getLeft();
                 start(air, i, left - BESIDE, left + air.getDrawnWidth() + BESIDE);
@@ -273,11 +273,11 @@ final class FireflyField
         final double left = air.getLeft();
         final double right = left + air.getDrawnWidth();
         rest(index, 1);
-        if (side < 0 && index < count)
+        if (side < 0 && index < limit)
         {
             start(air, index, right + HIDDEN, right + BESIDE);
         }
-        else if (side == 1 && index < count)
+        else if (side == 1 && index < limit)
         {
             start(air, index, left - BESIDE, left - HIDDEN);
         }
@@ -348,7 +348,7 @@ final class FireflyField
         turnsX[index] = TURN / random.nextDouble(SHORTEST_TURN, LONGEST_TURN) * (random.nextInt(2) * 2 - 1);
         turnsY[index] = TURN / random.nextDouble(SHORTEST_TURN, LONGEST_TURN);
         phases[index] = random.nextDouble(0.0, TURN);
-        behind[index] = random.nextDouble() < BEHIND;
+        behindTiles[index] = random.nextDouble() < BEHIND;
         sizes[index] = random.nextInt(FireflyPictures.SIZES);
         wait(index, 0);
         final double column = getColumn(index, 1.0) - air.getLeft();
@@ -513,7 +513,7 @@ final class FireflyField
      */
     boolean isBehind(int index)
     {
-        return behind[index];
+        return behindTiles[index];
     }
 
     /**

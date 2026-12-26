@@ -251,7 +251,7 @@ final class FireflyFieldTest
     @Test
     void testFloors()
     {
-        assertEquals(Scale.toPixels(Heroes.RIDE_GROUND), Floors.RIDE, SMALL);
+        assertEquals(Floors.RIDE, Scale.toPixels(Heroes.RIDE_GROUND), SMALL);
         final TileMap forest = ride.getLayers().getMaps().get(0);
         final Places road = Floors.of(forest);
         assertEquals(forest.getWidth() * Scale.TILE_PIXELS, road.getCount());

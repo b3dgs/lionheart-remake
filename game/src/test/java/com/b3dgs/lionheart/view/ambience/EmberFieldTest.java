@@ -405,7 +405,7 @@ final class EmberFieldTest
                 {
                     // The middle of a burst is on the ground, its embers beside it
                     boolean ground = false;
-                    for (double x = columns[i] - BESIDE; x <= columns[i] + BESIDE; x++)
+                    for (double x = columns[i] - BESIDE; x <= columns[i] + BESIDE; x += 1.0)
                     {
                         // A slope ends at the bottom of its tile
                         final boolean solid = AirGround.isGround(air, x, lines[i] + 1.0)
@@ -429,13 +429,13 @@ final class EmberFieldTest
     {
         final ThemeAmbience theme = new ThemeAmbience(ThemeAmbience.Kind.EMBERS, DENSITY, List.of(8, 14, 1), 0.0);
         assertArrayEquals(new byte[] {8, 14, 1}, EmberPictures.createDots(theme).getRegisters());
-        final TilePicture glows = EmberPictures.createGlows(theme);
+        final TilePicture picture = EmberPictures.createGlows(theme);
         final int side = EmberPictures.SIDE;
-        final int[] pixels = glows.createPixels();
+        final int[] pixels = picture.createPixels();
         for (int tone = 0; tone < EmberField.TONES; tone++)
         {
             final int middle = (side / 2 * EmberField.TONES + tone) * side + side / 2;
-            assertEquals(theme.getRegister(tone, EmberField.TONES), glows.getRegisters()[middle]);
+            assertEquals(theme.getRegister(tone, EmberField.TONES), picture.getRegisters()[middle]);
             assertEquals(0.3, (pixels[middle] >>> 24) / 255.0, 0.05, "faint");
             assertTrue(pixels[middle] >>> 24 > pixels[middle + 1] >>> 24, "softer");
             assertTrue(pixels[middle + 1] >>> 24 > pixels[middle + 2] >>> 24, "softer to the side");

@@ -63,7 +63,7 @@ final class Foliage
     /** The number of tops found. */
     private int count;
     /** The lines of sky just over the line looked at, or over what is drawn just over it. */
-    private int sky;
+    private int skyOver;
     /** The lines drawn just over the line looked at. */
     private int drawn;
 
@@ -131,7 +131,7 @@ final class Foliage
     {
         final int tx = x / Scale.TILE_PIXELS;
         int grounded = count;
-        sky = 0;
+        skyOver = 0;
         drawn = 0;
         for (int ty = map.getHeight() - 1; ty >= 0; ty--)
         {
@@ -143,12 +143,12 @@ final class Foliage
                     count--;
                 }
                 grounded = count;
-                sky = 0;
+                skyOver = 0;
                 drawn = 0;
             }
             else if (map.isEmpty(tx, ty) || clear[map.get(tx, ty)])
             {
-                sky = (drawn > 0 ? 0 : sky) + Scale.TILE_PIXELS;
+                skyOver = (drawn > 0 ? 0 : skyOver) + Scale.TILE_PIXELS;
                 drawn = 0;
             }
             else
@@ -173,14 +173,14 @@ final class Foliage
             if (isDrawn(tile, i * Scale.TILE_PIXELS + column))
             {
                 drawn++;
-                if (drawn == THICK && sky >= SKY)
+                if (drawn == THICK && skyOver >= SKY)
                 {
                     add(top + i + 1 - THICK);
                 }
             }
             else
             {
-                sky = drawn > 0 ? 1 : sky + 1;
+                skyOver = drawn > 0 ? 1 : skyOver + 1;
                 drawn = 0;
             }
         }

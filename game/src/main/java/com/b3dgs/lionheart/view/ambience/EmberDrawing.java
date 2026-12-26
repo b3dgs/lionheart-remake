@@ -77,7 +77,7 @@ final class EmberDrawing implements AmbienceEffect
         {
             final int side = EmberPictures.SIDE;
             pictures.add(commands, air, GLOWS, tone * side, 0, side, side)
-                    .position((float) (column - EmberPictures.AROUND), (float) (line - size - EmberPictures.AROUND))
+                    .position(column - EmberPictures.AROUND, line - size - EmberPictures.AROUND)
                     .alpha((float) (glow * air.getPart()))
                     .layer(layer);
         }
@@ -89,11 +89,11 @@ final class EmberDrawing implements AmbienceEffect
                 // As wide as the heart next to it
                 final int width = i == 1 ? size : 1;
                 addDot(commands, air, tone, width, 1, tail)
-                        .position((float) getColumn(air, field.getTailColumn(index, i, alpha)), line + i - 1.0F);
+                        .position((float) getColumn(air, field.getTailColumn(index, i, alpha)), line + i - 1);
             }
         }
         addDot(commands, air, tone, size, size, field.getOpacity(index, alpha)).position((float) column,
-                                                                                         (float) line - size);
+                                                                                         line - size);
     }
 
     /**

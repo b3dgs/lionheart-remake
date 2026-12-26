@@ -324,7 +324,7 @@ final class World7BossFramesTest
                     final int remake = pixels[y * ORIGINAL_WIDTH + x] & RGB;
                     red += original == SCREENSHOT_RED && remake == SCREENSHOT_RED ? 1 : 0;
                     compared++;
-                    different += original != remake ? 1 : 0;
+                    different += original == remake ? 0 : 1;
                 }
             }
         }

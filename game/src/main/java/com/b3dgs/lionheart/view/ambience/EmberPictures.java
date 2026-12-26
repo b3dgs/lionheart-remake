@@ -63,7 +63,9 @@ final class EmberPictures
         final double middle = (SIDE - 1) / 2.0;
         for (int i = 0; i < registers.length; i++)
         {
-            final double far = Math.hypot(i % SIDE - middle, i / width - middle) / RADIUS;
+            // The whole line of the pixel in its picture
+            final int row = i / width;
+            final double far = Math.hypot(i % SIDE - middle, row - middle) / RADIUS;
             final int opacity = (int) Math.round(GLOW * Math.max(0.0, 1.0 - far * far));
             if (opacity > 0)
             {
