@@ -1,6 +1,6 @@
-# Run: fixes of the ambience, its sounds, the spikes, the red pulse of 7-2 and the one option of the effects
+# Run: fixes of the ambience, its sounds, the spikes, the red pulse of 7-2, the one option of the effects, the sword of the panel
 
-Mode: sequential (owner, 2026-12-26): A1, A2, P1, S2, M1, then the documents and the checks by the orchestrator. Branch:
+Mode: sequential (owner, 2026-12-26): A1, A2, P1, S2, M1, H1, then the documents and the checks by the orchestrator. Branch:
 `claude/festive-darwin-ohoxju`, started again from main. Source: the owner's note of 2026-12-26 on the merged review of the
 effects (requirement S10, S6 for the sounds), and his capture of the original, stage 13 (7-2), 50 pictures a second.
 
@@ -277,3 +277,58 @@ S10 of `docs/requirements.md`, `docs/remake/themes.md`, `cinematic-effects.md`, 
 languages, the pictures of the launcher and of the menu of the options in `docs/pictures` if they show the two lines (written
 again with the tool that wrote them). Pictures to `/tmp/claude-0/s/309685885523/scratchpad/run2/M1/`: the launcher and the menu
 of the options with the one line, looked at.
+
+## H1: the sword level of the panel in the picture of the original, at its place
+
+Model: Sonnet. Effort: medium (a picture and a place that the owner gave; the converter, the layout of the panel and their tests follow). Depends on: M1.
+Files you may edit: `original/unused/**`, `original/sprites/**`, `original/provenance.json`, `original/README.md`, `convert/src/main/java/com/b3dgs/lionheart/convert/**`, `convert/src/test/java/com/b3dgs/lionheart/convert/**`, `game/src/main/resources/panel/**`, `game/src/main/java/com/b3dgs/lionheart/panel/**`, `game/src/test/java/com/b3dgs/lionheart/**`, `game/src/main/resources/strings/**`, `docs/requirements.md`, `docs/game.md`, `docs/architecture.md`, `docs/remake/**`, `docs/pictures/**`
+
+Read the row S1 of `docs/requirements.md`, the row "Sword level in the panel (S1)" of `docs/game.md`, `panel.Panel`,
+`panel.PanelLayout`, `panel.PanelView` with their tests, how the converter writes `panel/sword.png` today (search
+`panel/sword` in `convert`), and how a file taken from the old remake is kept (`original/provenance.json`, the entries of the
+old remake; docs/reference/README.md "What is taken from the old remake").
+
+- The owner, 2026-12-26: "I did not noticed you used a custom sword level (HUD); an original one should exists, but was never
+  used in the game. Mine was there: [`sprite/hud.png` of the branch `old`] (remove the other parts you already have).
+  Location: [`website/static/screenshots/swamp2.png` of the branch `old`]", then, with a file: "the original file was this
+  one". That file is `/tmp/claude-0/s/309685885523/scratchpad/run2/H1/score.bmp` (320 x 256, 16 colours): the picture of the
+  panel of the original, with its hearts, its crystal, its digits, its amulet, its face, and four swords each with its level 1
+  to 4, which the game never shows. The sword of the panel is taken from it, not from the old remake.
+- **The picture.** `score.bmp` goes as it is, never edited, where the material that the owner gave is kept (`original/unused/`
+  holds what the game never shows; follow `original/README.md` and add its row), with its entry in `original/provenance.json`
+  (Thalion, given by the owner on 2026-12-26, the licence of the other files of the original). The four swords are in cells of
+  16 x 16 whose left is the column 155 and whose tops are the lines 14, 34, 55 and 77 (drawn: 156,17 to 170,29; 155,35 to
+  170,49; 155,55 to 170,70; 155,77 to 170,92); the ground is the colour 0 of the file. The converter cuts the four cells, makes
+  the ground transparent and writes `panel/sword.png` with its sheet file: the picture of the game is never edited by hand.
+  The sword of the pickup recoloured by level is no longer used for the panel: its code and its tests go, the pickup itself
+  keeps its picture.
+- **The level.** The cell of the level of the sword of the player, 1 to 4, as it is drawn: no colour of the trail any more.
+- **The place.** The old picture of the play (`old-swamp2.png` in the same folder, 1280 x 720, a view of 426 x 240 drawn
+  three times as large) gives it. From the left of that view: hearts 2 to 32, crystal 77 to 89, its number 93 to 107, the sword
+  184 to 201, the amulet 267 to 279, the face 393 to 405, the lives 409 to 425; measure them again, and the top of each. The
+  sword is no longer just after the number of the crystals: it stands between the number of the crystals and the amulet, its
+  left at the part of that way which the old picture has (about 0.48 from the right of the number to the left of the amulet),
+  in every view (the original display, 426, the wide ones). Say where it lands in a view of 426 of the remake beside the 184
+  of the old picture, and where the other parts of the panel of the remake are beside those of the old picture; they do not
+  move. No place of the original exists: its panel is eight hardware sprites, all taken, and the reference says that the
+  sword has no place in it (hud-text.md, "The sword"); `score.bmp` is a sheet whose parts are not at their places of the
+  game (crystal 44 for 57, amulet 111 for 201, face 276 for 245), with the sword drawn after the amulet. The owner,
+  2026-12-26: "if you have the true original location take it, but i don't think so": so the old picture gives the place.
+- **Kept.** The option of S1 and its default, its row in the menus; nothing in the original game nor in the original display;
+  the panel of a player who shares a view (its width goes up to the right of the sword today: say what it becomes and keep
+  the two panels apart), the panel of a guest of a network game, the prompt in place of the hearts.
+
+Owns across systems: the sword of the panel and the views of every width; the sword and the shared view of two players; the
+sword and the options; the picture and the converter.
+
+Acceptance: a test of the converter (the four cells, their size, the transparent ground, the same bytes at each run, the entry
+of provenance); tests of the layout (the place in views of 320, 426 and a wide one, in a shared view, never over the crystals
+nor the amulet whatever the number of crystals) and of the panel (the cell of each level, none with the option off nor in the
+original game); the pictures of the tests that show the panel renewed where they hold the sword, said in the report;
+`mvn -B -q verify` on every module with the display tests (`xvfb-run -a -s "-screen 0 1280x800x24" mvn -B -q verify
+-DshaderTest=true -DscreenTest=true`); the converter with `all --check`; `python3 -I scripts/check-assets.py`;
+`python3 -I scripts/check-docs.py`. Documents in the present state: the row S1 of `docs/requirements.md` and the row of
+`docs/game.md` (the picture of the owner, its place), `docs/architecture.md` and the pages of `docs/remake` that name the
+sword of the panel, the pictures of `docs/pictures` that show it. Pictures to
+`/tmp/claude-0/s/309685885523/scratchpad/run2/H1/`: the panel of the remake at the four levels in a view of 426, three times
+as large, over the top of the old picture, looked at.
