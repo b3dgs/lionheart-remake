@@ -21,6 +21,7 @@ import java.util.List;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.view.PlayerView;
+import com.b3dgs.lionheart.view.StageCamera;
 import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -37,11 +38,11 @@ final class PlayZoom
     /**
      * The lines of the frame of each notch, from the farthest: they divide 1080 or 2160, so a full screen of these
      * heights shows whole pixels. The farthest shows a little more than the window of the logic
-     * ({@link com.b3dgs.lionheart.view.StageCamera#WINDOW}), as far as the actors are created without being seen to.
+     * ({@link StageCamera#WINDOW}), as far as the actors are created without being seen to.
      */
     private static final int[] NOTCHES =
     {
-        270, 240, 216, 180, 160
+        StageCamera.FARTHEST.height(), 240, 216, 180, 160
     };
     /** The notch without zoom, {@link ViewMode#BASE} and {@link ViewMode#WIDE}. */
     private static final int OWN = 1;

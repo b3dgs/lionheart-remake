@@ -105,6 +105,10 @@ final class HeroSystem implements GameSystem
      * (collisions.md, "Search on one column" 1 and "Objects").
      */
     private boolean noGround;
+    /** Left of the cage, the least x of the middle of the hero, m. */
+    private double cageLeft = Double.NEGATIVE_INFINITY;
+    /** Right of the cage, the greatest x of the middle of the hero, m. */
+    private double cageRight = Double.POSITIVE_INFINITY;
     /** The flight of the stage: {@link HeroFlight#NONE}, {@link HeroFlight#STAGE} or {@link HeroFlight#PART}. */
     private int flight = HeroFlight.NONE;
     /** The fight. */
@@ -228,6 +232,35 @@ final class HeroSystem implements GameSystem
     boolean isNoGround()
     {
         return noGround;
+    }
+
+    /**
+     * Set the cage of a boss part, whose limits stop the heroes as walls.
+     * 
+     * @param left The least x of the middle of the hero, m.
+     * @param right The greatest x of the middle of the hero, m.
+     */
+    void setCage(double left, double right)
+    {
+        cageLeft = left;
+        cageRight = right;
+    }
+
+    /**
+     * Put a hero out of the cage on its limit.
+     * 
+     * @param transformable His position.
+     * @return {@code true} if he was out of it.
+     */
+    boolean cage(Transformable transformable)
+    {
+        final double x = Math.clamp(transformable.getX(), cageLeft, cageRight);
+        final boolean out = Double.compare(x, transformable.getX()) != 0;
+        if (out)
+        {
+            transformable.setPosition(x, transformable.getY());
+        }
+        return out;
     }
 
     /**

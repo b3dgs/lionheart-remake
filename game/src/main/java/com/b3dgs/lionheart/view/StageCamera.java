@@ -63,6 +63,11 @@ public final class StageCamera
      */
     public static final ViewSize WINDOW = new ViewSize(ViewMode.WIDE.getMaxWidth(), ViewMode.WIDE.getHeight());
     /**
+     * Size of the farthest zoom of the widest view (docs/remake/views.md, "Zoom"): no view shows more columns left of
+     * the picture of the original.
+     */
+    public static final ViewSize FARTHEST = new ViewSize(480, 270);
+    /**
      * Pixels between the left of the camera and the right limit, from the right of the map (camera-display.md,
      * "Constants and tables").
      */
@@ -143,10 +148,17 @@ public final class StageCamera
      * go to the right, ahead of the flight.
      */
     private static final int FLIGHT_SHIFT = 0;
+    /**
+     * Least of the most columns a view shows left of the picture of the original in the ride: those of the base view,
+     * whatever the start.
+     */
+    private static final int RIDE_SHIFT = ViewShift.getX(ViewMode.BASE.getMaxWidth());
     /** Part of the vertical camera of the flight ({@code x 85 / 100}; camera-display.md, "Camera, vertical"). */
     private static final int FLIGHT_VERTICAL = 85;
     /** Hundred. */
     private static final int HUNDRED = 100;
+    /** Most columns a view shows left of the picture of the original: those of {@link #FARTHEST}. */
+    private static final int WIDEST_SHIFT = ViewShift.getX(FARTHEST.width());
     /** Bits of the fraction of a position of 16.16. */
     private static final int FRACTION = 16;
     /** Mask of the fraction of a position of 16.16. */
@@ -188,6 +200,23 @@ public final class StageCamera
     private int drop;
     /** Left limit of the camera, pixels: 0, or the one a boss part sets (camera-display.md, 9136 in 1_e). */
     private int leftLimit;
+    /**
+     * Lowest place of the picture of the original for the left of a view, pixels: {@link #leftLimit}, or a lower one
+     * until the camera went far enough from a limit set in the play ({@link #setLeftLimit(int)}) or from the start of
+     * the map of the airship ({@link #enter(int, int)}). It only goes up to the limit, with the camera, so it
+     * never moves a view.
+     */
+    private int viewLimit;
+    /** {@code true} for the camera of the ride of world 5. */
+    private boolean ride;
+    /** {@code true} in the map of the boss part of the ride: without a tile at its left, a view may start before it. */
+    private boolean leftOpen;
+    /** Most columns a view shows left of the picture of the original: fewer at the start of the ride. */
+    private int mostShift = WIDEST_SHIFT;
+    /** {@link #mostShift} at the start of the ride. */
+    private int startShift = WIDEST_SHIFT;
+    /** Camera of the logic at the start of the ride. */
+    private int startX;
     /** Width of the view drawn at its last place, pixels: the forced scrolling holds the hero by its edges. */
     private int heldWidth = PlayerView.ORIGINAL_WIDTH;
     /** Columns of the map left of the picture of the original at the last place of the view drawn. */
@@ -242,6 +271,7 @@ public final class StageCamera
         heroColumn -= columns;
         heroLine -= lines;
         leftLimit = 0;
+        viewLimit = 0;
     }
 
     /**
@@ -258,6 +288,28 @@ public final class StageCamera
         realScreenX = screenX << FRACTION;
         currForceX = forceX;
         smartCenter = false;
+        viewLimit = leftOpen ? Math.min(leftLimit, screenX - WIDEST_SHIFT) : leftLimit;
+        mostShift = ride && !leftOpen ? Math.clamp(screenX, RIDE_SHIFT, WIDEST_SHIFT) : WIDEST_SHIFT;
+        startShift = mostShift;
+        startX = screenX;
+    }
+
+    /**
+     * Go on in the map of a boss part played in place of the one of the stage ({@link #setMap(int, int)}), as
+     * {@link #start(int, int)}, but the views keep the place of the picture of the original in them. The map of the
+     * airship starts at the left of the screen of the original, without a tile there: a larger view shows the layers
+     * of the ride left of it, also after a restart in it.
+     * 
+     * @param x The horizontal camera, pixels of the map of the boss part.
+     * @param y The vertical camera.
+     */
+    public void enter(int x, int y)
+    {
+        final int shift = mostShift;
+        leftOpen = ride;
+        start(x, y);
+        mostShift = shift;
+        startShift = shift;
     }
 
     /**
@@ -314,6 +366,19 @@ public final class StageCamera
     public void setFlight(boolean flight)
     {
         this.flight = flight;
+    }
+
+    /**
+     * Use the views of the ride of world 5, or not (docs/remake/views.md, "Decisions", 7). The ride scrolls by itself
+     * from the left of its map, so a view starts there with no more columns left of the picture of the original than
+     * the map has, and moves from the first step; the ride then gives it the columns it lacks, one now and then, all
+     * of them before the airship. Call it before a start.
+     * 
+     * @param ride {@code true} for the ride.
+     */
+    public void setRide(boolean ride)
+    {
+        this.ride = ride;
     }
 
     /**
@@ -400,9 +465,25 @@ public final class StageCamera
         }
         screenX = Math.max(leftLimit, camera);
         screenY = limitY(vertical(heroY, yWindow)) + climbOffset;
+        openViews();
         heroColumn = (hero >> FRACTION) + HERO_MIDDLE;
         heroLine = heroY;
         return hero;
+    }
+
+    /**
+     * Let the limits of the views follow the camera of the logic, never faster than it, so that no view moves by
+     * itself: the lowest left of the views to the left limit, and in the ride the columns shown left of the picture of
+     * the original by the part of the map covered since the start.
+     */
+    private void openViews()
+    {
+        viewLimit = Math.min(leftLimit, Math.max(viewLimit, screenX - WIDEST_SHIFT));
+        if (mostShift < WIDEST_SHIFT && screenX > startX)
+        {
+            final int covered = (WIDEST_SHIFT - startShift) * (screenX - startX) / (getRightLimit() - startX);
+            mostShift = Math.max(mostShift, startShift + covered);
+        }
     }
 
     /**
@@ -568,7 +649,8 @@ public final class StageCamera
      * vertical", 2): a taller view stopped at the bottom of the map still shakes upwards (the switch of the cheat mode
      * of {@code cheats.mp4}, game-loop.md, "Cheat mode"). Before the earthquake the view is kept inside what the
      * original can show (the class comment): it starts at the earliest where the picture of the original starts at
-     * the left limit ({@link #setLeftLimit(int)}, 0 or the arena of a boss part), at the line {@value #TOP} at the
+     * the left limit ({@link #setLeftLimit(int)}, 0 or the arena of a boss part, once the camera went away from it, or
+     * the start of the airship, {@link #enter(int, int)}), at the line {@value #TOP} at the
      * earliest, and ends at the last column the original shows: a wider view never shows what the original hides at
      * the edges of the map. The earthquake then keeps it inside the map, as the original. Call it between the capture
      * of the camera and its update. The forced scrolling holds the hero by the edges of the view of its last place, of
@@ -639,9 +721,8 @@ public final class StageCamera
      */
     public void placeWindow(Camera window, int margin)
     {
-        final int width = WINDOW.width();
         final int height = WINDOW.height();
-        place(window, width, height, margin, getStillLeft(width, margin), getStillTop(height));
+        place(window, WINDOW.width(), height, margin, getWindowLeft(margin), getStillTop(height));
     }
 
     /**
@@ -679,7 +760,9 @@ public final class StageCamera
     }
 
     /**
-     * Get the left column of the window of the logic in this step, without the earthquake.
+     * Get the left column of the window of the logic in this step, without the earthquake. In the ride it keeps the
+     * columns of the widest view left of the picture of the original inside the map, moved as little as needed to hold
+     * the view of the last place.
      * 
      * @param margin The columns of the map left of the picture of the original: {@value #MARGIN_TWO} with two
      *            playfields, {@value #MARGIN_ONE} with one.
@@ -687,7 +770,16 @@ public final class StageCamera
      */
     public int getWindowLeft(int margin)
     {
-        return getStillLeft(WINDOW.width(), margin);
+        final int width = WINDOW.width();
+        if (!ride)
+        {
+            return getStillLeft(width, margin);
+        }
+        final int own = Math.clamp((long) screenX + margin - ViewShift.getX(width),
+                                   leftLimit + margin,
+                                   Math.max(leftLimit + margin, getHigh(width, margin)));
+        final int held = getStillLeft(heldWidth, margin);
+        return Math.clamp(own, held + heldWidth - width, held);
     }
 
     /**
@@ -706,7 +798,8 @@ public final class StageCamera
 
     /**
      * Get the shift of a view from the view of the original for this camera: the one that keeps the proportion of the
-     * hero ({@link ViewShift#getX(PlayerView)}), except in the flight, where it is {@value #FLIGHT_SHIFT}
+     * hero ({@link ViewShift#getX(PlayerView)}), less at the start of the ride ({@link #setRide(boolean)}), except in
+     * the flight, where it is {@value #FLIGHT_SHIFT}
      * (docs/game.md, "World 6 and the boss maps"). The flight starts at the left of the map and scrolls by itself, and
      * no view starts left of the picture of the original there: with a shift the view stood still until the camera of
      * the logic had moved by it (2 columns in a picture, the owner saw it in 7_1); the columns added go to the right,
@@ -730,7 +823,7 @@ public final class StageCamera
     private int getViewShiftX(int width)
     {
         final int shift = ViewShift.getX(width);
-        return flight ? Math.min(shift, FLIGHT_SHIFT) : shift;
+        return Math.min(shift, flight ? FLIGHT_SHIFT : mostShift);
     }
 
     /**
@@ -747,19 +840,19 @@ public final class StageCamera
 
     /**
      * Get the lowest left of a view inside the map: the left of the map, or with a left limit the column where the
-     * picture of the original starts at that limit.
+     * picture of the original starts at that limit; lower until the views went that far ({@link #viewLimit}).
      * 
      * @param margin The columns of the map left of the picture of the original.
      * @return The lowest left, pixels of the map.
      */
     private int getMapLow(int margin)
     {
-        return leftLimit > 0 ? leftLimit + margin : 0;
+        return Math.min(viewLimit + margin, leftLimit > 0 ? leftLimit + margin : 0);
     }
 
     /**
-     * Get the lowest left of a view of a width: the column where the picture of the original starts at the left limit,
-     * or the left of the map ({@link #getMapLow(int)}) if the view does not fit ({@link #fitsWidth(int)}).
+     * Get the lowest left of a view of a width: the column where the picture of the original starts at the limit of
+     * the views, or the left of the map ({@link #getMapLow(int)}) if the view does not fit ({@link #fitsWidth(int)}).
      * 
      * @param width The width of the view, pixels.
      * @param margin The columns of the map left of the picture of the original.
@@ -767,7 +860,7 @@ public final class StageCamera
      */
     private int getLow(int width, int margin)
     {
-        return fitsWidth(width) ? leftLimit + margin : getMapLow(margin);
+        return fitsWidth(width) ? viewLimit + margin : getMapLow(margin);
     }
 
     /**
@@ -888,13 +981,16 @@ public final class StageCamera
     /**
      * Set the left limit of the camera (camera-display.md, "Limits of the camera"): 0 for a map, the left of the
      * placement of a boss part at its switch (9136 in 1_e, bosses.md, "Start of the fight of boss 1", 3). Below it
-     * the camera of the logic is put on it, and no view shows a column left of the picture of the original there.
+     * the camera of the logic is put on it. A larger view that shows columns left of the picture of the original there
+     * does not move: its own limit goes up with the camera of the logic, never faster, to this one, and it shows no
+     * more of these columns than it did. A start of the camera puts it on the limit at once.
      * 
      * @param leftLimit The limit, pixels from the left of the map.
      */
     public void setLeftLimit(int leftLimit)
     {
         this.leftLimit = leftLimit;
+        viewLimit = Math.min(viewLimit, leftLimit);
     }
 
     /**

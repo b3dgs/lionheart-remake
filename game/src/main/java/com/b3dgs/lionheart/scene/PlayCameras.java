@@ -99,6 +99,7 @@ final class PlayCameras implements GameSystem
         if (ride)
         {
             camera.setHeroCenter(StageCamera.RIDE_CENTER);
+            camera.setRide(true);
         }
         camera.setFlight(play.isFlight());
         startRide(player);

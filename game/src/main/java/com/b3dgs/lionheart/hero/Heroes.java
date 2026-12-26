@@ -260,6 +260,18 @@ public final class Heroes
     }
 
     /**
+     * Set the cage of a boss part (bosses.md, "Start of the fight of boss 1"): its limits stop the heroes as walls do,
+     * so a hero who walks against one stands in his idle pose.
+     * 
+     * @param left The least x of the middle of the hero, m.
+     * @param right The greatest x of the middle of the hero, m.
+     */
+    public void setCage(double left, double right)
+    {
+        control.setCage(left, right);
+    }
+
+    /**
      * Set the flight of the stage (hero.md, "Flight, world 6"): none, the flight of a stage where the hero on the
      * ground flies, or the flight of a boss part where the saddle of the dragon decides it
      * ({@link HeroSteed#setFlying}).

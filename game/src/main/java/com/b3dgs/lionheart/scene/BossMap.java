@@ -182,7 +182,7 @@ final class BossMap
         final int newX = Math.floorMod(oldX, TILE) + screen;
         camera.setMap(place.mapWidth, place.mapHeight);
         camera.setForced(camera.isForced(), place.force);
-        camera.start(newX, camera.getScreenY() + lines);
+        camera.enter(newX, camera.getScreenY() + lines);
         final long id = simulation.getHero(player);
         if (id != World.NO_OBJECT && simulation.getWorld().isAlive(id))
         {

@@ -77,7 +77,7 @@ Modes after the story: training first, then speedrun, battle, versus, co-op, and
 | Id | Requirement | From |
 |---|---|---|
 | V1 | Three views: **original** 280 x 208, **base** 320 x 240, **wide** 240 high and as wide as the screen. The player chooses Base or Wide; the original view is the option **"Original game"**, which makes the remake the original game in every aspect (its view and rules, V4, V5, no dynamic effect in the cinematics) and which the original display forces | R3. "Original game", owner, 2026-12-24 |
-| V2 | Wide goes up to 426 pixels (16:9), then black borders. The map of 7_2 is 432 pixels wide: its blank first tile column is drawn with the tiles of the next columns, its collision kept | Owner, 2026-12-17; the column, owner, 2026-12-24 |
+| V2 | Wide goes up to 426 pixels (16:9), then black borders. The map of 7_2 is 432 pixels wide: its blank first tile column stays black, as the original has it | Owner, 2026-12-17; the column, owner, 2026-12-26 |
 | V3 | In the taller views the feet of the hero stay at the same proportion of the height, and 150 of 280 becomes the same proportion of the width **(default)** | R3 |
 | V4 | No flicker by default: the mean of every element that alternates, in every world (the two sky colours and their light, the waves of the water and of the lava, the second playfield under them). The option "Original game" shows the flicker of the original on a display of 50 Hz or a multiple of it, the mean at another rate | R20. Owner, 2026-12-24 |
 | V5 | 6_1 and 6_e drawn at the rate of the screen. The option "Original game" draws them at 25 pictures a second | R22. Owner, 2026-12-24 |
