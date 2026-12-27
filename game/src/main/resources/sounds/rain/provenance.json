@@ -1,0 +1,24 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "light.wav": {
+      "author": "Composed with Claude for the owner of this repository, 2026",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Synthesized from random numbers: no recording, no sample"
+    },
+    "strong.wav": {
+      "author": "Composed with Claude for the owner of this repository, 2026",
+      "source": "generated",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Synthesized from random numbers: no recording, no sample"
+    }
+  }
+}

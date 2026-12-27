@@ -24,8 +24,6 @@ public interface AmbienceEar
 {
     /** Variants of a thunder. */
     int THUNDERS = 3;
-    /** Sizes of a splash of the rain. */
-    int SPLASHES = 3;
 
     /**
      * A lightning falls: its flash starts in this step.
@@ -46,12 +44,9 @@ public interface AmbienceEar
     void hearDrop(int size, double x, double y);
 
     /**
-     * A drop of the rain ends in a splash, in the view: one of those of the step.
+     * It rains in the view, everywhere in it, in each step of a shower.
      * 
-     * @param size Its size, less than {@value #SPLASHES}, 0 for the smallest.
-     * @param rest The steps that the patter of the rain leaves after it, fewer in a stronger rain.
-     * @param x The column of its splash in the view.
-     * @param y The line of its splash in the view.
+     * @param strength The strength of the rain shown, more than 0, 1 for the strongest downpour.
      */
-    void hearSplash(int size, int rest, double x, double y);
+    void hearRain(double strength);
 }
