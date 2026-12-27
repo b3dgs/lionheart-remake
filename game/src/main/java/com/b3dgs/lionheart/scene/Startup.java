@@ -117,6 +117,7 @@ final class Startup
                                                        loop::stop,
                                                        saves)
                                                    .withPointer(PlayPointer.of(platform))
+                                                   .withSafeArea(TouchSafeArea.of(platform))
                                                    .withWorkers(PassageWorkers.of(platform, log));
         final MenuScenes.Frame view = FrameSwitch.frame(platform, frame, size);
         final MenuScenes menus = new MenuScenes(services,

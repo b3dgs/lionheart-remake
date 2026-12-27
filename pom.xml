@@ -49,6 +49,14 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <!-- Not in that list: the tests of the platform, for its safe area without a screen. -->
+            <dependency>
+                <groupId>com.b3dgs.lionengine</groupId>
+                <artifactId>lionengine-platform-api</artifactId>
+                <version>${lionengine.version}</version>
+                <type>test-jar</type>
+                <scope>test</scope>
+            </dependency>
             <dependency>
                 <groupId>com.b3dgs</groupId>
                 <artifactId>sc68</artifactId>

@@ -42,6 +42,8 @@ final class PlayTouch implements AutoCloseable
     private final Shapes shapes;
     /** The drawing. */
     private final TouchView view;
+    /** What the system takes for its gestures, {@code null} for nothing. */
+    private final TouchSafeArea area;
 
     /**
      * Create the controls.
@@ -49,14 +51,16 @@ final class PlayTouch implements AutoCloseable
      * @param layout The layout.
      * @param size The size of the frame.
      * @param textures The texture store of the renderer.
+     * @param area What the system takes for its gestures, {@code null} for nothing.
      */
-    PlayTouch(TouchLayout layout, ViewSize size, TextureStore textures)
+    PlayTouch(TouchLayout layout, ViewSize size, TextureStore textures, TouchSafeArea area)
     {
         super();
 
         controls = new TouchControls(layout, size.width(), size.height());
         shapes = new Shapes(textures);
         view = new TouchView(shapes);
+        this.area = area;
     }
 
     /**
@@ -80,13 +84,17 @@ final class PlayTouch implements AutoCloseable
     }
 
     /**
-     * Add the touches of the step to the actions of the devices.
+     * Add the touches of the step to the actions of the devices, the controls clear of the gestures of the system.
      * 
      * @param state The input state of the first player, advanced.
      * @param input The actions of his devices in this step, changed.
      */
     void apply(InputState state, ActionFrame input)
     {
+        if (area != null)
+        {
+            area.clear(controls);
+        }
         controls.read(state);
         controls.merge(input);
     }

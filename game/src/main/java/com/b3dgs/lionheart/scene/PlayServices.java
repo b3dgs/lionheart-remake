@@ -46,6 +46,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  *            the game over then continues at once and the quit calls {@code quit}.
  * @param pointer The mouse held in the window while the hero flies by the mouse in the cheat mode, {@code null} where
  *            there is no mouse to hold.
+ * @param safeArea What the system takes for its gestures, clear of the touch controls, {@code null} for nothing.
  * @param workers The workers that read the next stage during a play and the log, {@code null} to read it in the steps
  *            ({@link #getWorkers()}).
  */
@@ -59,6 +60,7 @@ public record PlayServices(Resources resources,
                            Saves saves,
                            MenuScenes menus,
                            PlayPointer pointer,
+                           TouchSafeArea safeArea,
                            PassageWorkers workers)
 {
     /**
@@ -96,6 +98,7 @@ public record PlayServices(Resources resources,
              saves,
              menus,
              pointer,
+             null,
              null);
     }
 
@@ -201,6 +204,7 @@ public record PlayServices(Resources resources,
                                 saves,
                                 null,
                                 null,
+                                null,
                                 null);
     }
 
@@ -232,6 +236,7 @@ public record PlayServices(Resources resources,
                                 saves,
                                 menus,
                                 pointer,
+                                safeArea,
                                 null);
     }
 
@@ -253,6 +258,7 @@ public record PlayServices(Resources resources,
                                 saves,
                                 menus,
                                 pointer,
+                                safeArea,
                                 workers);
     }
 
@@ -274,6 +280,7 @@ public record PlayServices(Resources resources,
                                 saves,
                                 menus,
                                 pointer,
+                                safeArea,
                                 workers);
     }
 
@@ -295,6 +302,7 @@ public record PlayServices(Resources resources,
                                 saves,
                                 other,
                                 pointer,
+                                safeArea,
                                 workers);
     }
 
@@ -315,6 +323,29 @@ public record PlayServices(Resources resources,
                                 developer,
                                 saves,
                                 menus,
+                                other,
+                                safeArea,
+                                workers);
+    }
+
+    /**
+     * Get the services with touch controls clear of the gestures of the system.
+     * 
+     * @param other What the system takes, {@code null} for nothing.
+     * @return The services.
+     */
+    PlayServices withSafeArea(TouchSafeArea other)
+    {
+        return new PlayServices(resources,
+                                textures,
+                                strings,
+                                audio,
+                                quit,
+                                touch,
+                                developer,
+                                saves,
+                                menus,
+                                pointer,
                                 other,
                                 workers);
     }
@@ -337,6 +368,7 @@ public record PlayServices(Resources resources,
                                 saves,
                                 menus,
                                 pointer,
+                                safeArea,
                                 other);
     }
 

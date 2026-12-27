@@ -45,6 +45,12 @@ public final class TouchControls
     private int width;
     /** Height of the frame. */
     private int height;
+    /** Pixels on the left of the frame that the system keeps for its gestures. */
+    private int clearLeft;
+    /** Pixels on the right of the frame that the system keeps for its gestures. */
+    private int clearRight;
+    /** Pixels at the bottom of the frame that the system keeps for its gestures. */
+    private int clearBottom;
 
     /**
      * Create the controls.
@@ -75,6 +81,21 @@ public final class TouchControls
     }
 
     /**
+     * Keep the controls clear of what the system takes for its gestures: they are placed in the frame less these
+     * parts, as in a smaller one. Nothing by default.
+     * 
+     * @param left The pixels of the frame taken on the left.
+     * @param right The pixels of the frame taken on the right.
+     * @param bottom The pixels of the frame taken at the bottom.
+     */
+    public void keepClear(int left, int right, int bottom)
+    {
+        clearLeft = left;
+        clearRight = right;
+        clearBottom = bottom;
+    }
+
+    /**
      * Get the layout.
      * 
      * @return The layout.
@@ -85,23 +106,63 @@ public final class TouchControls
     }
 
     /**
-     * Get the width of the frame.
+     * Get the horizontal centre of the pad.
      * 
-     * @return The width, pixels.
+     * @return The centre, pixels of the frame.
      */
-    public int getWidth()
+    public double getPadX()
     {
-        return width;
+        return clearLeft + layout.getPadX(width - clearLeft - clearRight);
     }
 
     /**
-     * Get the height of the frame.
+     * Get the vertical centre of the pad.
      * 
-     * @return The height, pixels.
+     * @return The centre, pixels of the frame.
      */
-    public int getHeight()
+    public double getPadY()
     {
-        return height;
+        return layout.getPadY(height - clearBottom);
+    }
+
+    /**
+     * Get the horizontal centre of the stroke.
+     * 
+     * @return The centre, pixels of the frame.
+     */
+    public double getStrokeX()
+    {
+        return clearLeft + layout.getStrokeX(width - clearLeft - clearRight);
+    }
+
+    /**
+     * Get the vertical centre of the stroke.
+     * 
+     * @return The centre, pixels of the frame.
+     */
+    public double getStrokeY()
+    {
+        return layout.getStrokeY(height - clearBottom);
+    }
+
+    /**
+     * Get the horizontal centre of the jump.
+     * 
+     * @return The centre, pixels of the frame.
+     */
+    public double getJumpX()
+    {
+        return clearLeft + layout.getJumpX(width - clearLeft - clearRight);
+    }
+
+    /**
+     * Get the vertical centre of the jump.
+     * 
+     * @return The centre, pixels of the frame.
+     */
+    public double getJumpY()
+    {
+        return layout.getJumpY(height - clearBottom);
     }
 
     /**
@@ -131,8 +192,8 @@ public final class TouchControls
     public void touch(double x, double y)
     {
         final double padRadius = layout.pad() / 2.0;
-        final double dx = x - layout.getPadX(width);
-        final double dy = y - layout.getPadY(height);
+        final double dx = x - getPadX();
+        final double dy = y - getPadY();
         if (Math.hypot(dx, dy) <= padRadius * TouchLayout.REACH)
         {
             final double dead = padRadius * TouchLayout.DEAD_ZONE;
@@ -143,8 +204,8 @@ public final class TouchControls
             return;
         }
         final double reach = layout.button() / 2.0 * TouchLayout.REACH;
-        final double stroke = Math.hypot(x - layout.getStrokeX(width), y - layout.getStrokeY(height));
-        final double jump = Math.hypot(x - layout.getJumpX(width), y - layout.getJumpY(height));
+        final double stroke = Math.hypot(x - getStrokeX(), y - getStrokeY());
+        final double jump = Math.hypot(x - getJumpX(), y - getJumpY());
         if (stroke <= reach && stroke <= jump)
         {
             held[Actions.ATTACK.id()] = true;

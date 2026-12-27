@@ -234,4 +234,4 @@ was not taken: at one pixel for one, a part of the columns is doubled and they c
 3. **The zoom**: its range (270 to 160 lines), the press of the wheel for the own size, and the panel that follows the size of the
    frame. Proposed: kept.
 4. Already asked in [game.md](../game.md): the panel in the wide views, the loading window, the wobble groups of a taller view,
-   the safe area of the touch controls, the 32 lines under the picture of the original display.
+   the 32 lines under the picture of the original display.
