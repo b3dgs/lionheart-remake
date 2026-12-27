@@ -148,13 +148,22 @@ final class Startup
                                     log,
                                     () -> scenes.switchTo(menus.start()),
                                     new AudioJukebox(audio, resources)));
-        return GameRun.of(platform, loop, scenes, () ->
-        {
-            // A window closed by the system tells no background before
-            saves.write();
-            menus.sound().stop();
-            render.close();
-        }, () -> close(backend, devices));
+        return GameRun.of(platform, loop, scenes, () -> end(saves, menus, render), () -> close(backend, devices));
+    }
+
+    /**
+     * End the game: write the saves, since a window closed by the system tells no background before, then stop the
+     * sound of the menus and close the frame render.
+     * 
+     * @param saves The options and the saves of the player.
+     * @param menus The menu scenes.
+     * @param render The frame render.
+     */
+    private static void end(Saves saves, MenuScenes menus, FrameRender render)
+    {
+        saves.write();
+        menus.sound().stop();
+        render.close();
     }
 
     /**

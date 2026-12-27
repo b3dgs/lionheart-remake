@@ -611,11 +611,45 @@ final class ActorSheets
 
     /**
      * A sprite of the boss part in some colours.
-     * 
-     * @param colours The colours of the boss, never changed.
-     * @param sprite The sprite.
      */
-    private record Coloured(int[] colours, Sprite sprite)
+    private static final class Coloured
     {
+        /** The colours of the boss, never changed. */
+        private final int[] colours;
+        /** The sprite. */
+        private final Sprite sprite;
+
+        /**
+         * Create the pair.
+         * 
+         * @param colours The colours of the boss, never changed.
+         * @param sprite The sprite.
+         */
+        Coloured(int[] colours, Sprite sprite)
+        {
+            super();
+            this.colours = colours;
+            this.sprite = sprite;
+        }
+
+        /**
+         * Get the colours.
+         * 
+         * @return The colours of the boss, never changed.
+         */
+        int[] colours()
+        {
+            return colours;
+        }
+
+        /**
+         * Get the sprite.
+         * 
+         * @return The sprite.
+         */
+        Sprite sprite()
+        {
+            return sprite;
+        }
     }
 }
