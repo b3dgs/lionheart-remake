@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import com.b3dgs.lionheart.convert.Tables;
@@ -165,9 +166,8 @@ final class ActorTables
         {
             return known;
         }
-        final IndexedPicture picture = IndexedPicture.read(original.resolve(String.format("objects/%s/%02d.png",
-                                                                                          set,
-                                                                                          Integer.valueOf(object))));
+        final String name = String.format(Locale.ROOT, "objects/%s/%02d.png", set, Integer.valueOf(object));
+        final IndexedPicture picture = IndexedPicture.read(original.resolve(name));
         pictures.put(key, picture);
         return picture;
     }

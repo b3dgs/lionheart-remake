@@ -19,7 +19,6 @@ package com.b3dgs.lionheart.scene;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.Viewport;
-import com.b3dgs.lionheart.menu.LauncherValues;
 import com.b3dgs.lionheart.panel.ClockView;
 import com.b3dgs.lionheart.panel.HintView;
 
@@ -43,7 +42,7 @@ final class SpeedrunDrawing implements AutoCloseable
     /** The steps whose text is kept. */
     private long shown;
     /** The time as the player reads it. */
-    private String time = LauncherValues.formatTime(0L);
+    private final StringBuilder time = new StringBuilder();
 
     /**
      * Create the drawing.
@@ -61,6 +60,7 @@ final class SpeedrunDrawing implements AutoCloseable
         this.play = play;
         this.run = run;
         this.clock = clock;
+        ClockView.writeTime(time, shown);
         clockView = new ClockView(cache, services.resources(), services.textures());
         endView = new HintView(cache, services.resources(), services.textures());
     }
@@ -83,7 +83,7 @@ final class SpeedrunDrawing implements AutoCloseable
             if (clock.getSteps() != shown)
             {
                 shown = clock.getSteps();
-                time = LauncherValues.formatTime(shown);
+                ClockView.writeTime(time, shown);
             }
             // In a shared view the swords are beside the panels, at the sides: nothing is under the clock
             final boolean underSword = play.getPlayerCount() == 1 && play.getPanel(0).isSwordVisible();

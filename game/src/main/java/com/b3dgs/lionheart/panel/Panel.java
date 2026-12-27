@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.panel;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -84,6 +85,10 @@ public final class Panel implements Consumer<Event>
     private Prompt prompt = Prompt.NONE;
     /** Steps since the start of the prompt. */
     private int flash;
+    /** The layout of the pieces kept. */
+    private PanelLayout listed;
+    /** The pieces kept, {@code null} once something they show changed. */
+    private List<Piece> kept;
 
     /**
      * Create the panel and show the stock.
@@ -110,6 +115,7 @@ public final class Panel implements Consumer<Event>
         shownLives = stock.getLives();
         shownSword = stock.getSword();
         shownAmulet = stock.hasAmulet();
+        kept = null;
     }
 
     /**
@@ -119,7 +125,11 @@ public final class Panel implements Consumer<Event>
      */
     public void setSwordVisible(boolean visible)
     {
-        swordVisible = visible;
+        if (swordVisible != visible)
+        {
+            swordVisible = visible;
+            kept = null;
+        }
     }
 
     /**
@@ -141,6 +151,7 @@ public final class Panel implements Consumer<Event>
     public void setLivesVisible(boolean visible)
     {
         livesVisible = visible;
+        kept = null;
     }
 
     /**
@@ -153,6 +164,7 @@ public final class Panel implements Consumer<Event>
     {
         player = index;
         playerVisible = true;
+        kept = null;
     }
 
     /**
@@ -162,6 +174,7 @@ public final class Panel implements Consumer<Event>
     {
         shownHitPoints = stock.getHitPoints();
         shownHearts = stock.getHearts();
+        kept = null;
     }
 
     /**
@@ -193,6 +206,7 @@ public final class Panel implements Consumer<Event>
         {
             this.prompt = prompt;
             flash = 0;
+            kept = null;
             if (prompt == Prompt.NONE)
             {
                 refreshHearts();
@@ -279,9 +293,26 @@ public final class Panel implements Consumer<Event>
      * the face and the lives.
      * 
      * @param layout The layout of the view.
-     * @return The pieces, in the order of drawing.
+     * @return The pieces, in the order of drawing, not to be changed: the same list until something it shows or the
+     *         layout changes.
      */
     public List<Piece> getPieces(PanelLayout layout)
+    {
+        if (kept == null || listed != layout)
+        {
+            kept = Collections.unmodifiableList(createPieces(layout));
+            listed = layout;
+        }
+        return kept;
+    }
+
+    /**
+     * List what to draw.
+     * 
+     * @param layout The layout of the view.
+     * @return The pieces, in the order of drawing.
+     */
+    private List<Piece> createPieces(PanelLayout layout)
     {
         final List<Piece> pieces = new ArrayList<>();
         if (prompt == Prompt.NONE)

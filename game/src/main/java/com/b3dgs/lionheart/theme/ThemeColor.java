@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.theme;
 
+import com.b3dgs.lionengine.scenery.ThemeColors;
 import com.b3dgs.lionheart.core.Rgb12;
 
 /**
@@ -56,8 +57,6 @@ public final class ThemeColor
     private static final int DIGIT_BITS = 4;
     /** Refusal of a value that is not a colour. */
     private static final String NOT_COLOR = "Not a colour: ";
-    /** Step of 4 bits, in 8 bits. */
-    private static final int STEP = 17;
     /** Bit of the fade that subtracts the red, then green and blue on the next lower bits (copper.md, "Water"). */
     private static final int FADE_SIGN = 14;
 
@@ -218,17 +217,7 @@ public final class ThemeColor
      */
     public static int round(int rgb, int depth)
     {
-        if (depth != AMIGA_DEPTH)
-        {
-            return rgb;
-        }
-        int rounded = 0;
-        for (int shift = 2 * BITS; shift >= 0; shift -= BITS)
-        {
-            final int digit = ((rgb >> shift & BYTE) + STEP / 2) / STEP;
-            rounded = rounded << BITS | Rgb12.widen(digit);
-        }
-        return rounded;
+        return ThemeColors.quantize(rgb, depth);
     }
 
     /**

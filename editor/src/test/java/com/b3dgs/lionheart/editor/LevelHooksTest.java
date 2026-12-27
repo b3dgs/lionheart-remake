@@ -44,6 +44,11 @@ import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.platform.PlatformRegistry;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.stage.StageFile;
+import com.b3dgs.lionheart.view.ViewSize;
+import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionengine.render.CommandBuffer;
 
 /**
  * Test the level hooks of the editor launcher (engine ADR-0445, ADR-0446, ADR-0449) on the data of the game: the stage
@@ -264,5 +269,42 @@ final class LevelHooksTest
         assertEquals(1, levels.getDrawings().size());
         assertTrue(levels.getDrawings().get(0) instanceof PlacementDrawing);
         assertTrue(levels.getPlayFrom() instanceof CursorPlay);
+    }
+
+    /**
+     * Test a play from the cursor on the level of a difficulty: its own version is played, not the normal one.
+     */
+    @Test
+    void testPlayFromHard()
+    {
+        assertEquals("hard", play(HARD_1_1));
+        assertEquals("normal", play(LEVEL_1_1));
+    }
+
+    /**
+     * Enter the scene of a play from the cursor on a level, without a window.
+     * 
+     * @param level The level edited.
+     * @return The version of the levels played.
+     */
+    private static String play(ResourceKey level)
+    {
+        final Resources resources = Game.createResources();
+        final ViewSize size = Game.frameOriginal();
+        final CursorScene scene = new CursorScene(new PlayStart(level, resources, 10.5, 2.0),
+                                                  LevelStage.find(resources, level),
+                                                  new CommandBuffer(size.width(), size.height(), Game.COMMAND_CAPACITY),
+                                                  size,
+                                                  Actions.createPlayers(Game.PLAYERS),
+                                                  new RecordingBackend());
+        scene.update(1.0 / Scale.RATE);
+        try
+        {
+            return scene.getPlay().getStage().getDifficulty().levels();
+        }
+        finally
+        {
+            scene.exit();
+        }
     }
 }

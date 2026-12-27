@@ -53,6 +53,8 @@ final class ActorSheets
 
     /** The sprite of each sheet in each set of colours of the boss. */
     private final Map<ResourceKey, Map<List<Integer>, Sprite>> bossSprites = new HashMap<>();
+    /** The sprite last asked of each sheet of the boss part, with its colours. */
+    private final Map<ResourceKey, Coloured> lastBoss = new HashMap<>();
     /** The images of the scene. */
     private final ImageCache cache;
     /** The sheets of the scene. */
@@ -224,6 +226,26 @@ final class ActorSheets
     Sprite getBossSprite(ResourceKey key, int[] bossKeys, int[] bossColours)
     {
         getSprite(key);
+        final Coloured known = lastBoss.get(key);
+        if (known != null && Arrays.equals(known.colours(), bossColours))
+        {
+            return known.sprite();
+        }
+        final Sprite sprite = findBossSprite(key, bossKeys, bossColours);
+        lastBoss.put(key, new Coloured(bossColours.clone(), sprite));
+        return sprite;
+    }
+
+    /**
+     * Find the sprite of a sheet of the boss part in the colours of a frame, baked the first time.
+     * 
+     * @param key The key of the sheet.
+     * @param bossKeys The colours 1 to 7 of the sheets of the boss part.
+     * @param bossColours The colours of the boss of this frame.
+     * @return The sprite.
+     */
+    private Sprite findBossSprite(ResourceKey key, int[] bossKeys, int[] bossColours)
+    {
         final Map<List<Integer>, Sprite> coloured = bossSprites.computeIfAbsent(key, k -> new HashMap<>());
         final List<Integer> colours = Arrays.stream(bossColours).boxed().toList();
         return coloured.computeIfAbsent(colours, c ->
@@ -410,6 +432,7 @@ final class ActorSheets
         pulseMaps.clear();
         flashes.clear();
         bossSprites.clear();
+        lastBoss.clear();
         for (final Image image : baked)
         {
             if (!image.isReleased())
@@ -584,5 +607,15 @@ final class ActorSheets
             }
         }
         return slots;
+    }
+
+    /**
+     * A sprite of the boss part in some colours.
+     * 
+     * @param colours The colours of the boss, never changed.
+     * @param sprite The sprite.
+     */
+    private record Coloured(int[] colours, Sprite sprite)
+    {
     }
 }

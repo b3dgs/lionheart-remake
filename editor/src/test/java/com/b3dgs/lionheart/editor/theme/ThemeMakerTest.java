@@ -339,4 +339,28 @@ final class ThemeMakerTest
             assertEquals(ThemeColor.FULL_DEPTH, theme.colorDepth());
         }
     }
+
+    /**
+     * Test a base one of whose pictures is named after another theme (5-e draws the strip of 5-1): every layer and
+     * ground picture of the theme made is made with it, under its own name.
+     */
+    @Test
+    void testPicturesOfAnotherTheme()
+    {
+        final ThemeChoices choices = new ThemeChoices(Hour.DUSK,
+                                                      0.0,
+                                                      0.5,
+                                                      false,
+                                                      new ResourceKey("worlds/world-5/theme/5-e.json"));
+        final Map<ResourceKey, byte[]> files = ThemeMaker.make(ThemeData.RESOURCES, ThemeData.DUSK, choices);
+        final ThemeParts parts = ThemeParts.of(ThemeFile.read(new JsonReader().read(files.get(ThemeData.DUSK),
+                                                                                    "dusk.json")));
+
+        assertEquals("dusk-5-1-fakeground.png", parts.layers().list().get(0).image());
+        final ResourceKey picture = new ResourceKey("worlds/custom/theme/dusk-5-1-fakeground.png");
+        assertArrayEquals(ThemeData.RESOURCES.readBytes(new ResourceKey("worlds/world-5/theme/5-1-fakeground.png"),
+                                                        1 << 20),
+                          files.get(picture),
+                          files.keySet().toString());
+    }
 }

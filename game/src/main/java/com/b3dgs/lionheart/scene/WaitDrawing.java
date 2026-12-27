@@ -34,6 +34,9 @@ final class WaitDrawing implements AutoCloseable
     /** The drawing of a text. */
     private final HintView view;
 
+    /** The text of each player awaited, {@code null} until shown. */
+    private final String[] texts;
+
     /**
      * Create the drawing.
      * 
@@ -47,6 +50,7 @@ final class WaitDrawing implements AutoCloseable
 
         this.play = play;
         this.services = services;
+        texts = new String[play.getPlayerCount()];
         view = new HintView(cache, services.resources(), services.textures());
     }
 
@@ -85,6 +89,21 @@ final class WaitDrawing implements AutoCloseable
     }
 
     /**
+     * Get the text of a player awaited, who has no seconds left to answer in, written once.
+     * 
+     * @param missing The index of the player awaited.
+     * @return The text.
+     */
+    private String getText(int missing)
+    {
+        if (texts[missing] == null)
+        {
+            texts[missing] = NetworkView.getWait(services, missing, 0);
+        }
+        return texts[missing];
+    }
+
+    /**
      * Draw the text in the views of those who wait; nothing while the play is black ({@link StagePlay#isBlack()}).
      * 
      * @param frame The frame, with the viewport of the whole frame.
@@ -98,7 +117,7 @@ final class WaitDrawing implements AutoCloseable
             if (missing != Arrivals.NONE)
             {
                 view.render(frame,
-                            NetworkView.getWait(services, missing, 0),
+                            getText(missing),
                             views.getDrawnView(drawn).getView().getViewport());
             }
         }

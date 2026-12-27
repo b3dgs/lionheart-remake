@@ -23,6 +23,8 @@ import java.util.List;
 
 import org.w3c.dom.Element;
 
+import com.b3dgs.lionheart.convert.OldXml;
+
 /**
  * A stage file of the old remake: its tide, its places and its objects (docs/remake/underworld.md, "Units"). The places
  * are in tiles, y from the bottom.

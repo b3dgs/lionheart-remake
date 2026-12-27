@@ -57,6 +57,10 @@ final class BoneParts
     private int[] enemies = new int[0];
     /** The parts are created. */
     private boolean created;
+    /** The enemies of the parts shown in the rise, read once. */
+    private int[] rising = new int[0];
+    /** The enemies of the parts that hurt, read once. */
+    private int[] hurting = new int[0];
 
     /**
      * Create the helper.
@@ -86,6 +90,8 @@ final class BoneParts
     void create(Actors actors, long id, Actor actor)
     {
         created = true;
+        rising = actor.getKind().getInts(RISING);
+        hurting = actor.getKind().getInts(HURTING);
         final int[] range = actor.getKind().getInts(PARTS);
         if (range.length != 2 || range[1] < range[0])
         {
@@ -144,8 +150,6 @@ final class BoneParts
         show(actor, boss.getChunk(), way, boss.getPicture(), lift);
         actor.setClip(clip);
         actor.setBits(Actor.CHAIN | (boss.isHurting() ? HURTS : 0) | (boss.isOpen() ? Actor.HITABLE : 0));
-        final int[] rising = actor.getKind().getInts(RISING);
-        final int[] hurting = actor.getKind().getInts(HURTING);
         for (int i = 0; i < ids.length; i++)
         {
             if (actors.exists(ids[i]))

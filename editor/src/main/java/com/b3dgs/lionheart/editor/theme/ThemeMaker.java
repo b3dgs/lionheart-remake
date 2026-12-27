@@ -147,7 +147,7 @@ public final class ThemeMaker
     }
 
     /**
-     * Copy the pictures of the layers and of the ground that are named after the base.
+     * Copy the pictures of the layers and of the ground, those of the theme folder.
      * 
      * @param resources The resources of the game.
      * @param root The root of the base.
@@ -176,13 +176,41 @@ public final class ThemeMaker
         }
         for (final JsonObject part : drawn)
         {
-            if (part.has(IMAGE) && part.get(IMAGE).asString().startsWith(prefix(base)))
+            if (part.has(IMAGE))
             {
                 final String image = part.get(IMAGE).asString();
-                files.put(new ResourceKey(folder(key) + prefix(key) + image.substring(prefix(base).length())),
+                files.put(new ResourceKey(folder(key) + rename(image, prefix(base), prefix(key))),
                           resources.readBytes(new ResourceKey(folder(base) + image), MAX_FILE));
             }
         }
+    }
+
+    /**
+     * Get the name in a new theme of a picture: the one of a layer or of the ground, a name in the folder of its theme,
+     * takes the prefix of the new theme in place of the one of the base, or before its own name if it is named after
+     * another theme. A key of another folder, as the light source has, is kept.
+     * 
+     * @param image The picture of the base.
+     * @param basePrefix The prefix of the pictures of the base.
+     * @param prefix The prefix of the pictures of the new theme.
+     * @return The picture of the new theme.
+     */
+    static String rename(String image, String basePrefix, String prefix)
+    {
+        final String name;
+        if (image.startsWith(basePrefix))
+        {
+            name = prefix + image.substring(basePrefix.length());
+        }
+        else if (image.indexOf('/') == -1)
+        {
+            name = prefix + image;
+        }
+        else
+        {
+            name = image;
+        }
+        return name;
     }
 
     /**

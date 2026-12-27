@@ -50,6 +50,8 @@ final class ActorWriter
     private final PlayKinds kinds;
     /** The object of each actor sent. */
     private final Map<Long, Sent> actors = new HashMap<>();
+    /** The colours of the boss written. */
+    private final int[] colours = new int[BossBody.COLOURS];
     /** The number of the pass over the actors. */
     private int pass;
 
@@ -183,9 +185,8 @@ final class ActorWriter
      * @param shown The values written.
      * @param body The body.
      */
-    private static void writeBoss(Shown shown, BossBody body)
+    private void writeBoss(Shown shown, BossBody body)
     {
-        final int[] colours = new int[BossBody.COLOURS];
         body.getColours(colours);
         shown.set(ShownBoss.PICTURE, body.getPicture());
         shown.set(ShownBoss.COLOURED, body.hasColours() ? 1 : 0);

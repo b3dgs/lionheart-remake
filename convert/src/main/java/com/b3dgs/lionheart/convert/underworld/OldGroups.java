@@ -25,6 +25,7 @@ import java.util.TreeMap;
 import org.w3c.dom.Element;
 
 import com.b3dgs.lionengine.JsonWriter;
+import com.b3dgs.lionheart.convert.OldXml;
 
 /**
  * The collision of the tiles of the old remake, by group (docs/remake/underworld.md, "Collision of the tiles"), written

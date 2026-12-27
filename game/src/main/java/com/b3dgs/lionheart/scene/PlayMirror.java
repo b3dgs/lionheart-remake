@@ -63,6 +63,8 @@ final class PlayMirror
     private final ActorMirror actors;
     /** The numbers of the camera. */
     private final int[] state = new int[StageCamera.STATE];
+    /** The colours of the flash of a fight, copied by the fight. */
+    private int[] colours = new int[0];
     /** The starts of the view. */
     private int starts;
     /** The sounds heard. */
@@ -209,7 +211,11 @@ final class PlayMirror
         final Shown written = world.getFirst(ShownBoss.WRITTEN);
         if (written != null)
         {
-            final int[] colours = new int[written.get(ShownBoss.WRITTEN_COUNT)];
+            final int count = written.get(ShownBoss.WRITTEN_COUNT);
+            if (colours.length != count)
+            {
+                colours = new int[count];
+            }
             for (int i = 0; i < colours.length; i++)
             {
                 colours[i] = written.get(ShownBoss.WRITTEN_COLOURS.get(i));

@@ -69,4 +69,15 @@ final class ThemeColorTest
         assertEquals(0xFF2222, ThemeColor.fade(0x888888, 0x3A66));
         assertEquals(0xAA0000, ThemeColor.fade(0x000000, 0x3A66));
     }
+
+    /**
+     * Test the nearest colour of a depth: each component a multiple of 17 with 4 bits, the colour itself with 8.
+     */
+    @Test
+    void testRound()
+    {
+        assertEquals(0x001122, ThemeColor.round(0x081123, ThemeColor.AMIGA_DEPTH));
+        assertEquals(0x00FFEE, ThemeColor.round(0x07FAF0, ThemeColor.AMIGA_DEPTH));
+        assertEquals(0x081123, ThemeColor.round(0x081123, ThemeColor.FULL_DEPTH));
+    }
 }
