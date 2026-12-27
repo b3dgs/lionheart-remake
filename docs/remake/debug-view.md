@@ -22,7 +22,7 @@ a play with every family shown is the play of a normal build (`PlayDebugTest.tes
 
 | What | Where | Default |
 |---|---|---|
-| Families shown over the play | `debug.DebugSwitches`, held by `scene.PlayDebug` for one play | The state and the hit points; the others off |
+| Families shown over the play | `debug.DebugSwitches`, held by `scene.PlayDebug` for one play | None (owner, 2026-12-27) |
 | Statistics shown | `debug.DebugSwitches` of `debug.DebugStatistics`, held by `scene.FrameRender` for the whole run | Off |
 
 A program started with it has the cheat mode of the original in every mode, those which have none for a player too (requirement P13,
@@ -128,7 +128,7 @@ at the end of the last step, what the creation of the actors read.
 | Test | Rules |
 |---|---|
 | `scene.PlayDebugTest` | Switch of each family; what each one draws and where; every view with one and two players; the map changed; the play unchanged |
-| `scene.PlaySceneTest.testDebugInEachView` | The families of the start, in each view |
+| `scene.PlaySceneTest.testDebugInEachView` | The text of the families shown, in each view |
 | `debug.DebugStatisticsTest` | Switch and place of the statistics |
 | `debug.DebugFontTest` | Small letters of the font |
 

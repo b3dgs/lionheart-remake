@@ -234,15 +234,14 @@ final class PlayDebugTest
         final CommandBuffer frame = frame(SIZE);
         final PlayScene scene = create(FIRST, players, frame, SIZE, true);
         final int key = state.getBindings().getCodes(family.getAction())[0];
-        final boolean start = family == DebugFamily.STATE || family == DebugFamily.HIT_POINTS;
-        assertEquals(start, scene.getDebug().getSwitches().isShown(family), "at the start");
+        assertFalse(scene.getDebug().getSwitches().isShown(family), "at the start");
 
         state.press(key);
         step(scene, 3);
-        assertEquals(!start, scene.getDebug().getSwitches().isShown(family), "once by press");
+        assertTrue(scene.getDebug().getSwitches().isShown(family), "once by press");
         state.release(key);
         step(scene, 1);
-        assertEquals(!start, scene.getDebug().getSwitches().isShown(family), "not at the release");
+        assertTrue(scene.getDebug().getSwitches().isShown(family), "not at the release");
 
         state.press(Key.P);
         step(scene, 1);
@@ -252,10 +251,10 @@ final class PlayDebugTest
         state.press(key);
         step(scene, 1);
         state.release(key);
-        assertEquals(start, scene.getDebug().getSwitches().isShown(family), "during a pause");
+        assertFalse(scene.getDebug().getSwitches().isShown(family), "during a pause");
         for (final DebugFamily other : DebugFamily.values())
         {
-            assertEquals(other.isShownAtStart(), scene.getDebug().getSwitches().isShown(other), "alone: " + other);
+            assertFalse(scene.getDebug().getSwitches().isShown(other), "alone: " + other);
         }
         scene.exit();
 
@@ -291,6 +290,7 @@ final class PlayDebugTest
         final InputState state = players.get(0).getState();
         final PlayScene scene = (PlayScene) services.createPlay(frame, SIZE, players, false);
         scene.enter();
+        show(scene, EnumSet.of(DebugFamily.STATE));
         for (int i = 0; i < START && draw(scene, frame, 1.0).isEmpty(); i++)
         {
             state.press(Key.SPACE);
@@ -686,7 +686,7 @@ final class PlayDebugTest
             {
                 press(state, Key.RIGHT, step % 100 < 90);
                 press(state, Key.SPACE, step % 50 < 20);
-                press(state, Key.CONTROL_LEFT, step % 30 > 25);
+                press(state, Key.CONTROL_RIGHT, step % 30 > 25);
             }
             step(scene, 1);
             step(release, 1);

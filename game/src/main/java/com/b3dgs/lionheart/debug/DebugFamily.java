@@ -21,43 +21,38 @@ import com.b3dgs.lionheart.input.Actions;
 
 /**
  * The families of the debug view (requirement G8, docs/remake/debug-view.md), each with the
- * action that switches it. The state of the heroes and the hit points are shown at the start of a play, as before the
- * other ones existed.
+ * action that switches it. None is shown at the start (owner, 2026-12-27).
  */
 public enum DebugFamily
 {
     /** The state of each hero, in text. */
-    STATE(Actions.DEBUG_STATE, true),
+    STATE(Actions.DEBUG_STATE),
     /** The hit points of the actors that can be hit. */
-    HIT_POINTS(Actions.DEBUG_HIT_POINTS, true),
+    HIT_POINTS(Actions.DEBUG_HIT_POINTS),
     /** The layers of the picture: their commands, the lines of those of the theme. */
-    LAYERS(Actions.DEBUG_LAYERS, false),
+    LAYERS(Actions.DEBUG_LAYERS),
     /** What the collision sees of the tiles, and the marks of the cells. */
-    TILES(Actions.DEBUG_TILES, false),
+    TILES(Actions.DEBUG_TILES),
     /** The boxes of the heroes and of the actors. */
-    BOXES(Actions.DEBUG_BOXES, false),
+    BOXES(Actions.DEBUG_BOXES),
     /** The start, the checkpoints and the exits of the level. */
-    MARKERS(Actions.DEBUG_MARKERS, false),
+    MARKERS(Actions.DEBUG_MARKERS),
     /** The window the actors are created and removed around, reduced in a corner. */
-    WINDOW(Actions.DEBUG_WINDOW, false),
+    WINDOW(Actions.DEBUG_WINDOW),
     /** The statistics of the frames, in every scene. */
-    STATISTICS(Actions.DEBUG_STATISTICS, false);
+    STATISTICS(Actions.DEBUG_STATISTICS);
 
     /** The action that switches the family. */
     private final Action action;
-    /** {@code true} if shown at the start. */
-    private final boolean shown;
 
     /**
      * Create the family.
      * 
      * @param action The action that switches it.
-     * @param shown {@code true} if shown at the start.
      */
-    DebugFamily(Action action, boolean shown)
+    DebugFamily(Action action)
     {
         this.action = action;
-        this.shown = shown;
     }
 
     /**
@@ -68,15 +63,5 @@ public enum DebugFamily
     public Action getAction()
     {
         return action;
-    }
-
-    /**
-     * Tell if the family is shown at the start.
-     * 
-     * @return {@code true} if shown.
-     */
-    public boolean isShownAtStart()
-    {
-        return shown;
     }
 }

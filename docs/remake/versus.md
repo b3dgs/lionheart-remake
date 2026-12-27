@@ -63,7 +63,7 @@ There is no monster, no exit and no hole. The music is the one of Norka, as in t
 | Left, right | Left arrow, right arrow | Z, C | Direction pad, left stick |
 | Up, down | Up arrow, down arrow | A, X | Direction pad, left stick |
 | Jump | Space | V | A |
-| Sword | Control, left or right | G | X |
+| Sword | Right Control | G | X |
 | Pause, quit | P, Escape | None: those of the first player act for both | Start, Back, of the first player only |
 
 The first gamepad plugged in is the first player's, the second one the second player's (`input.DeviceSet`), beside their keys: with one

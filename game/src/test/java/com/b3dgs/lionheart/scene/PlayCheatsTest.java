@@ -38,6 +38,7 @@ import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Bindings;
 import com.b3dgs.lionengine.input.GamepadButton;
+import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.level.LevelExit;
@@ -454,7 +455,66 @@ final class PlayCheatsTest
     }
 
     /**
-     * Hold or release the control key: the stroke and the control of the cheat mode, both on it by default.
+     * Run a step with a key of the keyboard held or released, read with the default bindings.
+     *
+     * @param state The input.
+     * @param key The key.
+     * @param held {@code true} to hold it.
+     */
+    private void step(InputState state, int key, boolean held)
+    {
+        if (held)
+        {
+            state.press(key);
+        }
+        else
+        {
+            state.release(key);
+        }
+        state.advance();
+        inputs.get(0).clear();
+        state.capture(inputs.get(0));
+        play.step(inputs);
+    }
+
+    /**
+     * Test the default keys once the mode is on: the left control key switches the flight and starts no stroke, the
+     * right one strikes and starts no flight.
+     */
+    @Test
+    void testKeysOfFlightAndStroke()
+    {
+        create();
+        switchCheats();
+        final InputState state = new InputState(Actions.createDefaultBindings());
+
+        step(state, Key.CONTROL_RIGHT, true);
+        assertFalse(play.getCheats().getFlight().isFlying(0), "no flight");
+        boolean struck = false;
+        for (int i = 0; i < STROKE; i++)
+        {
+            step(state, Key.CONTROL_RIGHT, true);
+            struck |= play.getFights().get(0).getCounter() != 0 || play.getFights().get(0).getType() != 0;
+        }
+        assertTrue(struck, "a stroke");
+        step(state, Key.CONTROL_RIGHT, false);
+        for (int i = 0; i < STROKE; i++)
+        {
+            step(state, Key.CONTROL_RIGHT, false);
+        }
+
+        step(state, Key.CONTROL_LEFT, true);
+        assertTrue(play.getCheats().getFlight().isFlying(0), "the flight");
+        for (int i = 0; i < STROKE; i++)
+        {
+            step(state, Key.CONTROL_LEFT, true);
+            assertEquals(0, play.getFights().get(0).getType(), "no stroke");
+            assertEquals(0, play.getFights().get(0).getCounter(), "no stroke");
+        }
+    }
+
+    /**
+     * Hold or release a key given to the stroke and to the control of the cheat mode, both on it.
      *
      * @param held {@code true} to hold it.
      */
@@ -749,9 +809,8 @@ final class PlayCheatsTest
     {
         final Bindings bindings = Actions.createDefaultBindings();
         assertArrayEquals(new int[] { Key.PAGE_DOWN }, bindings.getCodes(Actions.HELP));
-        final int[] controls = { Key.CONTROL_LEFT, Key.CONTROL_RIGHT };
-        assertArrayEquals(controls, bindings.getCodes(Actions.CONTROL));
-        assertArrayEquals(new int[] { Key.CONTROL_LEFT, Key.CONTROL_RIGHT, GamepadButton.X },
+        assertArrayEquals(new int[] { Key.CONTROL_LEFT }, bindings.getCodes(Actions.CONTROL));
+        assertArrayEquals(new int[] { Key.CONTROL_RIGHT, GamepadButton.X },
                           bindings.getCodes(Actions.ATTACK));
         assertArrayEquals(new int[] { Key.DIGIT_5 }, bindings.getCodes(Actions.POSE));
         assertArrayEquals(new int[] { Key.F1 }, bindings.getCodes(Actions.STAGES.get(0)));

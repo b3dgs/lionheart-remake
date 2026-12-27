@@ -263,7 +263,7 @@ final class MenuSceneTest
         assertEquals(1, count(MenuScreen.LAYER_PICTURE));
         assertTrue(frame.size() > 3);
 
-        tap(Key.CONTROL_LEFT);
+        tap(Key.CONTROL_RIGHT);
         assertEquals(List.of(), asked);
         run(MenuFade.STEPS);
         assertEquals(List.of("menu"), asked);

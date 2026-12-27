@@ -28,6 +28,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.JsonObject;
@@ -40,6 +41,7 @@ import com.b3dgs.lionengine.input.GamepadButton;
 import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.input.PlayerBindings;
 import com.b3dgs.lionheart.view.ViewMode;
 
 /**
@@ -326,52 +328,125 @@ final class OptionsFileTest
     }
 
     /**
-     * Read the bindings of a file older than the stroke on the right control key.
+     * Read the bindings of the first player of a file.
      * 
+     * @param version The version of the file.
      * @param actions The members of its bindings.
      * @return The bindings.
      */
-    private static Bindings readOlder(String actions)
+    private static Bindings readBindings(int version, String actions)
     {
-        return read("{\"format\": \"lionheart.options\", \"version\": 1, \"bindings\": [{"
+        return read("{\"format\": \"lionheart.options\", \"version\": " + version + ", \"bindings\": [{"
                     + "\"format\": \"lionengine.bindings\", \"version\": 1, \"actions\": {"
                     + actions
                     + "}}]}").getBindings(0);
     }
 
     /**
-     * Test that the stroke and the control of the cheat mode of a file written before the right control key take it
-     * beside the left one, that a key chosen by the player is kept alone, and that the right control key he gave to an
-     * action stays to this action only.
+     * Get the keys of an action, the buttons left out.
+     * 
+     * @param bindings The bindings.
+     * @param action The action.
+     * @return The keys.
+     */
+    private static int[] keys(Bindings bindings, Action action)
+    {
+        return PlayerBindings.getKeys(bindings, action);
+    }
+
+    /**
+     * Test that a file of before with the default keys, both control keys or the left one on the stroke and the control
+     * of the cheat mode, takes the stroke on the right one and the control on the left one, the gamepad button kept.
+     * 
+     * @param version The version of the file.
+     */
+    @ParameterizedTest
+    @ValueSource(ints =
+    {
+        1, 2
+    })
+    void testControlsApart(int version)
+    {
+        for (final String codes : new String[]
+        {
+            "\"KEY_CONTROL_LEFT\", \"KEY_CONTROL_RIGHT\"", "\"KEY_CONTROL_LEFT\""
+        })
+        {
+            final Bindings bindings = readBindings(version,
+                                                   "\"attack\": [" + codes + ", \"GAMEPAD_X\"], \"control\": ["
+                                                            + codes + "]");
+            assertArrayEquals(new int[]
+            {
+                Key.CONTROL_RIGHT
+            }, keys(bindings, Actions.ATTACK), codes);
+            assertArrayEquals(new int[]
+            {
+                GamepadButton.X
+            }, PlayerBindings.getButtons(bindings, Actions.ATTACK), codes);
+            assertArrayEquals(new int[]
+            {
+                Key.CONTROL_LEFT
+            }, bindings.getCodes(Actions.CONTROL), codes);
+        }
+    }
+
+    /**
+     * Test that the keys the player chose stay, and that the right control key he gave to another action stays to this
+     * action only.
      */
     @Test
-    void testRightControl()
+    void testChosenKeys()
     {
-        final int[] both =
-        {
-            Key.CONTROL_LEFT, Key.CONTROL_RIGHT
-        };
-        final Bindings plain = readOlder("\"attack\": [\"KEY_CONTROL_LEFT\"], \"control\": [\"KEY_CONTROL_LEFT\"]");
-        assertArrayEquals(both, plain.getCodes(Actions.ATTACK));
-        assertArrayEquals(both, plain.getCodes(Actions.CONTROL));
-
-        final Bindings chosen = readOlder("\"attack\": [\"KEY_E\"], \"control\": [\"KEY_CONTROL_LEFT\"]");
+        final String both = "\"KEY_CONTROL_LEFT\", \"KEY_CONTROL_RIGHT\"";
+        final Bindings chosen = readBindings(2, "\"attack\": [\"KEY_E\"], \"control\": [" + both + "]");
         assertArrayEquals(new int[]
         {
             Key.E
-        }, chosen.getCodes(Actions.ATTACK));
-        assertArrayEquals(both, chosen.getCodes(Actions.CONTROL));
+        }, keys(chosen, Actions.ATTACK));
+        assertArrayEquals(new int[]
+        {
+            Key.CONTROL_LEFT
+        }, keys(chosen, Actions.CONTROL));
 
-        final Bindings used = readOlder("\"jump\": [\"KEY_CONTROL_RIGHT\"], \"attack\": [\"KEY_CONTROL_LEFT\"], "
-                                        + "\"control\": [\"KEY_CONTROL_LEFT\"]");
+        final Bindings left = readBindings(2, "\"attack\": [\"KEY_CONTROL_LEFT\"], \"control\": [" + both + "]");
         assertArrayEquals(new int[]
         {
             Key.CONTROL_LEFT
-        }, used.getCodes(Actions.ATTACK), "the right key jumps");
+        }, keys(left, Actions.ATTACK), "given to the stroke after the right one was there");
+
+        final Bindings used = readBindings(2,
+                                           "\"jump\": [\"KEY_CONTROL_RIGHT\"], "
+                                              + "\"attack\": [\"KEY_CONTROL_LEFT\"], "
+                                              + "\"control\": [\"KEY_CONTROL_LEFT\"]");
         assertArrayEquals(new int[]
         {
             Key.CONTROL_LEFT
-        }, used.getCodes(Actions.CONTROL));
+        }, keys(used, Actions.ATTACK), "the right key jumps");
+    }
+
+    /**
+     * Test that a file written after the change is read unchanged, the left control key given back to the stroke by the
+     * player too.
+     */
+    @Test
+    void testControlsKept()
+    {
+        final Bindings given = PlayerBindings.give(List.of(Actions.createDefaultBindings()),
+                                                   0,
+                                                   Actions.ATTACK,
+                                                   Key.CONTROL_LEFT)
+                                             .get(0);
+        final Options options = Options.DEFAULT.change().bindings(List.of(given)).build();
+
+        final Bindings read = OptionsFile.decode(KEY, OptionsFile.write(options)).getBindings(0);
+        assertArrayEquals(new int[]
+        {
+            Key.CONTROL_LEFT
+        }, keys(read, Actions.ATTACK));
+        assertArrayEquals(new int[]
+        {
+            Key.CONTROL_LEFT
+        }, keys(read, Actions.CONTROL));
     }
 
     /**
@@ -426,7 +501,7 @@ final class OptionsFileTest
     void testRefusals()
     {
         assertThrows(DefinitionException.class, () -> read("{\"format\": \"lionheart.save\", \"version\": 1}"));
-        assertThrows(DefinitionException.class, () -> read("{\"format\": \"lionheart.options\", \"version\": 3}"));
+        assertThrows(DefinitionException.class, () -> read("{\"format\": \"lionheart.options\", \"version\": 4}"));
         assertThrows(DefinitionException.class,
                      () -> read("{\"format\": \"lionheart.options\", \"version\": 1, \"musicVolume\": 2.0}"));
         assertThrows(DefinitionException.class,
@@ -436,6 +511,6 @@ final class OptionsFileTest
         assertThrows(DefinitionException.class,
                      () -> read("{\"format\": \"lionheart.options\", \"version\": 1, \"bindings\": [{}]}"));
         assertThrows(DefinitionException.class, () -> read("not json"));
-        assertEquals(1, OptionsFile.MIGRATIONS.size(), "One step per older version");
+        assertEquals(2, OptionsFile.MIGRATIONS.size(), "One step per older version");
     }
 }

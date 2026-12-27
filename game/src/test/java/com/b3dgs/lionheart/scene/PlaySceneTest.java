@@ -38,6 +38,7 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.core.FrameEntries;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.debug.DebugFamily;
 import com.b3dgs.lionheart.debug.DebugView;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.input.Actions;
@@ -125,6 +126,7 @@ final class PlaySceneTest
     {
         final CommandBuffer frame = new CommandBuffer(SIZE.width(), SIZE.height(), Game.COMMAND_CAPACITY);
         final PlayScene scene = create(Actions.createPlayers(1), TouchLayout.DEFAULT, true, frame);
+        scene.getDebug().getSwitches().toggle(DebugFamily.STATE);
         for (int i = 0; i < 10; i++)
         {
             scene.update(Scale.STEP_SECONDS);
@@ -202,7 +204,7 @@ final class PlaySceneTest
         state.press(Key.ESCAPE);
         scene.update(Scale.STEP_SECONDS);
         state.release(Key.ESCAPE);
-        state.press(Key.CONTROL_LEFT);
+        state.press(Key.CONTROL_RIGHT);
         scene.update(Scale.STEP_SECONDS);
         assertEquals(1, quits);
         scene.exit();
@@ -233,6 +235,7 @@ final class PlaySceneTest
         {
             final CommandBuffer frame = new CommandBuffer(size.width(), size.height(), Game.COMMAND_CAPACITY);
             final PlayScene scene = create(Actions.createPlayers(players), null, true, frame, size);
+            scene.getDebug().getSwitches().toggle(DebugFamily.STATE);
             for (int i = 0; i < 10; i++)
             {
                 scene.update(Scale.STEP_SECONDS);

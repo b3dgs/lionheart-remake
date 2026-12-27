@@ -69,7 +69,10 @@ public final class Actions
     public static final Action BACK = new Action(7, "back", ActionKind.DIGITAL);
     /** HELP of the Amiga: switches the cheat mode during a pause, then the jump on a second button. */
     public static final Action HELP = new Action(8, "help", ActionKind.DIGITAL);
-    /** CTRL of the Amiga: held to switch the cheat mode, then switches the flight by the mouse. */
+    /**
+     * CTRL of the Amiga: held to switch the cheat mode, then switches the flight by the mouse. On the left control key
+     * alone by default, the stroke being on the right one (owner, 2026-12-27).
+     */
     public static final Action CONTROL = new Action(9, "control", ActionKind.DIGITAL);
     /** Cheat: the pose of the victory, then the extro (key 5). */
     public static final Action POSE = new Action(10, "pose", ActionKind.DIGITAL);
@@ -139,9 +142,9 @@ public final class Actions
 
     /**
      * Create the bindings of a player before the options give his own: the arrows, the pad and its left stick,
-     * space and A to jump, either control and X to strike, P and start to pause, escape and back to leave, back on a
+     * space and A to jump, the right control and X to strike, P and start to pause, escape and back to leave, back on a
      * pad and on an Android device, where a back key bound to no action closes the game, and the keys of the original
-     * for the cheat mode.
+     * for the cheat mode, its CTRL on the left control key.
      * 
      * @return The default bindings.
      */
@@ -152,13 +155,13 @@ public final class Actions
                                                              .bind(UP, Key.UP)
                                                              .bind(DOWN, Key.DOWN)
                                                              .bind(JUMP, Key.SPACE)
-                                                             .bind(ATTACK, Key.CONTROL_LEFT, Key.CONTROL_RIGHT)
+                                                             .bind(ATTACK, Key.CONTROL_RIGHT)
                                                              .bind(PAUSE, Key.P)
                                                              .bind(PAUSE, GamepadButton.START)
                                                              .bind(BACK, Key.ESCAPE, Key.BACK)
                                                              .bind(BACK, GamepadButton.BACK)
                                                              .bind(HELP, Key.PAGE_DOWN)
-                                                             .bind(CONTROL, Key.CONTROL_LEFT, Key.CONTROL_RIGHT)
+                                                             .bind(CONTROL, Key.CONTROL_LEFT)
                                                              .bind(POSE, Key.DIGIT_5);
         bindGamepad(builder);
         for (int i = 0; i < STAGE_COUNT; i++)

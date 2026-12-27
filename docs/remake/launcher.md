@@ -47,11 +47,16 @@ Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left
 | `touchLeftHanded` | boolean | false | | When a play starts |
 | `bindings` | list, a document per player | the default keys and buttons of each player (`input.Actions.createDefaultBindings`) | The menu changes the first two players; a key given to two is left to the first ([versus.md](versus.md)) | At once |
 
-The file is of the version 2. The version 1 had `cinematicEffects`, off by default, and `ambience`, on by default, instead of
+The file is of the version 3. The version 1 had `cinematicEffects`, off by default, and `ambience`, on by default, instead of
 `dynamicEffects`: the option is on if either was on, off only if both were off, a missing one counting with its default
 (`save.OptionsFile.MIGRATIONS`). The one option is on by default (owner, 2026-12-26), so the effects of the cinematics, off
 by default before, are now on by default. A file written before `verticalSync`, of either version, has no such member and gives
 its default, on: the version does not change for it.
+
+The versions 1 and 2 were written with the stroke (`attack`) and the control of the cheat mode (`control`) on the two control keys, or
+on the left one. Read, such a file has the stroke on the right control key and the control on the left one, the gamepad buttons and the
+keys chosen by the player kept; a right control key he gave to another action stays there. A file of the version 3 is read as it is, so
+the left control key given back to the stroke stays.
 
 **When it is written.** A change goes at once to the options held in memory. The file is written, if its content changed:
 
@@ -299,12 +304,12 @@ confirmation waits for a key or a button; left and right do nothing.
 | Up | `launcher.key.up` | `UP` | UP / PAD UP |
 | Down | `launcher.key.down` | `DOWN` | DOWN / PAD DOWN |
 | Jump | `launcher.key.jump` | `JUMP` | SPACE / A |
-| Sword | `launcher.key.attack` | `ATTACK` | CONTROL / X |
+| Sword | `launcher.key.attack` | `ATTACK` | CTRL RIGHT / X |
 | Pause | `launcher.key.pause` | `PAUSE` | P / START |
 | Quit | `launcher.key.back` | `BACK` | ESCAPE / BACK |
 
 - A name is the one of the engine without its prefix, its words apart, in capitals in every language. The left and the right Control
-  of an action are the one name CONTROL. The numeric keypad is NUM, the direction pad PAD, the shoulders LB and RB, the triggers LT and
+  of an action are the one name CTRL, one of them alone keeps its side (CTRL RIGHT). The numeric keypad is NUM, the direction pad PAD, the shoulders LB and RB, the triggers LT and
   RT, the sticks pressed LS and RS.
 - The left stick moves as the direction pad does. It is not shown, not chosen, and kept whatever is chosen.
 
@@ -428,7 +433,7 @@ Read once per step from the first player (`menu.MenuInput`). Nothing acts during
 |---|---|---|
 | Up, down | Arrows; direction pad, left stick | Cursor to the next row that can take it. One row per press, no repeat. Stops at both ends |
 | Left, right | Arrows; direction pad, left stick | Value before, next value. The action of a row without value ignores them |
-| Jump, attack or pause | Space, a control key, P; buttons A, X, start | Runs the action of the row, else its next value |
+| Jump, attack or pause | Space, the right control key, P; buttons A, X, start | Runs the action of the row, else its next value |
 | Back | Escape; button back | Leaves the panel. Nothing on the first panel |
 
 These are the actions of the play: keys and buttons changed in their panel act on the menu at once. The step that follows such a

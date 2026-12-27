@@ -427,7 +427,7 @@ final class WholeStoryTest
             walk.passBlack();
 
             walk.tap(Key.ESCAPE);
-            walk.tap(Key.CONTROL_LEFT);
+            walk.tap(Key.CONTROL_RIGHT);
             walk.until(() -> walk.getActive() instanceof LauncherScene, "the launcher menu");
         }
     }
@@ -447,7 +447,7 @@ final class WholeStoryTest
             walk.passBlack();
 
             walk.tap(Key.ESCAPE);
-            walk.tap(Key.CONTROL_LEFT);
+            walk.tap(Key.CONTROL_RIGHT);
             walk.awaitMenu();
             final MenuScene title = assertInstanceOf(MenuScene.class, walk.getActive());
             title.getPage().setCursor(title.getPage().getRows().size() - 1);
