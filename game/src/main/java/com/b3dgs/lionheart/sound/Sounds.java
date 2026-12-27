@@ -37,6 +37,8 @@ public final class Sounds implements AutoCloseable
     private final AudioMusic musicOutput;
     /** The effects. */
     private final EffectService effects;
+    /** The sound of the rain. */
+    private final RainBed rain;
     /** The sounds of the ambience. */
     private final AmbientSounds ambience;
     /** The music. */
@@ -59,7 +61,8 @@ public final class Sounds implements AutoCloseable
         musicOutput = new AudioMusic(setup, resources);
         final SoundBank bank = SoundBank.load(resources);
         effects = new EffectService(bank, effectsOutput);
-        ambience = new AmbientSounds(bank, effects);
+        rain = new RainBed(setup, resources);
+        ambience = new AmbientSounds(bank, effects, rain);
         table = MusicTable.load(resources);
         music = new MusicService(table, musicOutput);
     }
@@ -136,11 +139,11 @@ public final class Sounds implements AutoCloseable
     }
 
     /**
-     * Stop the music, and the sound of the ambience if one plays: a stage is left.
+     * Stop the music, and the sounds of the ambience: a stage is left.
      */
     public void stop()
     {
-        effects.stopAmbient();
+        ambience.stop();
         music.stop();
     }
 
@@ -177,6 +180,7 @@ public final class Sounds implements AutoCloseable
     public void close()
     {
         musicOutput.close();
+        rain.close();
         effectsOutput.close();
     }
 }

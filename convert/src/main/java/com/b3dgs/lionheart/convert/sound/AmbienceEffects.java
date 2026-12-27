@@ -21,14 +21,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The three effects that the remake adds for the ambience of its stages (docs/remake/sound.md, "Sounds of the
+ * The two effects that the remake adds for the ambience of its stages (docs/remake/sound.md, "Sounds of the
  * ambience"), in the columns of {@code original/sounds/effects.tsv} and {@code instruments.tsv}: they are played by the
- * player of the original, as every other effect, from what its modules hold.
+ * player of the original, as every other effect, from what its modules hold. The rain is no effect ({@link RainLoops}).
  * <ul>
  * <li>The thunder: the kettledrum of the music of the ancient town, the instrument 5 of {@code 3_x}, at a low
  * note.</li>
- * <li>The splash of the rain: the noise of the effect 29 of the town, the instrument 18 of {@code 3_x}, short and high.
- * </li>
  * <li>The drop: a synthetic instrument of the module of Underworld. Its waveform and its volume table are those that
  * the score made for its instrument {@code far}, a drop far away; that instrument itself plays another table, with
  * which it swells for a second.</li>
@@ -37,7 +35,7 @@ import java.util.Map;
  */
 final class AmbienceEffects
 {
-    /** Module of the thunder and of the rain. */
+    /** Module of the thunder. */
     static final String TOWN = "3_x";
     /** Module of the drop. */
     static final String UNDERWORLD = "underworld";
@@ -48,8 +46,6 @@ final class AmbienceEffects
      * volume its loudest part is 1.3 times as loud as the one of the explosion, effect 12 (owner, 2026-12-26).
      */
     private static final String THUNDER = "3_x 73 5 Pau52 4 43 1208 0 0 5828 49";
-    /** The splash of the rain: the same columns; its loudest part is 12 dB under the quietest effect of the play. */
-    private static final String SPLASH = "3_x 75 18 Fx104 13 59 480 0 0 732 17";
     /** The drop: the same columns, without sample; the volume is the one of its instrument. */
     private static final String DROP = "underworld 74 10 drop  75 190 0 0  6";
     /**
@@ -77,7 +73,7 @@ final class AmbienceEffects
      */
     static void add(Map<String, List<String[]>> modules)
     {
-        modules.computeIfAbsent(TOWN, m -> new ArrayList<>()).addAll(List.of(row(THUNDER), row(SPLASH)));
+        modules.computeIfAbsent(TOWN, m -> new ArrayList<>()).add(row(THUNDER));
         modules.computeIfAbsent(UNDERWORLD, m -> new ArrayList<>()).add(row(DROP));
     }
 

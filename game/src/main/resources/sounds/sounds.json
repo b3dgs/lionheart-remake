@@ -840,16 +840,6 @@
           "priority": 0,
           "file": "3-x/sample-04.wav",
           "length": 1985
-        },
-        {
-          "effect": 75,
-          "note": 59,
-          "period": 480,
-          "rate": 7389,
-          "lock": 0,
-          "priority": 0,
-          "file": "3-x/sample-13-note-59.wav",
-          "length": 99
         }
       ]
     },

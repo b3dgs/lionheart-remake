@@ -248,8 +248,8 @@ minute in the whole. The bolt is a jagged line of pieces of 16 lines (`BoltPictu
 sky, to the first ground, slope or water. The ground is 72 px or more under the top of the view; plants and stones may cover the
 last 40 px. The core is 1 px of the lightest register, the gleam on both sides of the one before. One or two thin branches of 2 to 5
 pieces end in the sky. Eight columns are tried; where no sky is open down to a ground, as in a hall, no lightning falls. It is seen
-20 steps, weaker once in between, and three splashes are at its foot. Its thunder starts with it, and some of the
-splashes of the rain are heard ([sound.md](sound.md), "Sounds of the ambience").
+20 steps, weaker once in between, and three splashes are at its foot. Its thunder starts with it; the rain
+is heard as strong as it is drawn ([sound.md](sound.md), "The rain").
 
 Its light (`ThemeScenery.flash`) is in the colours by line, as a change of the palette: each colour goes to the lightest register of
 the ambience on its line, by 0.4 of the way for the sky, the layers and the ground, by 0.2 under the water, for the tiles and for the actors. It is there at
@@ -571,7 +571,7 @@ What the ambience moves is drawn between its two last places, as the actors, and
 | Fog after a cut | It stays at its place in the view until it goes, so for some seconds a bank may be over no ground |
 | Rain in a hall | It rains before the halls of 3-3 and the towers too, as everywhere: no tile says that a place is closed, and a dry part would look like a rain behind the tiles |
 | Thunder | With each lightning, the kettledrum of the music of the town at a low note, louder than an explosion ([sound.md](sound.md), "Sounds of the ambience") |
-| Sound of the rain | A short, soft noise with some of the splashes in the view, 2 in a second of a drizzle and 7 in one of the strongest downpour at most ([sound.md](sound.md), "Sounds of the ambience") |
+| Sound of the rain | A bed of noise with near drops in it, that swells with the strength of the shower ([sound.md](sound.md), "The rain") |
 | Fireflies | A kind of its own, not wisps: they blink, live over a ground, and are met in a ride. The number, the times, the sizes, the part behind the tiles and the register 2 are chosen by eye: 1 reads as a star, 7 as a berry |
 | Fireflies under the airship | Its lowest columns have no ground, so the one of the ride is taken there |
 | Embers | The kind `embers`, a plain particle that no stage used, is replaced. They are larger, brighter and twice as many since the owner found them hard to see (2026-12-26): "make embers more visible in Norka hall". The glow, the tail, the bursts, the speeds and the times of the tones are chosen by eye; the light tone is short, since longer it reads as snow before the pale stones |

@@ -19,7 +19,7 @@ the decision of the owner, after playing the whole game ([game.md](game.md), "Wa
 - Dynamic effects, one option, on by default and never in the original game: an ambience in every world (leaves from the
   trees, fog, rain and lightnings, dust, fireflies, sand and wind, drops of water, embers over the lava of the last boss,
   wisps) in the colours of the tiles, and effects in the intro (light, dust, fog and wind) and in the flight of the extro
-  (wind). The thunder, the splashes of the rain and the drops are heard, made from the music as the other effects.
+  (wind). The thunder and the drops are heard, made from the music as the other effects, and the rain, that swells with the showers.
 - An option "Vsync", on by default on the desktop with OpenGL, shows each picture whole; off, a picture may tear. Android always has
   it and the AWT window never, so neither shows the option.
 - An option, off by default, shows the sword level in the panel, with the swords of a picture of the panel of the original

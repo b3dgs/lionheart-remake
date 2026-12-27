@@ -30,6 +30,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.audio.FakeAudioBackend;
+import com.b3dgs.lionengine.audio.PcmFormat;
 import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.core.EventKind;
@@ -46,7 +47,7 @@ import com.b3dgs.lionheart.view.ambience.AmbienceEar;
 
 /**
  * Test the sounds of the ambience in a play (docs/remake/sound.md, "Sounds of the ambience"): the thunder with its
- * lightning, the patter of the rain, a drop with its splash, one sound for two views, nothing in the events of the play nor in the network.
+ * lightning, the rain with the one drawn, a drop with its splash, one sound for two views, nothing in the events of the play nor in the network.
  */
 final class PlayAmbienceTest
 {
@@ -72,8 +73,6 @@ final class PlayAmbienceTest
     private static final int THUNDER = 73;
     /** The effect of a drop. */
     private static final int DROP = 74;
-    /** The effect of a splash of the rain. */
-    private static final int SPLASH = 75;
     /** The hero is hit, of the highest priority. */
     private static final int HURT = 1;
     /** Most difference of a side. */
@@ -81,8 +80,8 @@ final class PlayAmbienceTest
 
     /** What the views told in the step. */
     private final List<Told> told = new ArrayList<>();
-    /** The shortest rest after a splash told since it was set. */
-    private int rest;
+    /** The strength of the rain told in the step, 0 for none. */
+    private double rain;
     /** Keeps what the views told. */
     private final AmbienceEar ear = new AmbienceEar()
     {
@@ -99,10 +98,9 @@ final class PlayAmbienceTest
         }
 
         @Override
-        public void hearSplash(int size, int rest, double x, double y)
+        public void hearRain(double strength)
         {
-            PlayAmbienceTest.this.rest = Math.min(PlayAmbienceTest.this.rest, rest);
-            told.add(new Told(SPLASH, size, x, y));
+            rain = Math.max(rain, strength);
         }
     };
 
@@ -138,6 +136,7 @@ final class PlayAmbienceTest
     private List<Told> take(List<StagePicture> pictures)
     {
         told.clear();
+        rain = 0.0;
         for (final StagePicture picture : pictures)
         {
             picture.tellAmbience(ear);
@@ -158,6 +157,44 @@ final class PlayAmbienceTest
     }
 
     /**
+     * Get the voices of the effects that play, without those of the rain, which never end.
+     * 
+     * @param audio The audio.
+     * @return The voices, the oldest first.
+     */
+    private static List<Integer> getEffects(FakeAudioBackend audio)
+    {
+        return audio.getPlayingVoices().stream().filter(voice -> !audio.isLooping(voice.intValue())).toList();
+    }
+
+    /**
+     * Get the volume of the roar of the rain.
+     * 
+     * @param audio The audio.
+     * @return The volume, 0 without rain.
+     */
+    private static double getRoar(FakeAudioBackend audio)
+    {
+        final List<Integer> loops = audio.getPlayingVoices()
+                                         .stream()
+                                         .filter(voice -> audio.isLooping(voice.intValue()))
+                                         .toList();
+        assertTrue(loops.isEmpty() || loops.size() == 2, "both loops or none");
+        return loops.isEmpty() ? 0.0 : audio.getGain(loops.getLast().intValue());
+    }
+
+    /**
+     * Count the effects played, without the loops of the rain, in stereo.
+     * 
+     * @param audio The audio.
+     * @return The number.
+     */
+    private static int countPlayed(FakeAudioBackend audio)
+    {
+        return (int) audio.getPlayed().stream().filter(sound -> sound.getFormat().channels() == PcmFormat.MONO).count();
+    }
+
+    /**
      * Check that a sound just played is one of those told, on its side.
      * 
      * @param audio The audio.
@@ -165,13 +202,13 @@ final class PlayAmbienceTest
      */
     private static void assertSide(FakeAudioBackend audio, List<Told> sounds)
     {
-        final double pan = audio.getPan(audio.getPlayingVoices().getLast().intValue());
+        final double pan = audio.getPan(getEffects(audio).getLast().intValue());
         assertTrue(sounds.stream().anyMatch(sound -> Math.abs(sound.x() * SoundPan.MOST - pan) < EXACT), "side " + pan);
     }
 
     /**
      * Test the first storm of 3-1: each lightning starts its thunder in its step, on the side of its bolt, at full gain,
-     * over the splashes of the rain, which are silent under it.
+     * the rain heard under it and never on its voice.
      */
     @Test
     void testThunder()
@@ -183,38 +220,36 @@ final class PlayAmbienceTest
         {
             stage.getPlay().getMusic().setSounds(sounds);
             int thunders = 0;
-            int splashes = 0;
             for (int step = 0; step < STORM; step++)
             {
-                final int before = audio.getPlayed().size();
+                final int before = countPlayed(audio);
                 stage.step(1);
-                final List<Told> all = take(stage);
-                final List<Told> bolts = only(all, THUNDER);
-                final int played = audio.getPlayed().size() - before;
-                assertTrue(played <= 1 && audio.getPlayingCount() <= 1, "one voice at " + step);
-                assertTrue(bolts.isEmpty() || played == 1, "with the flash at " + step);
+                final List<Told> bolts = only(take(stage), THUNDER);
+                final int played = countPlayed(audio) - before;
+                assertEquals(bolts.isEmpty() ? 0 : 1, played, "with the flash at " + step);
+                assertTrue(getEffects(audio).size() <= 1, "one voice at " + step);
                 if (played == 1)
                 {
-                    final boolean thunder = !bolts.isEmpty();
-                    final int voice = audio.getPlayingVoices().getLast().intValue();
-                    final double half = 12.0 * Math.log(audio.getPitch(voice)) / Math.log(2.0);
-                    assertSide(audio, thunder ? bolts : only(all, SPLASH));
-                    assertEquals(thunder ? bolts.get(0).variant() * 2 : 6 - 3 * all.get(0).variant(), half, 1.0E-6);
+                    final int voice = getEffects(audio).getLast().intValue();
+                    assertSide(audio, bolts);
+                    assertEquals(bolts.get(0).variant() * 2,
+                                 12.0 * Math.log(audio.getPitch(voice)) / Math.log(2.0),
+                                 1.0E-6);
                     assertEquals(1.0, audio.getGain(voice));
-                    assertEquals(thunder, audio.getPlayed().getLast().getDuration() > LONG);
-                    thunders += thunder ? 1 : 0;
-                    splashes += thunder ? 0 : 1;
+                    assertTrue(audio.getPlayed().getLast().getDuration() > LONG);
+                    assertTrue(getRoar(audio) > 0.4, "the rain of a storm");
+                    thunders++;
                 }
                 audio.advance(FRAMES);
                 inbox.deliverAll();
             }
-            assertTrue(thunders > 1 && splashes > 60, thunders + " thunders, " + splashes + " splashes");
+            assertTrue(thunders > 1, thunders + " thunders");
         }
     }
 
     /**
-     * Test the splashes heard in five minutes of 3-1: none in a dry one, at most two in a
-     * second of a drizzle and seven in one of a downpour.
+     * Test the rain heard in five minutes of 3-1: in each step the strength of the one drawn, from a drizzle to a
+     * downpour, and nothing in a dry time.
      */
     @Test
     void testRain()
@@ -225,34 +260,20 @@ final class PlayAmbienceTest
              Sounds sounds = new AudioSetup(audio, null, Game.createResources()).createSounds())
         {
             stage.getPlay().getMusic().setSounds(sounds);
-            int drizzle = 0;
-            int downpour = 0;
+            double most = 0.0;
             int dry = 0;
-            for (int second = 0; second < RAIN; second++)
+            for (int step = 0; step < RAIN * Scale.RATE; step++)
             {
-                rest = Scale.RATE;
-                int heard = 0;
-                int seen = 0;
-                for (int step = 0; step < Scale.RATE; step++)
-                {
-                    final int before = audio.getPlayed().size();
-                    stage.step(1);
-                    seen += take(stage).size();
-                    heard += audio.getPlayed().size() - before;
-                    audio.advance(FRAMES);
-                    inbox.deliverAll();
-                }
-                assertTrue(seen > 0 || heard == 0, "dry");
-                dry += seen == 0 ? 1 : 0;
-                if (rest > Scale.RATE / 2)
-                {
-                    drizzle = Math.max(drizzle, heard);
-                }
-                downpour = Math.max(downpour, heard);
+                stage.step(1);
+                take(stage);
+                audio.advance(FRAMES);
+                inbox.deliverAll();
+                assertEquals(rain, getRoar(audio), EXACT, "as drawn at " + step);
+                most = Math.max(most, rain);
+                dry += rain > 0.0 ? 0 : 1;
             }
-            assertEquals(2, drizzle, "the most in a second of a drizzle");
-            assertTrue(downpour >= 5 && downpour <= 7, "the most in a second of a downpour: " + downpour);
-            assertTrue(dry > RAIN / 10, "dry seconds: " + dry);
+            assertTrue(most > 0.7, "a downpour: " + most);
+            assertTrue(dry > RAIN * Scale.RATE / 10, "dry steps: " + dry);
         }
     }
 
@@ -320,8 +341,8 @@ final class PlayAmbienceTest
     }
 
     /**
-     * Test a split screen: both views show their rain and their lightnings, one sound is heard at a time, a thunder
-     * first, of two in a step the one nearest to the middle of its view.
+     * Test a split screen: both views show the same rain and their lightnings; the rain is heard once, one thunder at a
+     * time, of two in a step the one nearest to the middle of its view.
      */
     @Test
     void testSplitScreen()
@@ -333,26 +354,23 @@ final class PlayAmbienceTest
         {
             assertEquals(2, stage.getDrawing().getPictures().size());
             stage.getPlay().getMusic().setSounds(sounds);
-            int both = 0;
             int heard = 0;
             for (int step = 0; step < STORM; step++)
             {
-                final int before = audio.getPlayed().size();
+                final int before = countPlayed(audio);
                 stage.step(1);
-                final List<Told> all = take(stage);
-                final List<Told> bolts = only(all, THUNDER);
-                assertTrue(audio.getPlayingCount() <= 1 && audio.getPlayed().size() - before <= 1, "one at " + step);
-                if (audio.getPlayed().size() > before)
+                final List<Told> bolts = only(take(stage), THUNDER);
+                assertTrue(getEffects(audio).size() <= 1 && countPlayed(audio) - before <= 1, "one at " + step);
+                if (countPlayed(audio) > before)
                 {
-                    final List<Told> asked = bolts.isEmpty() ? all : bolts;
-                    assertSide(audio, List.of(Collections.min(asked, Comparator.comparingDouble(Told::getDistance))));
-                    both += asked.size() > 1 ? 1 : 0;
+                    assertSide(audio, List.of(Collections.min(bolts, Comparator.comparingDouble(Told::getDistance))));
                     heard++;
                 }
                 audio.advance(FRAMES);
                 inbox.deliverAll();
+                assertEquals(rain, getRoar(audio), EXACT, "one rain at " + step);
             }
-            assertTrue(both > 10 && heard > both, both + " of " + heard);
+            assertTrue(heard > 1, heard + " thunders");
         }
     }
 
@@ -382,17 +400,18 @@ final class PlayAmbienceTest
                 stage.step(1);
             }
             assertEquals(List.of(), events);
-            final int thunder = audio.getPlayingVoices().getLast().intValue();
+            final int thunder = getEffects(audio).getLast().intValue();
             stage.getPlay().getSimulation().getEvents().sound(HURT, 0.0, 0.0);
             stage.step(1);
             assertEquals(List.of(Integer.valueOf(HURT)), events);
-            assertEquals(1, audio.getPlayingCount());
+            assertEquals(1, getEffects(audio).size());
             assertFalse(audio.isPlaying(thunder), "cut");
+            assertEquals(3, audio.getPlayingCount(), "the rain goes on");
         }
     }
 
     /**
-     * Test the end of a stage in a thunder: nothing is heard after it.
+     * Test the end of a stage in a storm: nothing is heard after it.
      */
     @Test
     void testStop()
@@ -406,7 +425,8 @@ final class PlayAmbienceTest
             {
                 stage.step(1);
             }
-            assertEquals(1, audio.getPlayingCount());
+            assertEquals(1, getEffects(audio).size());
+            assertEquals(3, audio.getPlayingCount(), "with the rain");
             sounds.stop();
             assertEquals(0, audio.getPlayingCount());
         }
@@ -441,7 +461,7 @@ final class PlayAmbienceTest
      * What a view told.
      * 
      * @param effect The effect.
-     * @param variant The variant of the thunder, or the size of the drop or of the splash.
+     * @param variant The variant of the thunder, or the size of the drop.
      * @param x The column in the view.
      * @param y The line in the view.
      */

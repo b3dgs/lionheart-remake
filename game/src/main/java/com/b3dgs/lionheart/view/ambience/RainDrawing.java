@@ -83,7 +83,7 @@ final class RainDrawing implements AmbienceEffect
         {
             for (int i = -1; i <= 1; i++)
             {
-                field.addSplash(air, lightning.getEndX() + i * SPARKS, lightning.getEndY(), true, 1.0);
+                field.addSplash(air, lightning.getEndX() + i * SPARKS, lightning.getEndY(), true);
             }
         }
     }
