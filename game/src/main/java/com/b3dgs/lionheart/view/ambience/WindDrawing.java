@@ -59,6 +59,8 @@ final class WindDrawing implements AmbienceEffect
     /** A turn. */
     private static final double FULL_TURN = 2.0 * Math.PI;
 
+    /** The lines by square meter in the strongest breath. */
+    private final double density;
     /** The source of the lines. */
     private final RandomSource random;
     /** The picture: one pixel. */
@@ -101,11 +103,11 @@ final class WindDrawing implements AmbienceEffect
     {
         super();
 
+        this.density = density;
         this.random = random;
         pictures = new TilePictures(setup.textures(), List.of(() -> TilePicture.dots(theme.getRegister(0, 1))));
         this.layer = layer;
-        final double area = Scale.toMeters(setup.width()) * Scale.toMeters(setup.height());
-        final int count = (int) Math.ceil(density * area);
+        final int count = getCount(setup.width(), setup.height());
         x = new double[count];
         previousX = new double[count];
         y = new double[count];
@@ -120,14 +122,27 @@ final class WindDrawing implements AmbienceEffect
     }
 
     /**
-     * Start a line in the view, or wait again: the stronger the breath, the more lines.
+     * Get the number of lines of a view in the strongest breath.
+     * 
+     * @param width Its width.
+     * @param height Its height.
+     * @return The number.
+     */
+    private int getCount(int width, int height)
+    {
+        return (int) Math.ceil(density * Scale.toMeters(width) * Scale.toMeters(height));
+    }
+
+    /**
+     * Start a line in the view, or wait again: the stronger the breath, the more lines, and only the first ones in a
+     * view smaller than the largest one.
      * 
      * @param air The air.
      * @param index The index of the line.
      */
     private void start(Air air, int index)
     {
-        if (random.nextDouble() >= air.getStrength())
+        if (index >= getCount(air.getDrawnWidth(), air.getHeight()) || random.nextDouble() >= air.getStrength())
         {
             age[index] = -1 - (int) Scale.toSteps(random.nextDouble(0.0, WAIT));
             return;

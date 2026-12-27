@@ -218,6 +218,22 @@ final class PlayMounts
     }
 
     /**
+     * Restart the flight: what the lantern of the metal dragon asked is forgotten, the heroes have their ground and the
+     * shots follow the scrolling of the stage or of its boss part again, as the cameras
+     * ({@link PlayCameras#startRide(int)}).
+     */
+    void restart()
+    {
+        if (play.isFlight())
+        {
+            final Actors actors = play.getActors();
+            DragonFight.get(actors).restart();
+            play.getHeroes().setNoGround(false);
+            ShotField.get(actors).setForceX(play.getBossSwitch().getForce(StageCamera.FLIGHT_SPEED));
+        }
+    }
+
+    /**
      * Give a rider his orders, but one that would take his dragon too far from the others of the view, and read his
      * saddle.
      * 

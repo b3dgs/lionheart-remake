@@ -154,6 +154,15 @@ final class PlayCameras implements GameSystem
     }
 
     /**
+     * Restart what the actors ask of the cameras of the flight ({@link PlayMounts#restart()}), before
+     * {@link #startRide(int)}.
+     */
+    void restart()
+    {
+        mounts.restart();
+    }
+
+    /**
      * Go on in the map of the next stage, which meets the one left: the views show the same place
      * (docs/remake/passage.md, "Change").
      * 

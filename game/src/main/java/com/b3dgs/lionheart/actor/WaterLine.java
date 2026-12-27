@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.actor;
 
+import com.b3dgs.lionengine.Angles;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Sine;
 
@@ -221,7 +222,7 @@ public final class WaterLine
      */
     private int getTideLine()
     {
-        return (rest >> FRACTION) - (int) Math.round(tideDepth * Math.cos(tidePlace) + tideRaised);
+        return (rest >> FRACTION) - (int) Math.round(tideDepth * Angles.cos(Math.toDegrees(tidePlace)) + tideRaised);
     }
 
     /**

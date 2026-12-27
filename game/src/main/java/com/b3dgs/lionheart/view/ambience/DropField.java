@@ -196,7 +196,7 @@ final class DropField
                 sizes[index]++;
             }
             final int shortest = SHORTEST_SWELL + SWELL_BY_SIZE * sizes[index];
-            change(index, Phase.SWELL, random.nextInt(shortest, (int) (shortest * LONGEST_SWELL) + 1));
+            change(index, Phase.SWELL, random.nextInt(shortest, (int) (shortest * LONGEST_SWELL)));
         }
         else
         {
@@ -244,7 +244,7 @@ final class DropField
         }
         columns[index] = ceilings.getColumn(place) - air.getLevelX(0.0);
         places[index] = air.getLevelY(0.0) - ceilings.getHeight(place);
-        drops[index] = random.nextDouble() < AGAIN ? random.nextInt(FEWEST_DROPS, MOST_DROPS + 1) : 1;
+        drops[index] = random.nextDouble() < AGAIN ? random.nextInt(FEWEST_DROPS, MOST_DROPS) : 1;
         return true;
     }
 
@@ -321,8 +321,8 @@ final class DropField
             drops[index]--;
             change(index,
                    Phase.REST,
-                   drops[index] > 0 ? random.nextInt(SHORTEST_PAUSE, LONGEST_PAUSE + 1)
-                                    : random.nextInt(SHORTEST_REST, LONGEST_REST + 1));
+                   drops[index] > 0 ? random.nextInt(SHORTEST_PAUSE, LONGEST_PAUSE)
+                                    : random.nextInt(SHORTEST_REST, LONGEST_REST));
         }
         else if (Math.abs(heads[index] - air.getY()) > air.getHeight() / 2.0 + LOST
                  || air.getLevelY(heads[index]) < 0.0)

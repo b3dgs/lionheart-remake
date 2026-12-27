@@ -360,6 +360,49 @@ final class AmbienceDrawingTest
     }
 
     /**
+     * Test the lines of the wind in a view closer than the largest one: as many by square meter, so a quarter of them in
+     * a view of half the width and half the height, and as before when the view is the largest again.
+     */
+    @Test
+    void testWindDensity()
+    {
+        final PlacedView zoomed = new PlacedView(LEFT, TOP, WIDTH, HEIGHT);
+        try (AmbienceDrawing drawing = create(Kind.WIND, -2.0, 0.0))
+        {
+            final double wide = countPieces(drawing, zoomed);
+            zoomed.grow(-WIDTH / 4, -HEIGHT / 4);
+            final double close = countPieces(drawing, zoomed);
+            assertTrue(close > 0.0, "some lines");
+            assertEquals(0.25, close / wide, 0.1);
+            zoomed.grow(WIDTH / 4, HEIGHT / 4);
+            assertEquals(1.0, countPieces(drawing, zoomed) / wide, 0.1);
+        }
+    }
+
+    /**
+     * Count the pieces drawn in a view, once what was in the air before is gone.
+     * 
+     * @param drawing The ambience.
+     * @param seen The view.
+     * @return The mean count of a step.
+     */
+    private static double countPieces(AmbienceDrawing drawing, PlacedView seen)
+    {
+        long count = 0L;
+        for (int i = 0; i < 2 * STEPS; i++)
+        {
+            drawing.step(seen, Double.NEGATIVE_INFINITY);
+            if (i >= STEPS)
+            {
+                final CommandBuffer commands = new CommandBuffer(WIDTH, HEIGHT, 8192);
+                drawing.render(commands, seen, 1.0, PALETTE);
+                count += commands.size();
+            }
+        }
+        return (double) count / STEPS;
+    }
+
+    /**
      * Test the colours of every kind: drawn with the line palette of the tiles of the view, without a tint, each pixel
      * in a register of the theme or transparent.
      * 

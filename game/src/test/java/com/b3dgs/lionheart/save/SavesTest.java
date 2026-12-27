@@ -251,6 +251,34 @@ final class SavesTest
     }
 
     /**
+     * Test the progress of a failed write: it is played again from the memory, not from the older file, and written the
+     * next time.
+     */
+    @Test
+    void testProgressOfFailedWrite()
+    {
+        final FailingProvider failing = new FailingProvider();
+        final Log log = new Log((level, message, error) -> warnings.add(message.toString()));
+        final Progress older = new Progress("one", Progress.NO_CHECKPOINT, 3, 4, 3, 6, 12, 2, 500L, false);
+        final Saves failingSaves = new Saves(failing, log);
+        failing.failing = false;
+        failingSaves.setProgress(STORY, DIFFICULTY, older);
+        failingSaves.write();
+        failing.failing = true;
+        failingSaves.setProgress(STORY, DIFFICULTY, PROGRESS);
+        failingSaves.write();
+
+        assertEquals(Optional.of(PROGRESS), failingSaves.findProgress(STORY, DIFFICULTY), "offered by the menu");
+        assertEquals(Optional.of(PROGRESS), failingSaves.loadProgress(STORY, DIFFICULTY), "and played");
+        assertEquals(Optional.of(older), new Saves(failing, log).loadProgress(STORY, DIFFICULTY));
+
+        failing.failing = false;
+        failingSaves.write();
+        assertEquals(Optional.of(PROGRESS), new Saves(failing, log).loadProgress(STORY, DIFFICULTY));
+        assertEquals(Optional.empty(), failingSaves.loadProgress(STORY, "hard"));
+    }
+
+    /**
      * Test the names of the progress files.
      */
     @Test

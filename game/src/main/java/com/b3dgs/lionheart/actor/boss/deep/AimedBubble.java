@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.actor.boss.deep;
 
+import com.b3dgs.lionengine.Angles;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.physics.Box;
 import com.b3dgs.lionengine.physics.SidedBox;
@@ -132,9 +133,9 @@ public final class AimedBubble implements ActorBehaviour
         steps++;
         final double wanted = steps * WIDENING;
         final double radius = Scale.toMeters(Math.min(RADIUS, wanted));
-        final double angle = Math.toRadians(steps * ANGLE);
-        final double x = startX + Math.cos(angle) * radius;
-        final double y = startY + Math.sin(angle) * radius;
+        final double angle = steps * ANGLE;
+        final double x = startX + Angles.cos(angle) * radius;
+        final double y = startY + Angles.sin(angle) * radius;
         final Transformable place = actors.getTransformable(id);
         actor.setMotion(x - place.getX(), y - place.getY());
         if (wanted > RADIUS)

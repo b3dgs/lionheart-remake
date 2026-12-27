@@ -246,7 +246,7 @@ public final class LauncherNetwork
         if (!wanted.equals(looked))
         {
             looked = wanted;
-            found = saves.loadProgress(story, difficulty).isPresent();
+            found = saves.findProgress(story, difficulty).isPresent();
         }
         return isCoop() && found;
     }

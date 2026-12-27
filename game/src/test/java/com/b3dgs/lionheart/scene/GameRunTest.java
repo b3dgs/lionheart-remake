@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LoopDriver;
+import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.audio.FakeAudioBackend;
 import com.b3dgs.lionengine.platform.DisplayMode;
 import com.b3dgs.lionengine.platform.PlatformEvent;
@@ -40,6 +41,10 @@ import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.DeviceSet;
+import com.b3dgs.lionheart.save.Options;
+import com.b3dgs.lionheart.save.Progress;
+import com.b3dgs.lionheart.save.Saves;
+import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -69,6 +74,8 @@ final class GameRunTest
     private final RecordingBackend renderer = new RecordingBackend();
     /** The audio backends opened by the start. */
     private final List<FakeAudioBackend> opened = new ArrayList<>();
+    /** The storage of the saves. */
+    private final MemoryProvider storage = new MemoryProvider();
     /** What was released of the devices. */
     private final List<String> released = new ArrayList<>();
     /** The time of the clock, nanoseconds. */
@@ -81,26 +88,33 @@ final class GameRunTest
      */
     private GameRun start()
     {
-        final GameRun run = Game.start(platform,
-                                       renderer,
-                                       new Launch(inbox -> new DeviceSet(List.of(), () -> released.add("devices")),
-                                                  inbox ->
-                                                  {
-                                                      final FakeAudioBackend backend = new FakeAudioBackend(inbox);
-                                                      opened.add(backend);
-                                                      return backend;
-                                                  },
-                                                  new MemoryProvider(),
-                                                  DeveloperMode.OFF,
-                                                  null,
-                                                  () -> nanos,
-                                                  LoopDriver.UNCAPPED,
-                                                  false,
-                                                  null,
-                                                  DisplayMode.UNKNOWN,
-                                                  LOG));
+        final GameRun run = Game.start(platform, renderer, launch());
         frames(3);
         return run;
+    }
+
+    /**
+     * Create what the launcher gives.
+     * 
+     * @return The launch, over the storage of the test.
+     */
+    private Launch launch()
+    {
+        return new Launch(inbox -> new DeviceSet(List.of(), () -> released.add("devices")), inbox ->
+        {
+            final FakeAudioBackend backend = new FakeAudioBackend(inbox);
+            opened.add(backend);
+            return backend;
+        },
+                          storage,
+                          DeveloperMode.OFF,
+                          null,
+                          () -> nanos,
+                          LoopDriver.UNCAPPED,
+                          false,
+                          null,
+                          DisplayMode.UNKNOWN,
+                          LOG);
     }
 
     /**
@@ -175,6 +189,29 @@ final class GameRunTest
         run.close();
         assertEquals(1, opened.size());
         assertEquals(List.of("devices"), released);
+    }
+
+    /**
+     * Test the window closed during a stage, without any background before: the checkpoint and the options held in the
+     * memory are written, so Continue goes on from there.
+     */
+    @Test
+    void testCloseWrites()
+    {
+        final Saves saves = new Saves(storage, LOG);
+        final Options options = saves.loadOptions();
+        final StringTable strings = Strings.load(Game.createResources(), Strings.REFERENCE);
+        final GameRun run = Startup.create(platform, renderer, launch(), saves, strings);
+        run.start();
+        frames(3);
+        saves.setProgress("lionheart", "normal", new Progress("2-1", 1, 4, 4, 2, 3, 7, 2, 0L, false));
+        saves.setOptions(options.change().seed(5).build());
+
+        run.close();
+
+        final Saves read = new Saves(storage, LOG);
+        assertEquals("2-1", read.loadProgress("lionheart", "normal").map(Progress::stage).orElse(null));
+        assertEquals(5, read.loadOptions().seed());
     }
 
     /**

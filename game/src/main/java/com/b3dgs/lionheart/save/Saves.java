@@ -168,7 +168,8 @@ public final class Saves implements LifecycleListener
     }
 
     /**
-     * Read the progress of a story in a difficulty, which becomes the progress in play.
+     * Read the progress of a story in a difficulty, which becomes the progress in play. The one in play stays if it is
+     * that of the story and a failed write left its file behind.
      * 
      * @param story The name of the story.
      * @param difficulty The name of the difficulty.
@@ -177,7 +178,12 @@ public final class Saves implements LifecycleListener
      */
     public Optional<Progress> loadProgress(String story, String difficulty)
     {
-        progressKey = getProgressKey(story, difficulty);
+        final ResourceKey key = getProgressKey(story, difficulty);
+        if (key.equals(progressKey) && progress != null && !Arrays.equals(ProgressFile.write(progress), progressSaved))
+        {
+            return Optional.of(progress);
+        }
+        progressKey = key;
         progress = read(progressKey, ProgressFile::decode, null);
         progressSaved = progress == null ? null : ProgressFile.write(progress);
         return Optional.ofNullable(progress);
@@ -254,8 +260,8 @@ public final class Saves implements LifecycleListener
 
     /**
      * Write the options, the progress in play and the best times, each only if it changed since it was
-     * last read or written: at the end of each stage (requirement P2), at the end of a speedrun and when the
-     * application goes to the background.
+     * last read or written: at the end of each stage (requirement P2), at the end of a speedrun, when the application
+     * goes to the background and when the game is closed.
      */
     public void write()
     {

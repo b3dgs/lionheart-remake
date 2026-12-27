@@ -288,8 +288,8 @@ public final class StoryRun
     /**
      * Go on after a game over: with a continue left, it is spent, the crystals are 0, the tries those of the
      * difficulty and the stage goes on from its start without a load; else the game starts again from its first
-     * stage (game-loop.md, "Game over and continue"). The farthest checkpoint is forgotten in both cases, so every
-     * checkpoint of the stage counts again (docs/game.md, "Open points").
+     * stage (game-loop.md, "Game over and continue"). The farthest checkpoint is forgotten in both cases; after a
+     * continue the checkpoints already used stay used (docs/game.md, "Open points").
      * 
      * @return {@code true} if a continue is spent, {@code false} for a new game.
      */

@@ -63,10 +63,17 @@ final class PictureTextures implements AutoCloseable
 
         this.textures = textures;
         final Image image = cache.load(picture.file());
-        width = picture.width();
-        imageWidth = image.getWidth();
-        height = image.getHeight();
-        pixels = image.copyToBuffer().copyPixels();
+        try
+        {
+            width = picture.width();
+            imageWidth = image.getWidth();
+            height = image.getHeight();
+            pixels = image.copyToBuffer().copyPixels();
+        }
+        finally
+        {
+            image.release();
+        }
         texture = textures.create(imageWidth, height, pixels);
     }
 

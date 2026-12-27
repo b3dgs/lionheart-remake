@@ -24,8 +24,10 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
+import com.b3dgs.lionheart.actor.ActorAnimation;
 import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.Chunks;
 import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.core.Scale;
 
@@ -261,8 +263,12 @@ final class TideSwimmerTest
         assertTrue(play.behaviour(id, TideSwimmer.class).isOut());
         assertTrue(play.getActors().get(id).strike(10, Actor.RIGHT));
         final double y = getPlace(id).getY();
+        final ActorAnimation animation = play.getActors().get(id).getAnimation();
+        assertEquals(0, animation.getPart(), "the hop to the right");
         play.step(1);
         assertEquals(y - Scale.toMeters(0.1), getPlace(id).getY(), EPSILON);
+        assertTrue(animation.is(Chunks.JUMP));
+        assertEquals(2, animation.getPart(), "the fall to the right");
     }
 
     /**

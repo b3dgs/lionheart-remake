@@ -150,6 +150,8 @@ final class Startup
                                     new AudioJukebox(audio, resources)));
         return GameRun.of(platform, loop, scenes, () ->
         {
+            // A window closed by the system tells no background before
+            saves.write();
             menus.sound().stop();
             render.close();
         }, () -> close(backend, devices));

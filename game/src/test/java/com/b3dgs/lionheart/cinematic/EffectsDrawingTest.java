@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.cinematic;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Canvas;
@@ -61,6 +62,8 @@ final class EffectsDrawingTest
     private static final int TOP = 28;
     /** Lines of the screen of the first part. */
     private static final int LINES = 144;
+    /** Most textures looked at. */
+    private static final int TEXTURES = 10_000;
     /** Tolerance of a value. */
     private static final float DELTA = 0.001F;
     /** The texts. */
@@ -157,6 +160,20 @@ final class EffectsDrawingTest
         assertEquals(62.0F, renderer.getParameter(rays, "spread"), DELTA);
         assertEquals(15.0F, renderer.getParameter(EffectFilter.RAYS_2.getFilter(), "originX"), DELTA);
         assertEquals(1.0F, renderer.getParameter(EffectFilter.RAYS_2.getFilter(), "tone"), DELTA);
+    }
+
+    /**
+     * Test the end of a drawing: nothing it gave to the renderer is left, the images of its pictures included.
+     */
+    @Test
+    void testClose()
+    {
+        final RecordingBackend renderer = new RecordingBackend();
+        draw(renderer, null, WIDTH, 500);
+        for (int texture = 0; texture < TEXTURES; texture++)
+        {
+            assertFalse(renderer.isAlive(texture), "texture " + texture);
+        }
     }
 
     /**

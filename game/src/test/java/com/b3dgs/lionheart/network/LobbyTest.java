@@ -26,6 +26,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.network.NetAddress;
 import com.b3dgs.lionengine.network.Transport;
@@ -213,6 +214,37 @@ final class LobbyTest
         assertNull(other.getHost(), "left before");
         lobby.leave();
         assertEquals(0, network.getOpened());
+    }
+
+    /**
+     * Test a version that cannot be computed, a broken file in the data folder of the player: the network cannot be used,
+     * the menu goes on, and the version is computed again at the next use.
+     */
+    @Test
+    void testVersionFailed()
+    {
+        final Lobby lobby = new Lobby(network.access(), () ->
+        {
+            if (computed.incrementAndGet() == 1)
+            {
+                throw new DefinitionException("Refused", "stories/story.json", "stages");
+            }
+            return 1;
+        });
+        lobby.host(GameKind.COOP);
+        update(lobby, lobby, 1);
+        assertEquals(SessionEnd.UNAVAILABLE, lobby.getEnd());
+        assertFalse(lobby.isPreparing());
+        assertNull(lobby.getHost());
+        assertEquals(0, network.getOpened());
+
+        lobby.host(GameKind.COOP);
+        assertNull(lobby.getEnd());
+        update(lobby, lobby, 1);
+        assertEquals(2, computed.get(), "computed again");
+        assertNull(lobby.getEnd());
+        assertNotNull(lobby.getHost());
+        lobby.close();
     }
 
     /**

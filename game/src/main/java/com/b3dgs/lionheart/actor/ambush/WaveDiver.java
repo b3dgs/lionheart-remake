@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.actor.ambush;
 
+import com.b3dgs.lionengine.Angles;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
@@ -53,6 +54,8 @@ public final class WaveDiver implements ActorBehaviour
     public static final int WAVE = 16;
     /** Steps of a turn of the wave. */
     public static final int PERIOD = 128;
+    /** Degrees of a turn, a period of the wave. */
+    private static final double FULL_TURN = 360.0;
     /** Highest distance aside between its middle and the middle of the hero at which it dives, pixels. */
     public static final int DIVE_X = 48;
     /** Height of the middle of the hero over his feet, pixels (a choice of the remake). */
@@ -109,7 +112,7 @@ public final class WaveDiver implements ActorBehaviour
      */
     public static double getWave(int step)
     {
-        return Scale.toMeters(WAVE * Math.sin(2.0 * Math.PI * step / PERIOD));
+        return Scale.toMeters(WAVE * Angles.sin(FULL_TURN * step / PERIOD));
     }
 
     @Override

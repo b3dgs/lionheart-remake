@@ -136,6 +136,7 @@
     "launcher.size.2": "Large",
     "launcher.sound": "Sound",
     "launcher.stage": "Stage",
+    "launcher.stage-reached": "Stage {0}",
     "launcher.story": "Story set",
     "launcher.story.custom": "Custom",
     "launcher.story.desert": "Desert",

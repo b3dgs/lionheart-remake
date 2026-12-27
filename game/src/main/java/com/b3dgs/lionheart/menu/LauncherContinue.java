@@ -109,6 +109,6 @@ public final class LauncherContinue
      */
     public String getText()
     {
-        return model.text("launcher.stage") + " " + getStage();
+        return model.text("launcher.stage-reached", getStage());
     }
 }

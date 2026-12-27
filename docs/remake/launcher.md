@@ -64,6 +64,7 @@ the left control key given back to the stroke stays.
 2. When a mode that can be played starts (`LauncherModel.start`).
 3. When the row Quit is confirmed, before the fade down (`LauncherModel.quit`).
 4. When the platform tells that the game goes to the background (`Saves.onForegroundChanged`).
+5. When the game is closed, after the scene shown is left (`Startup.create`).
 
 **Names checked.** When the model is created, a story set or a difficulty that the game does not have is replaced in memory
 (`LauncherModel.settle`): the story by the first set, the difficulty by `normal` if the story set has it, else by its first one.
@@ -198,7 +199,7 @@ there; else, for the speedrun, the best time of what is chosen, "Best time m:ss.
 "No best time yet" (`speedrun.none`); for the battle, its best time or "Stay alive until the last wave"
 (`launcher.hint.battle`); for the versus and the co-op, `launcher.hint.versus` and `launcher.hint.coop`,
 or `launcher.hint.coop-split` with a split screen; for the network, how the last game ended, or `launcher.hint.network`; else nothing. Under Seed it says "The same number makes the same level"
-(`launcher.hint.seed`). Under Continue it says the stage reached, "Stage 2-1" (`launcher.stage`). Stage, Seed and Screen are the same row of the panel, since no mode has two of them: it has 4 rows at most.
+(`launcher.hint.seed`). Under Continue it says the stage reached, "Stage 2-1" (`launcher.stage-reached`). Stage, Seed and Screen are the same row of the panel, since no mode has two of them: it has 4 rows at most.
 
 **Options** (`options`), heading `menu.options` "Options":
 
@@ -616,8 +617,10 @@ drawing.
   name in the row and in the options, and the picture is shown without filter.
 - **`options.json` refused** (a member out of its range, an unknown member). The backup is read, else every option takes its
   default.
-- **Window closed by the system.** Nothing is written then: the desktop platform tells the background only when the window is
-  minimised. A change made on the first panel, or in a panel that is not left yet, is lost.
+- **Window closed by the system.** The game writes what it holds in memory as it closes, since the desktop platform tells the
+  background only when the window is minimised: the options, with a change made on the first panel or in a panel that is not left
+  yet, and the progress of the story, up to the last checkpoint reached. What was played since that checkpoint is lost. A
+  process that the system kills writes nothing: what was only in memory is lost.
 - **Key or button given twice.** The last action to take it has it; the other shows "-". What the first player has on the back
   action cannot be given to another action, in either panel: it ends the wait. An action can lose its last key: a menu without key for up or down is used with the pointer,
   and "Default keys" repairs it.
@@ -690,7 +693,7 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `scene.LauncherFlowTest#testContinue`, `scene.WholeStoryTest#testContinue` | The stage of the save at once, without introduction nor main menu |
 | `scene.LauncherFlowTest#testStoryOriginal`, `scene.WholeStoryTest#testFromLauncherOriginal` | The main menu of the original in the original game, its quit back to the launcher menu |
 | `scene.LauncherFlowTest#testFirstScene`, `#testStory`, `#testView`, `#testDisplay` | First scene, way of the story, change of the view and of the display |
-| `scene.DisplayFiltersTest`, `scene.GameRunTest` | A filter refused by the driver at the start and after a change; the sound in the background, the end of the game |
+| `scene.DisplayFiltersTest`, `scene.GameRunTest` | A filter refused by the driver at the start and after a change; the sound in the background, the end of the game, which writes the saves |
 | `scene.LauncherFlowTest#testStageMode`, `#testStageQuit`, `#testStageModeNeedsAStage` | Stage played alone, its time told then its best time in the menu, quit without time, story refused |
 | `scene.LauncherFlowTest#testTraining`, `menu.LauncherModelTest#testOwnStage` | The stage of the training, the game over, the exit without time; the choices of the other modes kept |
 | `scene.LauncherFlowTest#testRandom`, `#testRandomQuit` | The level of the seed, the same after a game over; the next seed after the exit, the same after a quit |

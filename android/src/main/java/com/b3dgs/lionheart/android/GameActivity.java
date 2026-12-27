@@ -81,7 +81,10 @@ public final class GameActivity extends Activity
         final Log log = new Log(new AndroidLogSink());
         final DataFolder data = Game.openDataFolder(getDataFolder(), log);
         final Options options = Game.readOptions(storage, log);
-        final ViewSize frame = Game.frame(bounds.width(), bounds.height(), options);
+        // The bounds may still be those of the portrait, and the activity is not created again when it turns
+        final ViewSize frame = Game.frame(Math.max(bounds.width(), bounds.height()),
+                                          Math.min(bounds.width(), bounds.height()),
+                                          options);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         final AndroidPlatform platform = new AndroidPlatform(this,
                                                              frame.width(),

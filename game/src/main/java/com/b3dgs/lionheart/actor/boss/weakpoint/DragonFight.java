@@ -205,6 +205,17 @@ public final class DragonFight
     }
 
     /**
+     * Restart the fight: the lantern gives neither the scrolling nor the ground until it is hit again, whatever it
+     * asked when the last hero died.
+     */
+    public void restart()
+    {
+        controlled = false;
+        forceX = 0;
+        noGround = false;
+    }
+
+    /**
      * Start the lantern, without flash.
      *
      * @param lantern The lantern.
