@@ -1,7 +1,11 @@
 """Unit tests of scripts/check-sonar.py: python3 -I scripts/test_check_sonar.py"""
+from contextlib import redirect_stderr, redirect_stdout
 import importlib.util
+import io
 from pathlib import Path
+import subprocess
 import unittest
+from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location("check_sonar", Path(__file__).resolve().parent / "check-sonar.py")
 SONAR = importlib.util.module_from_spec(SPEC)
@@ -40,6 +44,25 @@ class CheckSonarTest(unittest.TestCase):
     def test_project(self):
         """The analysis goes to the project of the game."""
         self.assertEqual("b3dgs_lionheart-remake", SONAR.PROJECT)
+
+
+class BuildTest(unittest.TestCase):
+    """What the check says of its build, which is the build of `mvn -B verify`."""
+
+    def test_failed_build(self):
+        """A failed build is told on the last line, after the deletion of the analysis branch."""
+        output = io.StringIO()
+        with patch.object(SONAR, "current_branch", lambda: "topic"), patch.object(SONAR, "uncommitted", lambda: []), \
+                patch.object(SONAR, "delete_branch", lambda branch: print(f"deleted {branch}", file=output)), \
+                patch("subprocess.run", side_effect=subprocess.CalledProcessError(1, ["mvn", "verify"])), \
+                redirect_stdout(output), redirect_stderr(output):
+            self.assertEqual(1, SONAR.main([]))
+        lines = output.getvalue().splitlines()
+        self.assertEqual("deleted precheck/topic", lines[-2])
+        self.assertTrue(lines[-1].startswith("check-sonar: Maven exited with 1; this was the build of the tree"),
+                        lines[-1])
+        self.assertIn("fix it first", lines[-1])
+        self.assertNotIn(SONAR.BUILD_PASSED, lines)
 
 
 if __name__ == "__main__":
