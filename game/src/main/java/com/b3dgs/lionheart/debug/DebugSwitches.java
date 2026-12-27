@@ -22,7 +22,8 @@ import java.util.Set;
 import com.b3dgs.lionengine.input.InputState;
 
 /**
- * The families of the debug view shown, each switched by its action ({@link DebugFamily#getAction()}).
+ * The families of the debug view shown, each switched by its action ({@link DebugFamily#getAction()}): none at the
+ * start.
  */
 public final class DebugSwitches
 {
@@ -30,19 +31,11 @@ public final class DebugSwitches
     private final Set<DebugFamily> shown = EnumSet.noneOf(DebugFamily.class);
 
     /**
-     * Create the switches, with the families shown at the start.
+     * Create the switches, every family off.
      */
     public DebugSwitches()
     {
         super();
-
-        for (final DebugFamily family : DebugFamily.values())
-        {
-            if (family.isShownAtStart())
-            {
-                shown.add(family);
-            }
-        }
     }
 
     /**

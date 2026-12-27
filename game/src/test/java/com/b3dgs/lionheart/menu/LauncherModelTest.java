@@ -469,7 +469,7 @@ final class LauncherModelTest
         assertEquals("SPACE / -", LauncherKeys.getFullText(second, Actions.JUMP));
         final Bindings first = fixture.options().getBindings(0);
         assertEquals("V / A", LauncherKeys.getFullText(first, Actions.JUMP));
-        assertEquals("CONTROL / X", LauncherKeys.getFullText(first, Actions.ATTACK));
+        assertEquals("CTRL RIGHT / X", LauncherKeys.getFullText(first, Actions.ATTACK));
 
         LauncherKeys.reset(model, 0);
         LauncherKeys.reset(model, 1);

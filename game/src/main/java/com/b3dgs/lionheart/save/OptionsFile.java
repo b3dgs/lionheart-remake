@@ -36,6 +36,7 @@ import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.core.DataFiles;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.input.PlayerBindings;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewMode;
 
@@ -46,7 +47,7 @@ import com.b3dgs.lionheart.view.ViewMode;
  * {@link Actions#LIST}.
  * 
  * <pre>
- * {"format": "lionheart.options", "version": 2, "view": "wide", "originalGame": false,
+ * {"format": "lionheart.options", "version": 3, "view": "wide", "originalGame": false,
  *  "filter": "lionengine:none", "swordLevel": false, "assistedJump": false, "language": "system",
  *  "musicVolume": 1.0, "effectsVolume": 1.0,
  *  "bindings": [{"format": "lionengine.bindings", "version": 1, "actions": {"left": ["KEY_LEFT"], ...}}]}
@@ -54,7 +55,10 @@ import com.b3dgs.lionheart.view.ViewMode;
  * 
  * <p>
  * The version 1 had one member for the dynamic effects of the cinematics, off by default, and one for the ambience of
- * the play, on by default: the one of today is on if either was, a missing one counting with its default.
+ * the play, on by default: the one of today is on if either was, a missing one counting with its default. The versions
+ * 1 and 2 were written with the stroke and the control of the cheat mode on the two control keys, or on the left one:
+ * their default keys are the ones of today when read ({@code splitControls}). A file of the version 3 is read as it
+ * is, so that a player who gives the left control key back to the stroke keeps it.
  * </p>
  */
 public final class OptionsFile
@@ -62,9 +66,12 @@ public final class OptionsFile
     /** Name of the format. */
     public static final String FORMAT = DataFiles.PREFIX + "options";
     /** Newest version of the format. */
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
     /** The steps from each older version to the next ({@link Migrations}). */
-    public static final List<UnaryOperator<JsonObject>> MIGRATIONS = List.of(OptionsFile::mergeEffects);
+    public static final List<UnaryOperator<JsonObject>> MIGRATIONS = List.of(OptionsFile::mergeEffects,
+                                                                          UnaryOperator.identity());
+    /** The first version whose stroke is on the right control key and the cheat control on the left one. */
+    private static final int SPLIT_CONTROLS_VERSION = 3;
     /** The member of the version 1 for the effects of the cinematics, off by default. */
     private static final String FIRST_CINEMATIC_EFFECTS = "cinematicEffects";
     /** The member of the version 1 for the ambience of the play, on by default. */
@@ -226,7 +233,7 @@ public final class OptionsFile
         {
             for (final JsonValue player : BINDINGS.read(configuration))
             {
-                bindings.add(readBindings(player, bindings.size()));
+                bindings.add(readBindings(player, bindings.size(), version < SPLIT_CONTROLS_VERSION));
             }
         }
         final String story = STORY.read(configuration);
@@ -338,39 +345,67 @@ public final class OptionsFile
      * Read the bindings of a player. An action the document does not hold, as the actions of the cheat mode in a file
      * written before them, takes its default bindings ({@link Actions#createDefaultBindings(int)}). Such a file may
      * also be older than the back key of an Android device ({@link Key#BACK}): its back action takes it, since unbound
-     * it closes the game; and older than the stroke on the right control key ({@link Key#CONTROL_RIGHT}): the stroke
-     * and the control of the cheat mode take it where they hold the left one, unless the player gave it to an action.
+     * it closes the game. A file older than the two control keys apart takes them apart ({@link #splitControls}).
      * 
      * @param document The bindings document of the player.
-     * @param player The index of the player: only the first one can have a file older than these keys.
+     * @param player The index of the player: only the first one can have a file older than the back key.
+     * @param older {@code true} if the file is older than the two control keys apart.
      * @return The bindings of every action.
      * @throws com.b3dgs.lionengine.DefinitionException If the document is invalid.
      */
-    static Bindings readBindings(JsonValue document, int player)
+    static Bindings readBindings(JsonValue document, int player, boolean older)
     {
-        final Bindings read = Bindings.read(document, Actions.createDefaultBindings(player));
-        if (player > 0 || !isPartial(document))
+        Bindings read = Bindings.read(document, Actions.createDefaultBindings(player));
+        if (player == 0 && isPartial(document) && !hasCode(read, Actions.BACK, Key.BACK))
         {
-            return read;
+            read = new BindingsBuilder(read).bind(Actions.BACK, Key.BACK).build();
         }
+        return older ? splitControls(read) : read;
+    }
+
+    /**
+     * Give the default keys of today to the stroke and to the control of the cheat mode which have those of before: a
+     * control on the two control keys keeps the left one, and a stroke on the two, or on the left one alone as the
+     * control (the older default), takes the right one, unless the player gave it to another action. Other keys are his
+     * own choice and stay, as the buttons of the gamepad.
+     * 
+     * @param read The bindings of the player.
+     * @return The bindings.
+     */
+    private static Bindings splitControls(Bindings read)
+    {
+        final int[] stroke = PlayerBindings.getKeys(read, Actions.ATTACK);
+        final int[] control = PlayerBindings.getKeys(read, Actions.CONTROL);
+        final boolean first = isExactly(stroke, Key.CONTROL_LEFT)
+                              && isExactly(control, Key.CONTROL_LEFT)
+                              && Actions.LIST.stream().noneMatch(action -> hasCode(read, action, Key.CONTROL_RIGHT));
         final BindingsBuilder builder = new BindingsBuilder(read);
-        if (!hasCode(read, Actions.BACK, Key.BACK))
+        if (first || isExactly(stroke, Key.CONTROL_LEFT, Key.CONTROL_RIGHT))
         {
-            builder.bind(Actions.BACK, Key.BACK);
-        }
-        final JsonObject actions = document.asObject().get(Bindings.ACTIONS).asObject();
-        if (Actions.LIST.stream().noneMatch(action -> actions.has(action.name())
-                                                      && hasCode(read, action, Key.CONTROL_RIGHT)))
-        {
-            for (final Action action : List.of(Actions.ATTACK, Actions.CONTROL))
+            builder.unbind(Actions.ATTACK, Key.CONTROL_LEFT);
+            if (first)
             {
-                if (hasCode(read, action, Key.CONTROL_LEFT) && !hasCode(read, action, Key.CONTROL_RIGHT))
-                {
-                    builder.bind(action, Key.CONTROL_RIGHT);
-                }
+                builder.bind(Actions.ATTACK, Key.CONTROL_RIGHT);
             }
         }
+        if (isExactly(control, Key.CONTROL_LEFT, Key.CONTROL_RIGHT))
+        {
+            builder.unbind(Actions.CONTROL, Key.CONTROL_RIGHT);
+        }
         return builder.build();
+    }
+
+    /**
+     * Tell if keys are some keys, in any order.
+     * 
+     * @param keys The keys.
+     * @param expected The keys expected, each once.
+     * @return {@code true} if the same.
+     */
+    private static boolean isExactly(int[] keys, int... expected)
+    {
+        return keys.length == expected.length
+               && IntStream.of(expected).allMatch(key -> IntStream.of(keys).anyMatch(other -> other == key));
     }
 
     /**

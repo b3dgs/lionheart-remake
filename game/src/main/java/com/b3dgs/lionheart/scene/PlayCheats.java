@@ -414,8 +414,9 @@ final class PlayCheats
     }
 
     /**
-     * Take the press of {@link Actions#CONTROL} from {@link Actions#ATTACK}, both on the same keys by default: a switch
-     * of the mode or of the flight starts no stroke (owner), whatever the hero does until the key is released.
+     * Take the press of {@link Actions#CONTROL} from {@link Actions#ATTACK}, for a player who has both on one key (not
+     * so by default): a switch of the mode or of the flight starts no stroke (owner), whatever the hero does until the
+     * key is released.
      * 
      * @param play The play.
      * @param player The index of the player.
