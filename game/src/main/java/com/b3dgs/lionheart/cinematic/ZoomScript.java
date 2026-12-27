@@ -52,7 +52,7 @@ final class ZoomScript implements Script
     /** The pass shown, from 1. */
     private int pass = 1;
     /** The frames since the last pass of the original, 0 before its end. */
-    private int rush;
+    private int hurry;
 
     /**
      * Create the script.
@@ -73,7 +73,7 @@ final class ZoomScript implements Script
         final int time = frame - context.scene().first();
         final int end = Durations.sum(durations);
         pass = time < end ? Durations.indexOf(durations, time) + 1 : durations.length;
-        rush = Math.max(0, time - end + 1);
+        hurry = Math.max(0, time - end + 1);
     }
 
     /**
@@ -85,7 +85,7 @@ final class ZoomScript implements Script
     int getHeight()
     {
         final int last = context.scene().value(ZOOM, 0) + (pass - 1) * context.scene().value(ZOOM, 1);
-        return last + rush * (rush + 1 + RUSH);
+        return last + hurry * (hurry + 1 + RUSH);
     }
 
     @Override

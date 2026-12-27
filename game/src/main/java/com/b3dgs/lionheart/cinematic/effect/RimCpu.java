@@ -217,7 +217,8 @@ final class RimCpu extends CpuEffect
             if (halo[i] > 0.0 || border(source[i]) > 0.0)
             {
                 final double dx = i % getWidth() + Shading.HALF - getOriginX();
-                final double dy = i / getWidth() + Shading.HALF - getOriginY();
+                final int line = i / getWidth();
+                final double dy = line + Shading.HALF - getOriginY();
                 target[i] = shade(source[i], halo[i], light(dx, dy));
                 halo[i] = 0.0;
             }

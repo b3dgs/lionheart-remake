@@ -83,10 +83,6 @@ final class PlayZoom
     private int surfaceWidth;
     /** The height of the window, pixels. */
     private int surfaceHeight;
-    /** The black columns left of the view, and right of it. */
-    private int left;
-    /** The black lines over the view, and under it. */
-    private int top;
     /** The size of the frame, the view and its borders. */
     private ViewSize frame;
 
@@ -189,12 +185,10 @@ final class PlayZoom
      */
     private void setBorders()
     {
-        if (scaling == null)
-        {
-            left = 0;
-            top = 0;
-        }
-        else
+        // The black columns at each side of the view, and the black lines over and under it.
+        int left = 0;
+        int top = 0;
+        if (scaling != null)
         {
             final PresentationGeometry shown = PresentationGeometry.of(scaling,
                                                                        base.width(),

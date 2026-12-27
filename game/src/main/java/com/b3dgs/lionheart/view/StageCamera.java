@@ -465,7 +465,7 @@ public final class StageCamera
             {
                 realScreenX = realScreenX & ~FRACTION_MASK | heroX & FRACTION_MASK;
             }
-            currForceX = approach(currForceX, forceX, flight ? FLIGHT_FORCE_STEP : FORCE_STEP);
+            currForceX = CameraLimits.approach(currForceX, forceX, flight ? FLIGHT_FORCE_STEP : FORCE_STEP);
             realScreenX += currForceX;
             carried = currForceX;
             hero = holdHero(hero + currForceX);
@@ -503,23 +503,6 @@ public final class StageCamera
     public int hold(int heroX)
     {
         return holding ? holdHero(heroX + carried) : heroX;
-    }
-
-    /**
-     * Bring a speed towards a wanted one by a step at most.
-     * 
-     * @param speed The speed.
-     * @param wanted The wanted speed.
-     * @param change The step.
-     * @return The new speed.
-     */
-    private static int approach(int speed, int wanted, int change)
-    {
-        if (speed < wanted)
-        {
-            return Math.min(wanted, speed + change);
-        }
-        return Math.max(wanted, speed - change);
     }
 
     /**
@@ -673,10 +656,10 @@ public final class StageCamera
             final int ahead = apart && (flight || limits.isRide()) ? width / 2 : SIGHT_SIDE;
             final int high = limits.getHigh(width, margin);
             final int low = limits.getLow(width, margin);
-            left = Math.clamp(see(left, heroColumn - SIGHT_SIDE, heroColumn + ahead - width),
+            left = Math.clamp(CameraLimits.see(left, heroColumn - SIGHT_SIDE, heroColumn + ahead - width),
                               apart ? Math.clamp((long) screenX + margin, low, high) : low,
                               high);
-            top = Math.clamp(see(top, heroLine - SIGHT_TOP, heroLine + SIGHT_BOTTOM - height),
+            top = Math.clamp(CameraLimits.see(top, heroLine - SIGHT_TOP, heroLine + SIGHT_BOTTOM - height),
                              limits.getTopLow(height),
                              limits.getTopHigh(height));
         }
@@ -710,19 +693,6 @@ public final class StageCamera
             camera.capture();
             camera.setPosition(x, y);
         }
-    }
-
-    /**
-     * Keep a side of a view between the farthest places that show the hero.
-     * 
-     * @param side The side, pixels of the map.
-     * @param most The highest place.
-     * @param least The lowest place.
-     * @return The side.
-     */
-    private static int see(int side, int most, int least)
-    {
-        return Math.clamp(side, least, Math.max(least, most));
     }
 
     /**

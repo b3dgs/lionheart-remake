@@ -93,7 +93,7 @@ final class RainBed implements AutoCloseable
      */
     void ask(double rain)
     {
-        asked = Math.max(asked, Math.min(1.0, rain));
+        asked = Math.clamp(rain, asked, 1.0);
     }
 
     /**

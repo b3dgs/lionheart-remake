@@ -351,6 +351,36 @@ final class CameraLimits
     }
 
     /**
+     * Bring a speed towards a wanted one by a step at most.
+     * 
+     * @param speed The speed.
+     * @param wanted The wanted speed.
+     * @param change The step.
+     * @return The new speed.
+     */
+    static int approach(int speed, int wanted, int change)
+    {
+        if (speed < wanted)
+        {
+            return Math.min(wanted, speed + change);
+        }
+        return Math.max(wanted, speed - change);
+    }
+
+    /**
+     * Keep a side of a view between the farthest places that show the hero.
+     * 
+     * @param side The side, pixels of the map.
+     * @param most The highest place.
+     * @param least The lowest place.
+     * @return The side.
+     */
+    static int see(int side, int most, int least)
+    {
+        return Math.clamp(side, least, Math.max(least, most));
+    }
+
+    /**
      * Check if a value is in a range.
      * 
      * @param value The value.

@@ -229,7 +229,8 @@ public final class Mount implements ActorBehaviour
         {
             return;
         }
-        final double x = Scale.toMeters(ActorUnits.heroX(actors, hero) - SHIFT_X);
+        final int under = ActorUnits.heroX(actors, hero) - SHIFT_X;
+        final double x = Scale.toMeters(under);
         final double previous = Double.isNaN(shown) ? x : shown;
         shown = x;
         attach(actors.getTransformable(id), x, previous, 0.0);
