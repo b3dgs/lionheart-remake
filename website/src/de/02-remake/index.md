@@ -83,7 +83,7 @@ eine Prüfung Ihnen sagen, was abweicht.
 |---|---|
 | Headless-Tests | Spielregeln, ohne Fenster |
 | Playtests | Aufgezeichnete Eingaben spielen ein Level bis zum Ausgang und prüfen, was unterwegs passiert |
-| Tests der ganzen Geschichte | Die Geschichte wird in den vier Stufen durchlaufen und auf Normal mit aufgezeichneten Routen gespielt |
+| Tests der ganzen Geschichte | Die Geschichte wird in den vier Stufen durchlaufen und auf Normal und Schwer mit aufgezeichneten Routen gespielt |
 | Bildschirmtest | Die erste Szene, auf einem isolierten Display |
 | Datenprüfungen | Namen, Größen, Herkunft und Schemas der Assets |
 | Android-Prüfung | Installieren, Starten und Antippen auf einem Emulator |

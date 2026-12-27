@@ -82,7 +82,7 @@ que una comprobación puede decirle qué difiere.
 |---|---|
 | Pruebas headless | Las reglas del juego, sin ventana |
 | Playtests | Una entrada grabada juega un nivel hasta su salida y comprueba lo que ocurre por el camino |
-| Pruebas de la historia completa | La historia se recorre en las cuatro dificultades y se juega con rutas grabadas en Normal |
+| Pruebas de la historia completa | La historia se recorre en las cuatro dificultades y se juega con rutas grabadas en Normal y Difícil |
 | Prueba de pantalla | La primera escena, en una pantalla aislada |
 | Comprobaciones de datos | Nombres, tamaños, procedencia y esquemas de los assets |
 | Comprobación de Android | Instalar, iniciar y tocar en un emulador |

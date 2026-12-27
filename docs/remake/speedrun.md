@@ -44,7 +44,7 @@ one of another format or of a newer version, gives its backup, else no time yet,
 
 | Constant | Value | Meaning |
 |---|---|---|
-| `Speedrun.DELAY` | 25 | Steps after the end of the stage where a button does not leave yet: half a second |
+| `ModeRun.DELAY` | 25 | Steps after the end of the stage where a button does not leave yet: half a second |
 | `ClockView.TOP` | 1 | From the top of the view to the band, as the panel |
 | `ClockView.TOP_UNDER_SWORD` | 17 | The same when the panel of a single player shows the sword (option "Sword level", requirement S1): under it |
 | `ClockView.DIGIT_WIDTH` | 8 | Place of each digit, the widest one of the font, so the clock does not move while it runs |

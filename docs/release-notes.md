@@ -14,8 +14,8 @@ the decision of the owner, after playing the whole game ([game.md](game.md), "Wa
   original), view, filter, vsync, dynamic effects, volumes, joystick, assisted jump, keys, touch controls.
 - More to play than the original story: a training level that teaches each move, levels made from a number, a best time by stage and
   difficulty in the speedrun, an arena where to stay alive until the last of 84 waves, a versus for two in the same arena, the whole story for two heroes on one screen or a split one,
-  the versus and the story for two over the network (one player hosts, no server, nothing is opened before he asks), and three story sets: Underworld (a world of the previous remake), the third spider cave, and a sample
-  set whose last two stages follow each other without interruption ([what the remake adds](remake/README.md)).
+  the versus and the story for two over the network (one player hosts, no server, nothing is opened before he asks), and four story sets besides the original: Underworld (a world of the previous remake),
+  the Desert (a world drawn for the remake), the third spider cave, and a sample set whose last two stages follow each other without interruption ([what the remake adds](remake/README.md)).
 - Dynamic effects, one option, on by default and never in the original game: an ambience in every world (leaves from the
   trees, fog, rain and lightnings, dust, fireflies, sand and wind, drops of water, embers over the lava of the last boss,
   wisps) in the colours of the tiles, and effects in the intro (light, dust, fog and wind) and in the flight of the extro
@@ -58,7 +58,7 @@ From the sources: [README.md](../README.md), "Quick start" and "Android".
 |---|---|---|---|
 | Move, kneel, climb | Arrows | Direction pad, left stick | Pad on the left |
 | Jump | Space, or Up with the option "1 button" | A | Button |
-| Stroke | Control, left or right | X | Button |
+| Stroke | Right Control | X | Button |
 | Pause | P | Start | |
 | Back to the menu | Escape | Back | |
 | Zoom in, out, own size (one player, not in the "Original game") | Mouse wheel up, down, pressed | | |
@@ -74,7 +74,6 @@ checkpoint, the new picture of the hero shown at once, no flicker by default, th
 
 ### Known gaps
 
-- A saved story cannot be resumed after the game was left.
 - No route is recorded for Lionhard: its levels are those of Hard, which the tests play to their end with the strokes of Hard only.
 - The effects do not overlap, and the texts of the intro, of the credits and of the info page of the options are in English only.
 - The decisions that wait for the owner are in [game.md](game.md), "Waiting for the owner", the smaller ones in its "Open points".
