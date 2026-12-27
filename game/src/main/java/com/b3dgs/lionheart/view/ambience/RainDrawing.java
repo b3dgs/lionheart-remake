@@ -16,7 +16,6 @@
  */
 package com.b3dgs.lionheart.view.ambience;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
@@ -139,7 +138,7 @@ final class RainDrawing implements AmbienceEffect
      * Draw a drop.
      * 
      * @param commands The buffer.
-     * @param drops The drops of its pace.
+     * @param drops The drops.
      * @param index The index of the drop.
      * @param x The column of its head.
      * @param y The line of its head.
@@ -230,14 +229,12 @@ final class RainDrawing implements AmbienceEffect
     @Override
     public boolean makeNext()
     {
-        return pictures.makeNext() || field.makeNext();
+        return pictures.makeNext();
     }
 
     @Override
     public List<Runnable> getReleases()
     {
-        final List<Runnable> releases = new ArrayList<>(pictures.getReleases());
-        releases.addAll(field.getReleases());
-        return releases;
+        return pictures.getReleases();
     }
 }

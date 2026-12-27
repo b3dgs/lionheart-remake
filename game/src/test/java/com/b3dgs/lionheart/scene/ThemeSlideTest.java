@@ -208,7 +208,7 @@ final class ThemeSlideTest
                 released += test.getTextures().getReleased();
             }
             assertEquals(0.0, picture(test).getChange());
-            assertEquals(4, given, "the snow, one piece a step: its picture, its index map, a field by depth");
+            assertEquals(2, given, "the snow, one piece a step: its picture, its index map");
             assertEquals(alive + given - released, test.getTextures().getAlive());
             assertTrue(test.getTextures().getAlive() > first, "the pictures of the first theme are still there");
             boolean more = true;

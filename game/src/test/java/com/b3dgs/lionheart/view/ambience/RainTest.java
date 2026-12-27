@@ -118,18 +118,13 @@ final class RainTest
     }
 
     /**
-     * Create a rain, all its drops made.
+     * Create a rain.
      * 
      * @return The rain.
      */
     private RainField create()
     {
-        final RainField field = new RainField(setup(), DENSITY, new RandomSource(1L));
-        while (field.makeNext())
-        {
-            // One field at a time
-        }
-        return field;
+        return new RainField(setup(), DENSITY, new RandomSource(1L));
     }
 
     /**
@@ -180,7 +175,7 @@ final class RainTest
                 final double[] to = now.get(drop.getKey());
                 if (to == null)
                 {
-                    splashes += isSplash(field, air, from[0], from[1]) ? 1 : 0;
+                    splashes += isSplash(field, air, from[0], from[1], drop.getKey()) ? 1 : 0;
                 }
                 else
                 {
@@ -221,7 +216,7 @@ final class RainTest
         {
             if (RainField.getOpacity(drops, index) > 0.0)
             {
-                places.put(Double.valueOf(drops.getParticleSize(index)), new double[]
+                places.put(Double.valueOf(drops.getParticles().getSize(index)), new double[]
                 {
                     x - air.getDrawnX(0.0, 1.0), y - air.getDrawnY(0.0, 1.0)
                 });
@@ -237,9 +232,10 @@ final class RainTest
      * @param air The air.
      * @param x The column of the drop in the air a step before.
      * @param y Its line in the air a step before.
+     * @param size Its size: a large drop falls faster, the wind carries all of them as much.
      * @return {@code true} if it is in the view and has its splash on a flat ground.
      */
-    private boolean isSplash(RainField field, Air air, double x, double y)
+    private boolean isSplash(RainField field, Air air, double x, double y, double size)
     {
         final double column = air.getDrawnX(x, 1.0);
         final double line = air.getDrawnY(y, 1.0);
@@ -250,7 +246,7 @@ final class RainTest
         for (int i = 0; i < RainField.SPLASH_COUNT; i++)
         {
             final double way = field.getSplashY(air, i) - line;
-            final double lean = way * field.getLean(air);
+            final double lean = way * field.getLean(air) / size;
             if (field.getSplashPicture(i) == 0
                 && way >= 0.0
                 && way <= FASTEST
@@ -264,6 +260,76 @@ final class RainTest
             }
         }
         throw new AssertionError("no splash at " + column + " " + line);
+    }
+
+    /**
+     * Test the sizes: a large drop falls faster than a small one, by its size, and the splash is that of the drop that
+     * lands, always a large one in a downpour for a drop larger than the middle one, large or small for the others.
+     */
+    @Test
+    void testSizes()
+    {
+        final Air air = new Air(setup());
+        final RainField field = create();
+        Map<Double, double[]> before = Map.of();
+        double middle = 0.0;
+        final int[] small = new int[2];
+        final int[] large = new int[2];
+        for (int step = 0; step < STEPS; step++)
+        {
+            air.follow(view, Double.NEGATIVE_INFINITY);
+            air.blow(0.0, 1.0);
+            field.step(air, 1.0);
+            final Map<Double, double[]> now = draw(field, air);
+            for (final Map.Entry<Double, double[]> drop : before.entrySet())
+            {
+                final double size = drop.getKey().doubleValue();
+                final double[] from = drop.getValue();
+                final double[] to = now.get(drop.getKey());
+                if (to != null)
+                {
+                    middle = middle == 0.0 ? (to[1] - from[1]) / size : middle;
+                    assertEquals(middle * size, to[1] - from[1], 0.01, "the speed of its size");
+                }
+                else
+                {
+                    final int splash = getSplash(field, air, from[0], from[1]);
+                    if (splash >= 0)
+                    {
+                        (field.isSplashLarge(splash) ? large : small)[size > 1.0 ? 1 : 0]++;
+                    }
+                }
+            }
+            before = now;
+        }
+        assertEquals(0, small[1], "a small splash for a large drop");
+        assertTrue(large[1] > 100, "large splashes of large drops: " + large[1]);
+        assertTrue(small[0] > 10 && large[0] > small[0], "of small drops: " + small[0] + " small, " + large[0]);
+    }
+
+    /**
+     * Get the splash of a drop that ended in the last step, without wind.
+     * 
+     * @param field The drops.
+     * @param air The air.
+     * @param x The column of the drop in the air a step before.
+     * @param y Its line in the air a step before.
+     * @return The index of the splash under it, -1 for none.
+     */
+    private static int getSplash(RainField field, Air air, double x, double y)
+    {
+        for (int i = 0; i < RainField.SPLASH_COUNT; i++)
+        {
+            final double way = field.getSplashY(air, i) - air.getDrawnY(y, 1.0);
+            if (field.getSplashPicture(i) == 0
+                && way >= 0.0
+                && way <= FASTEST
+                && Math.abs(field.getSplashX(air, i) - air.getDrawnX(x, 1.0)) < 1.0E-6)
+            {
+                return i;
+            }
+        }
+        return -1;
     }
 
     /**

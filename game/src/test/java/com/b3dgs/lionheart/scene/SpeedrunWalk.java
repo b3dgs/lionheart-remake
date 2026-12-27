@@ -129,6 +129,7 @@ final class SpeedrunWalk
                                                        saves,
                                                        null,
                                                        null,
+                                                       null,
                                                        null);
         menus = new MenuScenes(services, switched::add, new MenuScenes.Frame(frame, size, wanted ->
         {

@@ -82,7 +82,7 @@ de sorte qu'une vérification peut vous dire ce qui diffère.
 |---|---|
 | Tests headless | Les règles du jeu, sans fenêtre |
 | Playtests | Des entrées enregistrées jouent un niveau jusqu'à sa sortie et vérifient ce qui se passe en chemin |
-| Tests de l'histoire entière | L'histoire est parcourue dans les quatre difficultés, et jouée avec des parcours enregistrés en Normale |
+| Tests de l'histoire entière | L'histoire est parcourue dans les quatre difficultés, et jouée avec des parcours enregistrés en Normale et en Difficile |
 | Test d'écran | La première scène, sur un affichage isolé |
 | Vérifications des données | Noms, tailles, provenance et schémas des assets |
 | Vérification Android | Installation, lancement et appui sur un émulateur |

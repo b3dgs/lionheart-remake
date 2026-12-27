@@ -16,9 +16,7 @@
  */
 package com.b3dgs.lionheart.view.ambience;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.Values;
@@ -31,11 +29,8 @@ import com.b3dgs.lionheart.core.Scale;
 /**
  * The drops of a rain, all of them before the tiles, wherever the view is in the level. A drop falls to the first
  * ground, slope or water under it and ends there in a splash. Another one starts a little under that ground, before the
- * stones, so it rains as much under a bridge or a floating rock as over it; none falls in the water. The drops are in
- * {@value #PACES} fields, each one with its own part of the speed, since the things of a field fall at one speed
- * (<a href="https://github.com/b3dgs/lionengine/issues/1445">engine change request 1445</a>), and the speed of its
- * field stands for the size of a drop that lands, which the engine does not tell
- * (<a href="https://github.com/b3dgs/lionengine/issues/1447">engine change request 1447</a>).
+ * stones, so it rains as much under a bridge or a floating rock as over it; none falls in the water. A large drop falls
+ * faster than a small one and ends more often in a large splash.
  */
 final class RainField
 {
@@ -49,10 +44,10 @@ final class RainField
     private static final double SLOW = 5.0;
     /** The speed of a drop of a downpour, pixels by step. */
     private static final double FAST = 9.0;
-    /** Number of fields of drops, from the slowest one. */
-    private static final int PACES = 5;
-    /** The part of the speed that a drop may have more or less than the others. */
+    /** The part of the size and of the speed that a drop may have more or less than the others. */
     private static final double SPREAD = 0.2;
+    /** The sizes of the drops, 1 for the middle one. */
+    private static final ParticleRange SIZE = new ParticleRange(1.0 - SPREAD, 1.0 + SPREAD);
     /** The way from a ground to the start of the next drop under it, meters: more than a step of a drop. */
     private static final ParticleRange GAP = new ParticleRange(0.75, 4.5);
     /** The way in which a drop that starts under a ground comes, meters. */
@@ -60,8 +55,8 @@ final class RainField
     /** Pixels around the view where a splash is not lost. */
     private static final double AROUND = 16.0;
 
-    /** The drops by pace. */
-    private final FallField[] fields = new FallField[PACES];
+    /** The drops. */
+    private final FallField drops;
     /** The source of the drops. */
     private final RandomSource random;
     /** The columns of the splashes in the air. */
@@ -80,7 +75,7 @@ final class RainField
     private Air above;
 
     /**
-     * Create the rain, its drops not made yet.
+     * Create the rain, no drop in the air before the first step.
      * 
      * @param setup What the ambience is drawn from.
      * @param density The drops by square meter in the strongest rain.
@@ -91,32 +86,9 @@ final class RainField
         super();
 
         this.random = random;
-        for (int i = 0; i < PACES; i++)
-        {
-            final double pace = getPace(i);
-            final ParticleRange sizes = new ParticleRange(Math.max(1.0 - SPREAD, pace - SPREAD / (PACES - 1)),
-                                                          Math.min(1.0 + SPREAD, pace + SPREAD / (PACES - 1)));
-            fields[i] = new FallField(setup, density / PACES, sizes, random);
-        }
+        drops = new FallField(setup, density, SIZE, SPREAD, random);
+        drops.setFloor(this::getFloor, GAP);
         Arrays.fill(splashSteps, SPLASHES * SPLASH_STEPS);
-    }
-
-    /**
-     * Give the renderer the drops of the next field.
-     * 
-     * @return {@code true} if some were given, {@code false} once all are.
-     */
-    boolean makeNext()
-    {
-        for (final FallField field : fields)
-        {
-            if (field.make())
-            {
-                field.setFloor(this::getFloor, GAP);
-                return true;
-            }
-        }
-        return false;
     }
 
     /**
@@ -133,30 +105,14 @@ final class RainField
             splashSteps[i]++;
         }
         above = air;
-        for (int i = 0; i < PACES; i++)
+        drops.step(air, strength, getFall(), air.getWind());
+        for (int i = 0; i < drops.getLandingCount(); i++)
         {
-            final FallField field = fields[i];
-            final double pace = getPace(i);
-            field.step(air, strength, getFall() * pace, air.getWind() * pace);
-            for (int j = 0; j < field.getLandingCount(); j++)
-            {
-                addSplash(air,
-                          field.getLandingX(j),
-                          field.getLandingY(j),
-                          pace * strength > random.nextDouble());
-            }
+            addSplash(air,
+                      drops.getLandingX(i),
+                      drops.getLandingY(i),
+                      drops.getLandingSize(i) * strength > random.nextDouble());
         }
-    }
-
-    /**
-     * Get the speed of the drops of a field.
-     * 
-     * @param index The index of the field.
-     * @return The part of the speed of the rain, 1 for the field in the middle.
-     */
-    private static double getPace(int index)
-    {
-        return 1.0 - SPREAD + 2.0 * SPREAD * index / (PACES - 1);
     }
 
     /**
@@ -177,7 +133,7 @@ final class RainField
     }
 
     /**
-     * Get the speed of a drop.
+     * Get the speed of a drop of the middle size.
      * 
      * @return The speed, pixels by step, the higher the stronger the rain is.
      */
@@ -270,7 +226,7 @@ final class RainField
     }
 
     /**
-     * Get the lean of the drops with the wind.
+     * Get the lean of the drops with the wind, that of the way of a drop of the middle size.
      * 
      * @param air The air.
      * @return The columns to the right for a line downwards.
@@ -289,48 +245,30 @@ final class RainField
      */
     void render(CommandBuffer commands, Air air, ParticlePainter painter)
     {
-        for (final FallField field : fields)
-        {
-            field.render(commands, air, painter);
-        }
+        drops.render(commands, air, painter);
     }
 
     /**
      * Get the size of a drop.
      * 
-     * @param drops The drops of its pace.
+     * @param emitter The drops.
      * @param index The index of the drop.
      * @return The size, from 0, the smallest drop of a drizzle, to 1, the largest one of a downpour.
      */
-    double getSize(ParticleEmitter drops, int index)
+    double getSize(ParticleEmitter emitter, int index)
     {
-        return Math.clamp(strength + drops.getParticleSize(index) - 1.0, 0.0, 1.0);
+        return Math.clamp(strength + emitter.getParticles().getSize(index) - 1.0, 0.0, 1.0);
     }
 
     /**
      * Get how much a drop is there: more and more once it started under a ground.
      * 
-     * @param drops The drops of its pace.
+     * @param emitter The drops.
      * @param index The index of the drop.
      * @return The part of its opacity, from 0 to 1.
      */
-    static double getOpacity(ParticleEmitter drops, int index)
+    static double getOpacity(ParticleEmitter emitter, int index)
     {
-        return Math.min(1.0, drops.getParticleWay(index) / FADE);
-    }
-
-    /**
-     * Get the releases of what the renderer was given for the drops and of what it will be, one handle each.
-     * 
-     * @return The releases.
-     */
-    List<Runnable> getReleases()
-    {
-        final List<Runnable> releases = new ArrayList<>(PACES);
-        for (final FallField field : fields)
-        {
-            releases.add(field::release);
-        }
-        return releases;
+        return Math.min(1.0, emitter.getParticles().getWay(index) / FADE);
     }
 }

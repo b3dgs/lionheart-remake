@@ -81,8 +81,9 @@ repository admin is the approval of an agent pull request: its author cannot app
 the build and the docs check of main itself, since a push of the workflow token starts no workflow. A merge which changes the site
 (website/ or its check) also starts [website.yml](.github/workflows/website.yml), which deploys it.
 
-Before the first push of a pull request that changes more than documentation, commit, run `python3 -I scripts/check-sonar.py`
-after `mvn -B verify`, as lionengine does, and fix what it reports: a SonarCloud analysis of the committed tree on the
+Before the first push of a pull request that changes more than documentation, commit, run `python3 -I scripts/check-sonar.py`,
+as lionengine does, and fix what it reports: the build of `mvn -B verify` (run the check instead of the plain
+command, which stays the check when no token is available), then a SonarCloud analysis of the committed tree on the
 branch `precheck/<branch>`, compared with the open issues of main, then deleted (uncommitted lines get no issue, so the
 check refuses them). It needs `SONAR_TOKEN`, or the
 token the proxy of a cloud session injects for sonarcloud.io; report a blocked analysis apart from a clean one.

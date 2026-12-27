@@ -23,8 +23,8 @@ import java.util.Locale;
  * in one of two ways: the story goes through the introduction, the stages of the story set and its end; a stage mode
  * plays one stage at once, without introduction, menu nor loading picture, and comes back to the launcher menu when
  * the stage ends. The stage is one the player chooses, or the one of the mode itself: the start of the story set in
- * the folder of {@code stories/} that has the id of the mode, which the menu does not list. A mode that the game
- * cannot play yet is listed and cannot be started.
+ * the folder of {@code stories/} that has the id of the mode, which the menu does not list. The network mode plays a
+ * duel or the story with another machine; without a network it is listed and cannot be started.
  */
 public enum GameMode
 {
@@ -105,7 +105,7 @@ public enum GameMode
     /**
      * Tell if the mode plays one stage at once and comes back to the launcher menu at its end.
      * 
-     * @return {@code true} for a stage mode, {@code false} for the story and the modes not played yet.
+     * @return {@code true} for a stage mode, {@code false} for the story, the co-op and the network.
      */
     public boolean isStage()
     {

@@ -471,6 +471,7 @@ final class DesertStageTest
                                                                             services.saves(),
                                                                             services.menus(),
                                                                             services.pointer(),
+                                                                            services.safeArea(),
                                                                             services.workers())))
         {
             drawn.step(LAND);
@@ -550,6 +551,7 @@ final class DesertStageTest
                                                                             services.saves(),
                                                                             services.menus(),
                                                                             services.pointer(),
+                                                                            services.safeArea(),
                                                                             services.workers())))
         {
             drawn.step(LAND);

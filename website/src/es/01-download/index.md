@@ -60,7 +60,7 @@ En Windows, use `android/gradlew.bat`.
 |---|---|---|---|
 | Moverse, arrodillarse, trepar | Flechas | Cruceta, stick izquierdo | Cruceta a la izquierda |
 | Salto | Space, o Up con la opción «1 botón» | A | Botón |
-| Espada | Control izquierdo o derecho | X | Botón |
+| Espada | Control derecho | X | Botón |
 | Pausa | P | Start | |
 | Volver al menú | Escape | Back | |
 | Captura de pantalla | F12 | | |

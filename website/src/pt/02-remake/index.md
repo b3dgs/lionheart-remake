@@ -82,7 +82,7 @@ por isso uma verificação pode dizer-lhe o que difere.
 |---|---|
 | Testes headless | As regras do jogo, sem janela |
 | Playtests | Entradas gravadas jogam uma fase até à saída e verificam o que acontece pelo caminho |
-| Testes da história completa | A história é percorrida nos quatro níveis de dificuldade, e jogada com percursos gravados em Normal |
+| Testes da história completa | A história é percorrida nos quatro níveis de dificuldade, e jogada com percursos gravados em Normal e Hard |
 | Teste de ecrã | A primeira cena, num ecrã isolado |
 | Verificações de dados | Nomes, tamanhos, proveniência e esquemas dos assets |
 | Verificação Android | Instalação, arranque e toque num emulador |

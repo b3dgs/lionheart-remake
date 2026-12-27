@@ -81,7 +81,7 @@ stories are files. Converters write the same bytes for the same input, so a chec
 |---|---|
 | Headless tests | Game rules, without a window |
 | Playtests | Recorded input plays a stage to its exit and checks what happens on the way |
-| Whole story tests | The story is walked in the four difficulties, and played with recorded routes in Normal |
+| Whole story tests | The story is walked in the four difficulties, and played with recorded routes in Normal and Hard |
 | Screen test | The first scene, on an isolated display |
 | Data checks | Names, sizes, provenance and schemas of the assets |
 | Android check | Install, launch and tap on an emulator |

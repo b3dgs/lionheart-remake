@@ -51,7 +51,7 @@ Android are the steps of the CI runners, the others were measured with another b
 - With `-q` a successful run prints nothing. Send the output to a file of the scratchpad and read the failing lines
   only: `grep -E "ERROR|FAIL|Tests run:.*(Failures: [1-9]|Errors: [1-9])"`; checkstyle in
   `<module>/target/checkstyle-result.xml` (`grep "<error"`), tests in `<module>/target/surefire-reports/`.
-- `-o`, `-Dtest` and `-DskipTests` are for the loop. The check before a push is the whole `mvn -B verify`, no skip flag.
+- `-o`, `-Dtest` and `-DskipTests` are for the loop. The check before a push is the whole `mvn -B verify`, no skip flag, which `scripts/check-sonar.py` runs itself.
 - Drop `-o` when an artifact is missing; the first test run of a session needs the network for the test provider.
 - `-PengineDir` is the engine checkout `install-engine.sh` made (`../lionengine` by default): the Android build
   compiles the Android front-ends of the engine from it.
@@ -100,7 +100,8 @@ Each line was a defect a review found in a game of this engine. Check the ones y
 
 In this order; each step passes before the next. Push once, when all pass.
 
-- [ ] 1. `mvn -B verify` at the root, no skip flag.
+- [ ] 1. `mvn -B verify` at the root, no skip flag, only when step 5 cannot run (no Sonar token): the build of
+  step 5 is this one, with the analysis after it. Never run both on the same commit.
 - [ ] 2. A change of the desktop launcher or of what the first scene shows: the screen test. A change under
   `android/` or of the shared code the launcher calls: the Android build and lint, and
   `python3 scripts/check-android.py` on the emulator when the launch or the first scene changed.
@@ -108,8 +109,9 @@ In this order; each step passes before the next. Push once, when all pass.
   of a script its test (`python3 -I scripts/test_<name>.py`); `java -jar convert/target/lionheart-remake-convert.jar all --check`
   when a converter or a converted file changed.
 - [ ] 4. Commit: a Conventional Commit in English (`fix(game): ...`), signed, with the attribution lines of the session.
-- [ ] 5. `python3 -I scripts/check-sonar.py` on the commit (several minutes, in the background): fix what it reports,
-  amend, run it again until it prints no issue beyond those of main. It refuses uncommitted files.
+- [ ] 5. `python3 -I scripts/check-sonar.py` on the commit (several minutes, in the background): it runs the whole
+  `mvn -B verify`, then the analysis. A failed build is told on its last line: fix the tree first. Fix what it
+  reports, amend, run it again until it prints no issue beyond those of main. It refuses uncommitted files.
 - [ ] 6. The tier the pull request will get: `git diff --no-renames --name-only origin/main... | python3 -I scripts/build-tier.py`.
   Add the label `full-build` when the change is about a system, a JDK or a package and the tier comes out short.
 

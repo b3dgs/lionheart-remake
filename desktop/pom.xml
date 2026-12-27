@@ -121,6 +121,12 @@
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-test-support</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- The choice of the window: OpenGL, or AWT. -->
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-launcher-desktop</artifactId>
         </dependency>
         <!-- The OpenGL window, with its natives, and the renderer drawing on the GPU: AWT is the fallback. -->
         <dependency>

@@ -279,7 +279,7 @@ final class GuestScene implements LoadScene
         texts = new NetworkView(services);
         if (services.touch() != null)
         {
-            touch = new PlayTouch(services.touch(), size, services.textures());
+            touch = new PlayTouch(services.touch(), size, services.textures(), services.safeArea());
         }
     }
 

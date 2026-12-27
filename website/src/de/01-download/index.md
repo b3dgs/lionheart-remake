@@ -61,7 +61,7 @@ Unter Windows verwenden Sie `android/gradlew.bat`.
 |---|---|---|---|
 | Bewegen, knien, klettern | Pfeiltasten | Steuerkreuz, linker Stick | Steuerkreuz links |
 | Sprung | Space, oder Up mit der Option „1 Knopf“ | A | Button |
-| Schwert | Control links oder rechts | X | Button |
+| Schwert | Control rechts | X | Button |
 | Pause | P | Start | |
 | Zurück zum Menü | Escape | Back | |
 | Screenshot | F12 | | |

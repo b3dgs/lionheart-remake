@@ -16,7 +16,6 @@
  */
 package com.b3dgs.lionheart.view.ambience;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
@@ -75,7 +74,7 @@ final class ParticleDrawing implements AmbienceEffect
                                                                    theme.getRegister(1, DEPTHS))));
         fields = new FallField[]
         {
-            new FallField(setup, density, SIZE, random), new FallField(setup, density, SIZE, random)
+            new FallField(setup, density, SIZE, 0.0, random), new FallField(setup, density, SIZE, 0.0, random)
         };
         layer = setup.front();
     }
@@ -131,23 +130,13 @@ final class ParticleDrawing implements AmbienceEffect
     @Override
     public boolean makeNext()
     {
-        boolean made = pictures.makeNext();
-        for (int i = 0; i < DEPTHS && !made; i++)
-        {
-            made = fields[i].make();
-        }
-        return made;
+        return pictures.makeNext();
     }
 
     @Override
     public List<Runnable> getReleases()
     {
-        final List<Runnable> releases = new ArrayList<>(pictures.getReleases());
-        for (final FallField field : fields)
-        {
-            releases.add(field::release);
-        }
-        return releases;
+        return pictures.getReleases();
     }
 
     /**

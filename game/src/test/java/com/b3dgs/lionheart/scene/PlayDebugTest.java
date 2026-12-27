@@ -284,6 +284,7 @@ final class PlayDebugTest
                                                        null,
                                                        null,
                                                        null,
+                                                       null,
                                                        null);
         final CommandBuffer frame = frame(SIZE);
         final List<Player> players = Actions.createPlayers(1);

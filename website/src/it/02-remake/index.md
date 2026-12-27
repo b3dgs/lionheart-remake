@@ -82,7 +82,7 @@ differisce.
 |---|---|
 | Test headless | Le regole di gioco, senza una finestra |
 | Playtest | Un input registrato gioca un livello fino all'uscita e verifica che cosa accade lungo il percorso |
-| Test della storia completa | La storia è percorsa nelle quattro difficoltà, e giocata con percorsi registrati in Normale |
+| Test della storia completa | La storia è percorsa nelle quattro difficoltà, e giocata con percorsi registrati in Normale e Hard |
 | Test dello schermo | La prima scena, su un display isolato |
 | Controlli dei dati | Nomi, dimensioni, provenienza e schemi degli asset |
 | Controllo Android | Installazione, avvio e tocco su un emulatore |

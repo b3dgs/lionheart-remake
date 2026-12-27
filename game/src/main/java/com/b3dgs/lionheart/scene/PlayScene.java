@@ -481,7 +481,7 @@ public final class PlayScene implements LoadScene
         current.openSounds();
         if (services.touch() != null)
         {
-            touch = new PlayTouch(services.touch(), size, services.textures());
+            touch = new PlayTouch(services.touch(), size, services.textures(), services.safeArea());
         }
         if (link != null)
         {

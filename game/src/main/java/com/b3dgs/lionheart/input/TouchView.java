@@ -68,10 +68,8 @@ public final class TouchView
     public void render(CommandBuffer commands, TouchControls controls)
     {
         final TouchLayout layout = controls.getLayout();
-        final int width = controls.getWidth();
-        final int height = controls.getHeight();
-        final double padX = layout.getPadX(width);
-        final double padY = layout.getPadY(height);
+        final double padX = controls.getPadX();
+        final double padY = controls.getPadY();
         final double padRadius = layout.pad() / 2.0;
         shapes.layer(LAYER).width(OUTLINE).color(IDLE);
         shapes.circle(commands, (float) padX, (float) padY, (float) padRadius);
@@ -81,8 +79,8 @@ public final class TouchView
         mark(commands, controls.isHeld(Actions.UP), padX, padY - shift);
         mark(commands, controls.isHeld(Actions.DOWN), padX, padY + shift);
         final double radius = layout.button() / 2.0;
-        button(commands, controls.isHeld(Actions.JUMP), layout.getJumpX(width), layout.getJumpY(height), radius);
-        button(commands, controls.isHeld(Actions.ATTACK), layout.getStrokeX(width), layout.getStrokeY(height), radius);
+        button(commands, controls.isHeld(Actions.JUMP), controls.getJumpX(), controls.getJumpY(), radius);
+        button(commands, controls.isHeld(Actions.ATTACK), controls.getStrokeX(), controls.getStrokeY(), radius);
     }
 
     /**

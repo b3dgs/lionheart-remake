@@ -14,7 +14,7 @@ from the root (a window with a display, else a command: `validate`, `playtest`, 
 | Checks of a stage | `validate` and the problems panel read each level a stage file plays, with the links of its exits (exit to nowhere). `StageChecks` lists a level without entry (missing start) and the cells whose pair of tiles was never seen in the original maps of its tileset, or in its catalogue `brush/catalogue.json` for a tileset drawn for the remake (unknown pair) | `StageChecks` |
 | Check of the routes | `ReachCheck` lists each checkpoint and each exit of a stage with the steps of a route of the real hero, or no route found (below) | `ReachCheck`, `StageRoutes` |
 | Play | The playtest hook plays any stage file alone; a script ends when the stage ends by its exit | `PlayScenePlaytest` |
-| Brush measure | The table and pictures below | `BrushMeasure` |
+| Brush measure | The table below and the pictures the command writes | `BrushMeasure` |
 | Line tool | A line of ground drawn as a polyline, its ends and its fill written with columns learnt from the maps, and the cut of what has no solution | `LineBrush`, `LineCut`, `LineMeasure` |
 | Dusk stage | A short stage drawn with the brush, its theme from the generator | `DuskStage` |
 | Themes | A theme made from an hour, warm or cold, a contrast, inside the limits of the Amiga (below) | `theme.ThemeTool`, `theme.ThemeInspector`, `theme.AmigaLimits` |
@@ -106,7 +106,8 @@ is the share of the painted cells the brush reports; "same tile", the cells that
 
 "-": one stage only, nothing left to learn from. In the swamp, 18 of the 1,609 cells have a class no other stage has a tile of.
 `BrushMeasureTest` keeps the numbers of the swamp. The pictures (`swamp-area-1.png` to `-6.png`, before on the left, after on the
-right, the area in yellow, the cells without a solution in red) are written by the command above, not kept in the repository.
+right, the area in yellow, the cells without a solution in red) are written by the command above into its pictures folder, not
+kept in the repository.
 
 What the pictures show: the floors and slopes come back in their place and the cells next to the kept ones fit well; inside the area
 the `empty` class lets the brush put a ground picture in the air or the sky inside the ground, since both are `empty` for the collision.
