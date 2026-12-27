@@ -188,10 +188,21 @@ public final class TideSwimmer implements ActorBehaviour
         }
         if (state == State.HOP)
         {
-            state = State.FALL;
-            rise = 0.0;
+            fall(actor);
         }
         return actor.isDead() ? 0.0 : Scale.toMeters(way * PUSH * actor.getFlashSteps() / HitCheck.FLASH_HIT);
+    }
+
+    /**
+     * End a hop: it falls from there, with the picture of the fall.
+     * 
+     * @param actor Its trait.
+     */
+    private void fall(Actor actor)
+    {
+        state = State.FALL;
+        rise = 0.0;
+        actor.getAnimation().start(Chunks.JUMP, FALL_PART + getPart());
     }
 
     /**
@@ -252,9 +263,7 @@ public final class TideSwimmer implements ActorBehaviour
             }
             else
             {
-                state = State.FALL;
-                rise = 0.0;
-                actor.getAnimation().start(Chunks.JUMP, FALL_PART + getPart());
+                fall(actor);
             }
         }
         if (state == State.FALL)

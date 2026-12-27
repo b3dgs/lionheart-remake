@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.cinematic.effect;
 
 import java.util.List;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.render.FilterParameter;
 
 /**
@@ -151,7 +152,7 @@ final class BreezeCpu extends CpuEffect
     {
         final double part = Shading.fract(breath);
         final double cell = Math.floor(breath);
-        return Shading.mix(Shading.number(STRENGTHS, cell),
+        return Values.lerp(Shading.number(STRENGTHS, cell),
                            Shading.number(STRENGTHS, cell + 1.0),
                            part * part * (SMOOTH - 2.0 * part));
     }
@@ -201,9 +202,9 @@ final class BreezeCpu extends CpuEffect
         final int[] target = getTarget();
         for (int i = first; i < first + pixels; i++)
         {
-            target[i] = Shading.pack(Shading.mix(Shading.red(target[i]), RED, air),
-                                     Shading.mix(Shading.green(target[i]), 1.0, air),
-                                     Shading.mix(Shading.blue(target[i]), 1.0, air));
+            target[i] = Shading.pack(Values.lerp(Shading.red(target[i]), RED, air),
+                                     Values.lerp(Shading.green(target[i]), 1.0, air),
+                                     Values.lerp(Shading.blue(target[i]), 1.0, air));
         }
     }
 
@@ -220,7 +221,7 @@ final class BreezeCpu extends CpuEffect
             duration = LIFE + LIFE * number(1);
             time = (lives - count) * turn - (turn - duration) * number(2);
             final double force = force((count - shift) * turn / BREATH);
-            if (time > 0.0 && time < duration && number(PRESENCE) < Shading.mix(FEWEST, 1.0, force))
+            if (time > 0.0 && time < duration && number(PRESENCE) < Values.lerp(FEWEST, 1.0, force))
             {
                 draw(force);
             }

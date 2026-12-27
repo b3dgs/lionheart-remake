@@ -16,17 +16,28 @@
  */
 package com.b3dgs.lionheart.view.ambience;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
+import com.b3dgs.lionengine.graphics.ParticleEmitter;
+import com.b3dgs.lionengine.graphics.ParticlePainter;
+import com.b3dgs.lionengine.graphics.ParticleRange;
+import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
  * The drops of a rain, all of them before the tiles, wherever the view is in the level. A drop falls to the first
  * ground, slope or water under it and ends there in a splash. Another one starts a little under that ground, before the
- * stones, so it rains as much under a bridge or a floating rock as over it; none falls in the water.
+ * stones, so it rains as much under a bridge or a floating rock as over it; none falls in the water. The drops are in
+ * {@value #PACES} fields, each one with its own part of the speed, since the things of a field fall at one speed
+ * (<a href="https://github.com/b3dgs/lionengine/issues/1445">engine change request 1445</a>), and the speed of its
+ * field stands for the size of a drop that lands, which the engine does not tell
+ * (<a href="https://github.com/b3dgs/lionengine/issues/1447">engine change request 1447</a>).
  */
-final class RainField extends DriftField
+final class RainField
 {
     /** Number of pictures of a splash. */
     static final int SPLASHES = 4;
@@ -38,25 +49,21 @@ final class RainField extends DriftField
     private static final double SLOW = 5.0;
     /** The speed of a drop of a downpour, pixels by step. */
     private static final double FAST = 9.0;
+    /** Number of fields of drops, from the slowest one. */
+    private static final int PACES = 5;
     /** The part of the speed that a drop may have more or less than the others. */
     private static final double SPREAD = 0.2;
-    /** Fewest lines from a ground to the start of the next drop under it: more than a step of a drop. */
-    private static final double NEAREST = 12.0;
-    /** Most lines from a ground to the start of the next drop under it. */
-    private static final double FARTHEST = 72.0;
-    /** Lines in which a drop that starts under a ground comes. */
-    private static final double FADE = 24.0;
+    /** The way from a ground to the start of the next drop under it, meters: more than a step of a drop. */
+    private static final ParticleRange GAP = new ParticleRange(0.75, 4.5);
+    /** The way in which a drop that starts under a ground comes, meters. */
+    private static final double FADE = 1.5;
     /** Pixels around the view where a splash is not lost. */
     private static final double AROUND = 16.0;
 
+    /** The drops by pace. */
+    private final FallField[] fields = new FallField[PACES];
     /** The source of the drops. */
     private final RandomSource random;
-    /** The speed and the size of each drop, a part of those of the others. */
-    private final double[] vigour;
-    /** {@code true} for a drop of the rain, {@code false} for one that waits for a stronger one. */
-    private final boolean[] here;
-    /** The line of the air from which each drop is seen. */
-    private final double[] from;
     /** The columns of the splashes in the air. */
     private final double[] splashX = new double[SPLASH_COUNT];
     /** The lines of the splashes in the air. */
@@ -69,9 +76,11 @@ final class RainField extends DriftField
     private int splash;
     /** The strength of the rain, from 0 to 1. */
     private double strength;
+    /** The air of the step, whose ground the drops meet. */
+    private Air above;
 
     /**
-     * Create the drops.
+     * Create the rain, its drops not made yet.
      * 
      * @param setup What the ambience is drawn from.
      * @param density The drops by square meter in the strongest rain.
@@ -79,13 +88,35 @@ final class RainField extends DriftField
      */
     RainField(AmbienceSetup setup, double density, RandomSource random)
     {
-        super(setup, density, 1.0, random);
+        super();
 
         this.random = random;
-        vigour = new double[getCount()];
-        here = new boolean[getCount()];
-        from = new double[getCount()];
+        for (int i = 0; i < PACES; i++)
+        {
+            final double pace = getPace(i);
+            final ParticleRange sizes = new ParticleRange(Math.max(1.0 - SPREAD, pace - SPREAD / (PACES - 1)),
+                                                          Math.min(1.0 + SPREAD, pace + SPREAD / (PACES - 1)));
+            fields[i] = new FallField(setup, density / PACES, sizes, random);
+        }
         Arrays.fill(splashSteps, SPLASHES * SPLASH_STEPS);
+    }
+
+    /**
+     * Give the renderer the drops of the next field.
+     * 
+     * @return {@code true} if some were given, {@code false} once all are.
+     */
+    boolean makeNext()
+    {
+        for (final FallField field : fields)
+        {
+            if (field.make())
+            {
+                field.setFloor(this::getFloor, GAP);
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -101,40 +132,48 @@ final class RainField extends DriftField
         {
             splashSteps[i]++;
         }
-        step(air);
-    }
-
-    @Override
-    protected void enter(Air air, int index)
-    {
-        vigour[index] = random.nextDouble(1.0 - SPREAD, 1.0 + SPREAD);
-        here[index] = random.nextDouble() < strength;
-        from[index] = getY(index) < air.getSurface() ? Double.NEGATIVE_INFINITY : Double.POSITIVE_INFINITY;
-    }
-
-    @Override
-    protected void move(Air air, int index)
-    {
-        final double line = getY(index);
-        move(index, air.getWind() * vigour[index], getFall() * vigour[index]);
-        final double x = getX(index);
-        final double y = getY(index);
-        final double surface = air.getSurface();
-        final double ground = Math.min(line < surface && surface <= y ? surface : Double.POSITIVE_INFINITY,
-                                       AirGround.getCrossed(air, x, line, y));
-        if (ground < Double.POSITIVE_INFINITY)
+        above = air;
+        for (int i = 0; i < PACES; i++)
         {
-            if (isShown(index))
+            final FallField field = fields[i];
+            final double pace = getPace(i);
+            field.step(air, strength, getFall() * pace, air.getWind() * pace);
+            for (int j = 0; j < field.getLandingCount(); j++)
             {
-                addSplash(air, x, ground, vigour[index] * strength > random.nextDouble());
+                addSplash(air,
+                          field.getLandingX(j),
+                          field.getLandingY(j),
+                          pace * strength > random.nextDouble());
             }
-            here[index] = random.nextDouble() < strength;
-            from[index] = Math.max(from[index], ground + random.nextDouble(NEAREST, FARTHEST));
         }
-        if (y >= surface)
-        {
-            from[index] = Double.POSITIVE_INFINITY;
-        }
+    }
+
+    /**
+     * Get the speed of the drops of a field.
+     * 
+     * @param index The index of the field.
+     * @return The part of the speed of the rain, 1 for the field in the middle.
+     */
+    private static double getPace(int index)
+    {
+        return 1.0 - SPREAD + 2.0 * SPREAD * index / (PACES - 1);
+    }
+
+    /**
+     * Get the ground that a drop meets.
+     * 
+     * @param x The column in the air, meters.
+     * @param from The height in the air before, meters.
+     * @param to The height now.
+     * @return The height of the ground, {@link ParticleEmitter#NO_GROUND} for none.
+     */
+    private double getFloor(double x, double from, double to)
+    {
+        final double ground = AirGround.getCrossed(above,
+                                                   Scale.toPixels(x),
+                                                   -Scale.toPixels(from),
+                                                   Math.nextUp(-Scale.toPixels(to)));
+        return ground < Double.POSITIVE_INFINITY ? -Scale.toMeters(ground) : ParticleEmitter.NO_GROUND;
     }
 
     /**
@@ -144,7 +183,7 @@ final class RainField extends DriftField
      */
     private double getFall()
     {
-        return Scale.interpolate(SLOW, FAST, strength);
+        return Values.lerp(SLOW, FAST, strength);
     }
 
     /**
@@ -242,35 +281,56 @@ final class RainField extends DriftField
     }
 
     /**
-     * Get the size of a drop.
+     * Draw the drops that are seen.
      * 
-     * @param index The index of the drop.
-     * @return The size, from 0, the smallest drop of a drizzle, to 1, the largest one of a downpour.
+     * @param commands The buffer.
+     * @param air The air, at the part of the step drawn.
+     * @param painter Draws each drop, with {@link #getSize} and {@link #getOpacity}, at the place of its head.
      */
-    double getSize(int index)
+    void render(CommandBuffer commands, Air air, ParticlePainter painter)
     {
-        return Math.clamp(strength + vigour[index] - 1.0, 0.0, 1.0);
+        for (final FallField field : fields)
+        {
+            field.render(commands, air, painter);
+        }
     }
 
     /**
-     * Tell if a drop is seen.
+     * Get the size of a drop.
      * 
+     * @param drops The drops of its pace.
      * @param index The index of the drop.
-     * @return {@code true} if it falls.
+     * @return The size, from 0, the smallest drop of a drizzle, to 1, the largest one of a downpour.
      */
-    boolean isShown(int index)
+    double getSize(ParticleEmitter drops, int index)
     {
-        return here[index] && getY(index) > from[index];
+        return Math.clamp(strength + drops.getParticleSize(index) - 1.0, 0.0, 1.0);
     }
 
     /**
      * Get how much a drop is there: more and more once it started under a ground.
      * 
+     * @param drops The drops of its pace.
      * @param index The index of the drop.
      * @return The part of its opacity, from 0 to 1.
      */
-    double getOpacity(int index)
+    static double getOpacity(ParticleEmitter drops, int index)
     {
-        return isShown(index) ? Math.min(1.0, (getY(index) - from[index]) / FADE) : 0.0;
+        return Math.min(1.0, drops.getParticleWay(index) / FADE);
+    }
+
+    /**
+     * Get the releases of what the renderer was given for the drops and of what it will be, one handle each.
+     * 
+     * @return The releases.
+     */
+    List<Runnable> getReleases()
+    {
+        final List<Runnable> releases = new ArrayList<>(PACES);
+        for (final FallField field : fields)
+        {
+            releases.add(field::release);
+        }
+        return releases;
     }
 }

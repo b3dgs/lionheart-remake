@@ -21,13 +21,9 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.xml.XMLConstants;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
-
 import org.w3c.dom.Element;
-import org.w3c.dom.NodeList;
-import org.xml.sax.SAXException;
+
+import com.b3dgs.lionheart.convert.OldXml;
 
 /**
  * The places of the third cave in the old remake: its stage file ({@value #SOURCE} of the branch {@code old}), kept as
@@ -70,6 +66,10 @@ record CavePlaces(List<Checkpoint> checkpoints, List<Entity> entities)
     {
         try (InputStream input = CavePlaces.class.getResourceAsStream(FILE))
         {
+            if (input == null)
+            {
+                throw new IOException("No resource " + FILE);
+            }
             return read(input);
         }
     }
@@ -80,31 +80,20 @@ record CavePlaces(List<Checkpoint> checkpoints, List<Entity> entities)
      * @param input The stage file.
      * @return The places.
      * @throws IOException If the file cannot be read.
+     * @throws IllegalArgumentException If a number is missing.
      */
     static CavePlaces read(InputStream input) throws IOException
     {
-        final Element root;
-        try
-        {
-            final DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
-            root = factory.newDocumentBuilder().parse(input).getDocumentElement();
-        }
-        catch (final ParserConfigurationException | SAXException exception)
-        {
-            throw new IOException(FILE + ": " + exception.getMessage(), exception);
-        }
+        final Element root = OldXml.read(input, FILE);
         final List<Checkpoint> checkpoints = new ArrayList<>();
-        for (final Element element : getAll(root, "checkpoint"))
+        for (final Element element : OldXml.getAll(root, "checkpoint"))
         {
             checkpoints.add(new Checkpoint(getNumber(element, ATTRIBUTE_X),
                                            getNumber(element, ATTRIBUTE_Y),
                                            element.hasAttribute("next")));
         }
         final List<Entity> entities = new ArrayList<>();
-        for (final Element element : getAll(root, "entity"))
+        for (final Element element : OldXml.getAll(root, "entity"))
         {
             entities.add(readEntity(element));
         }
@@ -121,14 +110,14 @@ record CavePlaces(List<Checkpoint> checkpoints, List<Entity> entities)
     {
         final String file = element.getAttribute("file");
         Patrol patrol = null;
-        for (final Element child : getAll(element, "patrol"))
+        for (final Element child : OldXml.getAll(element, "patrol"))
         {
             patrol = new Patrol((int) getNumber(child, "amplitude"),
                                 (int) getNumber(child, "offset"),
                                 getNumber(child, "sh"));
         }
         boolean follow = true;
-        for (final Element child : getAll(element, "spider"))
+        for (final Element child : OldXml.getAll(element, "spider"))
         {
             follow = Boolean.parseBoolean(child.getAttribute("follow"));
         }
@@ -140,33 +129,20 @@ record CavePlaces(List<Checkpoint> checkpoints, List<Entity> entities)
     }
 
     /**
-     * Get the elements of a name under an element.
-     * 
-     * @param element The element.
-     * @param name The name.
-     * @return The elements, in the order of the file.
-     */
-    private static List<Element> getAll(Element element, String name)
-    {
-        final NodeList nodes = element.getElementsByTagName(name);
-        final List<Element> all = new ArrayList<>();
-        for (int i = 0; i < nodes.getLength(); i++)
-        {
-            all.add((Element) nodes.item(i));
-        }
-        return all;
-    }
-
-    /**
-     * Get a number of an element.
+     * Get a number of an element, which must be there: unlike the other stage files, this one gives all of them.
      * 
      * @param element The element.
      * @param name The attribute.
      * @return The number.
+     * @throws IllegalArgumentException If it is missing or no number.
      */
     private static double getNumber(Element element, String name)
     {
-        return Double.parseDouble(element.getAttribute(name));
+        if (!element.hasAttribute(name))
+        {
+            throw new IllegalArgumentException(FILE + ": " + element.getTagName() + " without " + name);
+        }
+        return OldXml.getNumber(element, name);
     }
 
     /**

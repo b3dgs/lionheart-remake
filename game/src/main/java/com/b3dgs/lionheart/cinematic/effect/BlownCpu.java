@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.cinematic.effect;
 
 import java.util.List;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.render.FilterParameter;
 
 /**
@@ -168,9 +169,9 @@ final class BlownCpu extends CpuEffect
     private void cover(int index, double[] color, double part)
     {
         final int pixel = getTarget()[index];
-        getTarget()[index] = Shading.pack(Shading.mix(Shading.red(pixel), color[0], part),
-                                          Shading.mix(Shading.green(pixel), color[1], part),
-                                          Shading.mix(Shading.blue(pixel), color[2], part));
+        getTarget()[index] = Shading.pack(Values.lerp(Shading.red(pixel), color[0], part),
+                                          Values.lerp(Shading.green(pixel), color[1], part),
+                                          Values.lerp(Shading.blue(pixel), color[2], part));
     }
 
     /**

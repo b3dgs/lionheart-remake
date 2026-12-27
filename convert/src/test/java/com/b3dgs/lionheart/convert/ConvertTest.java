@@ -33,12 +33,14 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionheart.gallery.Contents;
 
 /**
@@ -224,6 +226,97 @@ final class ConvertTest
     }
 
     /**
+     * Test a file moved from a converter to another one: the file written is kept, in a full run and in a run of the
+     * former converter alone.
+     * 
+     * @param original The original material.
+     * @param resources The resources.
+     * @throws IOException If a file cannot be read.
+     */
+    @Test
+    void testMovedFile(@TempDir Path original, @TempDir Path resources) throws IOException
+    {
+        final Map<String, String> first = new LinkedHashMap<>();
+        first.put("a/moved.json", "1");
+        final Map<String, String> second = new LinkedHashMap<>();
+        final List<Converter> converters = List.of(new Fake("level", first), new Fake("picture", second));
+        final String[] where =
+        {
+            "--original", original.toString(), "--resources", resources.toString()
+        };
+        final String[] all = Stream.concat(Stream.of("all"), Stream.of(where)).toArray(String[]::new);
+        assertEquals("0", launch(converters, all)[0]);
+
+        first.clear();
+        second.put("a/moved.json", "1");
+        String[] result = launch(converters, all);
+
+        assertEquals("0", result[0], result[1]);
+        assertEquals("1", read(resources).get("a/moved.json"), result[1]);
+
+        second.clear();
+        first.put("a/moved.json", "1");
+        assertEquals("0", launch(converters, all)[0]);
+        first.clear();
+        result = launch(converters, "picture", where[0], where[1], where[2], where[3]);
+        assertEquals("0", result[0], result[1]);
+        result = launch(converters, "level", where[0], where[1], where[2], where[3]);
+        assertEquals("0", result[0], result[1]);
+        assertFalse(Files.exists(resources.resolve("a/moved.json")), "no list names it any more");
+
+        first.put("a/kept.json", "2");
+        assertEquals("0", launch(converters, all)[0]);
+        second.put("a/kept.json", "2");
+        assertEquals("0", launch(converters, "picture", where[0], where[1], where[2], where[3])[0]);
+        first.clear();
+        result = launch(converters, "level", where[0], where[1], where[2], where[3]);
+        assertEquals("0", result[0], result[1]);
+        assertEquals("2", read(resources).get("a/kept.json"), "still in the list of the other converter");
+    }
+
+    /**
+     * Test a failure of a converter on malformed data: exit 2 with its message.
+     * 
+     * @param original The original material.
+     * @param resources The resources.
+     */
+    @Test
+    void testMalformedInput(@TempDir Path original, @TempDir Path resources)
+    {
+        final RuntimeException[] failures =
+        {
+            new IllegalStateException("bad row"), new DefinitionException("bad definition", "a.json", "x"),
+            new IndexOutOfBoundsException("short file"), new java.nio.BufferUnderflowException()
+        };
+        for (final RuntimeException failure : failures)
+        {
+            final Converter converter = new Converter()
+            {
+                @Override
+                public String getName()
+                {
+                    return "level";
+                }
+
+                @Override
+                public void convert(Path source, Output output)
+                {
+                    throw failure;
+                }
+            };
+            final String[] result = launch(List.of(converter),
+                                           "all",
+                                           "--original",
+                                           original.toString(),
+                                           "--resources",
+                                           resources.toString());
+
+            assertEquals("2", result[0], result[1]);
+            assertTrue(result[1].contains("Conversion failed: "), result[1]);
+        }
+    }
+
+    /**
      * Test that each converter writes the same bytes for the same input.
      * 
      * @param first The resources of the first run.
@@ -268,6 +361,38 @@ final class ConvertTest
                                        RESOURCES.toString());
 
         assertEquals("0", result[0], result[1]);
+    }
+
+    /**
+     * Test that the names of the converted files do not follow the default locale, one with its own digits included.
+     */
+    @Test
+    void testDefaultLocale()
+    {
+        final Locale locale = Locale.getDefault(Locale.Category.FORMAT);
+        Locale.setDefault(Locale.Category.FORMAT, Locale.forLanguageTag("ar-EG-u-nu-arab"));
+        try
+        {
+            for (final String converter : new String[]
+            {
+                "sound", "picture"
+            })
+            {
+                final String[] result = launch(Converters.create(),
+                                               converter,
+                                               "--check",
+                                               "--original",
+                                               ORIGINAL.toString(),
+                                               "--resources",
+                                               RESOURCES.toString());
+
+                assertEquals("0", result[0], result[1]);
+            }
+        }
+        finally
+        {
+            Locale.setDefault(Locale.Category.FORMAT, locale);
+        }
     }
 
     /**

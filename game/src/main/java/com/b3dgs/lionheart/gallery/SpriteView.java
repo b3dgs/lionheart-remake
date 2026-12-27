@@ -78,13 +78,16 @@ final class SpriteView implements View
      * 
      * @param canvas The canvas of the gallery.
      * @param key The key of the sheet file.
-     * @throws com.b3dgs.lionengine.resources.ResourceException If the sheet or its picture cannot be read.
-     * @throws com.b3dgs.lionengine.DefinitionException If the sheet is refused.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If the sheet, its picture or the type file of the actor
+     *             cannot be read.
+     * @throws com.b3dgs.lionengine.DefinitionException If the sheet or the type file of the actor is refused.
      */
     SpriteView(Canvas canvas, ResourceKey key)
     {
         super();
 
+        // Before the sheet: a type file that is refused leaves nothing to release
+        box = readBox(canvas, key);
         group = new SheetGroup(canvas.cache());
         final SpriteSheet loaded;
         boolean done = false;
@@ -111,7 +114,6 @@ final class SpriteView implements View
             all[i] = i;
         }
         cells = new Animation(all, CELL, AnimationLoop.LOOP);
-        box = readBox(canvas, key);
         next();
     }
 

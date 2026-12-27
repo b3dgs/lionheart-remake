@@ -192,9 +192,14 @@ final class ThemePanel extends JPanel
             final ThemeFiles files = new ThemeFiles(ProjectPaths.getResourceFolder(model.getFile(), key));
             final ThemeChoices last = made.get(model.getFile());
             final List<String> changed = files.make(theme, choices, last, false);
-            if (changed.isEmpty() || confirm.test(changed))
+            boolean done = changed.isEmpty();
+            if (!done && confirm.test(changed))
             {
                 files.make(theme, choices, last, true);
+                done = true;
+            }
+            if (done)
+            {
                 made.put(model.getFile(), choices);
                 status.setText("Made " + theme.path() + ". Save this file to keep its choices.");
             }

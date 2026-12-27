@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.cinematic.effect;
 
 import java.util.List;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.render.FilterParameter;
 
 /**
@@ -128,7 +129,7 @@ final class FallCpu extends CpuEffect
         light = 0.0;
         if (time > 0.0)
         {
-            final double spread = Shading.mix(SEAM, 2.0 * value(1), lintel);
+            final double spread = Values.lerp(SEAM, 2.0 * value(1), lintel);
             final double sway = Math.sin(time * SWAY_SPEED + first * TURN);
             moteX = (first - Shading.HALF) * spread + sway * SWAY * time;
             moteY = (1.0 - lintel) * second * value(2) * SEAM_HEIGHT + time * (SPEED + FASTER * second)

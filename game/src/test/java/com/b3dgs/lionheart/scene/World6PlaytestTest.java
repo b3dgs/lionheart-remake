@@ -41,6 +41,7 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.ShotField;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.weakpoint.DragonFight;
 import com.b3dgs.lionheart.actor.boss.weakpoint.WeakPointRegistry;
@@ -89,6 +90,8 @@ final class World6PlaytestTest
      * second hit of {@code stage11_boss.avi}, while {@code noGround} lasts 106).
      */
     private static final int FALL_TO_DRAGON = 30;
+    /** Steps checked after a restart. */
+    private static final int RESTARTED_STEPS = 60;
 
     /**
      * Find an action by its name.
@@ -430,5 +433,66 @@ final class World6PlaytestTest
             assertEquals(VICTORY_POSE, seen[5], "the steps of the victory pose");
             World1PlaytestTest.assertExpectations(script, route.getSeen());
         }
+    }
+
+    /**
+     * Test that a hero who dies during the retreat of the metal dragon restarts the fight as it began: his ground, the
+     * scrolling of the boss part and the shots that follow it, although the retreat was never ended.
+     */
+    @Test
+    void testRestartDuringRetreat()
+    {
+        final JsonObject script = read("playtests/stage-6-e.json", "worlds/world-6/levels/6-e/stage.json");
+        try (StagePlay play = create(script))
+        {
+            final Actors actors = play.getActors();
+            final int[] force = {0, 0};
+            final int[] restarted = {-1};
+            play(script, play, new PlaytestSearch.Route(), step ->
+            {
+                if (restarted[0] >= 0)
+                {
+                    return;
+                }
+                if (play.getRestarts(0) > 0)
+                {
+                    restarted[0] = step;
+                    checkStart(play, force[0]);
+                    assertEquals(force[0], ShotField.get(actors).getForceX(), "the shots follow the boss part again");
+                }
+                else if (!DragonFight.get(actors).isControlled())
+                {
+                    force[0] = play.getCamera(0).getForce();
+                    force[1] = ShotField.get(actors).getForceX();
+                }
+                else if (!play.getHeroes().get(play.getHero(0)).isDying())
+                {
+                    assertTrue(DragonFight.get(actors).isNoGround(), "the retreat is started");
+                    play.getFights().kill(0);
+                }
+            });
+            assertTrue(restarted[0] >= 0, "restarted");
+            final List<ActionFrame> inputs = List.of(new ActionFrame(Actions.LIST));
+            for (int step = 0; step < RESTARTED_STEPS; step++)
+            {
+                play.step(inputs);
+                checkStart(play, force[0]);
+            }
+            assertEquals(force[1], ShotField.get(actors).getForceX(), "the scrolling the shots followed before the hit");
+        }
+    }
+
+    /**
+     * Check that the fight against the metal dragon is as before the first hit on its lantern.
+     *
+     * @param play The play.
+     * @param force The scrolling of the boss part, 16.16 pixels by step.
+     */
+    private static void checkStart(StagePlay play, int force)
+    {
+        final DragonFight fight = DragonFight.get(play.getActors());
+        assertFalse(fight.isControlled(), "the lantern gives no scrolling");
+        assertFalse(fight.isNoGround(), "the deck is there");
+        assertEquals(force, play.getCamera(0).getForce(), "the scrolling of the boss part");
     }
 }

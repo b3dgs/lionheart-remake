@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.graphics.Argb;
 
 /**
  * Test the list of colours of a sky.
@@ -108,7 +109,7 @@ final class ThemeSkyTest
             final int second = sky.color(entry, SkyColor.SECOND);
             assertEquals(first, ThemeColor.round(first, ThemeColor.AMIGA_DEPTH));
             assertEquals(second, ThemeColor.round(second, ThemeColor.AMIGA_DEPTH));
-            assertEquals(ThemeColor.mix(first, second, 0.5), sky.color(entry, SkyColor.MEAN));
+            assertEquals(Argb.mix(first, second, 0.5), sky.color(entry, SkyColor.MEAN));
         }
         for (int i = 1; i < sky.lines().length; i++)
         {

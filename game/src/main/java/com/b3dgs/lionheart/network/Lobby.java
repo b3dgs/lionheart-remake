@@ -43,7 +43,7 @@ public final class Lobby implements AutoCloseable
     private final IntSupplier computer;
     /** The end of its computation, delivered in a step. */
     private final Inbox inbox = new LobbyInbox();
-    /** The version, <code>null</code> before the first use. */
+    /** The version, <code>null</code> before the first use and after a failure: computed again at the next use. */
     private AsyncHandle<Integer> version;
     /** What to open once the version is known and the player let the network be used, <code>null</code> for nothing. */
     private IntConsumer awaited;
@@ -111,6 +111,13 @@ public final class Lobby implements AutoCloseable
         {
             awaited = null;
             end = SessionEnd.DENIED;
+        }
+        else if (version.getState() == AsyncState.FAILED)
+        {
+            access.log().log(LogLevel.WARNING, "The version of the game cannot be computed", version.getFailure());
+            version = null;
+            awaited = null;
+            end = SessionEnd.UNAVAILABLE;
         }
         else if (version.getState() != AsyncState.PENDING)
         {

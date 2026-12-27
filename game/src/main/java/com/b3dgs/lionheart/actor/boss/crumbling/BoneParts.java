@@ -57,6 +57,10 @@ final class BoneParts
     private int[] enemies = new int[0];
     /** The parts are created. */
     private boolean created;
+    /** The enemies of the parts shown in the rise, read once. */
+    private int[] risingEnemies = new int[0];
+    /** The enemies of the parts that hurt, read once. */
+    private int[] hurtingEnemies = new int[0];
 
     /**
      * Create the helper.
@@ -86,6 +90,8 @@ final class BoneParts
     void create(Actors actors, long id, Actor actor)
     {
         created = true;
+        risingEnemies = actor.getKind().getInts(RISING);
+        hurtingEnemies = actor.getKind().getInts(HURTING);
         final int[] range = actor.getKind().getInts(PARTS);
         if (range.length != 2 || range[1] < range[0])
         {
@@ -144,14 +150,12 @@ final class BoneParts
         show(actor, boss.getChunk(), way, boss.getPicture(), lift);
         actor.setClip(clip);
         actor.setBits(Actor.CHAIN | (boss.isHurting() ? HURTS : 0) | (boss.isOpen() ? Actor.HITABLE : 0));
-        final int[] rising = actor.getKind().getInts(RISING);
-        final int[] hurting = actor.getKind().getInts(HURTING);
         for (int i = 0; i < ids.length; i++)
         {
             if (actors.exists(ids[i]))
             {
                 final Actor part = actors.get(ids[i]);
-                if (rise && !contains(rising, enemies[i]))
+                if (rise && !contains(risingEnemies, enemies[i]))
                 {
                     part.getAnimation().clear();
                     part.setBits(Actor.CHAIN);
@@ -159,7 +163,7 @@ final class BoneParts
                 else
                 {
                     show(part, boss.getChunk(), way, boss.getPicture(), lift);
-                    part.setBits(Actor.CHAIN | (isHurting(boss, hurting, enemies[i]) ? HURTS : 0));
+                    part.setBits(Actor.CHAIN | (isHurting(boss, hurtingEnemies, enemies[i]) ? HURTS : 0));
                 }
                 follow(part, clip, boss.getFlashSteps(), place.getX() + actor.getMotionX(), place.getY());
             }

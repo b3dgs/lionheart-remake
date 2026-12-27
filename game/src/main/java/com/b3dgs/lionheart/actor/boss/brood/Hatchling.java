@@ -57,6 +57,8 @@ public final class Hatchling implements ActorBehaviour
     private boolean grounded;
     /** Way of the walk: {@link Actor#RIGHT} or {@link Actor#LEFT}. */
     private int way = Actor.LEFT;
+    /** The leftmost and rightmost x, pixels, empty for none, read once. */
+    private int[] bounds = new int[0];
 
     /**
      * Create the behaviour.
@@ -70,6 +72,7 @@ public final class Hatchling implements ActorBehaviour
     public void init(Actors actors, long id, Actor actor)
     {
         actor.setBits(Actor.CHECKING | Actor.DAMAGING | Actor.HITABLE);
+        bounds = actor.getKind().getInts(LIMITS);
         final int[] place = Brood.place(actors, id);
         y = place[1] * Egg.QUARTER;
         way = Brood.heroX(actors, id, place[0]) >= place[0] ? Actor.RIGHT : Actor.LEFT;
@@ -83,15 +86,14 @@ public final class Hatchling implements ActorBehaviour
         {
             actor.getAnimation().advance();
             final int[] place = Brood.place(actors, id);
-            final int[] limits = actor.getKind().getInts(LIMITS);
-            final boolean out = limits.length == 2 && (place[0] < limits[0] || place[0] > limits[1]);
+            final boolean out = bounds.length == 2 && (place[0] < bounds[0] || place[0] > bounds[1]);
             if (out && actor.getKind().getInt(TURNS, 0) == 0)
             {
                 actors.erase(id);
             }
             else
             {
-                turn(actor, limits, place[0]);
+                turn(actor, place[0]);
                 walk(actors, id, actor, place);
             }
         }
@@ -101,13 +103,12 @@ public final class Hatchling implements ActorBehaviour
      * Turn back to the inside of the limits when out of them.
      * 
      * @param actor The trait of the object.
-     * @param limits The leftmost and rightmost x, pixels, empty for none.
      * @param x The x of the object, pixels.
      */
-    private void turn(Actor actor, int[] limits, int x)
+    private void turn(Actor actor, int x)
     {
         final int side = way == Actor.RIGHT ? 1 : 0;
-        if (limits.length == 2 && (x - limits[side]) * way > 0)
+        if (bounds.length == 2 && (x - bounds[side]) * way > 0)
         {
             way = -way;
             actor.getAnimation().start(Chunks.MOVE, way == Actor.RIGHT ? PART_RIGHT : PART_LEFT);

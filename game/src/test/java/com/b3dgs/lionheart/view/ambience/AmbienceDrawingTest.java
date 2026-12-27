@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -284,6 +285,48 @@ final class AmbienceDrawingTest
     }
 
     /**
+     * Test what each kind gives to the renderer: nothing before the first step, one piece at most in a step, one
+     * released at most by each release, none left.
+     * 
+     * @param kind The kind.
+     */
+    @ParameterizedTest
+    @EnumSource(Kind.class)
+    void testPieces(Kind kind)
+    {
+        final long before = countHandles();
+        final AmbienceDrawing drawing = create(kind, -2.0, 0.5);
+        long held = countHandles();
+        assertEquals(before, held, "nothing before the first step");
+        for (int i = 0; i < 2 * READY; i++)
+        {
+            drawing.step(view, Double.NEGATIVE_INFINITY);
+            final long now = countHandles();
+            assertTrue(now - held <= 1L, "one a step");
+            held = now;
+        }
+        assertTrue(held > before);
+        for (final Runnable release : drawing.getReleases())
+        {
+            release.run();
+            final long now = countHandles();
+            assertTrue(held - now <= 1L, "one by release");
+            held = now;
+        }
+        assertEquals(before, held, "all released");
+    }
+
+    /**
+     * Count what the renderer holds.
+     * 
+     * @return The number of handles.
+     */
+    private long countHandles()
+    {
+        return IntStream.range(0, STEPS).filter(textures::isAlive).count();
+    }
+
+    /**
      * Check that two pictures have the same places and opacities.
      * 
      * @param expected The first one.
@@ -357,6 +400,49 @@ final class AmbienceDrawingTest
             view.cut(LEFT, TOP);
             assertPlaces(draw(first, 1.0), moved);
         }
+    }
+
+    /**
+     * Test the lines of the wind in a view closer than the largest one: as many by square meter, so a quarter of them in
+     * a view of half the width and half the height, and as before when the view is the largest again.
+     */
+    @Test
+    void testWindDensity()
+    {
+        final PlacedView zoomed = new PlacedView(LEFT, TOP, WIDTH, HEIGHT);
+        try (AmbienceDrawing drawing = create(Kind.WIND, -2.0, 0.0))
+        {
+            final double wide = countPieces(drawing, zoomed);
+            zoomed.grow(-WIDTH / 4, -HEIGHT / 4);
+            final double close = countPieces(drawing, zoomed);
+            assertTrue(close > 0.0, "some lines");
+            assertEquals(0.25, close / wide, 0.1);
+            zoomed.grow(WIDTH / 4, HEIGHT / 4);
+            assertEquals(1.0, countPieces(drawing, zoomed) / wide, 0.1);
+        }
+    }
+
+    /**
+     * Count the pieces drawn in a view, once what was in the air before is gone.
+     * 
+     * @param drawing The ambience.
+     * @param seen The view.
+     * @return The mean count of a step.
+     */
+    private static double countPieces(AmbienceDrawing drawing, PlacedView seen)
+    {
+        long count = 0L;
+        for (int i = 0; i < 2 * STEPS; i++)
+        {
+            drawing.step(seen, Double.NEGATIVE_INFINITY);
+            if (i >= STEPS)
+            {
+                final CommandBuffer commands = new CommandBuffer(WIDTH, HEIGHT, 8192);
+                drawing.render(commands, seen, 1.0, PALETTE);
+                count += commands.size();
+            }
+        }
+        return (double) count / STEPS;
     }
 
     /**

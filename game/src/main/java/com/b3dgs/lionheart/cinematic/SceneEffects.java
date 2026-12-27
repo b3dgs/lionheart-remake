@@ -175,6 +175,18 @@ final class SceneEffects
             lit += light(colors[i]);
             full += light(rest[i]);
         }
+        return ratio(lit, full);
+    }
+
+    /**
+     * Get the level of a light over another one.
+     * 
+     * @param lit The light of the colours shown.
+     * @param full The light of the colours at rest.
+     * @return The level, from 0 to 1.
+     */
+    private static double ratio(int lit, int full)
+    {
         return full == 0 ? 0.0 : Math.min(1.0, lit / (double) full);
     }
 
@@ -187,10 +199,14 @@ final class SceneEffects
     static double level(ScriptContext context)
     {
         final int[] palette = context.picture(0).palette();
-        final int[] rest = Arrays.copyOf(palette, Math.min(palette.length, Palettes.COLORS));
-        final int[] shown = new int[rest.length];
-        Arrays.setAll(shown, index -> context.colors().get(index));
-        return level(shown, rest);
+        int lit = 0;
+        int full = 0;
+        for (int i = 0; i < Math.min(palette.length, Palettes.COLORS); i++)
+        {
+            lit += light(context.colors().get(i));
+            full += light(palette[i]);
+        }
+        return ratio(lit, full);
     }
 
     /**

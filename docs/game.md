@@ -40,6 +40,8 @@ section "To be defined".
 |---|---|
 | Release of 2.0.0: the owner plays the whole game first; the version of the poms and its tag are his | 2.0.0-SNAPSHOT ([release-notes.md](release-notes.md)) |
 | A hero already dying when the boss falls (B2) | He gets his life back, restarts, and the victory goes on |
+| A hero who dies while the crumbling boss or the boss in segments dies: the victory is told when their death ends, 300 steps after the fatal hit, so the fight restarts at full points. Telling it at the fatal hit, as the other bosses do, ends the stage before the death is over and starts the jingle earlier: a longer pose of the hero, or a fact "beaten" of its own for these two | Kept: the fight restarts |
+| An options file with one value the game refuses: the whole file is refused and its backup, then the defaults, are used (`save.OptionsFile`). Reading each member alone would keep the others | Kept: the whole file |
 | The same play at each start: every play starts from the same seed (`Simulation.DEFAULT_SEED`) | Kept: the recorded routes need it |
 | Without a sound device, the end of a boss stage waits as long as the jingle it does not play | Kept: the same pace everywhere (row "Victory jingle before the load") |
 | The sound in the background: the music and the effects also pause on the desktop while the window is in the background (minimized), as on Android | Kept: the game itself is paused there |

@@ -15,6 +15,7 @@
     <properties>
         <!-- A development tool: never deployed, packaged or depended on by a launcher or the editor. -->
         <maven.deploy.skip>true</maven.deploy.skip>
+        <main.class>com.b3dgs.lionheart.convert.Convert</main.class>
     </properties>
     <dependencies>
         <dependency>
@@ -51,21 +52,18 @@
         <dependency>
             <groupId>com.b3dgs</groupId>
             <artifactId>sc68</artifactId>
-            <version>3.0.0-SNAPSHOT</version>
             <classifier>natives-linux</classifier>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.b3dgs</groupId>
             <artifactId>sc68</artifactId>
-            <version>3.0.0-SNAPSHOT</version>
             <classifier>natives-windows</classifier>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.b3dgs</groupId>
             <artifactId>sc68</artifactId>
-            <version>3.0.0-SNAPSHOT</version>
             <classifier>natives-macos</classifier>
             <scope>test</scope>
         </dependency>
@@ -76,31 +74,6 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>shade</goal>
-                        </goals>
-                        <configuration>
-                            <createDependencyReducedPom>false</createDependencyReducedPom>
-                            <filters>
-                                <filter>
-                                    <artifact>*:*</artifact>
-                                    <excludes>
-                                        <exclude>META-INF/MANIFEST.MF</exclude>
-                                    </excludes>
-                                </filter>
-                            </filters>
-                            <transformers>
-                                <transformer
-                                  implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>com.b3dgs.lionheart.convert.Convert</mainClass>
-                                </transformer>
-                            </transformers>
-                        </configuration>
-                    </execution>
-                </executions>
             </plugin>
         </plugins>
     </build>

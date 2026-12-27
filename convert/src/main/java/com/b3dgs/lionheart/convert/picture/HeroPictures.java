@@ -18,7 +18,7 @@ package com.b3dgs.lionheart.convert.picture;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.HashMap;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -123,7 +123,7 @@ public final class HeroPictures
     public static void convert(Path original, Output output) throws IOException
     {
         final Map<Integer, Frame> frames = HeroFrames.read(original);
-        final Map<String, IndexedPicture> files = new HashMap<>();
+        final Map<String, IndexedPicture> files = new LinkedHashMap<>();
         final Map<Integer, IndexedPicture[]> parts = new LinkedHashMap<>();
         for (final Frame frame : frames.values())
         {
@@ -135,6 +135,10 @@ public final class HeroPictures
         }
         final Cell cell = cell(parts.values());
         final IndexedPicture first = files.values().iterator().next();
+        for (final Map.Entry<String, IndexedPicture> file : files.entrySet())
+        {
+            requireSamePalette(first, file.getValue(), file.getKey());
+        }
         final int rows = (STAGES + COLUMNS - 1) / COLUMNS;
         final IndexedPicture body = compose(parts, 0, cell, rows, first);
         write(output, BODY_PNG, body.toPng());
@@ -154,6 +158,24 @@ public final class HeroPictures
                                               TRAIL_JSON,
                                               FRAMES_JSON,
                                               STROKES_JSON), Provenance.Origin.ORIGINAL));
+    }
+
+    /**
+     * Check that a file has the palette of the first one: the indexes of the pixels of all files are copied into the
+     * same sheets, under one palette.
+     * 
+     * @param first The first file.
+     * @param picture The file.
+     * @param name The name of the file.
+     * @throws IllegalArgumentException If its palette or its transparent index differs.
+     */
+    static void requireSamePalette(IndexedPicture first, IndexedPicture picture, String name)
+    {
+        if (!Arrays.equals(first.getPalette(), picture.getPalette())
+            || first.getTransparent() != picture.getTransparent())
+        {
+            throw new IllegalArgumentException("Palette of " + name + " differs from the one of the first file");
+        }
     }
 
     /**

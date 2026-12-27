@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.convert.picture;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -70,6 +71,35 @@ final class PictureConverterTest
         final Matcher matcher = Pattern.compile(String.format(NUMBER, name)).matcher(text);
         assertTrue(matcher.find(), name);
         return Integer.parseInt(matcher.group(1));
+    }
+
+    /**
+     * Test that a file of the hero with another palette or transparent index than the first one is refused, named.
+     */
+    @Test
+    void testHeroPalettes()
+    {
+        final int[] palette =
+        {
+            0, 0xFF0000
+        };
+        final IndexedPicture first = new IndexedPicture(1, 1, palette, 0);
+        HeroPictures.requireSamePalette(first, new IndexedPicture(2, 2, palette, 0), "same");
+
+        for (final IndexedPicture other : new IndexedPicture[]
+        {
+            new IndexedPicture(1, 1, new int[]
+            {
+                0, 0x00FF00
+            }, 0), new IndexedPicture(1, 1, palette, -1)
+        })
+        {
+            final IllegalArgumentException refused = assertThrows(IllegalArgumentException.class,
+                                                                  () -> HeroPictures.requireSamePalette(first,
+                                                                                                        other,
+                                                                                                        "other"));
+            assertTrue(refused.getMessage().contains("other"), refused.getMessage());
+        }
     }
 
     /**

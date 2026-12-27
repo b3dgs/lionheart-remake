@@ -21,6 +21,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
+import java.nio.BufferUnderflowException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
@@ -30,6 +31,7 @@ import java.nio.file.attribute.PosixFilePermissions;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -150,7 +152,9 @@ public final class Convert
                     code = SUCCESS;
                 }
             }
-            catch (final IOException | UncheckedIOException | IllegalArgumentException exception)
+            catch (final IOException | UncheckedIOException | IllegalArgumentException | IllegalStateException
+                         | DefinitionException | IndexOutOfBoundsException | BufferUnderflowException
+                         | NegativeArraySizeException exception)
             {
                 err.println("Conversion failed: " + describe(exception));
             }
@@ -234,17 +238,22 @@ public final class Convert
      * 
      * @param arguments The arguments.
      * @param target The folder to write into.
-     * @return The files of the former lists, in the resources, that the converters no longer write.
+     * @return The files of the former lists, in the resources, that no converter writes: not written in this run, and
+     *         not named by the list of a converter left out of it.
      * @throws IOException If a file cannot be read or written.
      */
     private static Set<String> convert(Arguments arguments, Path target) throws IOException
     {
         final Set<String> stale = new TreeSet<>();
+        final Set<String> kept = new HashSet<>();
+        final Set<String> others = new HashSet<>(Contents.CONVERTERS);
         for (final Converter converter : arguments.converters())
         {
             final Output output = new Output(target);
             converter.convert(arguments.original(), output);
             final List<ResourceKey> files = output.getFiles();
+            files.forEach(file -> kept.add(file.path()));
+            others.remove(converter.getName());
             for (final ResourceKey former : readList(arguments.resources(), converter.getName()))
             {
                 if (!files.contains(former) && Files.exists(arguments.resources().resolve(former.path())))
@@ -257,6 +266,11 @@ public final class Convert
             Files.write(list, new Contents(converter.getName(), files).write());
         }
         Files.write(target.resolve(Contents.FOLDER + PROVENANCE), provenance());
+        for (final String other : others)
+        {
+            readList(arguments.resources(), other).forEach(file -> kept.add(file.path()));
+        }
+        stale.removeAll(kept);
         return stale;
     }
 
@@ -360,7 +374,7 @@ public final class Convert
     private static String describe(Exception exception)
     {
         LOGGER.log(System.Logger.Level.DEBUG, "Failure of the conversion", exception);
-        return exception.getMessage();
+        return exception.getMessage() != null ? exception.getMessage() : exception.getClass().getSimpleName();
     }
 
     /**

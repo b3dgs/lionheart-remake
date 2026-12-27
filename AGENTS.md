@@ -27,8 +27,8 @@ engine. Do not clone or browse the engine repository to learn its API. Read one
 engine example file only when the pack names it and its notes fall short.
 Use only what the pack lists and avoid APIs from older releases. Never edit the
 pack or an engine checkout. When upgrading, change the pin in
-scripts/engine.env and both build files, then run `python3 -I scripts/engine-pack.py`
-in the same change. The build fails while the pack and the pin disagree.
+scripts/engine.env, and the engine version in pom.xml and android/build.gradle.kts when it
+changes, then run `python3 -I scripts/engine-pack.py` in the same change. The build fails while the pack and the pin disagree.
 
 At the start of a task, check the pin: compare `ENGINE_REF` of scripts/engine.env with the head of the engine,
 `git ls-remote https://github.com/b3dgs/lionengine refs/heads/main`. It is a read: write nothing on the engine side.
@@ -69,10 +69,12 @@ header unchanged.
 
 ## Checks and merges
 
-Every pull request runs the short build of [build.yml](.github/workflows/build.yml) (Linux, JDK 21).
-The long build (Linux and Windows with every JDK, the screen test, Android lint, emulator check and packages)
-runs when a path of [long-build-paths.txt](.github/long-build-paths.txt) changes, when the pull request
-has the label `full-build`, by hand, for a tag, and daily when main changed. macOS runs only
+A pull request that changes only documents (the paths of [no-build-paths.txt](.github/no-build-paths.txt), which
+no build step reads) starts no build: [docs-check.yml](.github/workflows/docs-check.yml) checks it, as every pull request.
+Every other pull request runs the short build of [build.yml](.github/workflows/build.yml) (Linux, JDK 21), and so does
+main after a merge. The long build (Linux with JDK 21 and 25, Windows with JDK 21, the screen test, Android lint, emulator
+check and packages) runs when a path of [long-build-paths.txt](.github/long-build-paths.txt) changes, when the pull request
+has the label `full-build`, by hand, for a tag, and daily when main changed more than documents. macOS runs only
 when the workflow is started by hand with the `macos` input: do it now and then, before a release. Require the checks
 `required` and `docs`. Starting [merge-agent-pr.yml](.github/workflows/merge-agent-pr.yml) as a
 repository admin is the approval of an agent pull request: its author cannot approve it. The merge then starts
@@ -97,9 +99,11 @@ and grep the failing lines. Keep reports short, with commands and results.
 
 ## Skills
 
-- [project-orchestration](.claude/skills/project-orchestration/SKILL.md) for planning.
+- [game-batch](.claude/skills/game-batch/SKILL.md) for any change of the game: what to read, the fast build loop,
+  the pitfalls reviews found, the pre-push sequence. Read it before the first edit of a session.
 - [lionengine](.claude/skills/lionengine/SKILL.md) for the engine API.
-- [engine-batch](.claude/skills/engine-batch/SKILL.md) for engine integration.
-- [showcase-creation](.claude/skills/showcase-creation/SKILL.md) for a new game.
-- [graphics-improvement](.claude/skills/graphics-improvement/SKILL.md) for rendering.
-- [ci-improvement](.claude/skills/ci-improvement/SKILL.md) for build automation.
+- [engine-batch](.claude/skills/engine-batch/SKILL.md) to move the pin, use a new engine capability or ask for one.
+- [project-orchestration](.claude/skills/project-orchestration/SKILL.md) for a request larger than one batch.
+- [showcase-creation](.claude/skills/showcase-creation/SKILL.md) for a new scene, or a new game from this repository.
+- [graphics-improvement](.claude/skills/graphics-improvement/SKILL.md) for rendering, with captures before and after.
+- [ci-improvement](.claude/skills/ci-improvement/SKILL.md) for the workflows and a failed run.

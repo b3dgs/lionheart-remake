@@ -25,6 +25,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import com.b3dgs.lionheart.convert.Output;
@@ -116,14 +117,18 @@ final class EffectFiles
             final String fileName;
             if (firstPeriod.intValue() == period)
             {
-                fileName = String.format("sample-%02d.wav", Integer.valueOf(sample));
+                fileName = String.format(Locale.ROOT, "sample-%02d.wav", Integer.valueOf(sample));
             }
             else
             {
-                fileName = String.format("sample-%02d-note-%02d.wav", Integer.valueOf(sample), Integer.valueOf(note));
+                fileName = String.format(Locale.ROOT,
+                                         "sample-%02d-note-%02d.wav",
+                                         Integer.valueOf(sample),
+                                         Integer.valueOf(note));
             }
             final Path source = folder.resolve(Files.isDirectory(folder.resolve(module)) ? module : SAME_SAMPLES);
-            final byte[] wav = Files.readAllBytes(source.resolve(String.format("%02d.wav", Integer.valueOf(sample))));
+            final String sampleName = String.format(Locale.ROOT, "%02d.wav", Integer.valueOf(sample));
+            final byte[] wav = Files.readAllBytes(source.resolve(sampleName));
             final int rate = (int) Math.round((double) SoundConverter.PAULA_CLOCK / period);
             written = new Written(write(module, fileName, PaulaWave.hold(wav, period, volume)),
                                   (wav.length - PaulaWave.HEADER) * MILLIS / rate);
@@ -177,7 +182,8 @@ final class EffectFiles
         final long frames = (wav.length - PaulaWave.HEADER) / Short.BYTES;
         try
         {
-            return new Written(write(module, String.format("synthetic-note-%02d.wav", Integer.valueOf(note)), wav),
+            final String noteName = String.format(Locale.ROOT, "synthetic-note-%02d.wav", Integer.valueOf(note));
+            return new Written(write(module, noteName, wav),
                                frames * MILLIS / PaulaWave.rate(period));
         }
         catch (final IOException exception)

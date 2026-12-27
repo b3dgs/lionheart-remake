@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.panel;
 
+import java.util.stream.IntStream;
+
 import com.b3dgs.lionengine.graphics.BitmapFont;
 import com.b3dgs.lionengine.graphics.FontLoader;
 import com.b3dgs.lionengine.graphics.ImageCache;
@@ -26,6 +28,7 @@ import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionheart.core.Scale;
 
 /**
  * Draws the clock of the speedrun over the play: a time in the middle of the top of the view, between the crystals and
@@ -52,6 +55,18 @@ public final class ClockView implements AutoCloseable
     /** Key of the font. */
     private static final ResourceKey FONT = new ResourceKey("panel/fonts/font-loading.fnt");
 
+    /** Hundredths of a second in a second. */
+    private static final int HUNDREDTHS = 100;
+    /** Seconds in a minute. */
+    private static final int MINUTE = 60;
+    /** Radix of the digits. */
+    private static final int TEN = 10;
+    /** Characters of ASCII, those of a time. */
+    private static final int ASCII = 128;
+    /** The text of each character of the font, drawn one at a time. */
+    private static final String[] CHARACTERS = IntStream.range(0, ASCII)
+                                                        .mapToObj(code -> String.valueOf((char) code))
+                                                        .toArray(String[]::new);
     /** The sheets of the font. */
     private final SheetGroup group;
     /** The font. */
@@ -62,6 +77,35 @@ public final class ClockView implements AutoCloseable
     private final TextureStore textures;
     /** The texture of the band, one pixel. */
     private final int bandTexture;
+
+    /**
+     * Write a time as the player reads it, the same as the menu does ({@code menu.LauncherValues#formatTime(long)}),
+     * into a text used again each time, without creating any object.
+     * 
+     * @param text The text, emptied first.
+     * @param steps The time, steps of the logic.
+     */
+    public static void writeTime(StringBuilder text, long steps)
+    {
+        final long hundredths = steps * HUNDREDTHS / Scale.RATE;
+        final long seconds = hundredths / HUNDREDTHS;
+        text.setLength(0);
+        text.append(seconds / MINUTE).append(':');
+        appendTwo(text, seconds % MINUTE);
+        text.append('.');
+        appendTwo(text, hundredths % HUNDREDTHS);
+    }
+
+    /**
+     * Append a number on two digits.
+     * 
+     * @param text The text.
+     * @param value The number, from 0 to 99.
+     */
+    private static void appendTwo(StringBuilder text, long value)
+    {
+        text.append(value / TEN).append(value % TEN);
+    }
 
     /**
      * Load the font and create the band.
@@ -101,7 +145,7 @@ public final class ClockView implements AutoCloseable
      * @param time The time as the player reads it.
      * @return The pixels.
      */
-    public int getWidth(String time)
+    public int getWidth(CharSequence time)
     {
         int width = 2 * PADDING_X;
         for (int i = 0; i < time.length(); i++)
@@ -120,7 +164,7 @@ public final class ClockView implements AutoCloseable
      * @param line The line of the clock below the top of the view: {@link #TOP}, or {@link #TOP_UNDER_SWORD} when the
      *            panel of the view shows the sword where the clock would be.
      */
-    public void render(CommandBuffer frame, String time, Viewport view, int line)
+    public void render(CommandBuffer frame, CharSequence time, Viewport view, int line)
     {
         final int width = getWidth(time);
         final int height = LINES + 2 * PADDING_Y;
@@ -138,7 +182,7 @@ public final class ClockView implements AutoCloseable
             final int place = getPlace(character);
             final int margin = (place - bitmapFont.getAdvance(character)) / 2;
             bitmapFont.draw(frame,
-                            String.valueOf(character),
+                            CHARACTERS[character],
                             (double) x + margin,
                             (double) top + PADDING_Y,
                             textStyle);

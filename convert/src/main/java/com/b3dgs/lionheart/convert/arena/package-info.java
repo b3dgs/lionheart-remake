@@ -17,7 +17,6 @@
 /**
  * The converter of the arenas (docs/remake/battle.md): the map of the battle of the old remake in tiles of the
  * original, and its waves given to the actors of the game. It calls the packages {@code convert},
- * {@code convert.level}, {@code convert.picture} and {@code convert.underworld} (the reader of the files of the old
- * remake), the game and the engine.
+ * {@code convert.level} and {@code convert.picture}, the game and the engine.
  */
 package com.b3dgs.lionheart.convert.arena;

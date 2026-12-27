@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.view.ambience;
 
 import java.util.Arrays;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.graphics.PixelBuffer;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.physics.TileSides;
@@ -136,9 +137,9 @@ final class CeilingFinder
                 final int sides = tileset.getSides(tile);
                 if (tileset.getCollision(tile) == TileCollision.SLOPE)
                 {
-                    final double height = Scale.interpolate(tileset.getSlopeLeft(tile),
-                                                            tileset.getSlopeRight(tile),
-                                                            part);
+                    final double height = Values.lerp(tileset.getSlopeLeft(tile),
+                                                      tileset.getSlopeRight(tile),
+                                                      part);
                     find(x, top, edge, under - (int) (height * Scale.TILE_PIXELS));
                     top = false;
                     // There is stone under a slope

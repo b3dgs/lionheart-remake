@@ -18,7 +18,6 @@ package com.b3dgs.lionheart.menu;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.Bindings;
@@ -56,19 +55,6 @@ public final class LauncherKeys
     private static final String DPAD = "DPAD";
     /** Name of the direction pad as shown. */
     private static final String PAD = "PAD";
-    /** Short names of the buttons of the gamepad, those most gamepads have written on them. */
-    private static final Map<String, String> BUTTONS = Map.of("LEFT SHOULDER",
-                                                              "LB",
-                                                              "RIGHT SHOULDER",
-                                                              "RB",
-                                                              "LEFT TRIGGER",
-                                                              "LT",
-                                                              "RIGHT TRIGGER",
-                                                              "RT",
-                                                              "LEFT STICK",
-                                                              "LS",
-                                                              "RIGHT STICK",
-                                                              "RS");
     /** End of the name of a key that has a twin on the right. */
     private static final String LEFT = " LEFT";
     /** End of the name of its twin. */
@@ -95,21 +81,21 @@ public final class LauncherKeys
     }
 
     /**
-     * Get the name of a key or of a button as the panel shows it: the name of its code without its prefix, its words
-     * apart, shorter for the control keys ("CTRL RIGHT"), the numeric keypad ("NUM 4"), the direction pad ("PAD LEFT"),
-     * and the shoulders, the triggers and the sticks pressed ("LB", "LT", "LS").
+     * Get the name of a key or of a button as the panel shows it. A button has the label of the engine ("LB", "LT",
+     * "LS"), shorter for the direction pad ("PAD LEFT"). A key has the name of its code without its prefix, its words
+     * apart, shorter for the control keys ("CTRL RIGHT") and the numeric keypad ("NUM 4"); not the label of the engine,
+     * which writes a sign for four of them ("-" for "MINUS", as {@link #NONE}).
      * 
      * @param code The code of the key or of the button.
      * @return The name, in capitals.
      */
     public static String getName(int code)
     {
-        final String name = InputCodes.getShortName(code).replace('_', ' ');
         if (PlayerBindings.isButton(code))
         {
-            return BUTTONS.getOrDefault(name, name.replace(DPAD, PAD));
+            return InputCodes.getLabel(code).replace(DPAD, PAD);
         }
-        return name.replace(NUMPAD, NUM).replace(CONTROL, CTRL);
+        return InputCodes.getShortName(code).replace('_', ' ').replace(NUMPAD, NUM).replace(CONTROL, CTRL);
     }
 
     /**

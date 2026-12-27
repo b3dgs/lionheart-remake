@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.theme;
 
+import com.b3dgs.lionengine.graphics.Argb;
+import com.b3dgs.lionengine.scenery.ThemeColors;
 import com.b3dgs.lionheart.core.Rgb12;
 
 /**
@@ -56,8 +58,6 @@ public final class ThemeColor
     private static final int DIGIT_BITS = 4;
     /** Refusal of a value that is not a colour. */
     private static final String NOT_COLOR = "Not a colour: ";
-    /** Step of 4 bits, in 8 bits. */
-    private static final int STEP = 17;
     /** Bit of the fade that subtracts the red, then green and blue on the next lower bits (copper.md, "Water"). */
     private static final int FADE_SIGN = 14;
 
@@ -170,26 +170,6 @@ public final class ThemeColor
     }
 
     /**
-     * Mix two colours, each component rounded.
-     * 
-     * @param from The first colour, {@code 0xRRGGBB}.
-     * @param to The second colour, {@code 0xRRGGBB}.
-     * @param weight The part of the second one, from 0 to 1.
-     * @return The colour.
-     */
-    public static int mix(int from, int to, double weight)
-    {
-        int mixed = 0;
-        for (int shift = 2 * BITS; shift >= 0; shift -= BITS)
-        {
-            final int first = from >> shift & BYTE;
-            final int second = to >> shift & BYTE;
-            mixed = mixed << BITS | (int) Math.round(first + (second - first) * weight);
-        }
-        return mixed;
-    }
-
-    /**
      * Mix the colours of a table with those of another one, each component rounded.
      * 
      * @param colors The first colours, {@code 0xRRGGBB}, changed.
@@ -204,7 +184,7 @@ public final class ThemeColor
         {
             if (colors[i] != others[i])
             {
-                colors[i] = mix(colors[i], others[i], weight);
+                colors[i] = Argb.mix(colors[i], others[i], weight);
             }
         }
     }
@@ -218,17 +198,7 @@ public final class ThemeColor
      */
     public static int round(int rgb, int depth)
     {
-        if (depth != AMIGA_DEPTH)
-        {
-            return rgb;
-        }
-        int rounded = 0;
-        for (int shift = 2 * BITS; shift >= 0; shift -= BITS)
-        {
-            final int digit = ((rgb >> shift & BYTE) + STEP / 2) / STEP;
-            rounded = rounded << BITS | Rgb12.widen(digit);
-        }
-        return rounded;
+        return ThemeColors.quantize(rgb, depth);
     }
 
     /**

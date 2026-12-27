@@ -10,3 +10,6 @@ warning. Written only when changed, at each stage end (`Saves.write`, by the sta
 Consequences: the game never names a platform and never stops on a save; tests use the engine `MemoryProvider`. G21 adds the screens.
 
 Owner, 2026-12-18: music and effects from 0 to 1, both full by default.
+
+Review of 2026-12-27: the files are also written when the game is closed, after its scenes are left: a desktop window that is
+closed never goes to the background, and the options changed since the last stage end were lost.

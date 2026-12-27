@@ -23,7 +23,8 @@ import java.util.List;
 
 import org.w3c.dom.Element;
 
-import com.b3dgs.lionheart.convert.underworld.OldXml;
+import com.b3dgs.lionheart.convert.OldXml;
+
 
 /**
  * The waves of the battle of the old remake: its stage file ({@code stage/battle/stage1.xml} of the branch {@code

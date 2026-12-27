@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.actor.boss.deep;
 
+import com.b3dgs.lionengine.Angles;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
@@ -222,7 +223,7 @@ public final class PitBoss implements ActorBehaviour
             }
             case ATTACK ->
             {
-                height = rise + Math.sin(Math.toRadians(elapsed * SWAY_TURN)) * SWAY;
+                height = rise + Angles.sin(elapsed * SWAY_TURN) * SWAY;
                 PitMaker.shoot(actors, id, actor, elapsed, next);
                 endAfter(actors, kind.getInt(ATTACK, 0), Phase.DOWN);
             }

@@ -261,9 +261,9 @@ record ThemeMapping(ThemeTones tones, int maxLine, ThemeSkyLines sky, String bas
             writer.value(ThemeColors.format(tones.color(ThemeColors.parse(text),
                                                         Double.isNaN(weight) ? ThemeMaker.MIDDLE : weight)));
         }
-        else if (ThemeMaker.IMAGE.equals(key) && text.startsWith(basePrefix))
+        else if (ThemeMaker.IMAGE.equals(key))
         {
-            writer.value(prefix + text.substring(basePrefix.length()));
+            writer.value(ThemeMaker.rename(text, basePrefix, prefix));
         }
         else
         {

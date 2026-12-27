@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.cinematic.effect;
 
 import java.util.List;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.render.FilterParameter;
 
 /**
@@ -192,9 +193,9 @@ final class RimCpu extends CpuEffect
         final double loss = getStrength() * DIM * rim * (1.0 - light);
         final double gain = getStrength() * GAIN * rim * light;
         final double glow = getStrength() * GLOW * Shading.clamp(halo * HALO) * (1.0 - rim) * light;
-        final double red = Shading.mix(Shading.red(pixel) * (1.0 - loss * KEEP_RED), HIGH_RED, gain);
-        final double green = Shading.mix(Shading.green(pixel) * (1.0 - loss), HIGH_GREEN, gain);
-        final double blue = Shading.mix(Shading.blue(pixel) * (1.0 - loss), HIGH_BLUE, gain);
+        final double red = Values.lerp(Shading.red(pixel) * (1.0 - loss * KEEP_RED), HIGH_RED, gain);
+        final double green = Values.lerp(Shading.green(pixel) * (1.0 - loss), HIGH_GREEN, gain);
+        final double blue = Values.lerp(Shading.blue(pixel) * (1.0 - loss), HIGH_BLUE, gain);
         return Shading.pack(glow(red, value(0), glow), glow(green, value(1), glow), glow(blue, value(BLUE), glow));
     }
 

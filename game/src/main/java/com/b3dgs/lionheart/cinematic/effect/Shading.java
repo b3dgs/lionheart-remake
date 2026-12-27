@@ -73,19 +73,6 @@ final class Shading
     }
 
     /**
-     * Blend two values, as {@code mix}.
-     * 
-     * @param first The value at 0.
-     * @param second The value at 1.
-     * @param share The share of the second, from 0 to 1.
-     * @return The blend.
-     */
-    static double mix(double first, double second, double share)
-    {
-        return first + (second - first) * share;
-    }
-
-    /**
      * Get the height of a wave, as {@code 0.5 + 0.5 * sin(phase)}.
      * 
      * @param phase The phase, radians.

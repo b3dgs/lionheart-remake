@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.view.ambience;
 
 import com.b3dgs.lionengine.Easing;
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -132,7 +133,7 @@ final class Showers
             return 0.0;
         }
         final double here = Math.clamp(Math.min(age / coming, (length - age) / going), 0.0, 1.0);
-        return Easing.SMOOTHSTEP.apply(here) * Scale.interpolate(DRIZZLE, 1.0, swell.get());
+        return Easing.SMOOTHSTEP.apply(here) * Values.lerp(DRIZZLE, 1.0, swell.get());
     }
 
     /**

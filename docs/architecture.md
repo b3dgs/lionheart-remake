@@ -61,7 +61,7 @@ A development build ([0009](decisions/0009-development-build.md)): desktop `--de
 5. each camera moves (follow, bounds, shake).
 
 The drawing runs at the screen rate with the alpha of the loop and changes nothing: each position is drawn between its value at the start
-and at the end of the last step (`Scale.interpolate`, the engine camera and transform capture).
+and at the end of the last step (`Values.lerp` of the engine, the engine camera and transform capture).
 
 In `scene`, `StagePlay` runs the play of a stage. `PlayCameras` (a system at `StagePlay.CAMERA_SLOT`, after the stage rules) moves
 the camera of each player, or the one that all share ([co-op](remake/coop.md), "View": `SharedFocus`), and places its view; `PlayMounts` gives the ride and the flight their forced scrolling and each rider his orders. `PlayTeam` follows the deaths: the start again of the stage, and with several heroes their returns and the game over. `stage.Arrivals` remembers who reached an exit or the point of a boss (`BossWait`), so that both wait for all. `PlayMusic` holds the sounds
@@ -152,7 +152,9 @@ Converted files are written again, never edited ([0008](decisions/0008-converted
 for the same input; `--check` lists what differs. A hand change is an override `<name>-override.<ext>` next to the converted file, read instead of it.
 
 User data folder: `options.json` and `saves/<story>-<difficulty>.json`, one save per story and difficulty with a backup copy, written at each
-stage end and in the background (`save`, [0007](decisions/0007-saves.md)); `times.json`, the best times of the speedrun and of the battle.
+stage end, in the background and when the game is closed (`save`, [0007](decisions/0007-saves.md)); `times.json`, the best times of the speedrun and of the battle.
+Each file is a `SavedDocument` of the engine, held by `save.Saves`: it is read once, written only when it changed, and a write that fails is
+logged once and tried again by the next one.
 
 Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `version` first. The fields are in the Javadoc and the schema of each reader.
 

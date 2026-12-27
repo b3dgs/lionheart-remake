@@ -212,9 +212,12 @@ final class FrameRender implements RenderCallback, AutoCloseable
             statistics.render(frame, renderer, unscaledDeltaSeconds);
         }
         renderer.present(frame);
-        screenshots.take(LocalDateTime.now(ZoneId.systemDefault()),
-                         platform.getLogicalWidth(),
-                         platform.getLogicalHeight());
+        if (screenshots.isRequested())
+        {
+            screenshots.take(LocalDateTime.now(ZoneId.systemDefault()),
+                             platform.getLogicalWidth(),
+                             platform.getLogicalHeight());
+        }
         showCursor(cursor, scenes.getActive());
     }
 

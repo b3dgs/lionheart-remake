@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.view.ambience;
 
 import com.b3dgs.lionengine.Easing;
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -303,7 +304,7 @@ final class FogField
      */
     double getDrawnX(Air air, int index)
     {
-        return air.getDrawnX(Scale.interpolate(previousX[index], x[index], air.getAlpha()), 1.0);
+        return air.getDrawnX(Values.lerp(previousX[index], x[index], air.getAlpha()), 1.0);
     }
 
     /**
@@ -327,6 +328,6 @@ final class FogField
      */
     double getOpacity(Air air, int index)
     {
-        return Scale.interpolate(previousOpacity[index], opacity[index], air.getAlpha()) * air.getPart();
+        return Values.lerp(previousOpacity[index], opacity[index], air.getAlpha()) * air.getPart();
     }
 }

@@ -113,14 +113,4 @@ final class ScaleTest
         assertEquals(9.375, Scale.toSpeed(3.0), PRECISION);
     }
 
-    /**
-     * Test the interpolation of the drawing between two steps.
-     */
-    @Test
-    void testInterpolate()
-    {
-        assertEquals(2.0, Scale.interpolate(2.0, 4.0, 0.0), PRECISION);
-        assertEquals(3.0, Scale.interpolate(2.0, 4.0, 0.5), PRECISION);
-        assertEquals(4.0, Scale.interpolate(2.0, 4.0, 1.0), PRECISION);
-    }
 }

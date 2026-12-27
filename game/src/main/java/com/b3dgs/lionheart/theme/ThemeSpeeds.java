@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.theme;
 
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonValue;
+import com.b3dgs.lionengine.Values;
 
 /**
  * The speeds of a 2.5D ground, the optional member {@code speeds} of {@code ground} in place of {@code periods}: the
@@ -85,7 +86,7 @@ public record ThemeSpeeds(double far, double near, double stretch)
         for (int i = 0; i < lines; i++)
         {
             final double way = StrictMath.pow(i / (lines - 1.0), stretch);
-            periods[i] = Math.max(1, (int) Math.round((far + (near - far) * way) * unit));
+            periods[i] = Math.max(1, (int) Math.round(Values.lerp(far, near, way) * unit));
         }
         return periods;
     }

@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.theme;
 
+import com.b3dgs.lionengine.graphics.Argb;
+
 /**
  * The tint of a group of a theme: every colour of the group goes to one colour by a part of the way, as the tint of a
  * group of a theme of the engine ({@code ColorTransform.withMask}).
@@ -52,7 +54,7 @@ public record ThemeTint(int color, double amount, int depth)
      */
     public int apply(int rgb)
     {
-        return isNone() ? rgb : ThemeColor.round(ThemeColor.mix(rgb, color, amount), depth);
+        return isNone() ? rgb : ThemeColor.round(Argb.mix(rgb, color, amount), depth);
     }
 
     /**

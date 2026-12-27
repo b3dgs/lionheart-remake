@@ -76,6 +76,10 @@ final class BossDrawing implements AutoCloseable
     private final int[] frameColours = new int[BossBody.COLOURS];
     /** The sprite of each set of colours. */
     private final Map<List<Integer>, Sprite> sprites = new HashMap<>();
+    /** The colours of the last sprite. */
+    private final int[] lastColours = new int[BossBody.COLOURS];
+    /** The last sprite, {@code null} for none. */
+    private Sprite last;
     /** The images baked. */
     private final List<Image> baked = new ArrayList<>();
     /** The maps of the level of the boss part, {@code null} until the switch. */
@@ -212,6 +216,22 @@ final class BossDrawing implements AutoCloseable
      */
     private Sprite getSprite(ActorKind kind)
     {
+        if (last == null || !Arrays.equals(lastColours, frameColours))
+        {
+            last = findSprite(kind);
+            System.arraycopy(frameColours, 0, lastColours, 0, frameColours.length);
+        }
+        return last;
+    }
+
+    /**
+     * Find the sprite of the tiles in the colours of this frame, baked the first time.
+     * 
+     * @param kind The kind of the boss, with the colours of its bank.
+     * @return The sprite.
+     */
+    private Sprite findSprite(ActorKind kind)
+    {
         final List<Integer> key = Arrays.stream(frameColours).boxed().toList();
         return sprites.computeIfAbsent(key, k ->
         {
@@ -235,6 +255,7 @@ final class BossDrawing implements AutoCloseable
         }
         baked.clear();
         sprites.clear();
+        last = null;
         if (maps != null)
         {
             maps.getLayers().close();

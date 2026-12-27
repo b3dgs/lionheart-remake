@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.cinematic.effect;
 
 import java.util.List;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.render.FilterParameter;
 
 /**
@@ -148,11 +149,11 @@ final class HazeCpu extends CpuEffect
         final double inY = y - cellY;
         final double shareX = inX * inX * (SMOOTH - 2.0 * inX);
         final double shareY = inY * inY * (SMOOTH - 2.0 * inY);
-        final double low = Shading.mix(Shading.hash(cellX, cellY), Shading.hash(cellX + 1.0, cellY), shareX);
-        final double high = Shading.mix(Shading.hash(cellX, cellY + 1.0),
+        final double low = Values.lerp(Shading.hash(cellX, cellY), Shading.hash(cellX + 1.0, cellY), shareX);
+        final double high = Values.lerp(Shading.hash(cellX, cellY + 1.0),
                                        Shading.hash(cellX + 1.0, cellY + 1.0),
                                        shareX);
-        return Shading.mix(low, high, shareY);
+        return Values.lerp(low, high, shareY);
     }
 
     /**

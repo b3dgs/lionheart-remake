@@ -336,7 +336,7 @@ final class DropFieldTest
         final int[] times = new int[field.getCount()];
         final boolean[] falls = new boolean[field.getCount()];
         final Set<Double> places = new HashSet<>();
-        int most = 0;
+        int over = 0;
         int again = 0;
         int without = 0;
         long shown = 0L;
@@ -354,7 +354,7 @@ final class DropFieldTest
                     columns[i] = field.getColumn(i);
                     places.add(Double.valueOf(columns[i]));
                     again += times[i] == 3 ? 1 : 0;
-                    most = Math.max(most, times[i]);
+                    over += times[i] == DropField.MOST_DROPS + 1 ? 1 : 0;
                 }
                 falls[i] = field.isFalling(i);
             }
@@ -365,7 +365,9 @@ final class DropFieldTest
         assertTrue(mean > 1.0 && mean < 4.0, "drops at once: " + mean);
         assertTrue(without > 0, "at times none");
         assertTrue(places.size() > 40, "places: " + places.size());
-        assertTrue(again > 20 && most <= 2 * DropField.MOST_DROPS, again + " places again, most " + most);
+        assertTrue(again > 20, "places again: " + again);
+        // Now and then a leak that looks for another place finds the same one
+        assertTrue(over <= again / 50, "too many drops: " + over + " of " + again);
     }
 
     /**

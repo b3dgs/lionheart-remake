@@ -22,11 +22,13 @@ import com.b3dgs.lionengine.editor.PlayStart;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.RenderBackend;
+import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.runtime.RenderCallback;
 import com.b3dgs.lionengine.runtime.UpdateCallback;
 import com.b3dgs.lionheart.scene.PlayScene;
 import com.b3dgs.lionheart.scene.PlayServices;
 import com.b3dgs.lionheart.scene.PlaySetup;
+import com.b3dgs.lionheart.scene.StagePlay;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -95,6 +97,16 @@ final class CursorScene implements UpdateCallback, RenderCallback
         quit = stop;
     }
 
+    /**
+     * Get the play of the stage.
+     * 
+     * @return The play, {@code null} before the first update.
+     */
+    StagePlay getPlay()
+    {
+        return scene == null ? null : scene.getPlay();
+    }
+
     @Override
     public void update(double stepSeconds)
     {
@@ -107,7 +119,9 @@ final class CursorScene implements UpdateCallback, RenderCallback
                                                            () -> quit.run(),
                                                            null,
                                                            false);
-            scene = new PlayScene(frame, size, players, services, new PlaySetup(stage.key(), null, null));
+            // The level of a difficulty names its version of the stage, the normal one is played from its stage file
+            final ResourceKey played = stage.difficulty() == null ? stage.key() : start.level();
+            scene = new PlayScene(frame, size, players, services, new PlaySetup(played, null, null));
             scene.enter();
             scene.getPlay().place(0, start.x(), start.y());
         }

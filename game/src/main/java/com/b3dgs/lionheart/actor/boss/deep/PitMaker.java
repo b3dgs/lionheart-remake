@@ -67,6 +67,12 @@ final class PitMaker
 
     /** The swimmers made, {@link World#NO_OBJECT} for none. */
     private final long[] made;
+    /** The step of each swimmer. */
+    private final int[] times;
+    /** The middle of each swimmer, in the order of the times. */
+    private final int[] places;
+    /** The parameters of a swimmer, copied by its record. */
+    private final int[] params;
 
     /**
      * Create the maker, nothing made.
@@ -77,6 +83,9 @@ final class PitMaker
     {
         super();
 
+        times = boss.getInts(SWIMMERS);
+        places = boss.getInts(SWIMMER_PLACES);
+        params = boss.getInts(SWIMMER_PARAMS);
         made = new long[boss.getInt(SWIMMERS_ALIVE, 0)];
         Arrays.fill(made, World.NO_OBJECT);
     }
@@ -139,8 +148,6 @@ final class PitMaker
     {
         final ActorKind boss = actor.getKind();
         final ActorKind kind = ActorUnits.getKind(actors, actor, SWIMMER);
-        final int[] times = boss.getInts(SWIMMERS);
-        final int[] places = boss.getInts(SWIMMER_PLACES);
         for (int i = 0; i < Math.min(times.length, places.length); i++)
         {
             final int free = times[i] == elapsed && kind != null ? findFree(actors) : -1;
@@ -150,7 +157,7 @@ final class PitMaker
                                         kind,
                                         Scale.toMeters(places[i]),
                                         Scale.toMeters(boss.getInt(SWIMMER_HEIGHT, 0)),
-                                        boss.getInts(SWIMMER_PARAMS));
+                                        params);
                 ActorUnits.sound(actors, id, actor, SWIMMER_SOUND, false);
             }
         }

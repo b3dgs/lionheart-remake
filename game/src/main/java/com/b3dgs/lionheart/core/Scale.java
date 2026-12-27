@@ -122,19 +122,6 @@ public final class Scale
     }
 
     /**
-     * Get the value to draw between the last two steps: the drawing never computes a state, it only interpolates.
-     * 
-     * @param previous The value at the start of the last step.
-     * @param current The value at its end.
-     * @param alpha The part of a step elapsed since the last step, in [0, 1], given by the loop to the drawing.
-     * @return The value to draw.
-     */
-    public static double interpolate(double previous, double current, double alpha)
-    {
-        return previous + (current - previous) * alpha;
-    }
-
-    /**
      * Private constructor.
      */
     private Scale()

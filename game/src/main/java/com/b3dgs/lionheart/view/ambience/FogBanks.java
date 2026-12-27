@@ -18,7 +18,7 @@ package com.b3dgs.lionheart.view.ambience;
 
 import com.b3dgs.lionengine.Easing;
 import com.b3dgs.lionengine.RandomSource;
-import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionengine.Values;
 
 /**
  * The opacity of the clouds of a fog that lies on the ground: the thickest near it, thinner and thinner upwards and to
@@ -126,13 +126,13 @@ final class FogBanks
                 final int left = (int) column;
                 final int right = (left + 1) % columns;
                 final double aside = Easing.SMOOTHSTEP.apply(column - left);
-                final double above = Scale.interpolate(values[upper * columns + left],
-                                                       values[upper * columns + right],
-                                                       aside);
-                final double below = Scale.interpolate(values[lower * columns + left],
-                                                       values[lower * columns + right],
-                                                       aside);
-                sums[y * width + x] += weight * Scale.interpolate(above, below, down);
+                final double above = Values.lerp(values[upper * columns + left],
+                                                 values[upper * columns + right],
+                                                 aside);
+                final double below = Values.lerp(values[lower * columns + left],
+                                                 values[lower * columns + right],
+                                                 aside);
+                sums[y * width + x] += weight * Values.lerp(above, below, down);
             }
         }
     }

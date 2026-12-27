@@ -19,6 +19,8 @@ package com.b3dgs.lionheart.panel;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -32,6 +34,7 @@ import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.core.Slots;
 import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.menu.LauncherValues;
 import com.b3dgs.lionheart.view.ViewMode;
 
 /**
@@ -356,5 +359,48 @@ final class PanelTest
             assertTrue(of(pieces, PieceKind.LIVES_DIGIT).get(1).x() + 8 <= widths[i]);
         }
         assertEquals(PanelLayout.of(ViewMode.WIDE, 426).getFaceX(), PanelLayout.of(ViewMode.WIDE, 1000).getFaceX());
+    }
+
+    /**
+     * Test the pieces kept: the same list while nothing shown changes, a new one after a change or for another layout.
+     */
+    @Test
+    void testPiecesKept()
+    {
+        final Stock stock = Stock.createNewGame();
+        final Panel panel = new Panel(stock, STRINGS);
+        final PanelLayout layout = PanelLayout.of(ViewMode.ORIGINAL, 280);
+        final List<Piece> pieces = panel.getPieces(layout);
+        panel.step();
+        panel.setSwordVisible(false);
+
+        assertSame(pieces, panel.getPieces(layout));
+        assertNotSame(pieces, panel.getPieces(PanelLayout.of(ViewMode.ORIGINAL, 280)));
+
+        stock.setCrystals(7);
+        panel.refresh();
+        assertEquals(7, of(panel.getPieces(layout), PieceKind.CRYSTAL_DIGIT).get(1).value());
+        panel.setPrompt(Prompt.PAUSE);
+        assertFalse(of(panel.getPieces(layout), PieceKind.TEXT).isEmpty());
+        panel.showPlayer(1);
+        assertEquals(1, of(panel.getPieces(layout), PieceKind.FACE).get(0).value());
+    }
+
+    /**
+     * Test the text of a time written without creating one: the same as the menu reads it, over the last one.
+     */
+    @Test
+    void testWriteTime()
+    {
+        final StringBuilder text = new StringBuilder("before");
+        for (final long steps : new long[]
+        {
+            0L, 1L, 49L, 50L, 2999L, 3000L, 30_001L, 1_799_999L
+        })
+        {
+            ClockView.writeTime(text, steps);
+
+            assertEquals(LauncherValues.formatTime(steps), text.toString());
+        }
     }
 }

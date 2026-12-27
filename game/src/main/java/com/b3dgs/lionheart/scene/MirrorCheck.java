@@ -16,12 +16,13 @@
  */
 package com.b3dgs.lionheart.scene;
 
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
 
 import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionheart.actor.ActorKind;
+import com.b3dgs.lionheart.actor.boss.BossBody;
 import com.b3dgs.lionheart.network.Shown;
 import com.b3dgs.lionheart.network.ShownBoss;
 import com.b3dgs.lionheart.network.ShownHero;
@@ -50,7 +51,9 @@ final class MirrorCheck
     /** The number of songs. */
     private final int tracks;
     /** The sets of colours received. */
-    private final Set<List<Integer>> colours = new HashSet<>();
+    private final List<int[]> colours = new ArrayList<>();
+    /** The colours of the boss checked. */
+    private final int[] received = new int[BossBody.COLOURS];
 
     /**
      * Create the checks of a stage.
@@ -141,9 +144,33 @@ final class MirrorCheck
         check(!drawn || boss.hasPicture(kind, shown.get(ShownBoss.PICTURE)), "picture of a boss");
         if (shown.get(ShownBoss.COLOURED) != 0)
         {
-            colours.add(ShownBoss.BODY_COLOURS.stream().map(field -> Integer.valueOf(shown.get(field))).toList());
+            for (int i = 0; i < received.length; i++)
+            {
+                received[i] = shown.get(ShownBoss.BODY_COLOURS.get(i));
+            }
+            if (!isKnown())
+            {
+                colours.add(received.clone());
+            }
             check(colours.size() <= MOST_COLOURS, "colours of a boss");
         }
+    }
+
+    /**
+     * Tell if the colours of the boss checked were received before.
+     * 
+     * @return {@code true} if they were.
+     */
+    private boolean isKnown()
+    {
+        for (final int[] set : colours)
+        {
+            if (Arrays.equals(set, received))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

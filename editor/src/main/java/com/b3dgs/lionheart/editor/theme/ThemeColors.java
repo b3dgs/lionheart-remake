@@ -133,19 +133,6 @@ final class ThemeColors
     }
 
     /**
-     * Mix two values of a component.
-     * 
-     * @param first The first value.
-     * @param second The second value.
-     * @param weight The weight of the second, from 0 to 1.
-     * @return The value mixed.
-     */
-    static double mix(double first, double second, double weight)
-    {
-        return first + (second - first) * weight;
-    }
-
-    /**
      * No instance.
      */
     private ThemeColors()

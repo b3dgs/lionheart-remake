@@ -685,6 +685,7 @@ final class PlayTeam
         actors.getSpawn().restart(every);
         boss.restart();
         play.getRules().restart();
+        cameras.restart();
         for (int view = 0; view < play.getViews().getViewCount(); view++)
         {
             cameras.startRide(view);

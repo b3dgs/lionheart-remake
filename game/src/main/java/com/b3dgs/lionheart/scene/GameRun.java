@@ -34,7 +34,7 @@ public final class GameRun implements AutoCloseable
      * @param platform The platform owning the window.
      * @param loop The loop of the game.
      * @param scenes The scenes.
-     * @param sounds Releases what is kept between the scenes: the sounds of the menu first.
+     * @param sounds Ends what is kept between the scenes: the saves written, then the sounds of the menu released.
      * @param backends Closes what the launcher opened, last: the audio backend and the devices.
      * @return The game.
      */
@@ -49,7 +49,7 @@ public final class GameRun implements AutoCloseable
     private final GameLoop loop;
     /** The scenes. */
     private final SceneManager scenes;
-    /** Releases what is kept between the scenes: the sounds of the menu, the statistics of the debug view. */
+    /** Ends what is kept between the scenes: writes the saves, releases the sounds of the menu and the statistics. */
     private final Runnable sounds;
     /** Closes what the launcher opened: the audio backend and the devices. */
     private final Runnable backends;
@@ -62,7 +62,7 @@ public final class GameRun implements AutoCloseable
      * @param platform The platform owning the window.
      * @param loop The loop of the game.
      * @param scenes The scenes.
-     * @param sounds Releases what is kept between the scenes: the sounds of the menu first.
+     * @param sounds Ends what is kept between the scenes: the saves written, then the sounds of the menu released.
      * @param backends Closes what the launcher opened, last: the audio backend and the devices.
      */
     private GameRun(Platform platform, GameLoop loop, SceneManager scenes, Runnable sounds, Runnable backends)
@@ -86,8 +86,8 @@ public final class GameRun implements AutoCloseable
     }
 
     /**
-     * End the game, its loop stopped or failed: leave the scenes, then close the audio backend and the devices,
-     * also when a scene fails. Nothing if already closed.
+     * End the game, its loop stopped or failed: leave the scenes, write the saves, then close the audio backend and
+     * the devices, these also when a scene fails. Nothing if already closed.
      */
     @Override
     public void close()
