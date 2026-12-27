@@ -13,7 +13,7 @@ description: Diagnose a failed GitHub Actions run of this game or change its wor
 | `.github/actions/setup-build/action.yml` | JDK, Maven cache (restored only; the `engine` job saves it), engine cache by `scripts/engine.env` and `scripts/install-engine.sh` |
 | `scripts/build-tier.py`, `.github/long-build-paths.txt`, `.github/no-build-paths.txt` | The tier of a list of changed paths: `none` (documents only), `short`, `long` |
 | `.github/workflows/docs-check.yml` | The check `docs`, on every pull request: `check-docs.py` and the rename test |
-| `.github/workflows/merge-agent-pr.yml` | The merge of an agent pull request, started by an admin; it starts the build and the docs check of main, and the website when it changed |
+| `.github/workflows/merge-agent-pr.yml` | The merge of an agent pull request, started by an admin; it then starts the build and the docs check of main, and the website and the presentation when the pull request changed them |
 | `website.yml`, `benchmark.yml`, `mac-run.yml`, `claude-packet.yml`, `update-agent-branches.yml` | The site, and manual diagnostics |
 
 Tiers: **none** when every changed path is in `no-build-paths.txt`; **short** (Linux, JDK 21: checkstyle, headless
@@ -35,7 +35,8 @@ documents. macOS only by hand with the input `macos`.
 ## A change
 
 - [ ] Try the plan without a push: the script of the step `tier` of the job `plan` runs in a shell with
-  `GITHUB_EVENT_NAME`, `BASE`, `GITHUB_SHA`, `LABELS='[]'`, `GITHUB_OUTPUT` and `GITHUB_STEP_SUMMARY` set. A list of
+  `GITHUB_EVENT_NAME`, `BASE`, `GITHUB_SHA`, `LABELS='[]'`, `GITHUB_OUTPUT`, `GITHUB_STEP_SUMMARY` and
+  `RUNNER_TEMP` set. A list of
   paths: `printf '%s\n' <paths> | python3 -I scripts/build-tier.py`.
 - [ ] `python3 -I scripts/test_build_tier.py` and `python3 -I scripts/build-tier.py --check` (a pattern that matches
   no file fails). A path is added to `no-build-paths.txt` only when no build step, test or script reads it: grep the
@@ -48,8 +49,9 @@ documents. macOS only by hand with the input `macos`.
 - [ ] `required` needs every job and names each result: add a new job to its `needs`, its `env` and its checks.
 - [ ] A change of `build.yml` or of the POMs makes a new Maven cache key; a change of `engine.env` or of
   `install-engine.sh` installs the engine again in every job that misses its cache (several minutes each).
-- [ ] The workflows, the action, the tier script and the shared scripts are the same in the games of the engine but
-  for the names: make the same change in the sibling game, or say in the report that it waits there.
+- [ ] The workflows, the action, the tier script and the shared scripts come from the template; a game adds its own
+  (a website, generators) and a shared one may differ there: compare before copying a change, and make it in the
+  sibling game and in the template too, or say in the report that it waits there.
 - [ ] Report the wall time and the job minutes before and after, from real runs
   (`gh api "repos/b3dgs/lionheart-remake/actions/runs?per_page=30"`), and the jobs that only the CI can prove.
 
@@ -58,10 +60,10 @@ documents. macOS only by hand with the input `macos`.
 | Job | Time | Where it goes |
 |---|---|---|
 | `desktop (ubuntu-latest, 21)` | 13 minutes | the Maven step: 12 to 13 minutes, nearly all of it the tests of `game` |
-| `desktop (windows-latest, 21)` and `(windows-latest, 25)` | 14 to 15 minutes each | the same step |
+| `desktop (ubuntu-latest, 25)` and `(windows-latest, 21)`, in the long build | 14 to 15 minutes each | the same step |
 | `engine` | 1 to 2 minutes with its cache | 4 to 6 minutes when `scripts/engine.env` or `install-engine.sh` changed |
 | `android` | 1 minute short, 3.5 minutes long | `assembleDebug lintDebug` 80 s, the emulator 90 s |
-| `package-desktop`, `package-android` | 1.5 to 3 minutes each | the build without tests, then `jpackage` or the bundle |
+| The packaging steps of `desktop` and `android`, in the long build | 1.5 to 3 minutes each | `jpackage` from the JAR the job just built and tested, the bundle of the release |
 
 The short build takes 12 to 15 minutes of wall time, the long one 15 to 19: the tests of `game` set both, so a
 slow test costs every pull request. Refresh these with `gh api "repos/b3dgs/lionheart-remake/actions/workflows/build.yml/runs?branch=main&status=success&per_page=10"` and the jobs of a run; they are orders of magnitude, on the runners of GitHub.

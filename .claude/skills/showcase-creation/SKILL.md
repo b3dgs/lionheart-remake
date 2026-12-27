@@ -26,7 +26,7 @@ description: Add a new playable scene, mode or screen to the game, or turn this 
   coordinates, the packages and source paths, the Gradle namespace, the application identifiers, the JARs, the
   badges and the SonarCloud project. `python3 -I scripts/test_rename_project.py` proves it on a copy.
 - [ ] 2. Replace the identity by hand: the icons (`desktop/src/main/package/icon.ico` and `icon.png` for the
-  packages, the Android resources), the title strings, the design in `docs/game.md`, the batches.
+  packages, the Android resources), the design in `docs/game.md`, the batches.
 - [ ] 3. Replace the first scene and its check `game/src/test/resources/first-scene-check.json`, read by the screen
   test and by the emulator check.
 - [ ] 4. Keep the build, the tiers, the scripts and the skills as they are: they are shared by the games of the engine.
