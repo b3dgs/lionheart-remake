@@ -5,9 +5,14 @@
 # Add a path when its code behaves differently on another system, JDK or architecture, or changes what is packaged.
 
 # The build itself: what is compiled, with which options, dependencies and engine revision, on which runner.
+# Of .github/, only what a build runs: the other workflows (website, presentation, merge, benchmark) change no build.
 pom.xml
 */pom.xml
-.github/*
+.github/workflows/build.yml
+.github/actions/*
+.github/long-build-paths.txt
+.github/no-build-paths.txt
+.github/check-android-requirements.txt
 android/*
 scripts/engine.env
 scripts/install-engine.sh
@@ -16,3 +21,9 @@ scripts/build-tier.py
 # The launchers: windows, displays and OpenGL contexts of each system.
 desktop/src/main/*
 android/src/main/*
+
+# The scripts and the check that only the long build runs: the packages, the screen test and the emulator check.
+scripts/package-desktop.py
+scripts/check-apk.py
+scripts/check-android.py
+game/src/test/resources/first-scene-check.json

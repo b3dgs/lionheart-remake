@@ -9,7 +9,7 @@ Checks (every Markdown page of website/src):
   1. a front-matter with "title" and "description", and a comment "<!-- Sources: file, file -->" whose files exist;
   2. every relative link, site link and picture resolves; a picture of shots/ has an alternative text;
   3. every picture of src/public/shots is used by a page and has its entry in shots/provenance.json, with author,
-     source, license and tools, and every entry names a picture;
+     source, license and tools, every entry names a picture, and none is over 300 KiB;
   4. no page holds a place of the private source of the original (a range of line numbers, a source or program file name,
      a program offset, a hexadecimal address), nor an external address other than the two repositories;
   5. each translation (a two-letter folder website/src/<lang>/, English being the root) has the pages of the English site
@@ -32,6 +32,7 @@ SHOTS = os.path.join(PUBLIC, "shots")
 LOCALES = os.path.join("website", ".vitepress", "locales")
 DECKS = "presentation"
 PROVENANCE = "provenance.json"
+SHOT_LIMIT = 300 * 1024
 ENTRY_KEYS = ("author", "source", "license", "tools")
 ALLOWED = ("https://github.com/b3dgs/lionheart-remake", "https://github.com/b3dgs/lionengine")
 
@@ -175,6 +176,8 @@ def check_shots(root, used, errors):
     for name in sorted(pictures):
         if name not in used:
             errors.append(f"{SHOTS}/{name}: used by no page")
+        if os.path.getsize(os.path.join(folder, name)) > SHOT_LIMIT:
+            errors.append(f"{SHOTS}/{name}: over {SHOT_LIMIT // 1024} KiB")
         entry = entries.get(name)
         if entry is None:
             errors.append(f"{SHOTS}/{name}: no entry in {PROVENANCE}")

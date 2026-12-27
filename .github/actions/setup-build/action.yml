@@ -4,6 +4,11 @@ inputs:
   java:
     description: JDK version
     default: '21'
+  distribution:
+    description: >-
+      JDK distribution: Temurin where the runner holds it (Linux, Windows), BellSoft Liberica where the job downloads
+      one (macOS), as the engine does since an outage of the Adoptium API stopped its jobs before their build
+    default: temurin
 outputs:
   maven-key:
     description: Exact key of the Maven cache, under which the engine job of build.yml saves it
@@ -16,7 +21,7 @@ runs:
   steps:
     - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
       with:
-        distribution: temurin
+        distribution: ${{ inputs.distribution }}
         java-version: ${{ inputs.java }}
     # The third-party dependencies, never the engine: its own cache below is the only one that restores it, so a
     # Maven cache saved by an older revision cannot bring back a stale engine. The key follows the build files and the
@@ -24,7 +29,7 @@ runs:
     # Restored only: the engine job of build.yml alone saves it, once it has resolved all that the other jobs need. A
     # job that resolves less would save an incomplete cache of the same key, which nothing replaces.
     - id: maven
-      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           ~/.m2/repository
@@ -35,7 +40,7 @@ runs:
         restore-keys: m2-${{ runner.os }}-
     # The installed engine and its checkout (the Android build reads its frontend sources), by revision and modules.
     # The build workflow installs it once, in its engine job; the other jobs restore it here.
-    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           ~/.m2/repository/com/b3dgs/lionengine

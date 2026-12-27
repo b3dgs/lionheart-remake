@@ -8,8 +8,9 @@ Usage (from the repository root):
 <name>-editor.jar), the Gradle root project and the APK. <package> is the Maven groupId, the Java package of every
 module (sources, tests and resources move with it), the Android namespace and application ID. <title> is the
 display name: Maven names, the Android label, the strings files, the headings of AGENTS.md and docs/game.md, and,
-without spaces, the jpackage application and the CI artifacts. --repository sets the GitHub repository of the badge
-and URLs (default: the origin remote when it is on GitHub and not the template's).
+without spaces, the jpackage application and the CI artifacts. --repository sets the GitHub repository of the badges
+and URLs (default: the origin remote when it is on GitHub and not the template's), and with it the SonarCloud
+organization (OWNER) and project key (OWNER_REPO), as SonarCloud names a repository it imports from GitHub.
 
 The current identity is read from the Android build, so running it again with the same arguments changes nothing.
 Files left as they are: LICENSE, the engine agent pack, build outputs and other worktrees. The icon is the engine's.
@@ -46,7 +47,7 @@ def parse(argv):
     parser.add_argument("name", help="artifact name, lowercase and hyphenated: stellar-rush")
     parser.add_argument("package", help="Java package and application ID: com.example.stellar")
     parser.add_argument("title", help="display name, letters and digits with single spaces or hyphens: Stellar Rush")
-    parser.add_argument("--repository", help="GitHub repository OWNER/REPO of the badge and URLs")
+    parser.add_argument("--repository", help="GitHub repository OWNER/REPO of the badges, URLs and SonarCloud project")
     parser.add_argument("--root", default=".", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if not NAME.match(args.name) or len(args.name) > 40:
@@ -98,11 +99,16 @@ def rules(old, new):
     """Return the (pattern, replacement, file filter) rules from the old identity to the new one."""
     (old_name, old_package, old_title, old_repository), (name, package, title, repository) = old, new
     o_name, o_title, o_app = re.escape(old_name), re.escape(old_title), re.escape(app_name(old_title))
+    (o_owner, o_project), (owner, project) = map(re.escape, old_repository.split("/")), repository.split("/")
     everywhere = None
     return [
         (rf"(?<![\w.]){re.escape(old_package)}(?!\w)", package, everywhere),
         (rf"(?<![\w.-]){re.escape(old_package.replace('.', '/'))}(?!\w)", package.replace(".", "/"), everywhere),
         (rf"(?<![\w.-]){re.escape(old_repository)}(?![\w.-])", repository, everywhere),
+        # The repository in the URL of a badge, the SonarCloud project key and organization.
+        (rf"(?<=%2F){o_owner}%2F{o_project}(?=%2F)", f"{owner}%2F{project}", everywhere),
+        (rf"(?<![\w.-]){o_owner}_{o_project}(?![\w.-])", f"{owner}_{project}", everywhere),
+        (rf"(sonar\.organization=|ORGANIZATION = \"){o_owner}(?![\w.-])", rf"\g<1>{owner}", everywhere),
         (rf"(?<![\w.-]){o_name}(?=-(game|desktop|editor|debug)\b)", name, everywhere),
         (rf"(?<![\w.-]){o_name}(?=\.(jar|apk|png)\b)", name, everywhere),
         (rf"<(artifactId|finalName)>{o_name}</", rf"<\1>{name}</", everywhere),
@@ -179,7 +185,7 @@ def main(argv):
     repository = args.repository or origin(root)
     if repository is None or repository == old[3] and args.repository is None:
         repository = old[3]
-        print(f"Repository kept as {repository}: give --repository OWNER/REPO to change the badge and URLs")
+        print(f"Repository kept as {repository}: give --repository OWNER/REPO to change the badges and URLs")
     new = (args.name, args.package, args.title, repository)
     if old == new:
         print("Nothing to change: the project has this identity")

@@ -14,6 +14,7 @@ on:
     paths:
       - 'website/**'
       - 'scripts/check-website.py'
+      - 'scripts/test_check_website.py'
       - '.github/workflows/website.yml'
   push:
     branches:
@@ -21,19 +22,22 @@ on:
     paths:
       - 'website/**'
       - 'scripts/check-website.py'
+      - 'scripts/test_check_website.py'
       - '.github/workflows/website.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# A new push to a pull request cancels its build still running; a deployment of main is never cancelled half way.
 concurrency:
   group: website-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       pages: read
@@ -44,7 +48,9 @@ jobs:
           persist-credentials: false
 
       - name: Pages and translations
-        run: python3 -I scripts/check-website.py
+        run: |
+          python3 -I scripts/test_check_website.py
+          python3 -I scripts/check-website.py
 
       - name: Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -92,6 +98,7 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write

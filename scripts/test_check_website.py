@@ -155,6 +155,56 @@ class CheckTranslationTest(unittest.TestCase):
     write = CheckWebsiteTest.write
     run_check = CheckWebsiteTest.run_check
 
+    def test_heavy_picture(self):
+        """A picture is light enough for a page."""
+        self.write("website/src/public/shots/a.png", "x" * (CHECK.SHOT_LIMIT + 1))
+        self.refused(PAGE, "a.png: over 300 KiB")
+
+
+ENGLISH = """---
+title: Home
+description: A home.
+hero:
+  image:
+    src: /shots/a.png
+    alt: A picture
+  actions:
+    - text: Downloads
+      link: /01-download/
+---
+
+<!-- Sources: docs/a.md -->
+
+## Title
+
+| A | B |
+|---|---|
+| 1 | 2 |
+
+<img src="/shots/a.png" alt="A picture">
+
+See [download](./01-download/index.md#title).
+"""
+FRENCH = (ENGLISH.replace("link: /01-download/", "link: /fr/01-download/").replace("## Title", "## Titre")
+          .replace("index.md#title", "index.md#titre").replace("A picture", "Une image"))
+DOWNLOAD = """---
+title: Downloads
+description: Downloads.
+---
+
+<!-- Sources: docs/a.md -->
+
+# Downloads
+"""
+LABELS = {"label": "English", "nav": [{"text": "The game", "link": "/"}], "notFound": {"title": "Not found"}}
+
+
+class CheckTranslationTest(unittest.TestCase):
+    """A complete translation passes, each difference with the English site is refused."""
+
+    write = CheckWebsiteTest.write
+    run_check = CheckWebsiteTest.run_check
+
     def setUp(self):
         CheckWebsiteTest.setUp(self)
         self.write("website/src/index.md", ENGLISH)

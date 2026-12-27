@@ -1,0 +1,32 @@
+# Paths whose change alone starts no build of build.yml: documents and agent instructions that no build step, test or
+# check of the build reads. docs-check.yml checks them on every pull request; the website and the presentation have
+# their own workflows.
+# Read by scripts/build-tier.py, the only reader: one pattern per line, matched against the whole path of each changed
+# file (old and new path of a renamed file), case-sensitive; "*" matches any characters, "/" included. A line starting
+# with "!" takes the paths it matches back out: they are built.
+# A line that matches no file of the repository fails "python3 -I scripts/build-tier.py --check".
+# Add a path only when nothing of the build reads it: a file a test or a script opens stays out, or gets a "!" line.
+
+# Documents of the repository root.
+README.md
+AGENTS.md
+CLAUDE.md
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+PULL_REQUEST_TEMPLATE.md
+
+# The documents, but those a test reads: the level list (LevelConverterTest) and the tables of the original
+# (LevelConverterTest, Cave3ColoursTest).
+docs/*.md
+!docs/levels.md
+!docs/reference/*
+
+# Agent instructions. The engine pack is not one of them: scripts/engine-pack.py --check compares it with the engine.
+.claude/agents/*
+.claude/skills/*
+!.claude/skills/lionengine/*
+.agents/*
+
+# Checked, built and deployed by website.yml and presentation.yml.
+website/*
+presentation/*

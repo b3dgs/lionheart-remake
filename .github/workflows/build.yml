@@ -1,15 +1,23 @@
-# Two builds in one workflow, chosen by the plan job (scripts/build-tier.py):
-# - short, for every pull request: Linux, JDK 21, compilation, checkstyle, headless tests, data checks and the
-#   Android compilation without emulator;
-# - long, when a path of .github/long-build-paths.txt changes (platform and build files), with the pull request
-#   label "full-build", by hand, for a tag, and once a day when main changed since the last long build: Linux and
-#   Windows with every JDK, the screen test, Android lint and emulator check, and the packages (Windows and Linux applications
-#   with their own Java runtime, Android APK and bundle).
+# Three tiers in one workflow, chosen by the plan job (scripts/build-tier.py):
+# - none, when every changed file is a document of .github/no-build-paths.txt (no build step reads them; docs-check.yml
+#   still runs), and for the daily build when main has changed nothing else since the last long build: every job is
+#   skipped;
+# - short, for every other pull request and for main after a merge: Linux, JDK 21, compilation, checkstyle, headless
+#   tests, data checks and the Android compilation without emulator;
+# - long, when a pull request changes a path of .github/long-build-paths.txt (platform and build files) or carries the
+#   label "full-build", by hand, for a tag, and once a day when main changed since the last long build: Linux with
+#   JDK 21 and JDK 25, Windows with JDK 21, the screen test, Android lint and emulator check, and the packages (Windows
+#   and Linux applications with their own Java runtime, Android APK and bundle), made by the jobs that built them.
+#   The build of main after a merge is short even then: the long build ran on the merge result of the pull request, and
+#   the daily build covers main.
 # - macOS only on demand: start the workflow by hand with the input "macos" (now and then, e.g. before a release). Its
 #   hosted runners are often unavailable, and a job never acquired would fail every long build.
-# Both builds send the SonarCloud analysis from Linux with JDK 21 when the secret SONAR_TOKEN is available, and a failed
-# quality gate fails them.
+# The short and the long build send the SonarCloud analysis from Linux with JDK 21 when the secret SONAR_TOKEN is
+# available, and a failed quality gate fails them.
+# The generators of the assets, when the game has some, are checked by a job of their own in the long build and in a
+# short one that changes them.
 # The job "required" passes when every job of the planned tier passed and no other job ran. Require it, and "docs".
+# Actions are pinned to commits, the same ones as in the engine repository (its docs/dependencies.md names their versions).
 name: build
 
 # A label event plans the pull request again, like a push: the newest run on a commit is the one its checks show, so a
@@ -24,7 +32,7 @@ on:
   workflow_dispatch:
     inputs:
       macos:
-        description: Add macOS (JDK 21 and 25) to the long build
+        description: Add macOS (JDK 21) to the long build
         type: boolean
         default: false
       base:
@@ -35,13 +43,15 @@ on:
     - cron: '17 4 * * *'
 permissions:
   contents: read
+# A new push to a pull request cancels its build still running. The builds of a branch are never cancelled and have
+# one group per commit: a shared group holds one running and one pending run, so a third merge would cancel the
+# pending build of the second, and each would wait for the one before it.
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ github.ref }}-${{ github.event_name == 'pull_request' && 'pull-request' || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   plan:
-    # The tier of the build, computed once: short, long, or none (the daily build when main has not changed since the
-    # last long build).
+    # The tier of the build, computed once: none, short or long (top of this file).
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -51,6 +61,7 @@ jobs:
       tier: ${{ steps.tier.outputs.tier }}
       systems: ${{ steps.tier.outputs.systems }}
       desktop: ${{ steps.tier.outputs.desktop }}
+      generators: ${{ steps.tier.outputs.generators }}
     env:
       GH_TOKEN: ${{ github.token }}
       LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
@@ -65,13 +76,13 @@ jobs:
       - id: tier
         run: |
           # The commit of the last successful long build of main: the newest successful run with a successful
-          # package job (only a long build has one).
+          # Windows desktop job (only a long build has one).
           last_long() {
             gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs" \
               -f branch=main -f status=success -F per_page=30 --jq '.workflow_runs[] | [.id, .head_sha] | @tsv' |
             while read -r id sha; do
               if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" \
-                  --jq 'any(.jobs[]; (.name | startswith("package")) and .conclusion == "success")' | grep -q true; then
+                  --jq 'any(.jobs[]; (.name | startswith("desktop (windows")) and .conclusion == "success")' | grep -q true; then
                 echo "$sha"
                 break
               fi
@@ -84,14 +95,24 @@ jobs:
             else
               tier=$(python3 -I scripts/build-tier.py "$BASE" "$GITHUB_SHA" 2> "$RUNNER_TEMP/reason.txt")
               reason=$(cat "$RUNNER_TEMP/reason.txt")
+              # The generators of the assets and their tests, when the game has some: their change runs these tests.
+              if git diff --no-renames --name-only "$BASE...$GITHUB_SHA" -- game/src/assets 'scripts/test_generate_*' |
+                  grep -q .; then
+                generators=true
+              fi
             fi
           }
+          generators=false
           case "$GITHUB_EVENT_NAME" in
             schedule)
               green=$(last_long || true)
               if [ "$green" = "$GITHUB_SHA" ]; then
                 tier=none
                 reason="main has not changed since the last long build, $green"
+              elif [ -n "$green" ] && git cat-file -e "$green^{commit}" 2>/dev/null &&
+                  [ "$(python3 -I scripts/build-tier.py "$green" "$GITHUB_SHA" 2>/dev/null)" = none ]; then
+                tier=none
+                reason="main changed only documents since the last long build, $green"
               else
                 tier=long
                 reason="the daily build; last long build: ${green:-none found}"
@@ -99,8 +120,11 @@ jobs:
               ;;
             workflow_dispatch)
               if [ -n "$BASE" ]; then
+                # After a merge: the tier of the pull request ran on its merge result. Main gets the short build
+                # (tests and Sonar on Linux), or none for documents; the daily build runs the long one.
                 ranged
-                reason="$reason (started after a merge)"
+                if [ "$tier" = long ]; then tier=short; fi
+                reason="$reason (started after a merge: short at most)"
               else
                 tier=long
                 reason='started by hand'
@@ -128,22 +152,27 @@ jobs:
               ;;
           esac
           if [ "$tier" = long ]; then
+            generators=true
+            # JDK 25 on Linux only, as the engine does: a later JDK changes the same thing on every system.
             systems='["ubuntu-latest", "windows-latest"]'
             desktop='[{"os": "ubuntu-latest", "java": 21}, {"os": "ubuntu-latest", "java": 25},
-              {"os": "windows-latest", "java": 21}, {"os": "windows-latest", "java": 25}]'
+              {"os": "windows-latest", "java": 21}]'
             if [ "$MACOS" = true ]; then
               systems=$(jq -c '. + ["macos-latest"]' <<< "$systems")
-              desktop=$(jq -c '. + [{"os": "macos-latest", "java": 21}, {"os": "macos-latest", "java": 25}]' <<< "$desktop")
+              desktop=$(jq -c '. + [{"os": "macos-latest", "java": 21}]' <<< "$desktop")
               reason="$reason, with macOS"
             fi
           else
             systems='["ubuntu-latest"]'
             desktop='[{"os": "ubuntu-latest", "java": 21}]'
           fi
+          # A game without generator has no such test, and no job for them.
+          if ! ls scripts/test_generate_*.py > /dev/null 2>&1; then generators=false; fi
           {
             echo "tier=$tier"
             echo "systems=$(jq -c . <<< "$systems")"
             echo "desktop=$(jq -c . <<< "$desktop")"
+            echo "generators=$generators"
           } >> "$GITHUB_OUTPUT"
           echo "Tier of this build: **$tier** ($reason)" | tee -a "$GITHUB_STEP_SUMMARY"
   engine:
@@ -164,23 +193,29 @@ jobs:
           persist-credentials: false
       - id: setup
         uses: ./.github/actions/setup-build
+        with:
+          distribution: ${{ runner.os == 'macOS' && 'liberica' || 'temurin' }}
       # Resolves the plugins and dependencies of the game too, so that the Maven cache saved below has them and the
       # other jobs download nothing from Maven Central, which can refuse a download (429):
       # - the scanner of the profile sonar, skipped here (the desktop job runs it);
       # - the JUnit provider and launcher of Surefire, which it resolves only when it runs a module with test classes,
       #   never with -DskipTests. No test has the tag "no-test": Surefire starts, and runs none (the desktop job does).
-      - run: mvn -B -ntp -q -Dgroups=no-test -Psonar -Dsonar.skip=true verify
+      # Only when the cache of the exact key was not restored: with it, every job already has all it needs, and this
+      # build of the game would be done for nothing.
+      - if: steps.setup.outputs.maven-hit != 'true'
+        run: mvn -B -ntp -q -Dgroups=no-test -Psonar -Dsonar.skip=true verify
         shell: bash
       # The complete cache of the key that setup-build restores in every job, with the same paths.
       - if: steps.setup.outputs.maven-hit != 'true'
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.m2/repository
             !~/.m2/repository/com/b3dgs/lionengine
           key: ${{ steps.setup.outputs.maven-key }}
   desktop:
-    # Short: Linux, JDK 21, headless tests. Long: every system and JDK, with the screen test on Linux. On Linux with
+    # Short: Linux, JDK 21, headless tests. Long: Linux with JDK 21 and 25 and Windows with JDK 21, with the screen test
+    # on Linux, then the package of the application from the JAR just built (JDK 21, Windows and Linux). On Linux with
     # JDK 21, in both builds, the SonarCloud analysis when the token is available (not for pull requests from forks nor
     # for tags): the scanner of the profile "sonar" (b3dgs-parent) runs in the verify phase of the same build and reads
     # the JaCoCo reports, and a failed quality gate fails this job.
@@ -201,7 +236,9 @@ jobs:
       - uses: ./.github/actions/setup-build
         with:
           java: ${{ matrix.java }}
-      # Tests and checks of the scripts and the documents: they read the repository files only.
+          distribution: ${{ runner.os == 'macOS' && 'liberica' || 'temurin' }}
+      # Tests and checks of the scripts: they read the repository files only. The checks that read the documents
+      # (check-docs.py, the rename test) are in docs-check.yml, which every pull request runs, a documents one too.
       - if: matrix.java == 21 && runner.os == 'Linux'
         name: Script checks
         run: |
@@ -214,10 +251,8 @@ jobs:
           python3 scripts/test_check_android.py
           python3 -I scripts/test_check_sonar.py
           python3 -I scripts/test_package_desktop.py
-          python3 -I scripts/test_rename_project.py
           python3 -I scripts/build-tier.py --check
           python3 -I scripts/engine-pack.py --check --engine .engine
-          python3 -I scripts/check-docs.py
       # The token is given to this step only, in the variable SONAR_TOKEN that the scanner reads (never on the command
       # line). A pull request is analysed as such: the scanner reads it from the event.
       - name: Compile, checkstyle and tests (the screen test in the long build on Linux), Sonar on Linux with JDK 21
@@ -244,8 +279,28 @@ jobs:
         run: |
           python3 -I scripts/check-assets.py --require-editor
           java -jar convert/target/lionheart-remake-convert.jar all --check
+      # Long only, JDK 21, Windows and Linux (macOS is not packaged): the application with its own Java runtime
+      # (jpackage app image), archived, from the JAR the step above built and tested.
+      - if: needs.plan.outputs.tier == 'long' && matrix.java == 21 && runner.os != 'macOS'
+        name: Package of the application
+        shell: bash
+        run: |
+          python=python3
+          if [ "$RUNNER_OS" = Windows ]; then python=python; fi
+          # The application image with its own Java runtime, name, icon and version (scripts/package-desktop.py), and
+          # no file of original/ nor development file of the data in the JAR it holds.
+          "$python" -I scripts/package-desktop.py --name LionheartRemake --jar desktop/target/lionheart-remake.jar --dest dist --vendor "Byron 3D Games Studio"
+          "$python" -I scripts/check-apk.py desktop/target/lionheart-remake.jar
+      - if: needs.plan.outputs.tier == 'long' && matrix.java == 21 && runner.os != 'macOS'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: LionheartRemake-${{ runner.os }}
+          path: LionheartRemake-${{ runner.os }}.*
+          if-no-files-found: error
+          retention-days: 7
   android:
-    # Short: compilation and checkstyle without emulator. Long: lint and the emulator check too.
+    # Short: compilation and checkstyle without emulator. Long: lint, the packages (the debug APK for testing and the
+    # unsigned release bundle) and the emulator check too.
     needs: [plan, engine]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.tier != 'none' }}
     runs-on: ubuntu-latest
@@ -255,19 +310,31 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-build
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('android/build.gradle.kts', 'android/settings.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/build.gradle.kts', 'android/settings.gradle.kts', 'android/gradle.properties', 'android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-${{ runner.os }}-
       - run: >-
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
       - if: needs.plan.outputs.tier != 'long'
         run: ./android/gradlew -p android -PengineDir="$PWD/.engine" assembleDebug
       - if: needs.plan.outputs.tier == 'long'
-        run: ./android/gradlew -p android -PengineDir="$PWD/.engine" assembleDebug lintDebug
+        run: ./android/gradlew -p android -PengineDir="$PWD/.engine" assembleDebug lintDebug bundleRelease
+      # No file of original/ in the packages, nor a development file of the data.
+      - if: needs.plan.outputs.tier == 'long'
+        run: python3 -I scripts/check-apk.py android/build/outputs/apk/debug/*.apk android/build/outputs/bundle/release/*.aab
+      - if: needs.plan.outputs.tier == 'long'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: LionheartRemake-Android
+          path: |
+            android/build/outputs/apk/debug/*.apk
+            android/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 7
       - if: needs.plan.outputs.tier == 'long'
         name: Allow the runner to use KVM
         run: |
@@ -286,77 +353,37 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: python3 scripts/check-android.py
-  package-desktop:
-    # Long only: the application with its own Java runtime (jpackage app image), zipped, for Linux and Windows.
-    needs: [plan, engine]
-    if: ${{ !cancelled() && needs.plan.outputs.tier == 'long' }}
-    strategy:
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup-build
-      - shell: bash
-        run: |
-          mvn -B -ntp -DskipTests verify
-          python=python3
-          if [ "$RUNNER_OS" = Windows ]; then python=python; fi
-          # The application image with its own Java runtime, name, icon and version (scripts/package-desktop.py).
-          "$python" -I scripts/package-desktop.py --name LionheartRemake --jar desktop/target/lionheart-remake.jar --dest dist
-          "$python" -I scripts/check-apk.py desktop/target/lionheart-remake.jar
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: LionheartRemake-${{ runner.os }}
-          path: LionheartRemake-${{ runner.os }}.*
-          if-no-files-found: error
-  package-android:
-    # Long only: the debug APK (for testing) and the unsigned release bundle.
-    needs: [plan, engine]
-    if: ${{ !cancelled() && needs.plan.outputs.tier == 'long' }}
+  generators:
+    # The generators of the assets write again what is committed (scripts/test_generate_*.py, Python with the Pillow of
+    # the lock file, no JDK nor engine): in the long build, and in a short one that changes a generator or its test.
+    # A game without generator never runs this job.
+    needs: plan
+    if: needs.plan.outputs.generators == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-build
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('android/build.gradle.kts', 'android/settings.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: gradle-${{ runner.os }}-
       - run: >-
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
-      - run: ./android/gradlew -p android -PengineDir="$PWD/.engine" assembleDebug bundleRelease
-      # No file of original/ in the packages, nor a development file of the data.
-      - run: python3 -I scripts/check-apk.py android/build/outputs/apk/debug/*.apk android/build/outputs/bundle/release/*.aab
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: LionheartRemake-Android
-          path: |
-            android/build/outputs/apk/debug/*.apk
-            android/build/outputs/bundle/release/*.aab
-          if-no-files-found: error
+          python3 -m pip install --only-binary :all: --require-hashes -r .github/check-android-requirements.txt
+      # Without -I: pip may install Pillow in the user folder, which -I leaves out. One process per processor.
+      - run: ls scripts/test_generate_*.py | xargs -n 1 -P "$(nproc)" python3
   required:
     # The one check that tells this build passed: every job of the planned tier succeeded and every other job was
     # skipped. Runs after a failed or cancelled job too, to fail.
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     if: always()
-    needs: [plan, engine, desktop, android, package-desktop, package-android]
+    needs: [plan, engine, desktop, android, generators]
     env:
       TIER: ${{ needs.plan.outputs.tier }}
+      GENERATORS: ${{ needs.plan.outputs.generators }}
+      GENERATED: ${{ needs.generators.result }}
       PLAN: ${{ needs.plan.result }}
       ENGINE: ${{ needs.engine.result }}
       DESKTOP: ${{ needs.desktop.result }}
       ANDROID: ${{ needs.android.result }}
-      PACKAGE_DESKTOP: ${{ needs.package-desktop.result }}
-      PACKAGE_ANDROID: ${{ needs.package-android.result }}
     steps:
       - run: |
           status=0
@@ -371,15 +398,14 @@ jobs:
           }
           check plan "$PLAN" success
           case "$TIER" in
-            none) wanted='skipped skipped skipped skipped skipped' ;;
-            short) wanted='success success success skipped skipped' ;;
-            long) wanted='success success success success success' ;;
+            none) wanted=skipped ;;
+            short|long) wanted=success ;;
             *) echo "::error::Not a tier: '$TIER'"; exit 1 ;;
           esac
-          set -- $wanted
-          check engine "$ENGINE" "$1"
-          check desktop "$DESKTOP" "$2"
-          check android "$ANDROID" "$3"
-          check package-desktop "$PACKAGE_DESKTOP" "$4"
-          check package-android "$PACKAGE_ANDROID" "$5"
+          check engine "$ENGINE" "$wanted"
+          check desktop "$DESKTOP" "$wanted"
+          check android "$ANDROID" "$wanted"
+          wanted=skipped
+          if [ "$GENERATORS" = true ]; then wanted=success; fi
+          check generators "$GENERATED" "$wanted"
           exit $status
