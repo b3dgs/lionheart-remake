@@ -35,6 +35,8 @@ The script installs the whole engine from the revision pinned in
 [engine.env](scripts/engine.env): it clones or updates the checkout in the
 sibling directory `../lionengine` (or the directory given as argument) and
 skips the installation when the installed engine is already the pinned one.
+It never moves a checkout that is on a branch or holds changed files, where
+somebody works: give it another folder then (`bash scripts/install-engine.sh .engine`).
 
 ```sh
 bash scripts/install-engine.sh
