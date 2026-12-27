@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.hero;
 
+import com.b3dgs.lionheart.core.Scale;
+
 /**
  * The tables of the ride of a hero on the mount of world 5 (docs/reference/specs/hero.md, "Ride, world 5"): the
  * picture of the mount, which gives his own picture and the offset of his drawing. The ride is a mode of the hero
@@ -49,6 +51,50 @@ final class HeroRide
     static int getOffset(int mount)
     {
         return OFFSETS[Math.floorMod(mount, PICTURES)];
+    }
+
+    /**
+     * Get the offset of a hero in the air over the mount: the one it had when he left it, so that his jump has the
+     * heights of the rules, never the moves of the mount he does not touch; and not under the saddle, where it is now,
+     * so that he lands on it without going back up.
+     * 
+     * @param left The offset of the mount when he left it, pixels, y downwards, 0 if he came from elsewhere.
+     * @param mount The picture of the mount, 0 to 13.
+     * @param height The height of his feet over the ground of the ride, pixels.
+     * @return The offset, pixels, y downwards.
+     */
+    static int getAir(int left, int mount, int height)
+    {
+        return Math.min(left, Math.max(0, height) + getOffset(mount));
+    }
+
+    /**
+     * Give a hero the offset of his drawing at the end of his step. The original adds the offset of the mount while he
+     * sits on it, his feet on the line of the ride (hero.md, "Position" and "19. Picture", case 2).
+     * 
+     * @param hero The hero.
+     * @param feet The line of his feet, m, y upwards.
+     * @param line The line of the ground of the ride, m, y upwards, {@link Double#NaN} outside a ride.
+     */
+    static void sit(Hero hero, double feet, double line)
+    {
+        final HeroCounters counters = hero.counters;
+        final int height = (int) Math.round(Scale.toPixels(feet - line));
+        final boolean held = hero.hang || !hero.air && hero.hurt.dead == 0;
+        if (Double.isNaN(line) || hero.cheatFlight || held && !counters.mounted)
+        {
+            counters.leftOffset = 0;
+            counters.mountOffset = 0;
+        }
+        else if (counters.mounted && (held || height <= 0))
+        {
+            counters.leftOffset = getOffset(counters.mount);
+            counters.mountOffset = counters.leftOffset;
+        }
+        else
+        {
+            counters.mountOffset = getAir(counters.leftOffset, counters.mount, height);
+        }
     }
 
     /**

@@ -110,6 +110,10 @@ final class PlayDrawing implements AutoCloseable
     private final boolean[] hanging;
     /** Whether the hero of each player caught or left a rope or a ledge in the last step. */
     private final boolean[] caught;
+    /** The offset of the drawing of each hero over the mount of the ride at the end of the last step, pixels. */
+    private final int[] offsets;
+    /** The one at the end of the step before. */
+    private final int[] previousOffsets;
     /** The starts of each view after a death, at the end of the last step. */
     private final int[] starts;
     /** The texture of one black pixel of the masks. */
@@ -170,10 +174,14 @@ final class PlayDrawing implements AutoCloseable
         panels = new PlayPanels(play, cache, resources);
         hanging = new boolean[play.getPlayerCount()];
         caught = new boolean[play.getPlayerCount()];
+        offsets = new int[play.getPlayerCount()];
+        previousOffsets = new int[play.getPlayerCount()];
         starts = new int[play.getViews().getViewCount()];
         for (int player = 0; player < hanging.length; player++)
         {
             hanging[player] = play.getLook(player).hanging;
+            offsets[player] = play.getLook(player).mountOffset;
+            previousOffsets[player] = offsets[player];
         }
         for (int drawn = 0; drawn < play.getViews().getDrawnCount(); drawn++)
         {
@@ -289,6 +297,7 @@ final class PlayDrawing implements AutoCloseable
         renderers.add((buffer, frame) ->
         {
             view.beginFrame();
+            picture.getCounters().setPart(frame.getAlpha());
             picture.render(buffer, frame, hook);
             view.endFrame();
         });
@@ -497,7 +506,7 @@ final class PlayDrawing implements AutoCloseable
         final double alpha = frame.getAlpha();
         final double feet = getHeroFeet(view, player, alpha)
                             + Scale.toPixels(look.sink)
-                            + look.mountOffset;
+                            + getMountOffset(player, alpha);
         final double x = getHeroX(view, player, alpha) + view.getGuardLeft() + Scale.toPixels(Heroes.PIVOT_X);
         heroes.render(commands,
                       player,
@@ -557,9 +566,36 @@ final class PlayDrawing implements AutoCloseable
     double getHeroFeet(PlayerView view, int player, double alpha)
     {
         final Transformable place = play.getPlace(player);
-        final int line = HeroPlace.getLine(place.getY(), place.getHeight());
-        final int previous = caught[player] ? line : HeroPlace.getLine(place.getPreviousY(), place.getHeight());
-        return view.getLineY(previous, line, alpha);
+        return view.getLineY(getPreviousLine(player), HeroPlace.getLine(place.getY(), place.getHeight()), alpha);
+    }
+
+    /**
+     * Get the line of the bottom of the box of the hero of a player at the start of the last step: the one of its end
+     * in the step where he caught or left a rope or a ledge.
+     * 
+     * @param player The player of the hero.
+     * @return The line, pixels from the bottom of the level, y upwards.
+     */
+    private int getPreviousLine(int player)
+    {
+        final Transformable place = play.getPlace(player);
+        return HeroPlace.getLine(caught[player] ? place.getY() : place.getPreviousY(), place.getHeight());
+    }
+
+    /**
+     * Get the offset of the drawing of the hero of a player over the mount of the ride. On the mount, whose picture and
+     * offset change at once with the step, he changes with it; where he rises or falls it goes with his place, from the
+     * one of the step before, so that he lands on the mount without a jolt.
+     * 
+     * @param player The player of the hero.
+     * @param alpha The part of a step elapsed since the last step.
+     * @return The offset, pixels, y downwards.
+     */
+    double getMountOffset(int player, double alpha)
+    {
+        final Transformable place = play.getPlace(player);
+        final boolean level = getPreviousLine(player) == HeroPlace.getLine(place.getY(), place.getHeight());
+        return level ? offsets[player] : Scale.interpolate(previousOffsets[player], offsets[player], alpha);
     }
 
     /**
@@ -647,6 +683,8 @@ final class PlayDrawing implements AutoCloseable
             final boolean now = play.getLook(player).hanging;
             caught[player] = now != hanging[player];
             hanging[player] = now;
+            previousOffsets[player] = offsets[player];
+            offsets[player] = play.getLook(player).mountOffset;
         }
     }
 

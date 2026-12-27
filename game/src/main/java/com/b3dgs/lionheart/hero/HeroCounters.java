@@ -48,6 +48,10 @@ final class HeroCounters
      * offset.
      */
     boolean mounted;
+    /** The vertical offset of his drawing over the mount, pixels, y downwards ({@link HeroRide#sit}). */
+    int mountOffset;
+    /** The offset of the mount when he left it, kept while he is in the air, pixels, y downwards. */
+    int leftOffset;
     /** The picture of the mount of the ride, 0 to 13, from the counter of the play. Kept at a restart. */
     int mount;
     /** He stands on his dragon of world 6, or flew from it ({@code flying}). */
@@ -87,6 +91,8 @@ final class HeroCounters
         wackCount = 0;
         riding = false;
         mounted = false;
+        mountOffset = 0;
+        leftOffset = 0;
         flying = false;
         flyingUp = false;
         flyingDown = false;
