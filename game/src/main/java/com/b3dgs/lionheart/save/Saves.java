@@ -16,31 +16,29 @@
  */
 package com.b3dgs.lionheart.save;
 
-import java.io.UncheckedIOException;
-import java.util.Arrays;
 import java.util.Optional;
+import java.util.function.Function;
 
-import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.Log;
-import com.b3dgs.lionengine.LogLevel;
+import com.b3dgs.lionengine.composition.SavedDocument;
 import com.b3dgs.lionengine.platform.LifecycleListener;
-import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.ResourceProvider;
+import com.b3dgs.lionengine.resources.SaveCodec;
 import com.b3dgs.lionengine.resources.SaveDecoder;
 import com.b3dgs.lionengine.resources.SaveStore;
 
 /**
- * The options, the progress and the best times of the player in the storage of the launcher, through the save
- * store of the engine: each file written whole, its former content kept as a backup that is read when the file is
- * refused. A content refused when it was read does not replace the backup at the next write.
+ * The options, the progress and the best times of the player in the storage of the launcher, each one a
+ * {@link SavedDocument} of the engine: its file written whole, its former content kept as a backup that is read when
+ * the file is refused. A content refused when it was read does not replace the backup at the next write.
  * 
  * <p>
  * Reading never stops the game: a missing file gives the defaults (no options, no progress, no time); a broken file,
  * a file of another format or of a newer version gives its backup, or the defaults, with a logged warning. Writing
  * happens only at the end of a stage or a run, when the flow calls {@link #write()}, and when the application goes to
  * the background ({@link #onForegroundChanged(boolean)}), never during the steps; it writes only a file that changed
- * since it was read or written, and a failed write is logged and tried again the next time. Runtime thread only.
+ * since it was read or written, and a failed write is logged once and tried again the next time. Runtime thread only.
  */
 public final class Saves implements LifecycleListener
 {
@@ -59,20 +57,14 @@ public final class Saves implements LifecycleListener
     private final SaveStore store;
     /** The log of the warnings. */
     private final Log log;
-    /** The options. */
-    private Options options = Options.DEFAULT;
-    /** The bytes of the options as last read or written, {@code null} if never. */
-    private byte[] optionsSaved;
+    /** The options, {@code null} until read or changed. */
+    private SavedDocument<Options> options;
     /** The key of the progress in play, {@code null} if none. */
     private ResourceKey progressKey;
-    /** The progress in play, {@code null} if none. */
-    private Progress progress;
-    /** The bytes of the progress in play as last read or written, {@code null} if never. */
-    private byte[] progressSaved;
+    /** The progress in play, empty for a new game not saved yet, {@code null} until a progress is read or changed. */
+    private SavedDocument<Optional<Progress>> progress;
     /** The best times, {@code null} until asked for. */
-    private BestTimes times;
-    /** The bytes of the best times as last read or written, {@code null} if never. */
-    private byte[] timesSaved;
+    private SavedDocument<BestTimes> times;
 
     /**
      * Create the saves over the storage of the launcher.
@@ -142,34 +134,37 @@ public final class Saves implements LifecycleListener
      */
     public Options loadOptions()
     {
-        options = read(OPTIONS_KEY, OptionsFile::decode, Options.DEFAULT);
-        optionsSaved = OptionsFile.write(options);
-        return options;
+        options = open(OPTIONS_KEY, OptionsFile::decode, OptionsFile::write, Options.DEFAULT);
+        return options.get();
     }
 
     /**
      * Get the options.
      * 
-     * @return The options.
+     * @return The options, the defaults until they are read.
      */
     public Options getOptions()
     {
-        return options;
+        return options == null ? Options.DEFAULT : options.get();
     }
 
     /**
      * Change the options, written at the next {@link #write()} or background.
      * 
-     * @param options The options.
+     * @param changed The options.
      */
-    public void setOptions(Options options)
+    public void setOptions(Options changed)
     {
-        this.options = options;
+        if (options == null)
+        {
+            loadOptions();
+        }
+        options.set(changed);
     }
 
     /**
      * Read the progress of a story in a difficulty, which becomes the progress in play. The one in play stays if it is
-     * that of the story and a failed write left its file behind.
+     * that of the story: it is the one of its file, or a newer one that a failed write left out of it.
      * 
      * @param story The name of the story.
      * @param difficulty The name of the difficulty.
@@ -178,15 +173,22 @@ public final class Saves implements LifecycleListener
      */
     public Optional<Progress> loadProgress(String story, String difficulty)
     {
-        final ResourceKey key = getProgressKey(story, difficulty);
-        if (key.equals(progressKey) && progress != null && !Arrays.equals(ProgressFile.write(progress), progressSaved))
+        play(getProgressKey(story, difficulty));
+        return progress.get();
+    }
+
+    /**
+     * Take the progress in play from its file, unless it is already in play.
+     * 
+     * @param key The key of the file.
+     */
+    private void play(ResourceKey key)
+    {
+        if (!key.equals(progressKey))
         {
-            return Optional.of(progress);
+            progress = openProgress(key);
+            progressKey = key;
         }
-        progressKey = key;
-        progress = read(progressKey, ProgressFile::decode, null);
-        progressSaved = progress == null ? null : ProgressFile.write(progress);
-        return Optional.ofNullable(progress);
     }
 
     /**
@@ -201,7 +203,7 @@ public final class Saves implements LifecycleListener
     public Optional<Progress> findProgress(String story, String difficulty)
     {
         final ResourceKey key = getProgressKey(story, difficulty);
-        return Optional.ofNullable(key.equals(progressKey) ? progress : read(key, ProgressFile::decode, null));
+        return (key.equals(progressKey) ? progress : openProgress(key)).get();
     }
 
     /**
@@ -209,18 +211,13 @@ public final class Saves implements LifecycleListener
      * 
      * @param story The name of the story.
      * @param difficulty The name of the difficulty.
-     * @param progress The progress.
+     * @param reached The progress.
      * @throws IllegalArgumentException If a name is not lowercase and hyphenated.
      */
-    public void setProgress(String story, String difficulty, Progress progress)
+    public void setProgress(String story, String difficulty, Progress reached)
     {
-        final ResourceKey key = getProgressKey(story, difficulty);
-        if (!key.equals(progressKey))
-        {
-            progressKey = key;
-            progressSaved = null;
-        }
-        this.progress = progress;
+        play(getProgressKey(story, difficulty));
+        progress.set(Optional.of(reached));
     }
 
     /**
@@ -230,7 +227,7 @@ public final class Saves implements LifecycleListener
      */
     public Optional<Progress> getProgress()
     {
-        return Optional.ofNullable(progress);
+        return progress == null ? Optional.empty() : progress.get();
     }
 
     /**
@@ -242,20 +239,20 @@ public final class Saves implements LifecycleListener
     {
         if (times == null)
         {
-            times = read(TIMES_KEY, BestTimesFile::decode, BestTimes.NONE);
-            timesSaved = BestTimesFile.write(times);
+            times = open(TIMES_KEY, BestTimesFile::decode, BestTimesFile::write, BestTimes.NONE);
         }
-        return times;
+        return times.get();
     }
 
     /**
      * Change the best times, written at the next {@link #write()} or background.
      * 
-     * @param times The times.
+     * @param changed The times.
      */
-    public void setBestTimes(BestTimes times)
+    public void setBestTimes(BestTimes changed)
     {
-        this.times = times;
+        getBestTimes();
+        times.set(changed);
     }
 
     /**
@@ -265,27 +262,36 @@ public final class Saves implements LifecycleListener
      */
     public void write()
     {
-        final byte[] optionsBytes = OptionsFile.write(options);
-        if (!Arrays.equals(optionsBytes, optionsSaved) && write(OPTIONS_KEY, optionsBytes))
+        save(options);
+        save(progress);
+        save(times);
+    }
+
+    /**
+     * Write a document if it changed; a failed write is logged and tried again the next time.
+     * 
+     * @param document The document, {@code null} for one neither read nor changed.
+     */
+    private static void save(SavedDocument<?> document)
+    {
+        if (document != null)
         {
-            optionsSaved = optionsBytes;
+            document.save();
         }
-        if (progress != null)
-        {
-            final byte[] progressBytes = ProgressFile.write(progress);
-            if (!Arrays.equals(progressBytes, progressSaved) && write(progressKey, progressBytes))
-            {
-                progressSaved = progressBytes;
-            }
-        }
-        if (times != null)
-        {
-            final byte[] timesBytes = BestTimesFile.write(times);
-            if (!Arrays.equals(timesBytes, timesSaved) && write(TIMES_KEY, timesBytes))
-            {
-                timesSaved = timesBytes;
-            }
-        }
+    }
+
+    /**
+     * Read the progress of a file.
+     * 
+     * @param key The key of the file.
+     * @return The document, empty without a progress that can be read: nothing is written until one is set.
+     */
+    private SavedDocument<Optional<Progress>> openProgress(ResourceKey key)
+    {
+        return open(key,
+                    (file, data) -> Optional.of(ProgressFile.decode(file, data)),
+                    saved -> saved.map(ProgressFile::write).orElseGet(() -> new byte[0]),
+                    Optional.empty());
     }
 
     /**
@@ -294,58 +300,13 @@ public final class Saves implements LifecycleListener
      * @param <T> The type of the content.
      * @param key The key of the file.
      * @param decoder The reader of the file.
+     * @param encoder The writer of the file.
      * @param defaults The content when there is no file to read.
-     * @return The content.
+     * @return The document.
      */
-    private <T> T read(ResourceKey key, SaveDecoder<T> decoder, T defaults)
+    private <T> SavedDocument<T> open(ResourceKey key, SaveDecoder<T> decoder, Function<T, byte[]> encoder, T defaults)
     {
-        try
-        {
-            final T value = store.read(key, decoder);
-            if (store.isLastReadFromBackup())
-            {
-                log.log(LogLevel.WARNING, "Save file refused, its backup read: " + key.path());
-            }
-            return value;
-        }
-        catch (final ResourceException exception)
-        {
-            if (exception.getReason() == ResourceException.Reason.MISSING)
-            {
-                log.log(LogLevel.INFO, "No save file, defaults used: " + key.path());
-            }
-            else
-            {
-                log.log(LogLevel.WARNING, "Save file unreadable, defaults used", exception);
-            }
-        }
-        catch (final DefinitionException exception)
-        {
-            log.log(LogLevel.WARNING, "Save file refused, defaults used", exception);
-        }
-        return defaults;
-    }
-
-    /**
-     * Write a file, its former content kept as its backup.
-     * 
-     * @param key The key of the file.
-     * @param bytes The content.
-     * @return {@code true} if written, {@code false} if the write failed and was logged.
-     */
-    private boolean write(ResourceKey key, byte[] bytes)
-    {
-        try
-        {
-            store.write(key, bytes);
-            return true;
-        }
-        catch (final ResourceException | IllegalStateException | IllegalArgumentException
-                     | UncheckedIOException exception)
-        {
-            log.log(LogLevel.WARNING, "Save file not written, tried again later", exception);
-            return false;
-        }
+        return new SavedDocument<>(store, key, new Codec<>(decoder, encoder), defaults, log);
     }
 
     @Override
@@ -354,6 +315,28 @@ public final class Saves implements LifecycleListener
         if (!foreground)
         {
             write();
+        }
+    }
+
+    /**
+     * The reader and the writer of a file.
+     * 
+     * @param <T> The type of the content.
+     * @param decoder The reader.
+     * @param encoder The writer.
+     */
+    private record Codec<T>(SaveDecoder<T> decoder, Function<T, byte[]> encoder) implements SaveCodec<T>
+    {
+        @Override
+        public T decode(ResourceKey key, byte[] data)
+        {
+            return decoder.decode(key, data);
+        }
+
+        @Override
+        public byte[] encode(T value)
+        {
+            return encoder.apply(value);
         }
     }
 }

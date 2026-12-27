@@ -67,6 +67,14 @@ final class SavesTest
     private final MemoryProvider storage = new MemoryProvider();
     /** The warnings logged. */
     private final List<String> warnings = new ArrayList<>();
+    /** Records the warnings. */
+    private final Log log = new Log((level, message, error) ->
+    {
+        if (level == LogLevel.WARNING)
+        {
+            warnings.add(message + " " + error);
+        }
+    });
     /** The saves under test. */
     private final Saves saves = create();
 
@@ -77,13 +85,7 @@ final class SavesTest
      */
     private Saves create()
     {
-        return new Saves(storage, new Log((level, message, error) ->
-        {
-            if (level == LogLevel.WARNING)
-            {
-                warnings.add(message + " " + error);
-            }
-        }));
+        return new Saves(storage, log);
     }
 
     /**
@@ -230,15 +232,38 @@ final class SavesTest
     }
 
     /**
-     * Test that a failed write is logged, never thrown, and tried again the next time.
+     * Test the progress of a new game over a refused file: the refused content does not replace the backup, which is
+     * read when the new file is refused too.
+     * 
+     * @throws IOException If a file cannot be written.
+     */
+    @Test
+    void testRefusedKeepsBackup() throws IOException
+    {
+        final Progress older = new Progress("one", Progress.NO_CHECKPOINT, 3, 4, 3, 6, 12, 2, 500L, false);
+        final String path = Saves.getProgressKey(STORY, DIFFICULTY).path();
+        put(path + SaveStore.BACKUP_SUFFIX, new String(ProgressFile.write(older), StandardCharsets.UTF_8));
+        put(path, "broken");
+
+        saves.setProgress(STORY, DIFFICULTY, PROGRESS);
+        saves.write();
+        assertEquals(Optional.of(PROGRESS), create().loadProgress(STORY, DIFFICULTY));
+
+        put(path, "broken again");
+        assertEquals(Optional.of(older), create().loadProgress(STORY, DIFFICULTY));
+    }
+
+    /**
+     * Test that a failed write is logged once, never thrown, and tried again the next time.
      */
     @Test
     void testWriteFailure()
     {
         final FailingProvider failing = new FailingProvider();
-        final Saves failingSaves = new Saves(failing, new Log((level, message, error) -> warnings.add(message.toString())));
+        final Saves failingSaves = new Saves(failing, log);
         failingSaves.setOptions(CHANGED);
 
+        failingSaves.write();
         failingSaves.write();
 
         assertEquals(1, warnings.size(), warnings.toString());
@@ -258,7 +283,6 @@ final class SavesTest
     void testProgressOfFailedWrite()
     {
         final FailingProvider failing = new FailingProvider();
-        final Log log = new Log((level, message, error) -> warnings.add(message.toString()));
         final Progress older = new Progress("one", Progress.NO_CHECKPOINT, 3, 4, 3, 6, 12, 2, 500L, false);
         final Saves failingSaves = new Saves(failing, log);
         failing.failing = false;

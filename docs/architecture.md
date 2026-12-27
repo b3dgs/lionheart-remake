@@ -153,6 +153,8 @@ for the same input; `--check` lists what differs. A hand change is an override `
 
 User data folder: `options.json` and `saves/<story>-<difficulty>.json`, one save per story and difficulty with a backup copy, written at each
 stage end, in the background and when the game is closed (`save`, [0007](decisions/0007-saves.md)); `times.json`, the best times of the speedrun and of the battle.
+Each file is a `SavedDocument` of the engine, held by `save.Saves`: it is read once, written only when it changed, and a write that fails is
+logged once and tried again by the next one.
 
 Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `version` first. The fields are in the Javadoc and the schema of each reader.
 
