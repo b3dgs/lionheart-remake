@@ -17,11 +17,14 @@
 package com.b3dgs.lionheart.view.ambience;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -115,6 +118,21 @@ final class RainTest
     }
 
     /**
+     * Create a rain, all its drops made.
+     * 
+     * @return The rain.
+     */
+    private RainField create()
+    {
+        final RainField field = new RainField(setup(), DENSITY, new RandomSource(1L));
+        while (field.makeNext())
+        {
+            // One field at a time
+        }
+        return field;
+    }
+
+    /**
      * Tell if a tile has a flat ground.
      * 
      * @param tx The column.
@@ -146,8 +164,8 @@ final class RainTest
     {
         view.cut(left, top);
         final Air air = new Air(setup());
-        final RainField field = new RainField(setup(), DENSITY, new RandomSource(1L));
-        final double[] lines = new double[field.getCount()];
+        final RainField field = create();
+        Map<Double, double[]> before = Map.of();
         final int[] seen = new int[2];
         int splashes = 0;
         for (int step = 0; step < STEPS; step++)
@@ -155,24 +173,33 @@ final class RainTest
             air.follow(view, Double.NEGATIVE_INFINITY);
             air.blow(-2.0, 1.0);
             field.step(air, 1.0);
-            for (int i = 0; i < field.getCount(); i++)
+            final Map<Double, double[]> now = draw(field, air);
+            for (final Map.Entry<Double, double[]> drop : before.entrySet())
             {
-                final double line = air.getLevelY(field.getY(i));
-                final int tx = (int) Math.floor(air.getLevelX(field.getX(i)) / 16.0);
-                final int before = (int) Math.floor(lines[i] / 16.0);
-                final int now = (int) Math.floor(line / 16.0);
-                final boolean fallen = lines[i] - line > 0.0 && lines[i] - line <= FASTEST;
-                if (fallen && before == now + 1 && isGround(tx, now) && !isGround(tx, before))
+                final double[] from = drop.getValue();
+                final double[] to = now.get(drop.getKey());
+                if (to == null)
                 {
-                    assertTrue(!field.isShown(i), "through the ground");
-                    splashes += isSplash(field, air, field.getX(i), (now + 1) * 16.0) ? 1 : 0;
+                    splashes += isSplash(field, air, from[0], from[1]) ? 1 : 0;
                 }
-                if (field.isShown(i) && Math.abs(line - top + HEIGHT / 2.0) < HEIGHT / 2.0)
+                else
+                {
+                    final int tx = (int) Math.floor(air.getLevelX(to[0]) / 16.0);
+                    final int row = (int) Math.floor(air.getLevelY(to[1]) / 16.0);
+                    final boolean fallen = (int) Math.floor(air.getLevelY(from[1]) / 16.0) == row + 1;
+                    assertTrue(to[1] > from[1] && to[1] - from[1] <= FASTEST, "it falls");
+                    assertFalse(fallen && isGround(tx, row) && !isGround(tx, row + 1), "through the ground");
+                }
+            }
+            for (final double[] drop : now.values())
+            {
+                final double line = air.getLevelY(drop[1]);
+                if (Math.abs(line - top + HEIGHT / 2.0) < HEIGHT / 2.0)
                 {
                     seen[line > top - HEIGHT / 2.0 ? 0 : 1]++;
                 }
-                lines[i] = field.isShown(i) ? line : Double.NaN;
             }
+            before = now;
         }
         assertEquals(1.0, (double) seen[0] / seen[1], 0.6, "in the upper half as in the lower one");
         final double whole = DENSITY * WIDTH * HEIGHT / 256.0;
@@ -181,37 +208,62 @@ final class RainTest
     }
 
     /**
-     * Check the splash of a drop that met a ground in the view.
+     * Get the drops as they are drawn at the end of a step.
      * 
      * @param field The drops.
      * @param air The air.
-     * @param x The column of the drop in the air.
-     * @param ground The line of the ground in the level.
-     * @return {@code true} if it is in the view and has its splash.
+     * @return The column and the line in the air of each drop seen, by its size, which is its own.
      */
-    private static boolean isSplash(RainField field, Air air, double x, double ground)
+    private static Map<Double, double[]> draw(RainField field, Air air)
     {
-        air.show(new PlacedView((int) air.getLevelX(air.getX()) - WIDTH / 2,
-                                (int) air.getLevelY(air.getY()) + HEIGHT / 2,
-                                WIDTH,
-                                HEIGHT),
-                 1.0,
-                 0);
+        final Map<Double, double[]> places = new HashMap<>();
+        field.render(new CommandBuffer(WIDTH, HEIGHT, 1), air, (commands, drops, index, x, y) ->
+        {
+            if (RainField.getOpacity(drops, index) > 0.0)
+            {
+                places.put(Double.valueOf(drops.getParticleSize(index)), new double[]
+                {
+                    x - air.getDrawnX(0.0, 1.0), y - air.getDrawnY(0.0, 1.0)
+                });
+            }
+        });
+        return places;
+    }
+
+    /**
+     * Check the splash of a drop that is not seen any more: on a ground, where it was going.
+     * 
+     * @param field The drops.
+     * @param air The air.
+     * @param x The column of the drop in the air a step before.
+     * @param y Its line in the air a step before.
+     * @return {@code true} if it is in the view and has its splash on a flat ground.
+     */
+    private boolean isSplash(RainField field, Air air, double x, double y)
+    {
         final double column = air.getDrawnX(x, 1.0);
-        final double line = air.getLevelY(air.getY()) + HEIGHT / 2.0 - ground;
+        final double line = air.getDrawnY(y, 1.0);
         if (column < 0.0 || column >= WIDTH || line < 0.0 || line >= HEIGHT)
         {
             return false;
         }
-        boolean found = false;
-        for (int i = 0; i < RainField.SPLASH_COUNT && !found; i++)
+        for (int i = 0; i < RainField.SPLASH_COUNT; i++)
         {
-            found = field.getSplashPicture(i) == 0
-                    && Math.abs(field.getSplashX(air, i) - column) < 0.01
-                    && Math.abs(field.getSplashY(air, i) - line) < 0.01;
+            final double way = field.getSplashY(air, i) - line;
+            final double lean = way * field.getLean(air);
+            if (field.getSplashPicture(i) == 0
+                && way >= 0.0
+                && way <= FASTEST
+                && Math.abs(field.getSplashX(air, i) - column) <= Math.abs(field.getLean(air)) * FASTEST + 0.01
+                && Math.abs(field.getSplashX(air, i) - column) >= Math.abs(lean) - 0.01)
+            {
+                final double ground = air.getLevelY(y) - way;
+                final double level = air.getLevelX(x) + field.getSplashX(air, i) - column;
+                final int row = (int) Math.round(ground / 16.0);
+                return Math.abs(ground - row * 16.0) < 0.01 && isGround((int) Math.floor(level / 16.0), row - 1);
+            }
         }
-        assertTrue(found, "no splash at " + column + " " + line);
-        return true;
+        throw new AssertionError("no splash at " + column + " " + line);
     }
 
     /**
@@ -222,17 +274,14 @@ final class RainTest
     {
         final double middle = view.getPixelTop(1.0) - HEIGHT / 4.0;
         final Air air = new Air(setup());
-        final RainField field = new RainField(setup(), DENSITY, new RandomSource(1L));
+        final RainField field = create();
         int splashes = 0;
         for (int step = 0; step < STEPS; step++)
         {
             air.follow(view, middle);
             air.blow(0.0, 1.0);
             field.step(air, 1.0);
-            for (int i = 0; i < field.getCount(); i++)
-            {
-                assertTrue(!field.isShown(i) || field.getY(i) < air.getSurface(), "a drop in the water");
-            }
+            draw(field, air).values().forEach(drop -> assertTrue(drop[1] < air.getSurface(), "a drop in the water"));
             for (int i = 0; i < RainField.SPLASH_COUNT; i++)
             {
                 final double line = field.getSplashY(air, i);
@@ -240,6 +289,43 @@ final class RainTest
             }
         }
         assertTrue(splashes > STEPS, "splashes on the water: " + splashes);
+    }
+
+    /**
+     * Test a camera that goes with the play, faster than the drops too: it rains everywhere in the view, as much as in
+     * one that stands still.
+     * 
+     * @param columns The way of the camera to the right in a step.
+     * @param lines Its way upwards.
+     */
+    @ParameterizedTest
+    @CsvSource({"0, 0", "6, 0", "-6, 0", "0, 14", "0, -14", "5, -9"})
+    void testCamera(int columns, int lines)
+    {
+        final Air air = new Air(setup());
+        final RainField field = create();
+        final int[] quarters = new int[4];
+        for (int step = 0; step < STEPS / 4; step++)
+        {
+            view.cut(1000 + columns * step, 9000 + lines * step);
+            air.follow(view, Double.NEGATIVE_INFINITY);
+            air.blow(-2.0, 1.0);
+            field.step(air, 1.0);
+            for (final double[] drop : draw(field, air).values())
+            {
+                final double column = air.getDrawnX(drop[0], 1.0);
+                final double line = air.getDrawnY(drop[1], 1.0);
+                if (column >= 0.0 && column < WIDTH && line >= 0.0 && line < HEIGHT)
+                {
+                    quarters[(column < WIDTH / 2.0 ? 0 : 1) + (line < HEIGHT / 2.0 ? 0 : 2)]++;
+                }
+            }
+        }
+        final double quarter = DENSITY * WIDTH * HEIGHT / 256.0 / 4.0;
+        for (final int count : quarters)
+        {
+            assertEquals(1.0, count / (quarter * STEPS / 4.0), 0.2, "as much everywhere");
+        }
     }
 
     /**
@@ -414,7 +500,7 @@ final class RainTest
     void testTold()
     {
         final Air air = new Air(setup());
-        final RainField field = new RainField(setup(), DENSITY, new RandomSource(1L));
+        final RainField field = create();
         final HeardEar ear = new HeardEar();
         air.follow(view, Double.NEGATIVE_INFINITY);
         air.blow(0.0, 1.0);

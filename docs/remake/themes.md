@@ -87,7 +87,7 @@ and so are the puffs of the dust and of the sand. The rain takes the wind only; 
 one of its showers ("Rain"). The embers take both: more leave the lava in a gust. The drops, the wisps and the fireflies take neither.
 
 **Snow.** Squares in two depths, half of the density each, the far ones in the darkest register, the near ones in the
-lightest (`GrainField`). They go straight, at their speed and with the wind, down to the water. The speed is on y, positive upwards.
+lightest (`FallField`). They go straight, at their speed and with the wind, down to the water. The speed is on y, positive upwards.
 
 | Kind | Far: side, speed, part of the wind, opacity | Near: side, speed, part of the wind, opacity |
 |---|---|---|
@@ -225,6 +225,8 @@ read in it ([fog-hero.png](../pictures/ambience/fog-hero.png), 2-1).
 **Rain.** All of it is before the tiles, over the actors and the heroes, wherever the view is in the level (`RainField`). A drop falls to the first
 ground, slope or water under it and ends there in a splash. Another drop starts 12 to 72 px under that ground, before the
 stones, and comes in 24 px; so it rains as much under a floating rock or a bridge as over it. No drop falls in the water.
+The drops and the flakes of the snow are particles of the engine (`FallField`, over its `Precipitation`): as many by square meter wherever
+the camera goes. The things of a `FallField` fall at one speed, so the rain has five of them, from 20 % slower to 20 % faster.
 
 | | Drizzle | Downpour |
 |---|---|---|

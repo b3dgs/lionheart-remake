@@ -16,10 +16,13 @@
  */
 package com.b3dgs.lionheart.view.ambience;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.Values;
+import com.b3dgs.lionengine.graphics.ParticleEmitter;
+import com.b3dgs.lionengine.graphics.ParticlePainter;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 
@@ -52,6 +55,12 @@ final class RainDrawing implements AmbienceEffect
     private final RainField field;
     /** The lightnings. */
     private final Lightning lightning;
+    /** Draws a drop. */
+    private final ParticlePainter painter = this::renderDrop;
+    /** The air of the picture. */
+    private Air shown;
+    /** The columns of the lean of the drops of the picture. */
+    private int lean;
 
     /**
      * Create the rain.
@@ -105,7 +114,9 @@ final class RainDrawing implements AmbienceEffect
     {
         final double part = air.getPart();
         renderLightning(commands, air);
-        renderDrops(commands, air);
+        shown = air;
+        lean = Math.clamp(Math.round(field.getLean(air) * RainPictures.HEIGHT), -RainPictures.LEAN, RainPictures.LEAN);
+        field.render(commands, air, painter);
         for (int i = 0; i < RainField.SPLASH_COUNT; i++)
         {
             final int picture = field.getSplashPicture(i);
@@ -125,37 +136,29 @@ final class RainDrawing implements AmbienceEffect
     }
 
     /**
-     * Draw the drops.
+     * Draw a drop.
      * 
      * @param commands The buffer.
-     * @param air The air.
+     * @param drops The drops of its pace.
+     * @param index The index of the drop.
+     * @param x The column of its head.
+     * @param y The line of its head.
      */
-    private void renderDrops(CommandBuffer commands, Air air)
+    private void renderDrop(CommandBuffer commands, ParticleEmitter drops, int index, double x, double y)
     {
-        final int lean = Math.clamp(Math.round(field.getLean(air) * RainPictures.HEIGHT),
-                                    -RainPictures.LEAN,
-                                    RainPictures.LEAN);
-        final int start = (lean + RainPictures.LEAN) * RainPictures.CELL + RainPictures.CELL / 2;
         final int tail = Math.max(0, lean);
-        for (int i = 0; i < field.getCount(); i++)
-        {
-            final double shown = field.getOpacity(i);
-            if (shown > 0.0)
-            {
-                final double size = field.getSize(i);
-                final int row = (int) Math.round(size * (RainPictures.LENGTH_COUNT - 1));
-                final int length = RainPictures.getLength(row);
-                add(commands,
-                    air,
-                    start - tail,
-                    row,
-                    Math.abs(lean) + 1,
-                    length,
-                    Math.round(field.getDrawnX(air, i)) - tail,
-                    Math.round(field.getDrawnY(air, i)) - length,
-                    shown * Values.lerp(FAINT, THICK, size) * air.getPart());
-            }
-        }
+        final double size = field.getSize(drops, index);
+        final int row = (int) Math.round(size * (RainPictures.LENGTH_COUNT - 1));
+        final int length = RainPictures.getLength(row);
+        add(commands,
+            shown,
+            (lean + RainPictures.LEAN) * RainPictures.CELL + RainPictures.CELL / 2 - tail,
+            row,
+            Math.abs(lean) + 1,
+            length,
+            Math.round(x) - tail,
+            Math.round(y) - length,
+            RainField.getOpacity(drops, index) * Values.lerp(FAINT, THICK, size) * shown.getPart());
     }
 
     /**
@@ -227,12 +230,14 @@ final class RainDrawing implements AmbienceEffect
     @Override
     public boolean makeNext()
     {
-        return pictures.makeNext();
+        return pictures.makeNext() || field.makeNext();
     }
 
     @Override
     public List<Runnable> getReleases()
     {
-        return pictures.getReleases();
+        final List<Runnable> releases = new ArrayList<>(pictures.getReleases());
+        releases.addAll(field.getReleases());
+        return releases;
     }
 }

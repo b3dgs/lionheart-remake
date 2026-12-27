@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -281,6 +282,48 @@ final class AmbienceDrawingTest
             assertNotEquals(getPlaces(seen), getPlaces(draw(first, 0.5)), "it moves");
         }
         seen.forEach(entry -> assertFalse(textures.isAlive(entry[0]), "released"));
+    }
+
+    /**
+     * Test what each kind gives to the renderer: nothing before the first step, one piece at most in a step, one
+     * released at most by each release, none left.
+     * 
+     * @param kind The kind.
+     */
+    @ParameterizedTest
+    @EnumSource(Kind.class)
+    void testPieces(Kind kind)
+    {
+        final long before = countHandles();
+        final AmbienceDrawing drawing = create(kind, -2.0, 0.5);
+        long held = countHandles();
+        assertEquals(before, held, "nothing before the first step");
+        for (int i = 0; i < 2 * READY; i++)
+        {
+            drawing.step(view, Double.NEGATIVE_INFINITY);
+            final long now = countHandles();
+            assertTrue(now - held <= 1L, "one a step");
+            held = now;
+        }
+        assertTrue(held > before);
+        for (final Runnable release : drawing.getReleases())
+        {
+            release.run();
+            final long now = countHandles();
+            assertTrue(held - now <= 1L, "one by release");
+            held = now;
+        }
+        assertEquals(before, held, "all released");
+    }
+
+    /**
+     * Count what the renderer holds.
+     * 
+     * @return The number of handles.
+     */
+    private long countHandles()
+    {
+        return IntStream.range(0, STEPS).filter(textures::isAlive).count();
     }
 
     /**
