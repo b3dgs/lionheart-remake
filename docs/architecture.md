@@ -7,12 +7,15 @@ How the code of the remake is organised. Every session reads this page; [game.md
 | Module | Holds | Shipped |
 |---|---|---|
 | `game` | All the logic and drawing, platform-free, and all the resources | In both launchers |
-| `desktop` | Desktop launcher: an OpenGL window (`LwjglPlatform`, `GlRenderBackend`), or an AWT one where `LwjglPlatform.isAvailable` says no or with the argument `--awt`, keyboard and mouse, gamepads (`SdlGamepads` of the engine, its SDL natives in the jar; without them the game starts with the keyboard), `FileStorageProvider.forUserData("lionheart-remake")` | Yes |
+| `desktop` | Desktop launcher: an OpenGL window (`LwjglPlatform`, `GlRenderBackend`), or an AWT one without OpenGL or with the argument `--awt`, as `DesktopLauncher.isOpenGl` of the engine chooses, keyboard and mouse, gamepads (`SdlGamepads` of the engine, its SDL natives in the jar; without them the game starts with the keyboard), `FileStorageProvider.forUserData("lionheart-remake")` | Yes |
 | `android` | Gradle build of the sources of `game` with its activity, `ApplicationStorage.forFilesFolder(context)` | Yes |
 | `editor` | Editor of the data of `game`, with the playtest hook | Never |
 | `convert` | Converters from `original/` to the resources of `game`, `java -jar convert/target/lionheart-remake-convert.jar <converter...\|all> [--check]` | Never |
 
 Each module has its own package tree under `com.b3dgs.lionheart`, with a `package-info.java` in each package. `game` never calls another module.
+
+The versions of the engine modules come from its `lionengine-bom`, imported once in the root `pom.xml` and once in `android/build.gradle.kts`: a module
+names the engine modules it uses without a version.
 
 ## Packages of `game` and what each may call
 

@@ -52,6 +52,7 @@ import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LoopDriver;
+import com.b3dgs.lionengine.launcher.desktop.DesktopLauncher;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.platform.ScreenMode;
@@ -128,7 +129,7 @@ final class DesktopTest
         final AtomicReference<Throwable> error = new AtomicReference<>();
         final Thread game = new Thread(() -> Desktop.main(new String[]
         {
-            Desktop.AWT
+            DesktopLauncher.AWT_ARGUMENT
         }));
         game.setUncaughtExceptionHandler((thread, failure) -> error.set(failure));
         final long start = System.nanoTime();
@@ -166,7 +167,7 @@ final class DesktopTest
     @EnabledIfSystemProperty(named = "screenTest", matches = "true")
     void testFirstSceneWithOpenGl() throws Exception
     {
-        assumeTrue(Desktop.isOpenGl(LOG), "No OpenGL here");
+        assumeTrue(Desktop.isOpenGl(Game.frameOriginal(), LOG), "No OpenGL here");
         final Rectangle screen = GraphicsEnvironment.getLocalGraphicsEnvironment()
                                                     .getDefaultScreenDevice()
                                                     .getDefaultConfiguration()
@@ -202,7 +203,7 @@ final class DesktopTest
     @Test
     void testAwtArgument()
     {
-        assertFalse(Desktop.isOpenGl(LOG, Desktop.DEBUG, Desktop.AWT));
+        assertFalse(Desktop.isOpenGl(Game.frameOriginal(), LOG, Desktop.DEBUG, DesktopLauncher.AWT_ARGUMENT));
     }
 
     /**
@@ -233,7 +234,7 @@ final class DesktopTest
         assertTrue(awt.isVerticalSyncSupported(VerticalSync.OFF));
         assertEquals(VerticalSync.OFF, awt.getEffectiveResult().effective().verticalSync());
 
-        assumeTrue(Desktop.isOpenGl(LOG), "No OpenGL here");
+        assumeTrue(Desktop.isOpenGl(Game.frameOriginal(), LOG), "No OpenGL here");
         final Platform openGl = DesktopWindow.create(true, frame, Game.display(), null, LOG).platform();
         assertTrue(openGl.isVerticalSyncSupported(VerticalSync.ON));
         assertTrue(openGl.isVerticalSyncSupported(VerticalSync.OFF));
