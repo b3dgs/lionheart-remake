@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.view;
 
 import java.util.List;
 
+import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.theme.ThemeBand;
 import com.b3dgs.lionheart.theme.ThemeLayer;
 import com.b3dgs.lionheart.theme.ThemeLayers;
@@ -41,6 +42,10 @@ public final class LayerCounters
     private final int rideSpeed;
     /** Counter of the ride, in pixels. */
     private int ride;
+    /** Counter of the ride at the start of the last step, in pixels. */
+    private int previousRide;
+    /** Part of the last step drawn: 1 for its end. */
+    private double part = 1.0;
 
     /**
      * Create the counters of layers, at their first values.
@@ -95,6 +100,7 @@ public final class LayerCounters
         if (rideSpeed == previous.rideSpeed)
         {
             ride = previous.ride;
+            previousRide = previous.previousRide;
         }
     }
 
@@ -115,6 +121,7 @@ public final class LayerCounters
                 }
             }
         }
+        previousRide = ride;
         ride += rideSpeed;
     }
 
@@ -141,12 +148,23 @@ public final class LayerCounters
     }
 
     /**
-     * Get the counter of the ride.
+     * Set the part of the last step drawn, before a frame: the layers of the ride move between two steps as the tiles
+     * over them (camera-display.md, "Display between steps").
      * 
-     * @return The counter, in pixels.
+     * @param alpha The part of a step elapsed since the last step: 0 for its start, 1 for its end, 1 until set.
+     */
+    public void setPart(double alpha)
+    {
+        part = alpha;
+    }
+
+    /**
+     * Get the counter of the ride at the part of the step drawn ({@link #setPart(double)}).
+     * 
+     * @return The counter, in whole pixels.
      */
     public int getRide()
     {
-        return ride;
+        return (int) Math.round(Scale.interpolate(previousRide, ride, part));
     }
 }

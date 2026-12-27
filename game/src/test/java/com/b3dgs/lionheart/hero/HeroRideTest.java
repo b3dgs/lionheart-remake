@@ -193,4 +193,59 @@ final class HeroRideTest
         assertFalse(stage.hero().isRiding());
         stage.close();
     }
+
+    /**
+     * In the air the hero keeps the offset the mount had when he left it, whatever the mount does then: his jump has
+     * the heights of the rules. The mount of the original has its offset only for a hero whose feet are on its line.
+     */
+    @Test
+    void testJumpKeepsTheOffset()
+    {
+        final TestStage stage = ride(RIDE);
+        stage.step(2);
+        for (int jump = 0; jump < HeroRide.PICTURES; jump++)
+        {
+            final int left = stage.hero().getSteed().getMountOffset();
+            assertEquals(Heroes.getMountOffset(stage.hero().getSteed().getMount()), left);
+            stage.hold(Actions.JUMP, true).step(1);
+            stage.release();
+            int steps = 0;
+            while (stage.hero().isInAir())
+            {
+                final int seat = Heroes.getMountOffset(stage.hero().getSteed().getMount());
+                final int height = (int) Math.round(stage.feet() - RIDE);
+                assertEquals(Math.min(left, height + seat), stage.hero().getSteed().getMountOffset());
+                stage.step(1);
+                steps++;
+            }
+            assertTrue(steps > 1);
+            stage.step(jump);
+        }
+        stage.close();
+    }
+
+    /**
+     * A hero who jumps from a platform over the ride (the deck of the airship) has no offset, though the line under
+     * him in the air is the one of the ride (owner, 2026-12-27: quirky jumps on the boat).
+     */
+    @Test
+    void testJumpFromPlatformHasNoOffset()
+    {
+        final TestStage stage = ride(RIDE + 40.0);
+        stage.addPlatform(FLAT_X, RIDE + 20.0, 64.0);
+        stage.step(40);
+        assertFalse(stage.hero().isInAir());
+        stage.hold(Actions.JUMP, true).step(3);
+        stage.release();
+        int steps = 0;
+        while (stage.hero().isInAir())
+        {
+            assertTrue(stage.hero().isRiding(), "the line under him is the one of the ride");
+            assertEquals(0, stage.hero().getSteed().getMountOffset());
+            stage.step(1);
+            steps++;
+        }
+        assertTrue(steps > HeroRide.PICTURES);
+        stage.close();
+    }
 }

@@ -175,7 +175,10 @@ final class HeroContacts implements GameSystem, TileContactListener, SolidContac
             final long id = query.getId(i);
             if (control.isIn(id, heroes.get(id)))
             {
-                step(id, heroes.get(id), transformables.get(id));
+                final Hero hero = heroes.get(id);
+                final Transformable transformable = transformables.get(id);
+                step(id, hero, transformable);
+                HeroRide.sit(hero, HeroSystem.feet(transformable), control.getRideLine());
             }
         }
     }

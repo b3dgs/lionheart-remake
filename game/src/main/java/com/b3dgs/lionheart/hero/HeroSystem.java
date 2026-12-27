@@ -363,6 +363,16 @@ final class HeroSystem implements GameSystem
     }
 
     /**
+     * Get the line where the mount of the ride is, none in a stage of the flight, whose invented ground has no mount.
+     * 
+     * @return The line, m, y upwards, {@link Double#NaN} for no mount.
+     */
+    double getRideLine()
+    {
+        return flight == HeroFlight.NONE ? rideGround : Double.NaN;
+    }
+
+    /**
      * Get the line of the ground of the ride.
      * 
      * @return The line, m, y upwards, {@link Double#NaN} for no ride.

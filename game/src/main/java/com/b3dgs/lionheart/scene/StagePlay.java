@@ -28,6 +28,7 @@ import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.scroller.Mount;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.core.Slots;
@@ -197,13 +198,15 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
-     * Add the systems of the play: the water, the rules of the stage and the cameras.
+     * Add the systems of the play: the water, the rules of the stage, the cameras, then the dragons of the flight,
+     * once the cameras carried their riders.
      */
     private void addSystems()
     {
         simulation.getWorld().addSystem(stepSeconds -> StageActors.stepWater(actors, heroes), WATER_SLOT);
         simulation.getWorld().addSystem(rules, Slots.STAGE);
         simulation.getWorld().addSystem(cameras, CAMERA_SLOT);
+        simulation.getWorld().addSystem(stepSeconds -> Mount.attach(actors), CAMERA_SLOT);
     }
 
     /**
