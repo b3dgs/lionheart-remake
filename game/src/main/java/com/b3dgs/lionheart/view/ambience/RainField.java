@@ -19,7 +19,7 @@ package com.b3dgs.lionheart.view.ambience;
 import java.util.Arrays;
 
 import com.b3dgs.lionengine.RandomSource;
-import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionengine.Values;
 
 /**
  * The drops of a rain, all of them before the tiles, wherever the view is in the level. A drop falls to the first
@@ -144,7 +144,7 @@ final class RainField extends DriftField
      */
     private double getFall()
     {
-        return Scale.interpolate(SLOW, FAST, strength);
+        return Values.lerp(SLOW, FAST, strength);
     }
 
     /**

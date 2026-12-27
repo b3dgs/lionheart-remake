@@ -19,8 +19,8 @@ package com.b3dgs.lionheart.view.ambience;
 import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
@@ -153,7 +153,7 @@ final class RainDrawing implements AmbienceEffect
                     length,
                     Math.round(field.getDrawnX(air, i)) - tail,
                     Math.round(field.getDrawnY(air, i)) - length,
-                    shown * Scale.interpolate(FAINT, THICK, size) * air.getPart());
+                    shown * Values.lerp(FAINT, THICK, size) * air.getPart());
             }
         }
     }

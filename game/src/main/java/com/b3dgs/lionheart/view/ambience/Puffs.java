@@ -18,7 +18,7 @@ package com.b3dgs.lionheart.view.ambience;
 
 import com.b3dgs.lionengine.Easing;
 import com.b3dgs.lionengine.RandomSource;
-import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionengine.Values;
 
 /**
  * How much dust there is along the {@link Air}: puffs and clear air between them, each {@value #CELL} pixels of the
@@ -89,9 +89,9 @@ final class Puffs
     {
         final double place = (column - way) / CELL;
         final int cell = (int) Math.floor(place);
-        final double value = Scale.interpolate(cells[Math.floorMod(cell, cells.length)].get(),
-                                               cells[Math.floorMod(cell + 1, cells.length)].get(),
-                                               Easing.SMOOTHSTEP.apply(place - cell));
+        final double value = Values.lerp(cells[Math.floorMod(cell, cells.length)].get(),
+                                         cells[Math.floorMod(cell + 1, cells.length)].get(),
+                                         Easing.SMOOTHSTEP.apply(place - cell));
         final double puff = Math.clamp((value - CLEAR) / (WHOLE - CLEAR), 0.0, 1.0);
         return strength * Easing.SMOOTHSTEP.apply(puff);
     }

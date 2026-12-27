@@ -57,6 +57,16 @@ final class LauncherKeysTest
                      "its two sides in one name");
         assertEquals("ESCAPE", LauncherKeys.getText(defaults, Actions.BACK));
         assertEquals("PAGE DOWN", LauncherKeys.getName(Key.PAGE_DOWN));
+        assertEquals("MINUS", LauncherKeys.getName(Key.MINUS), "a word, not a sign");
+        assertEquals("EQUAL", LauncherKeys.getName(Key.EQUAL));
+        assertEquals("NUM ADD", LauncherKeys.getName(Key.NUMPAD_ADD));
+        assertEquals("NUM SUBTRACT", LauncherKeys.getName(Key.NUMPAD_SUBTRACT));
+        assertEquals("LB", LauncherKeys.getName(GamepadButton.LEFT_SHOULDER));
+        assertEquals("RB", LauncherKeys.getName(GamepadButton.RIGHT_SHOULDER));
+        assertEquals("LS", LauncherKeys.getName(GamepadButton.LEFT_STICK));
+        assertEquals("RS", LauncherKeys.getName(GamepadButton.RIGHT_STICK));
+        assertEquals("LT", LauncherKeys.getName(GamepadAxis.LEFT_TRIGGER));
+        assertEquals("RT", LauncherKeys.getName(GamepadAxis.RIGHT_TRIGGER));
         assertTrue(LauncherKeys.isKey(Key.A));
         assertFalse(LauncherKeys.isKey(GamepadButton.A));
         assertFalse(LauncherKeys.isKey(PointerButton.LEFT));

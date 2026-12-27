@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.view.ambience;
 
 import com.b3dgs.lionengine.RandomSource;
-import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionengine.Values;
 
 /**
  * Things of a dust that the wind carries over a floor, in the {@link Air}: grains, fewer and fewer with the height, or
@@ -163,7 +163,7 @@ final class DustField
     {
         x[index] += air.getWind() * speed[index];
         final double column = x[index] - left;
-        final double around = column - Math.floor(column / width) * width;
+        final double around = Values.wrap(column, width);
         if (Double.compare(around, column) != 0)
         {
             place(air, index, left + around);
@@ -328,7 +328,7 @@ final class DustField
      */
     double getX(Air air, int index)
     {
-        return Scale.interpolate(previousX[index], x[index], air.getAlpha());
+        return Values.lerp(previousX[index], x[index], air.getAlpha());
     }
 
     /**
@@ -363,7 +363,7 @@ final class DustField
      */
     double getDrawnY(Air air, int index)
     {
-        return air.getDrawnY(Scale.interpolate(previousY[index], y[index], air.getAlpha()), 1.0);
+        return air.getDrawnY(Values.lerp(previousY[index], y[index], air.getAlpha()), 1.0);
     }
 
     /**
@@ -386,7 +386,7 @@ final class DustField
      */
     double getOpacity(Air air, int index)
     {
-        return Scale.interpolate(previousShown[index], shown[index], air.getAlpha()) * air.getPart();
+        return Values.lerp(previousShown[index], shown[index], air.getAlpha()) * air.getPart();
     }
 
     /**

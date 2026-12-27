@@ -20,6 +20,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
@@ -205,7 +206,7 @@ final class WindDrawing implements AmbienceEffect
      */
     private void renderLine(CommandBuffer commands, Air air, int index, double strength)
     {
-        final double head = Scale.interpolate(previousX[index], x[index], air.getAlpha());
+        final double head = Values.lerp(previousX[index], x[index], air.getAlpha());
         final long column = Math.round(air.getDrawnX(head, 1.0));
         final int count = (int) (length[index] / PIECE);
         for (int i = 0; i < count; i++)

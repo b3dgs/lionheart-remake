@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.view;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.camera.Camera;
 import com.b3dgs.lionengine.camera.CameraView;
 import com.b3dgs.lionengine.composition.view.View;
@@ -308,7 +309,7 @@ public final class PlayerView implements AmbienceView
         final double previous = getColumn(transformable.getPreviousX() * from.getScale()) + from.getOffsetX();
         final CameraView to = atEnd();
         final double current = getColumn(transformable.getX() * to.getScale()) + to.getOffsetX();
-        return Scale.interpolate(previous, current, alpha);
+        return Values.lerp(previous, current, alpha);
     }
 
     /**
@@ -370,7 +371,7 @@ public final class PlayerView implements AmbienceView
      */
     public double getColumnX(int previousColumn, int column, double alpha)
     {
-        return Scale.interpolate(previousColumn + atStart().getOffsetX(), column + atEnd().getOffsetX(), alpha);
+        return Values.lerp(previousColumn + atStart().getOffsetX(), column + atEnd().getOffsetX(), alpha);
     }
 
     /**
@@ -384,7 +385,7 @@ public final class PlayerView implements AmbienceView
      */
     public double getLineY(int previousLine, int line, double alpha)
     {
-        return Scale.interpolate(atStart().getOffsetY() - previousLine, atEnd().getOffsetY() - line, alpha);
+        return Values.lerp(atStart().getOffsetY() - previousLine, atEnd().getOffsetY() - line, alpha);
     }
 
     /**
@@ -442,7 +443,7 @@ public final class PlayerView implements AmbienceView
         final double previous = from.getOffsetY() - getLine(transformable.getPreviousY() * from.getScale());
         final CameraView to = atEnd();
         final double current = to.getOffsetY() - getLine(transformable.getY() * to.getScale());
-        return Scale.interpolate(previous, current, alpha);
+        return Values.lerp(previous, current, alpha);
     }
 
     /**

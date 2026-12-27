@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.view.ambience;
 import java.util.Arrays;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -407,7 +408,7 @@ final class DropField
      */
     double getLine(Air air, int index)
     {
-        return isFalling(index) ? Scale.interpolate(previousHeads[index], heads[index], air.getAlpha()) : places[index];
+        return isFalling(index) ? Values.lerp(previousHeads[index], heads[index], air.getAlpha()) : places[index];
     }
 
     /**

@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.view.ambience;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.physics.TileSides;
 import com.b3dgs.lionengine.tilemap.TileCollision;
 import com.b3dgs.lionengine.tilemap.TileMap;
@@ -54,7 +55,7 @@ final class AirGround
         double height = 1.0;
         if (tileset.getCollision(tile) == TileCollision.SLOPE)
         {
-            height = Scale.interpolate(tileset.getSlopeLeft(tile), tileset.getSlopeRight(tile), column - tx);
+            height = Values.lerp(tileset.getSlopeLeft(tile), tileset.getSlopeRight(tile), column - tx);
         }
         return y + air.getLevelY(y) - Scale.toPixels(ty + height);
     }

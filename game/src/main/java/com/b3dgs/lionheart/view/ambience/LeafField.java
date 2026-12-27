@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.view.ambience;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -457,7 +458,7 @@ final class LeafField
      */
     double getDrawnX(Air air, int index)
     {
-        return air.getDrawnX(Scale.interpolate(previousX[index], x[index], air.getAlpha()), look.depth());
+        return air.getDrawnX(Values.lerp(previousX[index], x[index], air.getAlpha()), look.depth());
     }
 
     /**
@@ -469,7 +470,7 @@ final class LeafField
      */
     double getDrawnY(Air air, int index)
     {
-        return air.getDrawnY(Scale.interpolate(previousY[index], y[index], air.getAlpha()), look.depth());
+        return air.getDrawnY(Values.lerp(previousY[index], y[index], air.getAlpha()), look.depth());
     }
 
     /**

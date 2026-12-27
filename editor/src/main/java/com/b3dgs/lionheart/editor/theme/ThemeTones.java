@@ -19,6 +19,8 @@ package com.b3dgs.lionheart.editor.theme;
 import java.util.Map;
 import java.util.Set;
 
+import com.b3dgs.lionengine.Values;
+
 /**
  * The colours a theme takes from its choices: each colour of the base between its value in the light and its value in
  * the shade, the sky between its top and its horizon, then every one moved to the cold or to the warm colour. Inside
@@ -121,10 +123,10 @@ record ThemeTones(Map<Integer, int[]> stops, int skyTop, int skyHorizon, ThemeCh
      */
     private double component(int first, int second, double weight, int index)
     {
-        final double mixed = ThemeColors.mix(ThemeColors.getComponent(first, index),
-                                             ThemeColors.getComponent(second, index),
-                                             weight);
+        final double mixed = Values.lerp(ThemeColors.getComponent(first, index),
+                                         ThemeColors.getComponent(second, index),
+                                         weight);
         final int tint = choices.warmth() < 0.0 ? COLD : WARM;
-        return ThemeColors.mix(mixed, ThemeColors.getComponent(tint, index), Math.abs(choices.warmth()) * MOST_TINT);
+        return Values.lerp(mixed, ThemeColors.getComponent(tint, index), Math.abs(choices.warmth()) * MOST_TINT);
     }
 }

@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.view;
 import java.util.List;
 import java.util.Objects;
 
+import com.b3dgs.lionengine.graphics.Argb;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionheart.theme.ThemeColor;
@@ -351,7 +352,7 @@ final class ThemeScenery
     {
         for (int i = first; i < first + count; i++)
         {
-            colors[i] = ThemeColor.mix(colors[i], light, part);
+            colors[i] = Argb.mix(colors[i], light, part);
         }
     }
 

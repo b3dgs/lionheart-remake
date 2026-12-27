@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.view.ambience;
 
 import com.b3dgs.lionengine.Easing;
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -358,7 +359,7 @@ final class EmberField
      */
     double getColumn(int index, double alpha)
     {
-        return Scale.interpolate(previousX[index], x[index], alpha)
+        return Values.lerp(previousX[index], x[index], alpha)
                + sways[index] * Math.sin(phases[index] + turns[index] * (ages[index] - 1.0 + alpha));
     }
 
@@ -371,7 +372,7 @@ final class EmberField
      */
     double getLine(int index, double alpha)
     {
-        return Scale.interpolate(previousY[index], y[index], alpha);
+        return Values.lerp(previousY[index], y[index], alpha);
     }
 
     /**

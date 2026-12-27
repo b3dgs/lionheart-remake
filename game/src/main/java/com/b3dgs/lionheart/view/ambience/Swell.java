@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.view.ambience;
 
 import com.b3dgs.lionengine.Easing;
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -89,6 +90,6 @@ final class Swell
      */
     double get()
     {
-        return Scale.interpolate(from, to, Easing.SMOOTHSTEP.apply((double) step / steps));
+        return Values.lerp(from, to, Easing.SMOOTHSTEP.apply((double) step / steps));
     }
 }

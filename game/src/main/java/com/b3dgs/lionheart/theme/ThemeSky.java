@@ -21,6 +21,7 @@ import java.util.Arrays;
 import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.JsonValue;
+import com.b3dgs.lionengine.graphics.Argb;
 
 /**
  * The sky of a theme: the colour 0, behind everything, by entry of its list (docs/reference/formats/copper.md,
@@ -162,11 +163,11 @@ public record ThemeSky(int[] lines, int[] first, int[] second, int[] mean, int d
             final int stop = stop(entry);
             final int next = Math.min(stop + 1, lines.length - 1);
             final double way = next == stop ? 0.0 : (entry - lines[stop]) / (double) (lines[next] - lines[stop]);
-            final int one = ThemeColor.round(ThemeColor.mix(first[stop], first[next], way), depth);
-            final int two = ThemeColor.round(ThemeColor.mix(second[stop], second[next], way), depth);
+            final int one = ThemeColor.round(Argb.mix(first[stop], first[next], way), depth);
+            final int two = ThemeColor.round(Argb.mix(second[stop], second[next], way), depth);
             final int both = way > 0.0 && depth == ThemeColor.AMIGA_DEPTH
-                             ? ThemeColor.mix(one, two, HALF)
-                             : ThemeColor.mix(mean[stop], mean[next], way);
+                             ? Argb.mix(one, two, HALF)
+                             : Argb.mix(mean[stop], mean[next], way);
             final int last = size - 1;
             if (size == 0 || filled[1][last] != one || filled[2][last] != two || filled[COLUMNS - 1][last] != both)
             {
@@ -205,7 +206,7 @@ public record ThemeSky(int[] lines, int[] first, int[] second, int[] mean, int d
         final int[] both = new int[mean.length];
         for (int i = 0; i < both.length; i++)
         {
-            both[i] = ThemeColor.mix(mean[i], tint.color(), tint.amount());
+            both[i] = Argb.mix(mean[i], tint.color(), tint.amount());
         }
         return new ThemeSky(lines, one, two, both, divisor, interlace);
     }

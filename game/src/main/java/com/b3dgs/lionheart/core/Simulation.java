@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.camera.Camera;
 import com.b3dgs.lionengine.camera.CameraView;
 import com.b3dgs.lionengine.ecs.TraitStorage;
@@ -60,7 +61,7 @@ import com.b3dgs.lionengine.traits.Transformable;
  * 
  * <p>
  * The drawing reads the state between two steps and changes nothing: it draws each position between its value at the
- * start of the last step and its value at the end ({@link Scale#interpolate(double, double, double)}). Runtime thread
+ * start of the last step and its value at the end ({@link Values#lerp(double, double, double)}). Runtime thread
  * only.
  */
 public final class Simulation

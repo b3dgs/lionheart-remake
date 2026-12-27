@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.view.ambience;
 
 import com.b3dgs.lionengine.Easing;
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -383,7 +384,7 @@ final class Lightning
     double getOpacity(double alpha)
     {
         final int now = Math.min(age, LIFE);
-        return Scale.interpolate(SHOWN[Math.max(0, now - 1)], SHOWN[now], alpha);
+        return Values.lerp(SHOWN[Math.max(0, now - 1)], SHOWN[now], alpha);
     }
 
     /**
@@ -394,7 +395,7 @@ final class Lightning
      */
     double getFlash(double alpha)
     {
-        return BRIGHTEST * Scale.interpolate(getLight(age - 1), getLight(age), alpha);
+        return BRIGHTEST * Values.lerp(getLight(age - 1), getLight(age), alpha);
     }
 
     /**

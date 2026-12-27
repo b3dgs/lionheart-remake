@@ -61,7 +61,7 @@ A development build ([0009](decisions/0009-development-build.md)): desktop `--de
 5. each camera moves (follow, bounds, shake).
 
 The drawing runs at the screen rate with the alpha of the loop and changes nothing: each position is drawn between its value at the start
-and at the end of the last step (`Scale.interpolate`, the engine camera and transform capture).
+and at the end of the last step (`Values.lerp` of the engine, the engine camera and transform capture).
 
 In `scene`, `StagePlay` runs the play of a stage. `PlayCameras` (a system at `StagePlay.CAMERA_SLOT`, after the stage rules) moves
 the camera of each player, or the one that all share ([co-op](remake/coop.md), "View": `SharedFocus`), and places its view; `PlayMounts` gives the ride and the flight their forced scrolling and each rider his orders. `PlayTeam` follows the deaths: the start again of the stage, and with several heroes their returns and the game over. `stage.Arrivals` remembers who reached an exit or the point of a boss (`BossWait`), so that both wait for all. `PlayMusic` holds the sounds

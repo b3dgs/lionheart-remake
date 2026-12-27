@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.cinematic.effect;
 
 import java.util.List;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.render.FilterParameter;
 
 /**
@@ -207,9 +208,9 @@ final class WindCpu extends CpuEffect
             if (sums[i] > 0.0)
             {
                 final double air = Math.min(sums[i], 1.0) * getStrength() * AIR;
-                target[i] = Shading.pack(Shading.mix(Shading.red(target[i]), RED, air),
-                                         Shading.mix(Shading.green(target[i]), GREEN, air),
-                                         Shading.mix(Shading.blue(target[i]), BLUE, air));
+                target[i] = Shading.pack(Values.lerp(Shading.red(target[i]), RED, air),
+                                         Values.lerp(Shading.green(target[i]), GREEN, air),
+                                         Values.lerp(Shading.blue(target[i]), BLUE, air));
                 sums[i] = 0.0;
             }
         }

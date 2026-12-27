@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.cinematic.effect;
 
 import java.util.List;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.render.FilterParameter;
 
 /**
@@ -123,7 +124,7 @@ final class RaysCpu extends CpuEffect
      */
     private double light(double channel, int index, double gain)
     {
-        return Shading.mix(channel, Shading.mix(WARM_LIGHT[index], PALE_LIGHT[index], value(TONE)), gain);
+        return Values.lerp(channel, Values.lerp(WARM_LIGHT[index], PALE_LIGHT[index], value(TONE)), gain);
     }
 
     /**
@@ -145,7 +146,7 @@ final class RaysCpu extends CpuEffect
         final double pale = Shading.clamp((green - PALE_FLOOR) * PALE)
                             * Shading.clamp(1.0 - Math.abs(red - green) * GREY)
                             * Shading.clamp(1.0 - (red - blue) * GREY);
-        final double lit = Shading.mix(warm, pale, tone);
+        final double lit = Values.lerp(warm, pale, tone);
         final double bright = Math.max(red, Math.max(green, blue));
         final double seen = Shading.clamp(bright * SEEN - SEEN_FLOOR) * (1.0 - warm) * tone;
         final int shaded;
@@ -158,7 +159,7 @@ final class RaysCpu extends CpuEffect
             final double shimmer = beam * (STILL + FLOW * flow);
             final double gain = fall * (lit * Math.max(shimmer - DIM, 0.0) + seen * beam * shimmer * VEIL);
             final double loss = fall * lit * Math.max(DIM - shimmer, 0.0);
-            shaded = Shading.pack(light(red, 0, gain) * (1.0 - loss * Shading.mix(KEEP_RED, 1.0, tone)),
+            shaded = Shading.pack(light(red, 0, gain) * (1.0 - loss * Values.lerp(KEEP_RED, 1.0, tone)),
                                   light(green, 1, gain) * (1.0 - loss),
                                   light(blue, 2, gain) * (1.0 - loss));
         }

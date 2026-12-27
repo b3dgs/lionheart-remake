@@ -18,7 +18,7 @@ package com.b3dgs.lionheart.view;
 
 import java.util.List;
 
-import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionheart.theme.ThemeBand;
 import com.b3dgs.lionheart.theme.ThemeLayer;
 import com.b3dgs.lionheart.theme.ThemeLayers;
@@ -165,6 +165,6 @@ public final class LayerCounters
      */
     public int getRide()
     {
-        return (int) Math.round(Scale.interpolate(previousRide, ride, part));
+        return (int) Math.round(Values.lerp(previousRide, ride, part));
     }
 }

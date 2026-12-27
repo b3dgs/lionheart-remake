@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.composition.view.ViewFrame;
 import com.b3dgs.lionengine.composition.view.ViewRenderer;
 import com.b3dgs.lionengine.graphics.ImageCache;
@@ -595,7 +596,7 @@ final class PlayDrawing implements AutoCloseable
     {
         final Transformable place = play.getPlace(player);
         final boolean level = getPreviousLine(player) == HeroPlace.getLine(place.getY(), place.getHeight());
-        return level ? offsets[player] : Scale.interpolate(previousOffsets[player], offsets[player], alpha);
+        return level ? offsets[player] : Values.lerp(previousOffsets[player], offsets[player], alpha);
     }
 
     /**

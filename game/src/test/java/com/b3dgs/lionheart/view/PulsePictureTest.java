@@ -23,6 +23,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.graphics.Argb;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.stage.ThemeChange;
 import com.b3dgs.lionheart.theme.ThemeColor;
@@ -174,7 +175,7 @@ final class PulsePictureTest
             }
             final double part = rig.getPicture().getChange();
             assertTrue(part > 0.0 && part < 1.0, () -> "part " + part);
-            check(rig, ThemeColor.mix(FIRST, DUSK_BLACK, part), ThemeColor.mix(SECOND, DUSK_BLACK, part));
+            check(rig, Argb.mix(FIRST, DUSK_BLACK, part), Argb.mix(SECOND, DUSK_BLACK, part));
         }
     }
 

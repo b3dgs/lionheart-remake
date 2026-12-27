@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.view.ambience;
 
 import com.b3dgs.lionengine.RandomSource;
+import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -127,11 +128,11 @@ abstract class DriftField
         final double line = y[index] - top;
         if (column < 0.0 || column >= width)
         {
-            place(air, index, left + floorMod(column, width), top + random.nextDouble(0.0, height));
+            place(air, index, left + Values.wrap(column, width), top + random.nextDouble(0.0, height));
         }
         else if (line < 0.0 || line >= height)
         {
-            place(air, index, left + random.nextDouble(0.0, width), top + floorMod(line, height));
+            place(air, index, left + random.nextDouble(0.0, width), top + Values.wrap(line, height));
         }
     }
 
@@ -150,18 +151,6 @@ abstract class DriftField
         previousX[index] = column;
         previousY[index] = line;
         enter(air, index);
-    }
-
-    /**
-     * Get the rest of a division, never negative.
-     * 
-     * @param value The value.
-     * @param size The divisor, positive.
-     * @return The rest, from 0 to {@code size}.
-     */
-    private static double floorMod(double value, double size)
-    {
-        return value - Math.floor(value / size) * size;
     }
 
     /**
@@ -218,7 +207,7 @@ abstract class DriftField
      */
     protected final double getDrawnX(Air air, int index)
     {
-        return air.getDrawnX(Scale.interpolate(previousX[index], x[index], air.getAlpha()), depth);
+        return air.getDrawnX(Values.lerp(previousX[index], x[index], air.getAlpha()), depth);
     }
 
     /**
@@ -230,6 +219,6 @@ abstract class DriftField
      */
     protected final double getDrawnY(Air air, int index)
     {
-        return air.getDrawnY(Scale.interpolate(previousY[index], y[index], air.getAlpha()), depth);
+        return air.getDrawnY(Values.lerp(previousY[index], y[index], air.getAlpha()), depth);
     }
 }
