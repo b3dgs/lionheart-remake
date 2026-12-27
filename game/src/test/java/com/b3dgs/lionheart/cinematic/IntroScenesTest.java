@@ -22,8 +22,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionheart.strings.Strings;
@@ -119,8 +122,8 @@ final class IntroScenesTest
     }
 
     /**
-     * Test the camera entering the gate: the four pieces at their place and size, 6 lines more per pass, the passes
-     * after 27 black (specs/cinematics.md 4.3, 8.2).
+     * Test the camera entering the gate: the four pieces at their place and size, 6 lines more per pass up to the last
+     * pass of the original (specs/cinematics.md 4.3, 8.2).
      */
     @Test
     void testZoom()
@@ -140,8 +143,43 @@ final class IntroScenesTest
         assertEquals(150, zoom.getHeight());
         at(player, 2698);
         assertEquals(144 + 26 * 6, zoom.getHeight());
-        at(player, 2699);
-        assertTrue(player.getShot().getDraws().isEmpty());
+    }
+
+    /**
+     * Test that the gate is drawn until it has left the view (owner, 2026-12-27: its rendering was cut before the full
+     * entrance), in every width: its jambs go outward at each frame after the passes of the original, are out of the
+     * frame before the corridor, and the corridor starts at its frame.
+     * 
+     * @param width The width of the frame.
+     */
+    @ParameterizedTest
+    @ValueSource(ints = {320, 384, 426})
+    void testZoomLeavesView(int width)
+    {
+        final int margin = (width - 320) / 2;
+        final CinematicPlayer player = new CinematicPlayer(Intro.FILE,
+                                                           Intro.PICTURES,
+                                                           1L,
+                                                           Set.of(),
+                                                           Credits.NONE,
+                                                           CinematicOptions.of(false, width));
+        at(player, 2698);
+        int left = player.getShot().getDraws().get(0).x() + player.getShot().getDraws().get(0).width();
+        int right = player.getShot().getDraws().get(1).x();
+        assertTrue(left > -margin && right < 320 + margin);
+        for (int frame = 2699; frame < 2712; frame++)
+        {
+            at(player, frame);
+            final List<Draw> pieces = player.getShot().getDraws();
+            assertEquals("gate", pieces.get(0).name());
+            assertTrue(pieces.get(0).x() + pieces.get(0).width() < left, "Frame " + frame);
+            assertTrue(pieces.get(1).x() > right, "Frame " + frame);
+            left = pieces.get(0).x() + pieces.get(0).width();
+            right = pieces.get(1).x();
+        }
+        assertTrue(left <= -margin && right >= 320 + margin);
+        at(player, 2712);
+        assertEquals("corridor", player.getScene().name());
     }
 
     /**

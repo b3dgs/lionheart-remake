@@ -28,10 +28,17 @@ import com.b3dgs.lionheart.core.OriginalRandom;
  * picture of a pass stays for its measured frames (section 1, rule 2).
  * 
  * <p>
+ * The original draws the dragon and its rider from the first pass, once the fade in is over. The remake (owner,
+ * 2026-12-27) fades them in with the fortress: the dragon flies the passes that lead to its first distance, without
+ * explosion, and the passes of the original follow unchanged.
+ * </p>
+ * 
+ * <p>
  * Pictures: the sky, the fortress (and its ruin), the smoke, the explosion, then the dragon at its 12 sizes. Tables:
  * {@code sky} (colour of each line, 12 bits), {@code fade} (first frame, frames between two steps, steps of the colours
  * of the lines toward the sky, then toward black), {@code approach} (first frame, passes of the same frames, those
- * frames), {@code late} (frames of each later pass of the approach), {@code fall} (runs of passes and their frames),
+ * frames), {@code lead} (passes of the dragon before the approach, during the fade in, of the same frames),
+ * {@code late} (frames of each later pass of the approach), {@code fall} (runs of passes and their frames),
  * {@code random} (seed), {@code offsets} (dx, dy of each picture of the dragon, specs/cinematics.md 9.1).
  * </p>
  */
@@ -90,10 +97,12 @@ final class FortressScript implements Script
 
     /** The context. */
     private final ScriptContext context;
-    /** First frame of each shown pass, the approach then the fall. */
+    /** First frame of each shown pass, those of the fade in, the approach then the fall. */
     private final int[] starts;
-    /** Passes of the approach shown. */
-    private final int approachPasses;
+    /** Passes of the fade in. */
+    private final int leadPasses;
+    /** Passes before the fall: those of the fade in, then those of the approach shown. */
+    private final int flightPasses;
     /** Offsets of the dragon. */
     private final int[] offsets;
     /** The colours of the lines. */
@@ -136,13 +145,15 @@ final class FortressScript implements Script
         final SceneData scene = context.scene();
         final int[] late = scene.table("late");
         final int[] falls = Durations.expand(scene.table("fall"));
-        approachPasses = scene.value(APPROACH, 1) + late.length;
-        final int[] durations = new int[approachPasses + falls.length];
-        Arrays.fill(durations, 0, scene.value(APPROACH, 1), scene.value(APPROACH, 2));
-        System.arraycopy(late, 0, durations, scene.value(APPROACH, 1), late.length);
-        System.arraycopy(falls, 0, durations, approachPasses, falls.length);
+        leadPasses = scene.value("lead", 0);
+        final int even = leadPasses + scene.value(APPROACH, 1);
+        flightPasses = even + late.length;
+        final int[] durations = new int[flightPasses + falls.length];
+        Arrays.fill(durations, 0, even, scene.value(APPROACH, 2));
+        System.arraycopy(late, 0, durations, even, late.length);
+        System.arraycopy(falls, 0, durations, flightPasses, falls.length);
         starts = new int[durations.length];
-        int start = scene.value(APPROACH, 0);
+        int start = scene.value(APPROACH, 0) - leadPasses * scene.value(APPROACH, 2);
         for (int i = 0; i < durations.length; i++)
         {
             starts[i] = start;
@@ -152,8 +163,15 @@ final class FortressScript implements Script
         sky = new LineColors(scene.table("sky"), scene.table("fade"));
         random = new OriginalRandom(scene.value("random", 0));
         explosions = new Explosions(random);
+        // The passes of the fade in are those of the approach, counted back from its first distance.
+        for (int i = 0; i < leadPasses; i++)
+        {
+            pace += BRAKE;
+            gap += pace >> SPEED_SHIFT;
+        }
+        dragon = Math.floorMod(-leadPasses, DRAGON_FRAMES);
         // The setup draws the fortress before the fade in: the sky and the fortress fade in together, frames 10 to 57
-        // (original/timelines/extro.tsv, specs/cinematics.md 9), the first pass draws it again at frame 58.
+        // (original/timelines/extro.tsv, specs/cinematics.md 9), each pass draws it again.
         drawn.add(Draw.of(context.picture(1), 0, FORTRESS_X, 0));
     }
 
@@ -164,13 +182,18 @@ final class FortressScript implements Script
         while (next < starts.length && starts[next] <= frame)
         {
             drawn.clear();
-            if (next < approachPasses)
+            if (next < leadPasses)
+            {
+                drawn.add(Draw.of(context.picture(1), 0, FORTRESS_X, 0));
+                fly();
+            }
+            else if (next < flightPasses)
             {
                 approach();
             }
             else
             {
-                if (next == approachPasses)
+                if (next == flightPasses)
                 {
                     approach();
                     drawn.clear();
@@ -195,6 +218,14 @@ final class FortressScript implements Script
             explosions.add(fortressY);
         }
         explosions.draw(fortressSpeed, period, context.picture(SMOKE), context.picture(EXPLOSION), drawn);
+        fly();
+    }
+
+    /**
+     * Draw the dragon and its rider, then move them for the next pass (specs/cinematics.md 9.1, items 4 and 5).
+     */
+    private void fly()
+    {
         final Picture picture = context.picture(FLIGHT + dragon);
         final int scale = SCALE / (gap + NEAR);
         final int width = (picture.width() * scale >> SCALE_SHIFT) + 1;

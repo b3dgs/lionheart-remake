@@ -29,7 +29,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionheart.core.OriginalRandom;
+import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.OriginalScreen;
 
 /**
  * Test the scenes of the extro (specs/cinematics.md 2.2, 7, 9 to 11, requirement S3).
@@ -203,19 +206,31 @@ final class ExtroScenesTest
     }
 
     /**
-     * Test the fade in: the fortress is drawn over the sky from the first frame of the fade in, before the first pass
-     * of the approach (original/timelines/extro.tsv, "Sky and fortress fade in", frames 10 to 57).
+     * Test the fade in: the fortress is drawn over the sky from its first frame, before the first pass of the approach
+     * (original/timelines/extro.tsv, "Sky and fortress fade in", frames 10 to 57), and the dragon with its rider with it
+     * (owner, 2026-12-27: they came with the first explosion only), flying toward the distance of that pass without any
+     * explosion nor random number used.
      */
     @Test
     void testFortressFadeIn()
     {
         final CinematicPlayer player = Extro.player(false);
-        Extro.until(player, 10);
-        assertEquals(List.of("sky", "fortress"), player.getShot().getDraws().stream().map(Draw::name).toList());
-        Extro.until(player, 57);
-        assertEquals(List.of("sky", "fortress"), player.getShot().getDraws().stream().map(Draw::name).toList());
+        for (int frame = 10; frame < 58; frame++)
+        {
+            Extro.until(player, frame);
+            assertEquals(List.of("sky", "fortress", "flight-" + (frame - 10) / 4),
+                         player.getShot().getDraws().stream().map(Draw::name).toList());
+        }
+        final FortressScript fortress = assertInstanceOf(FortressScript.class, player.getScript());
+        assertEquals(8000, fortress.getDistance());
+        assertEquals(0, fortress.getExplosions().getAdded());
+        final Draw before = player.getShot().getDraws().get(2);
         Extro.until(player, 58);
-        assertTrue(player.getShot().getDraws().stream().anyMatch(draw -> draw.name().startsWith("flight-")));
+        final List<Draw> first = player.getShot().getDraws();
+        assertEquals("flight-0", first.get(first.size() - 1).name());
+        assertEquals(1, fortress.getExplosions().getAdded());
+        assertTrue(Math.abs(first.get(first.size() - 1).x() - before.x()) <= 1);
+        assertTrue(Math.abs(first.get(first.size() - 1).y() - before.y()) <= 2);
     }
 
     /**
@@ -398,6 +413,42 @@ final class ExtroScenesTest
         {
             Extro.until(player, frame);
             assertEquals(0, brightest(player.getShot()), () -> "Frame " + frame);
+        }
+    }
+
+    /**
+     * Test the place of the pictures of the last part in the frame of 240 lines (owner, 2026-12-27: their top lines were
+     * missing, as those of the intro before): the screen of 256 lines of the original starts on the first line of the
+     * frame, and the last line of each text, 12 rows apart, ends in the frame in every language.
+     * 
+     * @param amulet {@code true} for the ending with the amulet.
+     */
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void testPicturesInFrame(boolean amulet)
+    {
+        final List<StringTable> languages = Strings.LANGUAGES.stream()
+                                                             .map(name -> Strings.load(Extro.RESOURCES, name))
+                                                             .toList();
+        final CinematicPlayer player = Extro.player(amulet);
+        for (int frame = 2077; frame < 9000; frame += 25)
+        {
+            Extro.until(player, frame);
+            final Shot shot = player.getShot();
+            final int origin = shot.getTop() - OriginalScreen.FRAME_TOP;
+            assertEquals(0, origin);
+            assertTrue(shot.getDraws().stream().allMatch(draw -> draw.y() >= 0));
+            for (final Text text : shot.getTexts())
+            {
+                for (final StringTable strings : languages)
+                {
+                    if (!text.literal())
+                    {
+                        final int rows = strings.get(text.key()).split("\n").length;
+                        assertTrue(origin + text.y() + rows * text.line() <= CinematicDrawing.HEIGHT, text::key);
+                    }
+                }
+            }
         }
     }
 
