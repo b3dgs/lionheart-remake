@@ -32,4 +32,5 @@ With the option "Dynamic effects" ([cinematic-effects.md](../../remake/cinematic
 
 | Picture | What |
 |---|---|
-| [effects.png](effects.png) | Rays, dust of the gate, fog and dust of the hall, candle, wind and dust of the second gust of the flight (frame 5436) |
+| [effects.png](effects.png) | Border of the clouds and rays, dust of the gate, fog and dust of the hall, candle, wind and dust of the second gust of the flight (frame 5436) |
+| [effects-landscape.png](effects-landscape.png) | Landscape without and with the glow of the clouds and the rays: frame 331 without, 331, 356, 381; frame 1360 without, 1360, 1390, 1420 |

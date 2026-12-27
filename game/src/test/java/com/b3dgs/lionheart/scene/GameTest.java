@@ -431,7 +431,7 @@ final class GameTest
     @Test
     void testCinematicEffects() throws IOException
     {
-        assertEquals(5, effects("\"dynamicEffects\": true", false));
+        assertEquals(6, effects("\"dynamicEffects\": true", false));
         assertEquals(0, effects("\"dynamicEffects\": false", false));
         assertEquals(0, effects("\"dynamicEffects\": true, \"originalGame\": true", false));
         assertEquals(0, effects("\"dynamicEffects\": true", true));

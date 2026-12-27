@@ -1,7 +1,8 @@
 // Rays, an effect of the cinematics (cinematic.effect.RaysCpu is the same arithmetic on the CPU): around the place
-// of the light, inside an oval lying along the rays, the lit pixels of the frame grow brighter and dimmer by waves
-// that travel along the rays, each ray on its own time. Only the warm pixels, which the picture already lights, are
-// changed: the light moves on its own lines.
+// of the light, inside an oval lying along the rays, shafts of light brighten in turn while a light runs along them.
+// The pixels the picture already lights go to the colour of the light, and dim between two shafts: the warm ones for
+// the sun, the grey ones for a pale light, whose shafts also show, fainter, on what they cross but the black and the
+// warm pixels.
 uniform sampler2D u_source;
 uniform vec2 u_outputSize;
 uniform float originX;
@@ -21,19 +22,22 @@ void main()
     vec2 d = vec2(v_texCoord.x, 1.0 - v_texCoord.y) * u_outputSize - vec2(originX, originY);
     float u = (d.x * dirX + d.y * dirY) / reach;
     float v = (d.y * dirX - d.x * dirY) / spread;
-    float fall = 1.0 - (u * u + v * v);
+    float fall = clamp((1.0 - (u * u + v * v)) * 2.0, 0.0, 1.0) * strength;
     if (fall > 0.0)
     {
-        float warm = clamp((color.r - color.b) * 3.0, 0.0, 1.0);
-        float pale = clamp((color.g - 0.3) * 3.0, 0.0, 1.0) * clamp(1.0 - abs(color.r - color.g) * 8.0, 0.0, 1.0);
+        float warm = clamp((color.r - color.b - 0.1) * 2.5, 0.0, 1.0);
+        float pale = clamp((color.g - 0.15) * 2.5, 0.0, 1.0)
+                     * clamp(1.0 - abs(color.r - color.g) * 8.0, 0.0, 1.0)
+                     * clamp(1.0 - (color.r - color.b) * 8.0, 0.0, 1.0);
         float lit = mix(warm, pale, tone);
-        float shift = sin(v * 13.0 + clock * 0.9) * 1.7;
-        float along = sin(abs(u) * 9.0 - clock * 2.6 + shift);
-        float across = sin(v * 23.0 - clock * 1.7 + u * 5.0);
-        float shimmer = 0.5 + 0.3 * along + 0.2 * across;
-        float gain = strength * fall * lit * (shimmer - 0.35) * 0.9;
-        float more = max(gain, 0.0);
-        color = color * (1.0 + gain) + more * mix(vec3(0.3, 0.16, 0.04), vec3(0.14, 0.14, 0.18), tone);
+        float beam = 0.5 + 0.5 * sin(v * 9.0 - clock * 1.5 + sin(v * 4.0 + clock * 0.7) * 1.4);
+        float flow = 0.5 + 0.5 * sin(abs(u) * 6.0 - clock * 3.8 + sin(v * 13.0 + clock * 0.9) * 1.7);
+        float shimmer = beam * (0.4 + 0.6 * flow);
+        float seen = clamp(max(color.r, max(color.g, color.b)) * 4.0 - 0.4, 0.0, 1.0) * (1.0 - warm) * tone;
+        float gain = fall * (lit * max(shimmer - 0.2, 0.0) + seen * beam * shimmer * 0.22);
+        float loss = fall * lit * max(0.2 - shimmer, 0.0);
+        color = mix(color, mix(vec3(1.0, 0.84, 0.46), vec3(0.78, 0.8, 1.0), tone), gain);
+        color *= 1.0 - loss * vec3(mix(0.6, 1.0, tone), 1.0, 1.0);
     }
     gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
 }
