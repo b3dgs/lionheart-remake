@@ -23,7 +23,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
- * Wisps that wander in the open air ({@link WispField}), between the tiles and the actors: a glow, whose light goes up
+ * Wisps that wander in the open air ({@link WispField}), over the actors and the heroes: a glow, whose light goes up
  * and down, and a heart that stays brighter ({@link WispPictures}).
  */
 final class WispDrawing implements AmbienceEffect
@@ -35,7 +35,7 @@ final class WispDrawing implements AmbienceEffect
 
     /** The pictures. */
     private final TilePictures pictures;
-    /** The layer between the tiles and the actors. */
+    /** The layer before the tiles, over the actors and the heroes. */
     private final int layer;
     /** The wisps. */
     private final WispField field;
@@ -51,7 +51,7 @@ final class WispDrawing implements AmbienceEffect
     {
         super();
 
-        layer = setup.among();
+        layer = setup.before();
         pictures = new TilePictures(setup.textures(), List.of(() -> WispPictures.create(theme)));
         field = new WispField(setup, theme.density(), random);
     }

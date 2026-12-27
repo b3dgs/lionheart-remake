@@ -153,6 +153,60 @@ final class StageAmbienceTest
     }
 
     /**
+     * Cover the picture with a flat colour on a layer, as an actor or a hero as large as the view would.
+     * 
+     * @param commands The buffer of the frame.
+     * @param layer The layer.
+     */
+    private static void cover(CommandBuffer commands, int layer)
+    {
+        final RenderCommand sky = new RenderCommand();
+        commands.readEntry(0, sky);
+        commands.add(sky.getTexture(), 0, 0, sky.getSourceWidth(), sky.getSourceHeight()).position(0, 0).layer(layer);
+    }
+
+    /**
+     * Test that the ambience of each world is over the actors and the hero (owner, 2026-12-27): it is still seen when
+     * they cover the whole picture.
+     * 
+     * @param stage The stage.
+     */
+    @ParameterizedTest
+    @ValueSource(strings =
+    {
+        "1-1", "2-1", "3-1", "4-1", "5-1", "6-1", "7-1", HALL, "8-1", "d-1", "u-1"
+    })
+    void testOverActors(String stage)
+    {
+        final PictureHook hook = (commands, frame, layer) -> cover(commands, layer);
+        try (PictureRig rig = new PictureRig(stage,
+                                             SIZE,
+                                             PictureOptions.DEFAULT,
+                                             Copper.HERO_LINE,
+                                             UnaryOperator.identity(),
+                                             hook);
+             PictureRig plain = new PictureRig(stage,
+                                               SIZE,
+                                               ThemeVariant.PLAIN,
+                                               Copper.HERO_LINE,
+                                               UnaryOperator.identity(),
+                                               hook))
+        {
+            if (HALL.equals(stage))
+            {
+                rig.lookAt(200, 400);
+                plain.lookAt(200, 400);
+            }
+            boolean seen = false;
+            for (int i = 0; !seen; i++)
+            {
+                assertTrue(i < LONGEST / MOVED, "seen over the actors");
+                seen = !Arrays.equals(draw(plain, MOVED), draw(rig, MOVED));
+            }
+        }
+    }
+
+    /**
      * Tell if a colour is between two others, as the blend of the second one over the first one.
      * 
      * @param under The first colour.
@@ -390,8 +444,7 @@ final class StageAmbienceTest
     }
 
     /**
-     * Test the desert at its three hours: grains of sand before the tiles and lines of wind behind them, low clouds,
-     * nothing over the actors.
+     * Test the desert at its three hours: grains of sand before the tiles and lines of wind behind them, low clouds.
      * 
      * @param theme The name of the theme.
      */
@@ -424,7 +477,9 @@ final class StageAmbienceTest
                     rig.getCommands().readEntry(j, command);
                     if (command.getLinePalette() == palette && command.getSourceHeight() == 1)
                     {
-                        grains += command.getScaleX() == 3.0F && command.getLayer() == StagePicture.LAYER_TILES ? 1 : 0;
+                        grains += command.getScaleX() == 3.0F && command.getLayer() == StagePicture.LAYER_AMBIENCE
+                                                                                                    ? 1
+                                                                                                    : 0;
                         lines += command.getScaleX() == 4.0F && command.getLayer() < StagePicture.LAYER_TILES ? 1 : 0;
                     }
                     clouds += command.getLinePalette() == palette && command.getSourceHeight() == 40 ? 1 : 0;

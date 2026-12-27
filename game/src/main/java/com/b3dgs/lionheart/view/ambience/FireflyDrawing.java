@@ -23,8 +23,8 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
- * Fireflies among the trees ({@link FireflyField}), some behind the tiles, the others between the tiles and the
- * actors ({@link FireflyPictures}).
+ * Fireflies before the trees ({@link FireflyField}), some behind the tiles, the others over the actors
+ * and the heroes ({@link FireflyPictures}).
  */
 final class FireflyDrawing implements AmbienceEffect
 {
@@ -32,8 +32,8 @@ final class FireflyDrawing implements AmbienceEffect
     private final TilePictures pictures;
     /** The layer behind the tiles. */
     private final int behind;
-    /** The layer between the tiles and the actors. */
-    private final int among;
+    /** The layer before the tiles, over the actors and the heroes. */
+    private final int before;
     /** The fireflies. */
     private final FireflyField field;
 
@@ -49,7 +49,7 @@ final class FireflyDrawing implements AmbienceEffect
         super();
 
         behind = setup.behind();
-        among = setup.among();
+        before = setup.before();
         pictures = new TilePictures(setup.textures(), List.of(() -> FireflyPictures.create(theme)));
         field = new FireflyField(setup, theme.density(), random);
     }
@@ -76,7 +76,7 @@ final class FireflyDrawing implements AmbienceEffect
                 pictures.add(commands, air, 0, field.getSize(i) * side, 0, side, side)
                         .position((float) left, (float) top)
                         .alpha((float) opacity)
-                        .layer(field.isBehind(i) ? behind : among);
+                        .layer(field.isBehind(i) ? behind : before);
             }
         }
     }

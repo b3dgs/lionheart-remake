@@ -47,9 +47,9 @@ import com.b3dgs.lionheart.view.ambience.AmbienceEar;
  * {@link #LAYER_TILES}, {@link #LAYER_OBJECTS} and {@link #LAYER_HERO} (drawn by the hook, between the tiles and the
  * waves: {@code scene.PlayDrawing} plugs the drawing of the hero and of the actors there),
  * {@link #LAYER_WAVES}, {@link #LAYER_FOREGROUND}, {@link #LAYER_AMBIENCE}. The ambience of the theme
- * (docs/remake/themes.md, "Ambience") is after the second playfield, after the tiles or over the whole scene by its
- * kind. The objects drawn by the hook take the colours of the tiles of their line with {@link #getObjectsPalette()}, in
- * the tint of the actors if the theme has one.
+ * (docs/remake/themes.md, "Ambience") is over the actors, the heroes and the waves, but for what it has behind the
+ * tiles, after the second playfield. The objects drawn by the hook take the colours of the tiles of their line with
+ * {@link #getObjectsPalette()}, in the tint of the actors if the theme has one.
  * </p>
  * 
  * <p>
@@ -94,7 +94,7 @@ public final class StagePicture implements AutoCloseable
     public static final int LAYER_WAVES = 6;
     /** Layer of the foreground of the ride, in front of everything. */
     public static final int LAYER_FOREGROUND = 7;
-    /** Layer of the ambience over the whole scene: snow. */
+    /** Layer of the ambience, over the whole scene: the actors, the heroes and the waves included. */
     public static final int LAYER_AMBIENCE = 8;
     /** Key of the pictures of the waves. */
     public static final ResourceKey WAVES_FILE = new ResourceKey("panel/waves.png");
@@ -248,7 +248,7 @@ public final class StagePicture implements AutoCloseable
         mapHeight = map.getHeight() * map.getTileHeight();
         scenery = new ThemeScenery(setup, view, options, textures, given);
         copper = scenery.getCopper();
-        water = createWater(line, view.getLargest().height(), frameHeight);
+        water = createWater(line, view.getFarthest().height(), frameHeight);
 
         sky = given.getSky();
         skyPalette = given.getSkyPalette();

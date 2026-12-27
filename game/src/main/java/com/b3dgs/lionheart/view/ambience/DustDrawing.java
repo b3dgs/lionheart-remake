@@ -106,7 +106,7 @@ final class DustDrawing implements AmbienceEffect
         pictures = new TilePictures(setup.textures(), makers);
         layers = new int[]
         {
-            setup.behind(), setup.among()
+            setup.behind(), setup.before()
         };
         final double width = setup.width() + 2.0 * BORDER;
         puffs = new Puffs(width, random);

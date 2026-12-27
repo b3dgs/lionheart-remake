@@ -23,7 +23,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
- * Drops of water that fall now and then from the ceilings ({@link DropField}), between the tiles and the actors, with
+ * Drops of water that fall now and then from the ceilings ({@link DropField}), over the actors and the heroes, with
  * their splashes ({@link DropPictures}).
  */
 final class DropDrawing implements AmbienceEffect
@@ -35,7 +35,7 @@ final class DropDrawing implements AmbienceEffect
 
     /** The pictures. */
     private final TilePictures pictures;
-    /** The layer between the tiles and the actors. */
+    /** The layer before the tiles, over the actors and the heroes. */
     private final int layer;
     /** The drops. */
     private final DropField field;
@@ -51,7 +51,7 @@ final class DropDrawing implements AmbienceEffect
     {
         super();
 
-        layer = setup.among();
+        layer = setup.before();
         pictures = new TilePictures(setup.textures(),
                                     List.of(() -> DropPictures.createDrops(theme),
                                             () -> DropPictures.createSplashes(theme)));

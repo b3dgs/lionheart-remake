@@ -26,7 +26,7 @@ import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
  * Breaths of wind: thin lines that run with the wind along a slow wave, fading at both ends. They come by gusts: many,
- * then none. In a flight they are over the tiles, behind the actors; over a desert, behind the tiles.
+ * then none. In a flight they are over the actors; over a desert, behind the tiles.
  */
 final class WindDrawing implements AmbienceEffect
 {

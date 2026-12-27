@@ -52,6 +52,8 @@ final class FrameRender implements RenderCallback, AutoCloseable
     private final Platform platform;
     /** The frame. */
     private final CommandBuffer frame;
+    /** The scaling of the frame in the window. */
+    private final FrameSwitch window;
     /** The scenes. */
     private final SceneManager scenes;
     /** The renderer. */
@@ -89,6 +91,7 @@ final class FrameRender implements RenderCallback, AutoCloseable
         this.platform = platform;
         cursor = platform.getCapability(SystemCursor.class);
         this.frame = frame;
+        window = new FrameSwitch(platform, frame);
         this.scenes = scenes;
         this.renderer = renderer;
         this.screenshots = screenshots;
@@ -198,7 +201,12 @@ final class FrameRender implements RenderCallback, AutoCloseable
         tapped = false;
         screenshots.follow(pressed, () -> describe(scenes.getActive()));
         frame.clear();
+        final boolean seen = window.follow(scenes.getActive());
         scenes.render(alpha, unscaledDeltaSeconds);
+        if (!seen)
+        {
+            frame.clear();
+        }
         if (statistics != null)
         {
             statistics.render(frame, renderer, unscaledDeltaSeconds);

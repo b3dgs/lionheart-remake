@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -35,9 +36,14 @@ import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.platform.LogicalSize;
+import com.b3dgs.lionengine.platform.PresentationGeometry;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.ScalingPolicy;
+import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
@@ -318,6 +324,198 @@ final class PlayZoomTest
     }
 
     /**
+     * Test the slide of the picture to a notch, by the time of the frames whatever their rate: by a little at each
+     * frame, two notches being the fastest, never back nor past the notch, slow at both ends, and going on when the wheel turns again.
+     * 
+     * @param rate The frames by second.
+     */
+    @ParameterizedTest
+    @ValueSource(ints = { 50, 60, 144 })
+    void testSlide(int rate)
+    {
+        try (DrawnStage stage = new DrawnStage("1-1", WIDE, UnaryOperator.identity()))
+        {
+            final StagePlay play = stage.getPlay();
+            final PlayZoom zoom = new PlayZoom(List.of(play.getView(0)), WIDE, true);
+            final ActionFrame wheel = new ActionFrame(Actions.LIST);
+            wheel.setDigital(Actions.ZOOM_IN, true, true, false);
+            zoom.step(play, wheel);
+            assertTrue(zoom.isZoomed());
+            final List<Integer> heights = new ArrayList<>();
+            int last = WIDE.height();
+            for (int i = 0; i < rate / 2; i++)
+            {
+                if (i == rate / 10)
+                {
+                    zoom.step(play, wheel);
+                }
+                zoom.slide(play, 1.0 / rate);
+                final int height = zoom.getSize().height();
+                assertTrue(height <= last && last - height <= 6, "from " + last + " to " + height);
+                assertEquals(0, height % 2 + zoom.getSize().width() % 2);
+                assertEquals(height, play.getView(0).getHeight());
+                last = height;
+                heights.add(Integer.valueOf(height));
+            }
+            assertTrue(heights.get(0).intValue() >= WIDE.height() - 4, "slow at first " + heights);
+            assertTrue(Set.copyOf(heights).size() > 15, "by small moves " + heights);
+            assertEquals(180, last, "in half a second");
+
+            wheel.clear();
+            wheel.setDigital(Actions.ZOOM_RESET, true, true, false);
+            zoom.step(play, wheel);
+            assertTrue(zoom.isZoomed(), "until the picture has its size back");
+            for (int i = 0; i < rate; i++)
+            {
+                zoom.slide(play, 1.0 / rate);
+            }
+            assertEquals(WIDE, zoom.getSize());
+            assertFalse(zoom.isZoomed());
+        }
+    }
+
+    /**
+     * Test a slide between the steps of a hero who runs: the view keeps the move of its camera in the step, and is in
+     * the map at both ends of the step.
+     * 
+     * @param id The stage.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = { "1-1", "5-1" })
+    void testSlideInMove(String id)
+    {
+        try (DrawnStage still = new DrawnStage(id, WIDE, UnaryOperator.identity());
+             DrawnStage zoomed = new DrawnStage(id, WIDE, UnaryOperator.identity()))
+        {
+            final StagePlay play = zoomed.getPlay();
+            final PlayerView view = play.getView(0);
+            final PlayerView own = still.getPlay().getView(0);
+            final PlayZoom zoom = new PlayZoom(List.of(view), WIDE, true);
+            final ActionFrame wheel = new ActionFrame(Actions.LIST);
+            int moves = 0;
+            for (int step = 0; step < TURN * 12; step++)
+            {
+                final Action notch = getNotch(step);
+                wheel.clear();
+                if (notch != null)
+                {
+                    wheel.setDigital(notch, true, true, false);
+                }
+                zoom.step(play, wheel);
+                still.getInput().setDigital(Actions.RIGHT, true, false, false);
+                zoomed.getInput().setDigital(Actions.RIGHT, true, false, false);
+                still.step(1);
+                zoomed.step(1);
+                zoom.slide(play, 1.0 / Scale.RATE);
+                final int move = view.getPixelLeft(1.0) - view.getPixelLeft(0.0);
+                final int right = play.getStage().getWidthPixels() - view.getWidth();
+                assertTrue(view.getPixelLeft(0.0) >= 0 && view.getPixelLeft(0.0) <= right, id + " step " + step);
+                assertTrue(view.getPixelTop(0.0) >= view.getHeight(), id + " step " + step);
+                assertTrue(view.getPixelTop(0.0) <= play.getStage().getHeightPixels(), id + " step " + step);
+                if (move != 0 && move == own.getPixelLeft(1.0) - own.getPixelLeft(0.0))
+                {
+                    moves++;
+                }
+            }
+            assertTrue(moves > TURN * 4, id + ": the move of the camera " + moves);
+        }
+    }
+
+    /**
+     * Test the part of the window that the picture fills, at every size: the one it fills without zoom, but for less
+     * than a pixel of the frame, whatever the window and the scaling of the options; no border where there was none.
+     * 
+     * @param policy The scaling of the options.
+     * @param width The width of the window.
+     * @param height The height of the window.
+     */
+    @ParameterizedTest
+    @CsvSource(
+    {
+        "INTEGER, 1920, 1080", "INTEGER, 1280, 800", "INTEGER, 2560, 1440", "INTEGER, 1366, 768", "INTEGER, 1200, 540",
+        "FIT, 1920, 1080", "FIT, 1280, 800", "FIT, 1024, 768", "FIT, 3440, 1440", "STRETCH, 1280, 800"
+    })
+    void testWindow(ScalingPolicy policy, int width, int height)
+    {
+        for (final ViewSize size : List.of(BASE, WIDE))
+        {
+            try (DrawnStage stage = new DrawnStage("1-1", size, UnaryOperator.identity()))
+            {
+                final StagePlay play = stage.getPlay();
+                final PlayerView view = play.getView(0);
+                final PlayZoom zoom = new PlayZoom(List.of(view), size, true);
+                assertEquals(size, zoom.getFrame(), "no border until the frame is stretched");
+                zoom.present(policy, width, height);
+                final PresentationGeometry own = PresentationGeometry.of(policy,
+                                                                         size.width(),
+                                                                         size.height(),
+                                                                         width,
+                                                                         height);
+                final ActionFrame wheel = new ActionFrame(Actions.LIST);
+                for (int step = 0; step < TURN * 9; step++)
+                {
+                    final Action notch = getNotch(step);
+                    wheel.clear();
+                    if (notch != null)
+                    {
+                        wheel.setDigital(notch, true, true, false);
+                    }
+                    zoom.step(play, wheel);
+                    zoom.slide(play, 1.0 / Scale.RATE);
+                    final ViewSize frame = zoom.getFrame();
+                    final Viewport shown = view.getView().getViewport();
+                    assertEquals(zoom.getSize().width(), shown.width());
+                    assertEquals(zoom.getSize().height(), shown.height());
+                    final double x = width / (double) frame.width();
+                    final double y = height / (double) frame.height();
+                    final String message = policy + " " + width + " " + height + " " + frame + " " + shown;
+                    assertEquals(own.x(), shown.x() * x, x, message);
+                    assertEquals(own.y(), shown.y() * y, y, message);
+                    assertEquals((double) own.x() + own.width(), (shown.x() + shown.width()) * x, x, message);
+                    assertEquals((double) own.y() + own.height(), (shown.y() + shown.height()) * y, y, message);
+                    assertTrue(own.x() > 0 || shown.x() == 0, message);
+                    assertTrue(own.y() > 0 || shown.y() == 0, message);
+                    assertTrue(frame.height() <= view.getLargest().height(), message);
+                }
+            }
+        }
+    }
+
+    /**
+     * Test the scaling of the window: the frame stretched while the play is zoomed, the one of the options once it has
+     * its own size back, over another scene, and after a change of the options in between.
+     */
+    @Test
+    void testStretched()
+    {
+        final HeadlessPlatform platform = new HeadlessPlatform(BASE.width() * 3,
+                                                               BASE.height() * 3,
+                                                               Game.display().withScalingPolicy(ScalingPolicy.INTEGER),
+                                                               new Log().getSink());
+        platform.setLogicalSize(new LogicalSize(BASE.width(), BASE.height()));
+        final CommandBuffer frame = new CommandBuffer(BASE.width(), BASE.height(), Game.COMMAND_CAPACITY);
+        final FrameSwitch window = new FrameSwitch(platform, frame);
+        final PlayScene scene = createScene(frame, 1000);
+        run(scene, Actions.PAUSE);
+        window.follow(scene);
+        assertEquals(ScalingPolicy.INTEGER, platform.getDisplayRequest().scalingPolicy());
+        run(scene, Actions.ZOOM_IN);
+        window.follow(scene);
+        assertEquals(ScalingPolicy.STRETCH, platform.getDisplayRequest().scalingPolicy());
+        assertTrue(window.follow(scene));
+        window.follow(null);
+        assertTrue(window.follow(null), "one frame at most is black");
+        assertEquals(ScalingPolicy.INTEGER, platform.getDisplayRequest().scalingPolicy());
+        platform.apply(platform.getDisplayRequest().withScalingPolicy(ScalingPolicy.FIT));
+        window.follow(scene);
+        assertEquals(ScalingPolicy.STRETCH, platform.getDisplayRequest().scalingPolicy());
+        run(scene, Actions.ZOOM_RESET);
+        window.follow(scene);
+        assertEquals(ScalingPolicy.FIT, platform.getDisplayRequest().scalingPolicy());
+        scene.exit();
+    }
+
+    /**
      * Test the plays without zoom: the view of the original, two players, a frame that cannot change its size.
      */
     @Test
@@ -399,7 +597,7 @@ final class PlayZoomTest
         for (int i = 0; i < TURN; i++)
         {
             scene.step(List.of(input));
-            scene.render(1.0, 0.0);
+            scene.render(1.0, 1.0 / Scale.RATE);
             input.clear();
         }
     }

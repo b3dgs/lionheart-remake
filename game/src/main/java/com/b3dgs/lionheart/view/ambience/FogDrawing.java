@@ -25,7 +25,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
- * Banks of fog here and there over the ground ({@link FogField}), between the tiles and the actors, clear air between
+ * Banks of fog here and there over the ground ({@link FogField}), over the actors and the heroes, clear air between
  * them.
  */
 final class FogDrawing implements AmbienceEffect
@@ -61,7 +61,7 @@ final class FogDrawing implements AmbienceEffect
                                                 FogBanks.create(new RandomSource(seed))));
         }
         opacity = theme.density();
-        layer = setup.among();
+        layer = setup.before();
         pictures = new TilePictures(setup.textures(), clouds);
         field = new FogField(random);
     }
