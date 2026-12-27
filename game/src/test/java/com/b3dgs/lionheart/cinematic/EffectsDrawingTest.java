@@ -115,9 +115,9 @@ final class EffectsDrawingTest
     }
 
     /**
-     * Test the rays in the frame of the original: one effect for each light on the screen of the first part, each
-     * after its own layer from that of the landscape, its place and its values given to the renderer; the texts and
-     * the objects one layer above the last.
+     * Test the landscape in the frame of the original: the lit border of the clouds, then one effect for each light on
+     * the screen of the first part, each after its own layer from that of the landscape, its place and its values given
+     * to the renderer; the texts and the objects one layer above the last.
      */
     @Test
     void testEffectAfterItsLayer()
@@ -128,12 +128,12 @@ final class EffectsDrawingTest
         final OutputFilter rays = EffectFilter.RAYS.getFilter();
 
         final List<RecordedStage> stages = renderer.getStages(0);
-        assertEquals(5, stages.size());
+        assertEquals(6, stages.size());
+        assertEquals(EffectFilter.RIM.getFilter(), stages.get(0).filter());
         assertEquals(EffectFilter.lights().stream().limit(5).map(EffectFilter::getFilter).toList(),
-                     stages.stream().map(RecordedStage::filter).toList());
-        assertEquals(CinematicDrawing.LAYER + 4, stages.get(4).layer());
+                     stages.stream().skip(1).map(RecordedStage::filter).toList());
+        assertEquals(CinematicDrawing.LAYER + 5, stages.get(5).layer());
         assertEquals(StageKind.EFFECT, stages.get(0).kind());
-        assertEquals(rays, stages.get(0).filter());
         assertEquals(CinematicDrawing.LAYER, stages.get(0).layer());
         assertEquals(new Viewport(0, TOP, WIDTH, LINES), stages.get(0).viewport());
 
@@ -142,9 +142,13 @@ final class EffectsDrawingTest
         assertTrue(commands.size() >= 2);
         for (final RecordedCommand command : commands.subList(1, commands.size()))
         {
-            assertEquals(CinematicDrawing.LAYER + 5, command.getLayer());
+            assertEquals(CinematicDrawing.LAYER + 6, command.getLayer());
         }
 
+        final OutputFilter rim = EffectFilter.RIM.getFilter();
+        assertEquals(0.0F, renderer.getParameter(rim, "originX"), DELTA);
+        assertEquals(TOP, renderer.getParameter(rim, "originY"), DELTA);
+        assertEquals(217 / 255.0F, renderer.getParameter(rim, "red"), DELTA);
         assertEquals(167.0F, renderer.getParameter(rays, "originX"), DELTA);
         assertEquals(TOP + 90.0F, renderer.getParameter(rays, "originY"), DELTA);
         assertEquals(shot.getStep() / 50.0F, renderer.getParameter(rays, "clock"), DELTA);
@@ -214,7 +218,7 @@ final class EffectsDrawingTest
     }
 
     /**
-     * Test the pixels on the CPU: the rays change pixels of the landscape and only inside the screen of the cinematic;
+     * Test the pixels on the CPU: the effects change pixels of the landscape and only inside the screen of the cinematic;
      * the frame of the original is the middle of the widest frame, effect included.
      */
     @Test
@@ -231,7 +235,7 @@ final class EffectsDrawingTest
             changed += plain[i] == dynamic[i] ? 0 : 1;
             assertTrue(plain[i] == dynamic[i] || y >= TOP && y < TOP + LINES, "Line " + y);
         }
-        assertTrue(changed > 1000, "Pixels " + changed);
+        assertTrue(changed > 5000, "Pixels " + changed);
 
         final int[] middle = new int[plain.length];
         for (int y = 0; y < HEIGHT; y++)
@@ -239,5 +243,30 @@ final class EffectsDrawingTest
             System.arraycopy(wide, y * WIDE + (WIDE - WIDTH) / 2, middle, y * WIDTH, WIDTH);
         }
         assertArrayEquals(dynamic, middle);
+    }
+
+    /**
+     * Test that the light of the landscape is seen to move: half a second later, before the picture scrolls, a part of
+     * the pixels the original leaves as they were changed by an amount the eye sees.
+     */
+    @Test
+    void testLightMoves()
+    {
+        final int[] plain = pixels(false, WIDTH, 590);
+        final int[] plainLater = pixels(false, WIDTH, 615);
+        final int[] first = pixels(true, WIDTH, 590);
+        final int[] later = pixels(true, WIDTH, 615);
+
+        int seen = 0;
+        for (int i = 0; i < first.length; i++)
+        {
+            int most = 0;
+            for (int shift = 0; shift <= 16; shift += 8)
+            {
+                most = Math.max(most, Math.abs((first[i] >> shift & 0xFF) - (later[i] >> shift & 0xFF)));
+            }
+            seen += plain[i] == plainLater[i] && most > 24 ? 1 : 0;
+        }
+        assertTrue(seen > WIDTH * LINES / 100, "Pixels " + seen);
     }
 }

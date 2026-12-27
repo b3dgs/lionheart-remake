@@ -52,6 +52,8 @@ public final class EffectFilter implements CustomFilter
     public static final FilterParameter CLOCK = new FilterParameter("clock", 0.0F, 0.0F, FARTHEST);
     /** The strength, 0 for the frame unchanged. */
     public static final FilterParameter STRENGTH = new FilterParameter("strength", 0.0F, 0.0F, 1.0F);
+    /** The lit border of the clouds, which glows. */
+    public static final EffectFilter RIM = new EffectFilter(CpuEffects.RIM, RimCpu.EXTRAS);
     /** The light of the sun crossing the clouds, which shimmers along its rays. */
     public static final EffectFilter RAYS = new EffectFilter(CpuEffects.RAYS, RaysCpu.EXTRAS);
     /** The same for a second light of a frame. */
@@ -90,7 +92,8 @@ public final class EffectFilter implements CustomFilter
     /** Extension of a fragment shader. */
     private static final String EXTENSION = ".frag";
     /** The effects. */
-    private static final List<EffectFilter> ALL = List.of(RAYS,
+    private static final List<EffectFilter> ALL = List.of(RIM,
+                                                          RAYS,
                                                           RAYS_2,
                                                           RAYS_3,
                                                           RAYS_4,

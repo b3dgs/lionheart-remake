@@ -86,6 +86,17 @@ final class Shading
     }
 
     /**
+     * Get the height of a wave, as {@code 0.5 + 0.5 * sin(phase)}.
+     * 
+     * @param phase The phase, radians.
+     * @return The height, from 0 to 1.
+     */
+    static double wave(double phase)
+    {
+        return HALF + HALF * Math.sin(phase);
+    }
+
+    /**
      * Get what is left of a light that ends smoothly between two places, as {@code fade} of the shaders.
      * 
      * @param away How far the place is.
