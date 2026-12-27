@@ -127,7 +127,7 @@ final class SavesTest
         for (final String text : new String[]
         {
             "{\"format\": \"lionheart.options\", \"version\": 1, \"view\": ", "[]",
-            "{\"format\": \"lionheart.other\", \"version\": 1}", "{\"format\": \"lionheart.options\", \"version\": 3}"
+            "{\"format\": \"lionheart.other\", \"version\": 1}", "{\"format\": \"lionheart.options\", \"version\": 4}"
         })
         {
             warnings.clear();

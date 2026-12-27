@@ -24,7 +24,7 @@ import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
- * A rain by showers ({@link Showers}) that leans with the wind, between the tiles and the actors: drops that end on
+ * A rain by showers ({@link Showers}) that leans with the wind, over the actors and the heroes: drops that end on
  * the ground or on the water in a splash ({@link RainField}), and the lightnings of the storms ({@link Lightning}).
  */
 final class RainDrawing implements AmbienceEffect
@@ -44,7 +44,7 @@ final class RainDrawing implements AmbienceEffect
 
     /** The pictures. */
     private final TilePictures pictures;
-    /** The layer between the tiles and the actors. */
+    /** The layer before the tiles, over the actors and the heroes. */
     private final int layer;
     /** The weather. */
     private final Showers showers;
@@ -64,7 +64,7 @@ final class RainDrawing implements AmbienceEffect
     {
         super();
 
-        layer = setup.among();
+        layer = setup.before();
         pictures = new TilePictures(setup.textures(),
                                     List.of(() -> RainPictures.create(theme.getRegister(0, 1)),
                                             () -> BoltPictures.create(theme.getRegister(1, 2),
@@ -83,7 +83,7 @@ final class RainDrawing implements AmbienceEffect
         {
             for (int i = -1; i <= 1; i++)
             {
-                field.addSplash(air, lightning.getEndX() + i * SPARKS, lightning.getEndY(), true, 1.0);
+                field.addSplash(air, lightning.getEndX() + i * SPARKS, lightning.getEndY(), true);
             }
         }
     }

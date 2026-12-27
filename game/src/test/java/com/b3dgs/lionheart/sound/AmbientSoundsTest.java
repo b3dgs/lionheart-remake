@@ -27,7 +27,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.JsonReader;
+import com.b3dgs.lionengine.audio.FakeAudioBackend;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.view.ambience.AmbienceEar;
@@ -48,14 +50,16 @@ final class AmbientSoundsTest
     private static final String THUNDER = "sounds/3-x/sample-04.wav";
     /** The sample of the drop. */
     private static final String DROP = "sounds/underworld/synthetic-note-75.wav";
-    /** The sample of a splash of the rain. */
-    private static final String SPLASH = "sounds/3-x/sample-13-note-59.wav";
 
     /** A bank without any module. */
     private static final String NONE = """
         {"format":"lionheart.sounds","version":1,"modules":[]}
         """;
 
+    /** The audio of the rain. */
+    private final FakeAudioBackend audio = new FakeAudioBackend(new QueuedInbox());
+    /** The sound of the rain. */
+    private final RainBed rain = createRain();
     /** The effects of the game. */
     private final SoundBank bank = SoundBank.load(Game.createResources());
     /** Where they are played. */
@@ -63,7 +67,7 @@ final class AmbientSoundsTest
     /** The effects of the play. */
     private final EffectService effects = new EffectService(bank, voice);
     /** The sounds of the ambience. */
-    private final AmbientSounds sounds = new AmbientSounds(bank, effects);
+    private final AmbientSounds sounds = new AmbientSounds(bank, effects, rain);
 
     /**
      * Create the test, in the sounds of the ancient town.
@@ -73,6 +77,17 @@ final class AmbientSoundsTest
         super();
 
         effects.setModule("3-x");
+    }
+
+    /**
+     * Create the sound of the rain.
+     * 
+     * @return The sound.
+     */
+    private RainBed createRain()
+    {
+        final Resources resources = Game.createResources();
+        return new RainBed(new AudioSetup(audio, null, resources), resources);
     }
 
     /**
@@ -195,14 +210,14 @@ final class AmbientSoundsTest
     /**
      * Play effects of several priorities, more often than their locks.
      * 
-     * @param ambience Tell if thunders, drops and splashes are asked in every step.
+     * @param ambience Tell if thunders, drops and rain are asked in every step.
      * @return The effects of the play heard, with their step.
      */
     private List<String> play(boolean ambience)
     {
         final Voice other = new Voice();
         final EffectService service = new EffectService(bank, other);
-        final AmbientSounds asked = new AmbientSounds(bank, service);
+        final AmbientSounds asked = new AmbientSounds(bank, service, createRain());
         service.setModule("3-x");
         final List<String> heard = new ArrayList<>();
         for (int step = 0; step < 10 * Scale.RATE; step++)
@@ -216,7 +231,7 @@ final class AmbientSoundsTest
             {
                 asked.ask(AmbientSound.THUNDER, 0, 0, 0.0, 0.0);
                 asked.ask(AmbientSound.DROP, 1, AmbientSounds.DROP_REST, 0.0, 0.0);
-                asked.ask(AmbientSound.SPLASH, 1, 8, 0.0, 0.0);
+                asked.rain(1.0);
             }
             service.step();
             for (final String effect : other.played)
@@ -254,70 +269,30 @@ final class AmbientSoundsTest
     }
 
     /**
-     * Ask the largest splash of the rain in the middle of a view.
-     * 
-     * @param rest The rest after it, steps.
-     */
-    private void splash(int rest)
-    {
-        sounds.ask(AmbientSound.SPLASH, AmbienceEar.SPLASHES - 1, rest, 0.0, 0.0);
-    }
-
-    /**
-     * Test the splashes of the rain, the weakest: a note by size; a drop and a thunder cut one and are chosen before it,
-     * it cuts nothing, not even another one; an effect of the play cuts it; its rest is its own.
+     * Test the rain beside the voice of the effects: it takes nothing from it, no effect nor thunder cuts it, and the
+     * end of the stage stops it with the thunder.
      */
     @Test
-    void testSplash()
+    void testRain()
     {
-        final int[] notes = {6, 3, 0};
-        for (int size = 0; size < AmbienceEar.SPLASHES; size++)
+        sounds.prepare();
+        for (int step = 0; step < RainBed.FADE; step++)
         {
-            voice.busy = false;
-            sounds.ask(AmbientSound.SPLASH, size, 0, 1.0, 0.0);
-            assertEquals(List.of(SPLASH + " " + notes[size] + " 0.5"), step());
+            sounds.rain(1.0);
+            assertEquals(List.of(), step(), "not on the voice of the effects");
         }
-        splash(0);
-        assertEquals(List.of(), step(), "one at a time");
-        drop();
-        splash(0);
-        assertEquals(List.of(DROP + " 0 0.0"), step(), "the drop over it");
-        splash(0);
-        assertEquals(List.of(), step(), "under the drop");
-        voice.busy = false;
-        splash(0);
-        assertEquals(1, step().size(), "the rest of the drop is not its own");
-        thunder();
-        splash(0);
-        assertEquals(List.of(THUNDER + " 0 0.0"), step(), "the thunder over it");
-        splash(0);
-        assertEquals(List.of(), step(), "under the thunder");
-        voice.busy = false;
-        splash(0);
-        step();
         effects.play(PLAYED, 0.0);
-        splash(0);
+        sounds.rain(1.0);
         assertEquals(1, step().size());
-        assertFalse(voice.played.getFirst().startsWith(SPLASH), "cut by the play");
-    }
-
-    /**
-     * Test the rest after a splash: the one it was asked with, counted from the one heard.
-     */
-    @Test
-    void testRest()
-    {
-        final List<Integer> heard = new ArrayList<>();
-        for (int step = 0; step < Scale.RATE; step++)
-        {
-            voice.busy = false;
-            splash(step < Scale.RATE / 2 ? 8 : 20);
-            if (!step().isEmpty())
-            {
-                heard.add(Integer.valueOf(step));
-            }
-        }
-        assertEquals(List.of(0, 8, 16, 24, 32), heard);
+        assertEquals(2, audio.getPlayingCount(), "under an effect of the play");
+        rest();
+        thunder();
+        sounds.rain(1.0);
+        assertEquals(1, step().size());
+        assertEquals(2, audio.getPlayingCount(), "under a thunder");
+        sounds.stop();
+        assertEquals(0, audio.getPlayingCount());
+        assertFalse(voice.busy);
     }
 
     /**
@@ -362,26 +337,26 @@ final class AmbientSoundsTest
     {
         thunder();
         step();
-        effects.stopAmbient();
+        sounds.stop();
         assertFalse(voice.busy);
         effects.play(PLAYED, 0.0);
         step();
-        effects.stopAmbient();
+        sounds.stop();
         assertTrue(voice.busy);
     }
 
     /**
-     * Test the load of a stage: the three samples are read, before any is played, and a bank without them is silent.
+     * Test the load of a stage: the samples are read, before any is played, and a bank without them is silent.
      */
     @Test
     void testPrepare()
     {
         sounds.prepare();
-        assertEquals(List.of(THUNDER, DROP, SPLASH), voice.prepared);
+        assertEquals(List.of(THUNDER, DROP), voice.prepared);
         assertEquals(List.of(), voice.played);
         assertNotNull(AmbientSound.THUNDER.get(bank));
 
-        final AmbientSounds none = new AmbientSounds(new SoundBank(new JsonReader().read(NONE, "test")), effects);
+        final AmbientSounds none = new AmbientSounds(new SoundBank(new JsonReader().read(NONE, "test")), effects, rain);
         none.prepare();
         none.ask(AmbientSound.THUNDER, 0, 0, 0.0, 0.0);
         none.step();

@@ -116,8 +116,8 @@ final class ThemeScenery
         copper = new Copper(parts,
                             setup.map().getWidth() * size,
                             setup.map().getHeight() * setup.map().getTileHeight(),
-                            view.getLargest().width(),
-                            view.getLargest().height(),
+                            view.getFarthest().width(),
+                            view.getFarthest().height(),
                             setup.heroLine());
         tints = new LineTints(parts.groups(), given);
         counters = new LayerCounters(parts.layers());
@@ -144,7 +144,7 @@ final class ThemeScenery
                                 setup.map(),
                                 ambient ? Places.of(parts.ambience(), setup.map()) : Places.NONE,
                                 StagePicture.LAYER_BACKGROUND,
-                                StagePicture.LAYER_TILES,
+                                StagePicture.LAYER_AMBIENCE,
                                 StagePicture.LAYER_AMBIENCE);
         ambience = ambient ? new AmbienceDrawing(parts.ambience(), air) : null;
     }

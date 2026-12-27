@@ -42,6 +42,7 @@ import com.b3dgs.lionheart.convert.Tables;
  * 16 bits;</li>
  * <li>{@code sounds/<module>/synthetic-note-<mm>.wav}: the synthetic instrument of an effect rendered at its note,
  * 16 bits mono ({@link SyntheticEffect}), once for the same sound;</li>
+ * <li>{@code sounds/rain/}: the two loops of the rain, made by the converter ({@link RainLoops});</li>
  * <li>{@code sounds/sounds.json} ({@code lionheart.sounds}): by module the effects with their priority, the lock time
  * in rows, the note, the period, the rate of the chip ({@value #PAULA_CLOCK} / period, Hz), the length of the sound in
  * milliseconds and its file; those of the ambience of the remake among them ({@link AmbienceEffects});</li>
@@ -121,6 +122,10 @@ public final class SoundConverter implements Converter
     private static final String SLASH = "/";
     /** Extension of a module of the original. */
     private static final String ORIGINAL_EXTENSION = ".mus";
+    /** Author of what was made for the remake. */
+    private static final String COMPOSED = "Composed with Claude for the owner of this repository, 2026";
+    /** License of what was made for the remake. */
+    private static final String GPL = "GPL-3.0-or-later";
     /** Name of the new module, not of the original. */
     private static final String NEW_MODULE = "underworld";
     /**
@@ -177,6 +182,7 @@ public final class SoundConverter implements Converter
                       original.resolve(SOUNDS),
                       output,
                       files);
+        files.put(RainLoops.FOLDER, RainLoops.write(output));
         convertMusic(original.resolve(MUSIC), original.resolve("sounds/songs.tsv"), output, files);
         for (final Map.Entry<String, List<String>> folder : files.entrySet())
         {
@@ -518,22 +524,24 @@ public final class SoundConverter implements Converter
      */
     private static Provenance.Origin origin(String folder, String name)
     {
-        if (name.endsWith(".json"))
+        final boolean rain = RainLoops.FOLDER.equals(folder);
+        if (rain || name.endsWith(".json"))
         {
-            return new Provenance.Origin("Byron 3D Games Studio", "GPL-3.0-or-later", "Converted from original/");
+            return new Provenance.Origin(rain ? COMPOSED : "Byron 3D Games Studio",
+                                         GPL,
+                                         rain ? RainLoops.COMMENT : "Converted from original/");
         }
         final String author;
         String license = Provenance.THALION_LICENSE;
         String comment = Provenance.FROM_ORIGINAL;
         if (name.startsWith(NEW_MODULE) || (SOUNDS + SLASH + NEW_MODULE).equals(folder))
         {
-            author = "Composed with Claude for the owner of this repository, 2026";
+            author = COMPOSED;
         }
         else if (name.startsWith(DESERT_MODULE))
         {
-            author = "Composed with Claude for the owner of this repository, 2026. Strings, plucked notes, drums: "
-                     + Provenance.THALION;
-            license = "GPL-3.0-or-later AND " + Provenance.THALION_LICENSE;
+            author = COMPOSED + ". Strings, plucked notes, drums: " + Provenance.THALION;
+            license = GPL + " AND " + Provenance.THALION_LICENSE;
             comment = "Converted from original/. The music under the licence of the code of the remake, by decision of"
                       + " the repository owner (docs/remake/desert.md, \"Decisions\"); the samples: all rights"
                       + " reserved by their holders";

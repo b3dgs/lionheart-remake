@@ -363,6 +363,10 @@ final class GuestScene implements LoadScene
         {
             current.getStage().step();
         }
+        else
+        {
+            play.getMusic().followStill();
+        }
         if (modeRun != null && mirror.getDoing() == ShownPlay.TOLD)
         {
             modeRun.end(Math.max(0L, clock.getSteps()), play.getArena().getWinner() != PlayArena.NOBODY);
@@ -375,6 +379,7 @@ final class GuestScene implements LoadScene
     private void stepEnd()
     {
         current.getSounds().step();
+        current.getPlay().getMusic().followStill();
         if (modeRun.step(List.of(read)))
         {
             leave(SessionEnd.FINISHED);

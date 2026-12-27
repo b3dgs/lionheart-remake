@@ -114,7 +114,7 @@ final class StoryWalk implements AutoCloseable
     /** The keys of the actions of a route, by the id of the action: left, right, up, down, jump, attack. */
     private static final int[] KEYS =
     {
-        Key.LEFT, Key.RIGHT, Key.UP, Key.DOWN, Key.SPACE, Key.CONTROL_LEFT
+        Key.LEFT, Key.RIGHT, Key.UP, Key.DOWN, Key.SPACE, Key.CONTROL_RIGHT
     };
     /** Most bytes of a route. */
     private static final int MAX_SCRIPT = 1 << 20;
@@ -567,9 +567,9 @@ final class StoryWalk implements AutoCloseable
         int frames = 0;
         while (getScene().isLoading() && frames < LIMIT)
         {
-            players.get(0).getState().press(Key.CONTROL_LEFT);
+            players.get(0).getState().press(Key.CONTROL_RIGHT);
             frame();
-            players.get(0).getState().release(Key.CONTROL_LEFT);
+            players.get(0).getState().release(Key.CONTROL_RIGHT);
             if (getScene().isLoading())
             {
                 frame();
@@ -596,12 +596,12 @@ final class StoryWalk implements AutoCloseable
     int strike()
     {
         final InputState state = players.get(0).getState();
-        state.press(Key.CONTROL_LEFT);
+        state.press(Key.CONTROL_RIGHT);
         frame();
         state.press(Key.RIGHT);
         until(() -> getPlay().getFights().get(0).getStrength() > 0, "a stroke");
         state.release(Key.RIGHT);
-        state.release(Key.CONTROL_LEFT);
+        state.release(Key.CONTROL_RIGHT);
         return getPlay().getFights().get(0).getStrength();
     }
 

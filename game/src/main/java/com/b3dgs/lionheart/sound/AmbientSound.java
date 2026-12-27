@@ -19,24 +19,19 @@ package com.b3dgs.lionheart.sound;
 import java.util.List;
 
 /**
- * A sound of the ambience of a stage, that the original does not have (docs/remake/sound.md, "Sounds of the ambience"):
- * an effect of a module of sounds as the others, always of the same module, whatever the music that plays. From the
- * strongest to the weakest: one cuts those after it.
+ * A sound of the ambience of a stage on the voice of the effects, that the original does not have
+ * (docs/remake/sound.md, "Sounds of the ambience"): an effect of a module of sounds as the others, always of the same
+ * module, whatever the music that plays. From the strongest to the weakest: one cuts those after it.
  */
 public enum AmbientSound
 {
     /** The thunder of a lightning: a kettledrum of the music of the ancient town, on three notes. */
-    THUNDER(AmbientSound.TOWN, 73, List.of(0, 2, 4)),
+    THUNDER("3-x", 73, List.of(0, 2, 4)),
     /** The end of a drop: the smallest ones are silent, a larger one is lower. */
-    DROP("underworld", 74, List.of(AmbientSound.SILENT, 7, 3, 0)),
-    /** A splash of the rain of the ancient town: a larger one is lower. */
-    SPLASH(AmbientSound.TOWN, 75, List.of(6, 3, 0));
+    DROP("underworld", 74, List.of(AmbientSound.SILENT, 7, 3, 0));
 
     /** No sound, in place of a change of the note. */
     static final int SILENT = Integer.MIN_VALUE;
-
-    /** The module of the ancient town. */
-    private static final String TOWN = "3-x";
 
     /** The module of sounds. */
     private final String module;

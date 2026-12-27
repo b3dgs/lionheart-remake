@@ -140,14 +140,28 @@ public final class PaulaWave
      */
     public static byte[] wav(byte[] data, int rate, int bits)
     {
-        final int align = bits / BYTE;
+        return wav(data, rate, bits, 1);
+    }
+
+    /**
+     * Write a WAV file, PCM.
+     *
+     * @param data The samples, those of each channel after one another in a frame.
+     * @param rate The rate in Hertz.
+     * @param bits The bits of a sample, {@link #BITS_8} or {@link #BITS_16}.
+     * @param channels The channels, 1 or 2.
+     * @return The file.
+     */
+    static byte[] wav(byte[] data, int rate, int bits, int channels)
+    {
+        final int align = channels * bits / BYTE;
         final ByteBuffer out = ByteBuffer.allocate(HEADER + data.length).order(ByteOrder.LITTLE_ENDIAN);
         out.put("RIFF".getBytes(StandardCharsets.US_ASCII));
         out.putInt(RIFF_REST + data.length);
         out.put("WAVEfmt ".getBytes(StandardCharsets.US_ASCII));
         out.putInt(FORMAT_SIZE);
         out.putShort(PCM);
-        out.putShort((short) 1);
+        out.putShort((short) channels);
         out.putInt(rate);
         out.putInt(rate * align);
         out.putShort((short) align);

@@ -1,7 +1,7 @@
 # Sound of the remake
 
 The effects of the original play on one voice, in the middle: each one cuts the one before. The remake keeps the one voice, places each effect
-in the picture, and gives a sound to three effects of its ambience: the thunder, the splashes of the rain and the drops. A spike that rises
+in the picture, and gives a sound to three effects of its ambience: the thunder, the rain and the drops. A spike that rises
 is heard in every world that has some, as in the first. Three effects that the original has and never
 asks are ready, and turned off. The stages whose music was written for the remake, which holds no effect of the play, play those of world 2.
 
@@ -18,8 +18,9 @@ Decided (owner): the effects of the play are the same in every view, with the op
 sounds of the ambience go with the ambience. One voice: an accepted
 effect cuts the one before (2026-12-26). At most 50 % to one side, the effects of the hero in the middle (2026-12-25). The three effects are
 kept in the code and turned off, as in the original (2026-12-26). A thunder and a sound of the drops, from the same synthesizer as
-the other sounds; then a sound for the splashes of the rain, a thunder louder by 30 %, and the sound of the spikes of world 1 in the worlds 5, 7
-and 8 (2026-12-26). The stages of Underworld and of the Desert play the effects of the module of sounds `2-x`
+the other sounds; then a thunder louder by 30 %, and the sound of the spikes of world 1 in the worlds 5, 7
+and 8 (2026-12-26). A sound of the rain that matches the one drawn, made after recordings of rain, in place of the single splashes
+(2026-12-27). The stages of Underworld and of the Desert play the effects of the module of sounds `2-x`
 ([Effects of a stage](#effects-of-a-stage), 2026-12-26).
 
 Not kept: up to 4 effects together (asked on 2026-12-25, taken out on 2026-12-26 once heard). Several talismans taken in a row played the same
@@ -34,7 +35,8 @@ effect at full gain on several voices, and the sound seemed saturated. The modul
 | Last effect accepted, its lock | `sound.SoundArbiter` | None |
 | Voice: the effect that plays, its note, its side | `sound.AudioEffects` | Silent |
 | The three effects turned on or not | `core.Events` (`setNewSounds`), for every play; nothing of the game and no option turns them on | Off |
-| Sound of the ambience: the one asked in the step, the one that plays, the rest after it, by sound | `sound.AmbientSounds`, `sound.EffectService` | None, none, 0 |
+| Sound of the rain: the strength heard, its two voices | `sound.RainBed` | 0, stopped |
+| Thunder and drop: the one asked in the step, the one that plays, the rest after it, by sound | `sound.AmbientSounds`, `sound.EffectService` | None, none, 0 |
 | Rule of the side | `sound.SoundPan`, given by the play (`scene.PlayPan`) | The middle |
 
 Nothing of it is saved, and nothing of it is read by the rules of the play: a sound never moves the play nor its random numbers.
@@ -49,8 +51,8 @@ Nothing of it is saved, and nothing of it is read by the rules of the play: a so
 | `Mount.SOUND_SPIT` | 57 | A fire ball of the dragon of the hero |
 | `AmbientSounds.DROP_REST` | 60 | Fewest steps from a drop heard to the next one |
 | `AmbienceEar.THUNDERS` | 3 | Variants of the thunder |
-| `RainField.FEWEST`, `MOST` | 1.3, 7 | Most splashes of the rain heard in a second as it comes, and in the strongest downpour |
-| `RainField.LONGER` | 0.5 | Part by which the rest after a splash may be longer |
+| `RainBed.FULL_LIGHT` | 0.4 | Strength of a rain whose near drops are all heard |
+| `RainBed.FADE` | 15 | Fewest steps from silence to the strongest rain, and back |
 | `ShownPlay.SIDE` | 50 | Most of a side sent to the guest of a network game |
 
 ## Each step
@@ -61,7 +63,9 @@ After the simulation, `sound.Sounds`:
    lock of that one is over. The last one accepted in the step is kept: one effect starts per step at most, in every mode.
 2. The effect kept cuts the one that plays.
 3. It plays at full gain on the side found when it was asked, and keeps this side to its end, even if its source or the view moves.
-4. Once the pictures of the views have done their step, the sound of the ambience asked by them plays if the voice is free for it (below).
+4. Once the pictures of the views have done their step, the thunder or the drop asked by them plays if the voice is free for it, and the
+   rain follows the one they draw, on voices of its own ([Sounds of the ambience](#sounds-of-the-ambience)). In a step where the views stand
+   still (a pause, a question, a jingle awaited), the rain goes silent.
 
 The music is apart: no effect cuts it.
 
@@ -159,23 +163,22 @@ It is an effect of the play as the others: the arbiter, the side, the network.
 
 ## Sounds of the ambience
 
-Three effects of [themes.md](themes.md), "Ambience", are heard: a lightning and a splash of the rain of the ancient town, and a drop of Underworld
-and of the citadel, 7-1. They are made as the
+Three effects of [themes.md](themes.md), "Ambience", are heard: a lightning and the rain of the ancient town, and a drop of Underworld
+and of the citadel, 7-1. The rain is a sound apart ([The rain](#the-rain)). The thunder and the drop are made as the
 other effects: an instrument of a module of the game at a note of its period table, rendered by the converter as the player of the original
-plays it (`convert.sound.AmbienceEffects`). They are three more rows of `sounds/sounds.json`, after those of the original.
+plays it (`convert.sound.AmbienceEffects`). They are two more rows of `sounds/sounds.json`, after those of the original.
 
-| | Thunder, effect 73 of `3-x` | Splash of the rain, effect 75 of `3-x` | Drop, effect 74 of `underworld` |
-|---|---|---|---|
-| Instrument | 5, `Pau52`: the kettledrum of the music of the town, sample 4 | 18, `Fx104`: the noise of the effect 29 of the town, sample 13 | 10, `drop`, new: waveform 3 and volume table 5 of the module of Underworld |
-| Volume of the instrument, of 64 | 49 | 17 | 6 |
-| Note, period | 43, 1208 | 59, 480 | 75, 190; the pitch goes up by up to three half tones |
-| Notes heard | 43, 45 or 47, by variant | 59 for the largest drops, 62, 65 | 75 for the largest size, 78, 82; the smallest size is silent |
-| Length | 1.99, 1.77 or 1.58 s | 0.10, 0.08 or 0.07 s | 0.24, 0.20 or 0.16 s |
-| File | `3-x/sample-04.wav` | `3-x/sample-13-note-59.wav` | `underworld/synthetic-note-75.wav` |
+| | Thunder, effect 73 of `3-x` | Drop, effect 74 of `underworld` |
+|---|---|---|
+| Instrument | 5, `Pau52`: the kettledrum of the music of the town, sample 4 | 10, `drop`, new: waveform 3 and volume table 5 of the module of Underworld |
+| Volume of the instrument, of 64 | 49 | 6 |
+| Note, period | 43, 1208 | 75, 190; the pitch goes up by up to three half tones |
+| Notes heard | 43, 45 or 47, by variant | 75 for the largest size, 78, 82; the smallest size is silent |
+| Length | 1.99, 1.77 or 1.58 s | 0.24, 0.20 or 0.16 s |
+| File | `3-x/sample-04.wav` | `underworld/synthetic-note-75.wav` |
 
 The instruments. `Pau52` is taken as it is: a rough stroke whose high tones go first, then a low roll down to silence. The other samples of the
-module are short noises or chords. `Fx104`, also as it is, is the one of these noises that starts at once, falls by itself and has no tone: high
-and short, a splash. No instrument of the module of Underworld is a drop as it is: its `far`, "drop far away", plays another volume
+module are short noises or chords. No instrument of the module of Underworld is a drop as it is: its `far`, "drop far away", plays another volume
 table than the one its score made for it, and swells for a second. So the drop is a new instrument of the same player, made of a waveform and a
 volume table of this module.
 
@@ -186,43 +189,82 @@ How loud, measured on the files, and on two effects of the play in each module:
 | Thunder, note 43 | 1.99 s | -2.3 dB | -11.6 dB | -4.5 dB | 1.84 s | 274 Hz |
 | Explosion, effect 12 of `3-x` | 0.25 s | 0.0 dB | -9.5 dB | -6.5 dB | 0.25 s | 580 Hz |
 | Small potion, effect 4 of `3-x` | 0.19 s | 0.0 dB | -6.1 dB | -4.2 dB | 0.19 s | 438 Hz |
-| Splash of the rain, note 59 | 0.10 s | -11.5 dB | -22.6 dB | -20.7 dB | 0.10 s | 2424 Hz |
+| Rain, near drops | 5.3 s, a loop | -11.8 dB | -34.9 dB | -32.0 dB | - | 4672 Hz |
+| Rain, roar | 3.3 s, a loop | -9.8 dB | -26.0 dB | -24.8 dB | - | 3369 Hz |
 | Drop, note 75 | 0.24 s | -22.7 dB | -29.3 dB | -26.0 dB | 0.24 s | 1455 Hz |
 | Quietest effect heard in the play, 46 of `4-x` | 0.24 s | -1.1 dB | -9.2 dB | -8.7 dB | 0.24 s | 298 Hz |
 | Small potion, effect 4 of `1-e` | 3.15 s | -0.9 dB | -14.5 dB | -4.0 dB | 1.69 s | 842 Hz |
 
-Under the quietest effect heard in the play, by the loudest 50 ms: 12 dB for a splash of the rain, 17 dB for a drop. The thunder is 1.26 times as
-loud as the explosion. A splash is 17 dB over the music of the town between 1.5 and 4 kHz, where most of it is. Picture: [sounds.png](../pictures/ambience/sounds.png).
+Under the quietest effect heard in the play, by the loudest 50 ms: 17 dB for a drop, 16 dB for the strongest rain. The thunder is 1.26 times as
+loud as the explosion. Picture: [sounds.png](../pictures/ambience/sounds.png).
 
 When:
 
 - A thunder starts in the step of its lightning, with the flash. Its variant comes from the shape of the bolt, never the one of the lightning
   before: no random number is drawn for it, so the weather of a stage is the same with or without sound.
-- One splash of the rain is asked by step, the last that started in the view. The rest after one that is heard follows the strength of the rain: at
-  most 2 are heard in a second of a drizzle, 7 in one of the strongest downpour, none in a dry time. The rest is up to half longer, by the place
-  of the drop in its pixel, and the note goes by the size of the drop beside the others: a patter, never a beat. No random number is drawn here
-  either.
 - A drop is asked in the step of its splash, on a ground or on the water, when the splash is in the view. The smallest ones are silent, and a
   drop is heard 60 steps (1.2 s) or more after the one before: at most one in any second. In `u-1` and `u-2` about 25 are heard in a minute, of
   70 that end in the view; in 7-1, about 18 until the water reaches a hero who waits.
 
-The voice. These are sounds of the picture, not of the play:
+The voice of the thunder and of the drop. These are sounds of the picture, not of the play:
 
 1. One is played only when no effect of the play sounds and no lock holds; else it is forgotten, not delayed.
 2. Any effect of the play cuts it at once. It has no lock and never goes to the arbiter, whose last priority stays as it was.
-3. From the strongest to the weakest: a thunder, a drop, a splash of the rain. The strongest of those asked in a step is chosen, and cuts a
-   weaker one that plays; none cuts a stronger one nor another of its kind. So the splashes are silent under a thunder.
+3. A thunder is stronger than a drop. The strongest of those asked in a step is chosen, and cuts a
+   weaker one that plays; none cuts a stronger one nor another of its kind.
 
 The side is the place of the bolt or of the splash in its view, 50 % at most. With two views on one machine, one sound is played for both: of
 those asked in a step, the one nearest to the middle of its view ("Two players").
 
 They come and go with the ambience: none with the option "Dynamic effects" off, in the original game or on the original display. The volume of the
 effects applies. They are not events of the play: no rule reads them, and they are never sent in a network game, where each machine plays those
-of its own view. Their three files are read at the load of the stage. A stage left stops them.
+of its own view. Their four files are read at the load of the stage. A stage left stops them.
 
 Two themes in a slide: only a part shown is heard, and the drop is read from the module `underworld` whatever the music and the module of
 sounds in use, so it is the same in 7-1, whose effects are those of `7-x`, in `u-e`, whose effects are those of `1-e`, and in `u-1` and `u-2`,
 whose effects are those of `2-x` ([Effects of a stage](#effects-of-a-stage)): there an effect of the play cuts a drop, as in any stage.
+
+## The rain
+
+A bed of noise that is there as long as it rains and swells with the strength of the shower (`Showers.getStrength`, 0.12 for a drizzle, 1 for
+the strongest downpour), as the drops drawn do. The converter makes it from random numbers alone (`convert.sound.RainLoops`): no recording,
+no sample of the original, the same bytes at each run. Two loops play at once:
+
+| | Near drops, `rain/light.wav` | Roar, `rain/strong.wav` |
+|---|---|---|
+| Heard | Its volume is the root of strength / 0.4, whole from 0.4 on | Its volume is the strength |
+| Length | 5.3 s | 3.3 s: both start together again after 175 s only |
+| Far drops: noise, each octave as strong as the next one | From 600 Hz to 12 kHz, 70 % of the power | From 150 Hz to 10 kHz, 80 % |
+| Near drops: a hit of 0.6 to 2.5 ms at a random place, one in four with the note of a bubble, 1.5 to 5 kHz | 200 a second | 1200 a second |
+| Format | 32 kHz, 16 bits, stereo, another noise in each ear | The same |
+
+A loop is a ring: the filters and the drops that go over its end go on at its start, so nothing is heard there. No single drop is much louder
+than the others, so that none is known again.
+
+Beside eight recordings of rain in the public domain (CC0, 5 s each, of the data set ESC-50: light rain, medium and heavy rain, in
+a wood, in a puddle), measured only, none of them kept here. Power by octave in dB of the whole; peak over the level and changes of the
+level of 10 ms, over 300 Hz:
+
+| | 250 | 500 | 1k | 2k | 4k | 8k | 16k Hz | Peak | Changes |
+|---|---|---|---|---|---|---|---|---|---|
+| Recordings, from | -23 | -25 | -17 | -14 | -11 | -11 | -17 | 16 dB | 0.7 dB |
+| Recordings, to | -10 | -8 | -4 | -6 | -6 | -3 | -7 | 24 dB | 2.2 dB |
+| Near drops | -23 | -16 | -11 | -6 | -5 | -7 | -12 | 22 dB | 1.9 dB |
+| Roar | -11 | -10 | -9 | -6 | -6 | -8 | -14 | 15 dB | 1.0 dB |
+
+How loud: 13 dB from a drizzle to the strongest rain. With the weight of the ear (A), the strongest is as loud as the loud parts of the music
+of the town, a drizzle 13 dB under them; the music has little over 2 kHz, where the rain is, so both are heard.
+
+Rules:
+
+1. Two voices of its own: it cuts no effect and none cuts it, nor the thunder. It has the highest priority of the audio, so that no other
+   sound takes its voices.
+2. The strength is the one drawn, by the part of its theme in a slide between two themes; the strongest of the views, which have the same
+   weather. It has no side.
+3. It never jumps: from silence to the strongest in 15 steps at least, and back. So it goes silent in 0.3 s while the views
+   stand still (a pause, the question of the quit, a jingle awaited), and comes back after. It is cut at the end of a stage, as the music.
+4. No voice plays without rain. None at all without the dynamic effects, in the original game and on the original display. The
+   volume of the effects applies: at 0 it is unheard.
 
 ## Edge cases
 
@@ -252,14 +294,17 @@ whose effects are those of `2-x` ([Effects of a stage](#effects-of-a-stage)): th
 | `hero.HeroStateTest#testWater`, `#testSinkHeard` | Effect 9: off, silent; on, its step, accepted after the splash |
 | `actor.boss.weakpoint.MetalDragonTest#testBeam` | Effect 23, off and on |
 | `scene.World6FlightTest#testFireBalls` | Effect 57, off and on |
-| `convert.sound.AmbienceEffectsTest`, `convert.sound.PaulaWaveTest#testVolume` | The files of the thunder, of the splash and of the drop, their lengths, how loud they are beside the explosion and the quietest effect, the same bytes at each run |
+| `convert.sound.AmbienceEffectsTest`, `convert.sound.PaulaWaveTest#testVolume` | The files of the thunder and of the drop, their lengths, how loud they are beside the explosion, the same bytes at each run |
+| `convert.sound.RainLoopsTest` | The two loops of the rain: their level, their octaves, their peaks and changes in the bounds of the recordings, another noise in each ear; no seam; the same bytes at each run |
 | `convert.sound.AmbienceEffectsTest#testSpikes` | The effect 17 in the modules of the worlds 1, 5, 7 and 8 only, the same row and file |
 | `scene.SpikeSoundTest`, `actor.ground.GroundTest#testSpike` | The effect 17 in each stage with spikes: at the step of the rise, in the view only, heard at once |
 | `view.ambience.RainTest#testThunder`, `#testThunderPlace` | One thunder by lightning, in the step of its flash, at its place, another variant each time |
-| `view.ambience.RainTest#testSplashes` | One splash at most in a step, where it is drawn, every size, its rest by the strength of the rain, none without rain |
+| `view.ambience.RainTest#testTold` | The rain told in each step with the strength of the drops drawn, none without rain |
+| `sound.RainBedTest` | The two loops follow the strength, start and stop by steps, the strongest view, the volume of the effects, no voice without rain, none taken by the effects |
+| `scene.RainSoundTest` | The rain of 3-1 in the scene of the play: silent in a pause and at the question of the quit, back after them, stopped when the scene is left; the guest of a network game hears the one of his view |
 | `view.ambience.DropFieldTest#testTold` | Each drop that ends in the view, in the step of its splash, with its size and its place |
-| `sound.AmbientSoundsTest` | The voice: never over an effect of the play, cut by each one, no lock, the same effects of the play with and without; thunder over drop, drop over splash; most drops in a second; the rest after a splash; the nearest of two views |
-| `scene.PlayAmbienceTest` | 3-1, `u-1`, `u-2`, 7-1: what is heard is what is seen, on its side; most splashes in a second of a drizzle and of a downpour, none in a dry time; split screen; the events of the play; the end of a stage; a network game sends none |
+| `sound.AmbientSoundsTest` | The voice: never over an effect of the play, cut by each one, no lock, the same effects of the play with and without; thunder over drop; most drops in a second; the nearest of two views; the rain beside them, never on their voice |
+| `scene.PlayAmbienceTest` | 3-1, `u-1`, `u-2`, 7-1: what is heard is what is seen, on its side; the rain in each step as strong as the one drawn, none in a dry time; split screen; the events of the play; the end of a stage; a network game sends none |
 | `scene.OptionsPictureTest#testAmbienceSounds` | None without the dynamic effects nor in the original game |
 | `scene.PlaytestViewsTest` | The routes of the original game: the same play, step by step |
 
@@ -272,9 +317,9 @@ whose effects are those of `2-x` ([Effects of a stage](#effects-of-a-stage)): th
 | Pickups, bite of a plant | Effects of the hero: in the middle |
 | The other hero in a network game with one view by player | At his place in the view, not in the middle |
 | Thunder: instrument, notes, how loud | `Pau52` at 43, 45 and 47, at the volume 49: 30 % more than at first, which was as loud as the explosion (owner, 2026-12-26) |
-| Splash of the rain: instrument, notes, how loud | `Fx104` at 59, 62 and 65, at the volume 17: 12 dB under the quietest effect of the play, as there are many |
-| How many splashes are heard | 2 in a second of a drizzle at most, 7 in the strongest downpour |
-| A drop and a splash of the rain in the same step, in a slide between two themes | The drop, which is rarer |
+| Rain: how loud | The strongest at -26 dB, 16 dB under the quietest effect of the play, 13 dB over a drizzle |
+| Rain: single splashes heard over it, where they are drawn | None: too many end in a second in the view, the near drops of the loops are enough, and the voice of the effects stays free |
+| Rain in a hall or under a roof | The same: it rains there too ([themes.md](themes.md)) |
 | Spikes in other modules, as a stage of a custom level with another music | Silent: only the modules of the worlds 1, 5, 7 and 8 have the effect |
 | Drop: instrument, notes, how loud | A new one, at 75, 78 and 82, at the volume 6, about half of the 11 that the module gives to its `far`: low, as there are a lot of them (owner, 2026-12-26) |
 | How sparse the drops are | The smallest silent, 1.2 s at least between two |

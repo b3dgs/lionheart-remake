@@ -38,7 +38,7 @@ import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionheart.convert.Output;
 
 /**
- * Test {@link AmbienceEffects}: the thunder and the rain of the ancient town, the drop of Underworld (docs/remake/sound.md,
+ * Test {@link AmbienceEffects}: the thunder of the ancient town, the drop of Underworld (docs/remake/sound.md,
  * "Sounds of the ambience"), their files, their lengths and how loud they are beside the explosion.
  */
 final class AmbienceEffectsTest
@@ -51,10 +51,6 @@ final class AmbienceEffectsTest
     private static final String DROP = "sounds/underworld/synthetic-note-75.wav";
     /** The file of the explosion in the same module as the thunder. */
     private static final String EXPLOSION = "sounds/3-x/sample-11-note-33.wav";
-    /** The file of a splash of the rain. */
-    private static final String SPLASH = "sounds/3-x/sample-13-note-59.wav";
-    /** The file of the quietest effect of the play that is heard, 46 of 4_x. */
-    private static final String QUIETEST = "sounds/4-x/sample-15.wav";
     /** Volume written at each tick of the drop: its table by the volume 6 of its instrument, over 64. */
     private static final int[] VOLUMES = {5, 5, 4, 4, 4, 3, 3, 2, 2, 2, 1, 1};
     /**
@@ -64,8 +60,6 @@ final class AmbienceEffectsTest
     private static final double SOFTER = 80.0;
     /** Most times a thunder is as loud as the explosion: the owner asked for 30 % more than it was (2026-12-26). */
     private static final double LOUDER = 1.3;
-    /** Times the power of a splash is under the one of the quietest effect: 12 dB, as there are many (same day). */
-    private static final double UNDER = 15.8;
     /** Milliseconds of a window of loudness. */
     private static final int WINDOW = 50;
     /** Milliseconds in a second. */
@@ -131,9 +125,9 @@ final class AmbienceEffectsTest
     }
 
     /**
-     * Test the three effects: from the player of the original, as every other one, no lock and the lowest priority, the
-     * thunder longer than 0.8 second, the drop shorter than 0.3, the splash than 0.12; the thunder louder than the
-     * explosion by 1.3 times at most, the drop and the splash much softer; the same bytes for two runs.
+     * Test the two effects: from the player of the original, as every other one, no lock and the lowest priority, the
+     * thunder longer than 0.8 second, the drop shorter than 0.3; the thunder louder than the
+     * explosion by 1.3 times at most, the drop much softer; the same bytes for two runs.
      * 
      * @param folder The output folder.
      * @param second The one of a second run.
@@ -147,19 +141,16 @@ final class AmbienceEffectsTest
 
         assertEffect(getEffect(folder, "3-x", 73), THUNDER, 1208, 1985);
         assertEffect(getEffect(folder, "underworld", 74), DROP, 190, 242);
-        assertEffect(getEffect(folder, "3-x", 75), SPLASH, 480, 99);
         assertEquals(EXPLOSION, "sounds/" + getEffect(folder, "3-x", 12).get("file").asString());
         final double explosion = getLoudest(folder.resolve(EXPLOSION));
         final double thunder = getLoudest(folder.resolve(THUNDER));
         final double drop = getLoudest(folder.resolve(DROP));
         final double louder = Math.sqrt(thunder / explosion);
         assertTrue(louder <= LOUDER && louder > 1.0, "times the explosion: " + louder);
-        final double under = getLoudest(folder.resolve(QUIETEST)) / getLoudest(folder.resolve(SPLASH));
-        assertEquals(UNDER, under, UNDER / 5.0, "times under the quietest effect");
         assertTrue(drop < explosion / SOFTER && drop > 0.0, drop + " of " + explosion);
         for (final String file : new String[]
         {
-            THUNDER, DROP, SPLASH
+            THUNDER, DROP
         })
         {
             assertArrayEquals(Files.readAllBytes(folder.resolve(file)), Files.readAllBytes(second.resolve(file)));

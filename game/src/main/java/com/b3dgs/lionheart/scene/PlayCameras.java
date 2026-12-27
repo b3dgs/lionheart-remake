@@ -236,7 +236,7 @@ final class PlayCameras implements GameSystem
     }
 
     /**
-     * Change the size of the view of a player (docs/remake/views.md, "Zoom"), at its place of the last step. Neither
+     * Change the size of the view of a player (docs/remake/views.md, "Zoom"), between two steps or in one. Neither
      * the camera of the logic nor its window change.
      * 
      * @param player The index of the player.
@@ -244,9 +244,7 @@ final class PlayCameras implements GameSystem
      */
     void resize(int player, ViewSize size)
     {
-        final PlayerView view = play.getView(player);
-        view.resize(size);
-        cameras.get(player).snap(view, play.getStage().getMargin());
+        cameras.get(player).resize(play.getView(player), size, play.getStage().getMargin());
     }
 
     /**

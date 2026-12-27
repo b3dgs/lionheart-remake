@@ -114,15 +114,16 @@ public final class HeroSteed
     }
 
     /**
-     * Get the vertical offset of the mount and of its rider (hero.md, "Ride, world 5"): only the drawing changes. None
-     * in a stage of the flight (hero.md, "Position": world 5 only), where the deck of the metal dragon is its invented
-     * ground.
+     * Get the vertical offset of the drawing of a hero of the ride ({@link HeroRide#sit}): the one of the mount while
+     * he sits on it (hero.md, "Ride, world 5"), in the air the one it had when he left it. Only the drawing changes.
+     * None in a stage of the flight (hero.md, "Position": world 5 only), where the deck of the metal dragon is its
+     * invented ground.
      * 
-     * @return The offset, pixels, y downwards: 0 when he does not ride.
+     * @return The offset, pixels, y downwards: 0 on a platform or a ground of the map.
      */
     public int getMountOffset()
     {
-        return hero.counters.mounted ? HeroRide.getOffset(hero.counters.mount) : 0;
+        return hero.counters.mountOffset;
     }
 
     /**

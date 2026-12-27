@@ -65,6 +65,15 @@
       ],
       "comment": "Fragment shader of the rays of the light over the landscape of the intro, warm for the sun and pale for the rays that cross the clouds; cinematic.effect.RaysCpu is the same arithmetic on the CPU (docs/game.md, Dynamic effects of the cinematics)"
     },
+    "rim.frag": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "Claude Code"
+      ],
+      "comment": "Fragment shader of the glow of the lit border of the clouds over the landscape of the intro; cinematic.effect.RimCpu is the same arithmetic on the CPU (docs/remake/cinematic-effects.md)"
+    },
     "wind.frag": {
       "author": "Byron 3D Games Studio",
       "source": "hand-made",

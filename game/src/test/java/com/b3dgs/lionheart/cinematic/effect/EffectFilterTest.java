@@ -143,13 +143,14 @@ final class EffectFilterTest
     }
 
     /**
-     * Test the effects: fifteen post filters of the game, eight of them the rays, for eight lights in a frame, each
+     * Test the effects: sixteen post filters of the game, eight of them the rays, for eight lights in a frame, each
      * with the parameters of every effect then its own, each making its own CPU version.
      */
     @Test
     void testEffects()
     {
-        assertEquals(List.of("lionheart:rays",
+        assertEquals(List.of("lionheart:rim",
+                             "lionheart:rays",
                              "lionheart:rays-2",
                              "lionheart:rays-3",
                              "lionheart:rays-4",
@@ -236,7 +237,9 @@ final class EffectFilterTest
         {
             source[i] = BLACK | i * 2_654_435;
         }
+        assertArrayEquals(source, apply(cpu(EffectFilter.RIM, 0, 0, 3, 0, 0.85F, 0.56F, 0.27F), source));
         assertArrayEquals(source, apply(cpu(EffectFilter.RAYS, 48, 32, 3, 0, 1, 0, 40, 20, 0), source));
+        assertArrayEquals(source, apply(cpu(EffectFilter.RAYS, 48, 32, 3, 0, 1, 0, 40, 20, 1), source));
         assertArrayEquals(source, apply(cpu(EffectFilter.FALL, 48, 4, 3, 0, 0.5F, 30, 50), source));
         assertArrayEquals(source, apply(cpu(EffectFilter.CANDLE, 48, 32, 3, 0, 8, 1), source));
         assertArrayEquals(source, apply(cpu(EffectFilter.HAZE, 48, 10, 3, 0, 0.3F, 60, 80, 0, 0, 60, 4096, 4096), source));
@@ -293,8 +296,8 @@ final class EffectFilterTest
     }
 
     /**
-     * Test the pale rays: the grey pixels inside the oval change, the warm ones and the purple ones of the sky do not;
-     * the warm rays leave the grey ones.
+     * Test the pale rays: the grey pixels inside the oval change, the purple ones of the sky less, the warm ones and
+     * the black not at all; the warm rays leave the grey ones.
      */
     @Test
     void testPaleRays()
@@ -305,15 +308,65 @@ final class EffectFilterTest
         {
             source[y * WIDTH + 50] = WARM;
             source[y * WIDTH + 44] = purple;
+            source[y * WIDTH + 40] = BLACK;
         }
         final int[] pale = apply(cpu(EffectFilter.RAYS, 48, 32, 1, 1, 1, 0, 30, 12, 1), source);
         assertTrue(changed(source, pale) > 500);
+        int most = 0;
+        int veil = 0;
         for (int y = 0; y < HEIGHT; y++)
         {
             assertEquals(WARM, pale[y * WIDTH + 50]);
-            assertEquals(purple, pale[y * WIDTH + 44]);
+            assertEquals(BLACK, pale[y * WIDTH + 40]);
+            most = Math.max(most, light(pale[y * WIDTH + 43]) - light(GREY));
+            veil = Math.max(veil, light(pale[y * WIDTH + 44]) - light(purple));
+            assertTrue(light(pale[y * WIDTH + 44]) >= light(purple));
         }
+        assertTrue(veil > 0 && veil < most / 2, "Veil " + veil + " of " + most);
         assertArrayEquals(frame(GREY), apply(cpu(EffectFilter.RAYS_2, 48, 32, 1, 1, 1, 0, 30, 12, 0), frame(GREY)));
+    }
+
+    /**
+     * Test the lit border of the clouds: the pixels of its top colour and of the one next to it change, brighter at a
+     * crest and dimmer between two, and move with the time; those beside them are lit, less than the border and three
+     * pixels away at most; what is dark, grey or of the dark end of the ramp stays as it is.
+     */
+    @Test
+    void testRim()
+    {
+        final int top = 0xFFD99044;
+        final int next = 0xFFBA7044;
+        final int dark = 0xFF6D2044;
+        final int[] source = frame(BLACK);
+        for (int x = 0; x < WIDTH; x++)
+        {
+            source[20 * WIDTH + x] = top;
+            source[21 * WIDTH + x] = next;
+            source[40 * WIDTH + x] = dark;
+            source[50 * WIDTH + x] = GREY;
+        }
+        final CpuFilter filter = cpu(EffectFilter.RIM, -30, 0, 1, 1, 217 / 255F, 144 / 255F, 68 / 255F);
+        final int[] first = apply(filter, source);
+        final int[] later = apply(cpu(EffectFilter.RIM, -30, 0, 2, 1, 217 / 255F, 144 / 255F, 68 / 255F), source);
+        assertArrayEquals(first, apply(filter, source));
+        assertTrue(changed(first, later) > WIDTH);
+
+        int least = Integer.MAX_VALUE;
+        int most = 0;
+        for (int x = 0; x < WIDTH; x++)
+        {
+            least = Math.min(least, light(first[20 * WIDTH + x]));
+            most = Math.max(most, light(first[20 * WIDTH + x]));
+            assertNotEquals(next, first[21 * WIDTH + x]);
+            assertTrue(light(first[19 * WIDTH + x]) < light(first[20 * WIDTH + x]));
+        }
+        assertTrue(least < light(top) && most > light(top) * 1.25, "Border from " + least + " to " + most);
+        for (int i = 0; i < source.length; i++)
+        {
+            final int y = i / WIDTH;
+            assertTrue(source[i] == first[i] || y >= 17 && y <= 24, "Line " + y);
+        }
+        assertTrue(changed(source, first) > 4 * WIDTH);
     }
 
     /**

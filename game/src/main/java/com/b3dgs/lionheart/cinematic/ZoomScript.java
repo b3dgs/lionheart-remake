@@ -21,8 +21,14 @@ package com.b3dgs.lionheart.cinematic;
  * at each pass, the left jamb, its mirror, the lintel and its mirror. Divisions truncate.
  * 
  * <p>
- * Pictures: the half of the gate, its last frame drawn. Tables: {@code durations} (runs of passes: number of passes,
- * frames of each; the passes after them are black), {@code zoom} (first height, growth per pass, passes, width of
+ * The passes of the original end when the gate has left a screen of 320 columns. The remake goes on from there, faster
+ * at each frame, in the frames left before the corridor: the gate leaves a wide frame too, never cut while it is in
+ * view.
+ * </p>
+ * 
+ * <p>
+ * Pictures: the half of the gate, its last frame drawn. Tables: {@code durations} (runs of passes of the original:
+ * number of passes, frames of each), {@code zoom} (first height, growth per pass, passes, width of
  * the jamb, width and height of the lintel).
  * </p>
  */
@@ -36,13 +42,17 @@ final class ZoomScript implements Script
     private static final String ZOOM = "zoom";
     /** Width of the half of the gate in the formula of the left edge of the jamb. */
     private static final int HALF = 112;
+    /** Growth of the first frame after the passes of the original, less the growth added per frame. */
+    private static final int RUSH = 2;
 
     /** The scene. */
     private final ScriptContext context;
     /** The frames of each pass shown. */
     private final int[] durations;
-    /** The pass shown, from 1, 0 for none. */
-    private int pass;
+    /** The pass shown, from 1. */
+    private int pass = 1;
+    /** The frames since the last pass of the original, 0 before its end. */
+    private int hurry;
 
     /**
      * Create the script.
@@ -61,30 +71,26 @@ final class ZoomScript implements Script
     public void step(int frame)
     {
         final int time = frame - context.scene().first();
-        pass = time < Durations.sum(durations) ? Durations.indexOf(durations, time) + 1 : 0;
+        final int end = Durations.sum(durations);
+        pass = time < end ? Durations.indexOf(durations, time) + 1 : durations.length;
+        hurry = Math.max(0, time - end + 1);
     }
 
     /**
-     * Get the height of the gate at the pass shown.
+     * Get the height of the gate at the pass shown: after the passes of the original, 4 lines more at the first frame,
+     * then 2 more lines at each frame than at the one before.
      * 
-     * @return The height, 0 for none.
+     * @return The height.
      */
     int getHeight()
     {
-        if (pass == 0)
-        {
-            return 0;
-        }
-        return context.scene().value(ZOOM, 0) + (pass - 1) * context.scene().value(ZOOM, 1);
+        final int last = context.scene().value(ZOOM, 0) + (pass - 1) * context.scene().value(ZOOM, 1);
+        return last + hurry * (hurry + 1 + RUSH);
     }
 
     @Override
     public void draw(Shot shot)
     {
-        if (pass == 0)
-        {
-            return;
-        }
         shot.setMargin(context.margin());
         final Picture gate = context.picture(0);
         final int frame = gate.frames() - 1;

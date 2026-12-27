@@ -2,10 +2,12 @@
 
 Frames of the original (`original/frames/extro_*`, at the frame numbers of their names, the ending with the amulet) on the
 left, the remake on the right at the same step, drawn in the original view (320 x 240) by `ExtroFramesTest` with
-`-Dlionheart.frames`.
+`-Dlionheart.frames`. Two departures (owner, 2026-12-27): the dragon and its rider are there from the fade in of part 1, and
+part 3 is drawn 8 lines lower, its first line on the first line of the frame, as part 3 of the intro.
 
 | Picture | What |
 |---|---|
+| [frame-00033-side-by-side.png](frame-00033-side-by-side.png) | Part 1: the fade in, the dragon already in front of the fortress in the remake |
 | [frame-00295-side-by-side.png](frame-00295-side-by-side.png) | Part 1: the dragon comes near, a colour per line of the sky |
 | [frame-00643-side-by-side.png](frame-00643-side-by-side.png) | The dragon in front of the fortress |
 | [frame-00801-side-by-side.png](frame-00801-side-by-side.png) | The fortress explodes (seed 17: the same explosions) |

@@ -23,6 +23,7 @@ import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.ScalingPolicy;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.input.TouchControls;
 import com.b3dgs.lionheart.sound.Sounds;
@@ -421,20 +422,56 @@ public final class PlayScene implements LoadScene
     }
 
     /**
-     * Give the frame the size of the view of the play, zoomed or not; a size refused by the platform, a window smaller
-     * than the frame, is not asked again. The touch controls keep to the edges of the frame.
+     * Give the frame the size of the view of the play, zoomed or not, with its borders; a size refused by the platform,
+     * a window smaller than the frame, is not asked again. The touch controls keep to the edges of the frame.
+     * 
+     * @param seconds The time since the last frame, seconds, for the slide of the zoom.
      */
-    private void resizePlay()
+    private void resizePlay(double seconds)
     {
-        if (!resizeFrame(zoom.getSize()))
+        zoom.slide(current.getPlay(), seconds);
+        if (!resizeFrame(zoom.getFrame()))
         {
             zoom.refuse(current.getPlay());
-            resizeFrame(zoom.getSize());
+            resizeFrame(zoom.getFrame());
         }
         if (touch != null)
         {
-            touch.getControls().resize(zoom.getSize().width(), zoom.getSize().height());
+            touch.getControls().resize(zoom.getFrame().width(), zoom.getFrame().height());
         }
+    }
+
+    /**
+     * Tell if the play is drawn.
+     * 
+     * @return {@code true} if it is, {@code false} under a loading picture or another scene.
+     */
+    boolean isShown()
+    {
+        return !current.isLoading() && !flow.isCovered();
+    }
+
+    /**
+     * Tell if the play drawn is zoomed ({@link PlayZoom}): the frame then has to cover the window.
+     * 
+     * @return {@code true} if it is, {@code false} if the play is not drawn.
+     */
+    boolean isZoomed()
+    {
+        return zoom.isZoomed() && isShown();
+    }
+
+    /**
+     * Set how the window shows the picture without zoom, before a frame is drawn
+     * ({@link PlayZoom#present(ScalingPolicy, int, int)}).
+     * 
+     * @param policy The scaling of the picture without zoom, {@code null} if the window does not stretch the frame.
+     * @param width The width of the window, pixels.
+     * @param height The height of the window, pixels.
+     */
+    void present(ScalingPolicy policy, int width, int height)
+    {
+        zoom.present(policy, width, height);
     }
 
     @Override
@@ -526,7 +563,7 @@ public final class PlayScene implements LoadScene
         }
         else if (!flow.isCovered())
         {
-            resizePlay();
+            resizePlay(unscaledDeltaSeconds);
             // Nothing moves between two steps once the run is ended, nor behind the black between two stages.
             renderPlay(flow.isRunEnded() || current.isFading() ? 1.0 : alpha);
         }

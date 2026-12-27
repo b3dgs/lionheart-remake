@@ -111,6 +111,14 @@ final class PlayMusic
     }
 
     /**
+     * Follow a step where the views stand still, as in a pause: the rain goes silent, and comes back with the play.
+     */
+    void followStill()
+    {
+        follow(List.of());
+    }
+
+    /**
      * Go on with the music of the next stage, passed to without interruption: the music that plays goes on when it is
      * the same song, else the one of the stage starts (docs/remake/passage.md, "Change").
      * 
@@ -197,6 +205,7 @@ final class PlayMusic
         {
             sounds.step();
         }
+        followStill();
     }
 
     /**

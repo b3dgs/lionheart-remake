@@ -48,7 +48,7 @@ final class PlayAmbience implements AmbienceEar
     /**
      * Follow a step of the drawing, after the one of the effects of the play.
      * 
-     * @param pictures The pictures of the views, stepped, none while they are black.
+     * @param pictures The pictures of the views, stepped, none while they are black or stand still.
      */
     void step(List<StagePicture> pictures)
     {
@@ -72,8 +72,8 @@ final class PlayAmbience implements AmbienceEar
     }
 
     @Override
-    public void hearSplash(int size, int rest, double x, double y)
+    public void hearRain(double strength)
     {
-        sounds.ask(AmbientSound.SPLASH, size, rest, x, y);
+        sounds.rain(strength);
     }
 }

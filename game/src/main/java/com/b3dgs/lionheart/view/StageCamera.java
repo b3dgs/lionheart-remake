@@ -465,7 +465,7 @@ public final class StageCamera
             {
                 realScreenX = realScreenX & ~FRACTION_MASK | heroX & FRACTION_MASK;
             }
-            currForceX = approach(currForceX, forceX, flight ? FLIGHT_FORCE_STEP : FORCE_STEP);
+            currForceX = CameraLimits.approach(currForceX, forceX, flight ? FLIGHT_FORCE_STEP : FORCE_STEP);
             realScreenX += currForceX;
             carried = currForceX;
             hero = holdHero(hero + currForceX);
@@ -503,23 +503,6 @@ public final class StageCamera
     public int hold(int heroX)
     {
         return holding ? holdHero(heroX + carried) : heroX;
-    }
-
-    /**
-     * Bring a speed towards a wanted one by a step at most.
-     * 
-     * @param speed The speed.
-     * @param wanted The wanted speed.
-     * @param change The step.
-     * @return The new speed.
-     */
-    private static int approach(int speed, int wanted, int change)
-    {
-        if (speed < wanted)
-        {
-            return Math.min(wanted, speed + change);
-        }
-        return Math.max(wanted, speed - change);
     }
 
     /**
@@ -673,10 +656,10 @@ public final class StageCamera
             final int ahead = apart && (flight || limits.isRide()) ? width / 2 : SIGHT_SIDE;
             final int high = limits.getHigh(width, margin);
             final int low = limits.getLow(width, margin);
-            left = Math.clamp(see(left, heroColumn - SIGHT_SIDE, heroColumn + ahead - width),
+            left = Math.clamp(CameraLimits.see(left, heroColumn - SIGHT_SIDE, heroColumn + ahead - width),
                               apart ? Math.clamp((long) screenX + margin, low, high) : low,
                               high);
-            top = Math.clamp(see(top, heroLine - SIGHT_TOP, heroLine + SIGHT_BOTTOM - height),
+            top = Math.clamp(CameraLimits.see(top, heroLine - SIGHT_TOP, heroLine + SIGHT_BOTTOM - height),
                              limits.getTopLow(height),
                              limits.getTopHigh(height));
         }
@@ -684,16 +667,32 @@ public final class StageCamera
     }
 
     /**
-     * Keep a side of a view between the farthest places that show the hero.
+     * Change the size of a view between two steps, for the picture only: it takes the place it would have had with this
+     * size at the end of the last step, and moves in the part of the step left as it did, inside the map.
      * 
-     * @param side The side, pixels of the map.
-     * @param most The highest place.
-     * @param least The lowest place.
-     * @return The side.
+     * @param view The view of the player.
+     * @param size The size, pixels.
+     * @param margin The columns of the map left of the picture of the original.
      */
-    private static int see(int side, int most, int least)
+    public void resize(PlayerView view, ViewSize size, int margin)
     {
-        return Math.clamp(side, least, Math.max(least, most));
+        final int mapHeight = limits.getMapHeight();
+        final int moveX = view.getPixelLeft(0.0) - view.getPixelLeft(1.0);
+        final int moveY = view.getPixelTop(1.0) - view.getPixelTop(0.0);
+        view.resize(size);
+        place(view, margin);
+        final Camera camera = view.getCamera();
+        final double x = camera.getX();
+        final double y = camera.getY();
+        camera.capture();
+        if (moveX != 0 || moveY != 0)
+        {
+            final int left = view.getPixelLeft(1.0);
+            final int top = mapHeight - view.getPixelTop(1.0);
+            place(camera, size, margin, left + moveX, top + moveY);
+            camera.capture();
+            camera.setPosition(x, y);
+        }
     }
 
     /**
@@ -738,13 +737,32 @@ public final class StageCamera
      */
     private void place(Camera camera, int width, int height, int margin, int stillLeft, int stillTop)
     {
+        place(camera,
+              new ViewSize(width, height),
+              margin,
+              stillLeft + earthquake.getOffsetX(),
+              stillTop + earthquake.getOffsetY());
+    }
+
+    /**
+     * Put a camera at a place of the map, kept inside it.
+     * 
+     * @param camera The camera.
+     * @param size The size of its view, pixels.
+     * @param margin The columns of the map left of the picture of the original.
+     * @param left The left of the view, pixels of the map.
+     * @param top The top of the view, pixels of the map, downwards.
+     */
+    private void place(Camera camera, ViewSize size, int margin, int left, int top)
+    {
         final int mapHeight = limits.getMapHeight();
         final int mapLow = limits.getMapLow(margin);
-        final int mapRight = Math.max(mapLow, limits.getMapWidth() - width);
-        final int mapBottom = Math.max(0, mapHeight - height);
-        final int left = Math.clamp((long) stillLeft + earthquake.getOffsetX(), mapLow, mapRight);
-        final int top = Math.clamp((long) stillTop + earthquake.getOffsetY(), 0, mapBottom);
-        camera.setPosition(Scale.toMeters(left + width / 2.0), Scale.toMeters(mapHeight - top - height / 2.0));
+        final int mapRight = Math.max(mapLow, limits.getMapWidth() - size.width());
+        final int mapBottom = Math.max(0, mapHeight - size.height());
+        final int inLeft = Math.clamp(left, mapLow, mapRight);
+        final int inTop = Math.clamp(top, 0, mapBottom);
+        camera.setPosition(Scale.toMeters(inLeft + size.width() / 2.0),
+                           Scale.toMeters(mapHeight - inTop - size.height() / 2.0));
     }
 
     /**

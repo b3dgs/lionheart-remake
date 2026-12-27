@@ -83,6 +83,8 @@ public final class Mount implements ActorBehaviour
     static final int LIMIT_Y = 170;
     /** Lowest line of the limit near the metal dragon. */
     static final int LIMIT_MAX = 300;
+    /** Bits of the fraction of a speed of 16.16. */
+    private static final int FRACTION = 16;
     /** Steps of a picture. */
     private static final int RATE = PassivePart.DRAGON_RATE;
     /** Place and vertical speed of a fire ball by the order: none, up, down (x, y, speed in 16.16 down). */
@@ -115,6 +117,15 @@ public final class Mount implements ActorBehaviour
     private int picture = RATE - 1;
     /** {@code true} once its parts are created. */
     private boolean started;
+    /**
+     * Its column for its rules, pixels: the one of its own step, before the camera carried its rider. The recorded
+     * routes have the fire balls of this place.
+     */
+    private int column;
+    /** Its column at the end of the last step, m, {@link Double#NaN} before its first one. */
+    private double shown = Double.NaN;
+    /** {@code true} if the saddle carried its rider at the end of the last step. */
+    private boolean ridden;
 
     /**
      * Find the kind of the dragon of a set.
@@ -178,6 +189,94 @@ public final class Mount implements ActorBehaviour
         shots = SHOTS_FIRST;
         ball = 0;
         picture = RATE - 1;
+        shown = Double.NaN;
+        ridden = false;
+    }
+
+    /**
+     * Put each dragon under its rider at the end of a step, once the camera carried him: {@code x} is the place of the
+     * hero at the end of the step, less {@value #SHIFT_X} (objects-castle-flight.md, "82 Flugdrache", 4: {@code heroX}
+     * plus his speed plus the forced scrolling). The dragon moves before the hero and the camera, so without it the
+     * dragon is drawn where the hero was a step before. It keeps the column of the step before as its previous one, so
+     * both move together between two steps.
+     * 
+     * @param actors The actors of the play.
+     */
+    public static void attach(Actors actors)
+    {
+        for (int i = 0; i < actors.getCount(); i++)
+        {
+            final long id = actors.getOrdered(i);
+            if (actors.exists(id) && actors.get(id).getBehaviour() instanceof final Mount mount)
+            {
+                mount.attach(actors, id);
+            }
+        }
+    }
+
+    /**
+     * Put it under its rider at the end of a step. The move of the saddle by its table goes with the picture of the
+     * dragon, which changes at once: the previous places of the saddle and of the hero it carries take it as well, so
+     * he keeps his place on the back of the dragon at every part of a step.
+     * 
+     * @param actors The actors of the play.
+     * @param id The dragon.
+     */
+    private void attach(Actors actors, long id)
+    {
+        final long hero = actors.getSimulation().getHero(player);
+        if (!started || hero == World.NO_OBJECT)
+        {
+            return;
+        }
+        final int under = ActorUnits.heroX(actors, hero) - SHIFT_X;
+        final double x = Scale.toMeters(under);
+        final double previous = Double.isNaN(shown) ? x : shown;
+        shown = x;
+        attach(actors.getTransformable(id), x, previous, 0.0);
+        for (final long part : partIds)
+        {
+            if (actors.exists(part) && actors.get(part).getBehaviour() instanceof final PassivePart p)
+            {
+                attach(actors.getTransformable(part), x, previous, p.getBob());
+            }
+        }
+        bob(actors, hero);
+    }
+
+    /**
+     * Give the previous place of its rider the move of the saddle by its table, when the saddle carries him since the
+     * step before.
+     * 
+     * @param actors The actors of the play.
+     * @param hero Its rider.
+     */
+    private void bob(Actors actors, long hero)
+    {
+        final long saddle = partIds.length == 0 ? World.NO_OBJECT : partIds[partIds.length - 1];
+        final boolean carrying = saddle != World.NO_OBJECT
+                                 && actors.exists(saddle)
+                                 && actors.get(saddle).getContacts().isStoodOnBy(player);
+        if (carrying && ridden && actors.get(saddle).getBehaviour() instanceof final PassivePart p)
+        {
+            final Transformable rider = actors.getSimulation().getTransformables().get(hero);
+            rider.setPreviousPosition(rider.getPreviousX(), rider.getPreviousY() + p.getBob());
+        }
+        ridden = carrying;
+    }
+
+    /**
+     * Put an object at a column at the end of a step.
+     * 
+     * @param transformable The object.
+     * @param x The column, m.
+     * @param previous The column of the step before, m.
+     * @param bob The move up not drawn between the two steps, m.
+     */
+    private static void attach(Transformable transformable, double x, double previous, double bob)
+    {
+        transformable.setPosition(x, transformable.getY());
+        transformable.setPreviousPosition(previous, transformable.getPreviousY() + bob);
     }
 
     @Override
@@ -195,6 +294,7 @@ public final class Mount implements ActorBehaviour
         else
         {
             started = true;
+            column = ActorUnits.x(actors.getTransformable(id).getX());
             settle(actors, id, hero);
             createParts(actors, id, actor);
             move(actors, id, 0);
@@ -215,7 +315,7 @@ public final class Mount implements ActorBehaviour
         flight.nextTested();
         final int y = getLine(actors, id);
         final boolean boss = ShotField.get(actors).isBoss();
-        final int limit = boss ? getLimit(actors, id, y) : -1;
+        final int limit = boss ? getLimit(y) : -1;
         if (!boss)
         {
             shoot(actors, id, actor, flight.isUp(), flight.isDown());
@@ -257,14 +357,12 @@ public final class Mount implements ActorBehaviour
      * {@value #LIMIT_X} and the line {@value #LIMIT_Y} down, the line {@code min(d + 170, 300)}, where it cannot go up
      * and above which it is put.
      * 
-     * @param actors The actors of the play.
-     * @param id The dragon.
      * @param y Its line.
      * @return The line of the limit, -1 for none.
      */
-    private static int getLimit(Actors actors, long id, int y)
+    private int getLimit(int y)
     {
-        final int d = ActorUnits.x(actors.getTransformable(id).getX()) - LIMIT_X;
+        final int d = column - LIMIT_X;
         int limit = -1;
         if (d >= 0 && y >= LIMIT_Y)
         {
@@ -332,7 +430,7 @@ public final class Mount implements ActorBehaviour
                 final Transformable transformable = actors.getTransformable(id);
                 ActorUnits.launch(actors,
                              kind,
-                             ActorUnits.x(transformable.getX()) + place[0],
+                             column + place[0],
                              ActorUnits.y(transformable.getY()) + place[1],
                              Placed.LARGE_WINDOW,
                              ball,
@@ -392,7 +490,7 @@ public final class Mount implements ActorBehaviour
      */
     private void follow(Actors actors, long id, long hero)
     {
-        final int column = ActorUnits.heroX(actors, hero) + (ShotField.get(actors).getForceX() >> 16) - SHIFT_X;
+        column = ActorUnits.heroX(actors, hero) + (ShotField.get(actors).getForceX() >> FRACTION) - SHIFT_X;
         final double x = Scale.toMeters(column);
         place(actors.getTransformable(id), x);
         for (final long part : partIds)

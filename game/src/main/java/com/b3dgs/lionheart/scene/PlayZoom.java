@@ -19,6 +19,8 @@ package com.b3dgs.lionheart.scene;
 import java.util.List;
 
 import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.platform.PresentationGeometry;
+import com.b3dgs.lionengine.render.ScalingPolicy;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.StageCamera;
@@ -27,11 +29,17 @@ import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * The zoom of the picture of the play by the wheel of the mouse (docs/remake/views.md, "Zoom"): the frame takes fewer
- * or more lines of the map, at the proportion of the view, and the window shows it as large as before. Every pixel of
- * the map stays one pixel of the frame, so the layers, the colours of the lines, the water and the effects are drawn
- * as without zoom. It changes the size of the view drawn only: neither the simulation, nor the camera of the logic, nor
- * its window. Only the view of one player in the base and the wide modes zooms. The size goes to the one of a notch by
- * steps of an even number of lines, the largest first; it is kept from a stage to the next.
+ * or more lines of the map, at the proportion of the view, and the window shows it as large as before, whatever its
+ * scaling ({@link #present(ScalingPolicy, int, int)}). Every pixel of the map stays one pixel of the frame, so the
+ * layers, the colours of the lines, the water and the effects are drawn as without zoom. It changes the size of the
+ * view drawn only: neither the simulation, nor the camera of the logic, nor its window. Only the view of one player in
+ * the base and the wide modes zooms. The notch is kept from a stage to the next.
+ * 
+ * <p>
+ * The wheel is read in the step ({@link #step(StagePlay, ActionFrame)}), the view then has the size of its notch. The
+ * picture slides to it by the time of the frames drawn ({@link #slide(StagePlay, double)}), by even numbers of lines,
+ * slow at both ends, and goes on at its speed when the wheel turns again.
+ * </p>
  */
 final class PlayZoom
 {
@@ -46,8 +54,12 @@ final class PlayZoom
     };
     /** The notch without zoom, {@link ViewMode#BASE} and {@link ViewMode#WIDE}. */
     private static final int OWN = 1;
-    /** Part of the lines left covered by a step. */
-    private static final int PART = 4;
+    /** Rate of the slide to a notch, by second: a notch takes about 0.35 s. */
+    private static final double RATE = 16.0;
+    /** Lines from the size of a notch, its speed counted, where the slide ends. */
+    private static final double END = 2.0;
+    /** The picture is at least this many times as high as the black over and under it together. */
+    private static final int BORDER = 2;
 
     /** The view zoomed. */
     private final PlayerView view;
@@ -59,8 +71,20 @@ final class PlayZoom
     private int first;
     /** The last notch the mode allows. */
     private final int last;
-    /** The size of the frame. */
+    /** The size of the view. */
     private ViewSize size;
+    /** The lines of the picture in its slide. */
+    private double lines;
+    /** The speed of the slide, lines by second. */
+    private double speed;
+    /** How the window shows the picture without zoom, {@code null} while the frame has no border of its own. */
+    private ScalingPolicy scaling;
+    /** The width of the window, pixels. */
+    private int surfaceWidth;
+    /** The height of the window, pixels. */
+    private int surfaceHeight;
+    /** The size of the frame, the view and its borders. */
+    private ViewSize frame;
 
     /**
      * Create the zoom, the picture at its own size.
@@ -76,34 +100,37 @@ final class PlayZoom
         this.base = base;
         view = views.get(0);
         size = base;
+        frame = base;
+        lines = base.height();
         final boolean zooms = allowed && views.size() == 1 && base.height() == NOTCHES[OWN] && !view.isOriginal();
         first = zooms ? 0 : OWN;
         last = zooms ? NOTCHES.length - 1 : OWN;
         if (zooms)
         {
-            view.setLargest(getSize(NOTCHES[0]));
+            final ViewSize farthest = getSize(NOTCHES[0]);
+            view.setFarthest(farthest, farthest.height() + farthest.height() / BORDER);
         }
     }
 
     /**
-     * Get the size of the frame of a number of lines, at the proportion of the frame without zoom: even numbers, so
+     * Get the size of the view of a number of lines, at the proportion of the frame without zoom: even numbers, so
      * the middle of the view is a whole pixel.
      * 
-     * @param lines The lines.
+     * @param height The lines.
      * @return The size, the one without zoom for its lines.
      */
-    private ViewSize getSize(int lines)
+    private ViewSize getSize(int height)
     {
-        if (lines == base.height())
+        if (height == base.height())
         {
             return base;
         }
-        final double half = lines * (double) base.width() / base.height() / 2.0;
-        return new ViewSize(2 * Math.toIntExact(Math.round(half)), lines);
+        final double half = height * (double) base.width() / base.height() / 2.0;
+        return new ViewSize(2 * Math.toIntExact(Math.round(half)), height);
     }
 
     /**
-     * Get the size of the frame.
+     * Get the size of the view.
      * 
      * @return The size, pixels.
      */
@@ -113,13 +140,79 @@ final class PlayZoom
     }
 
     /**
-     * Read the wheel and move the size towards the notch, before the step of the play, the pause included.
+     * Get the size of the frame: the view, and the black borders around it while the frame covers the whole window.
+     * 
+     * @return The size, pixels.
+     */
+    ViewSize getFrame()
+    {
+        return frame;
+    }
+
+    /**
+     * Tell if the picture is zoomed, or slides to its own size.
+     * 
+     * @return {@code true} if it is.
+     */
+    boolean isZoomed()
+    {
+        return notch != OWN || Double.compare(lines, base.height()) != 0;
+    }
+
+    /**
+     * Set how the window shows the picture without zoom: the frame then covers the whole window, with black borders
+     * that leave the picture the part of it that it has without zoom, at any size of the view, a scaling by whole
+     * multiples included.
+     * 
+     * @param policy The scaling of the picture without zoom, {@code null} if the window does not stretch the frame:
+     *            the frame then has no border of its own.
+     * @param width The width of the window, pixels.
+     * @param height The height of the window, pixels.
+     */
+    void present(ScalingPolicy policy, int width, int height)
+    {
+        if (policy != scaling || policy != null && (width != surfaceWidth || height != surfaceHeight))
+        {
+            scaling = policy;
+            surfaceWidth = width;
+            surfaceHeight = height;
+            setBorders();
+        }
+    }
+
+    /**
+     * Compute the black borders for the size of the view, and put the view inside them.
+     */
+    private void setBorders()
+    {
+        // The black columns at each side of the view, and the black lines over and under it.
+        int left = 0;
+        int top = 0;
+        if (scaling != null)
+        {
+            final PresentationGeometry shown = PresentationGeometry.of(scaling,
+                                                                       base.width(),
+                                                                       base.height(),
+                                                                       surfaceWidth,
+                                                                       surfaceHeight);
+            left = Math.toIntExact(Math.round(shown.x() * (double) size.width() / shown.width()));
+            top = Math.min(Math.toIntExact(Math.round(shown.y() * (double) size.height() / shown.height())),
+                           size.height() / (2 * BORDER));
+        }
+        frame = new ViewSize(size.width() + 2 * left, size.height() + 2 * top);
+        view.place(left, top);
+    }
+
+    /**
+     * Read the wheel, before the step of the play, the pause included. The view takes the size of a new notch at once;
+     * a picture drawn after it slides there ({@link #slide(StagePlay, double)}).
      * 
      * @param play The play.
      * @param input The actions of the player.
      */
     void step(StagePlay play, ActionFrame input)
     {
+        final int before = notch;
         if (input.wasPressed(Actions.ZOOM_RESET))
         {
             notch = OWN;
@@ -132,12 +225,46 @@ final class PlayZoom
         {
             notch = Math.max(notch - 1, hasRoom(play) ? first : Math.min(notch, OWN));
         }
-        final int left = NOTCHES[notch] - size.height();
-        if (left != 0 && last != OWN)
+        if (notch != before)
         {
-            final int lines = Math.clamp(Math.ceilDiv(Math.abs(left), PART * 2) * 2L, 2, Math.abs(left));
-            resize(play, getSize(size.height() + Integer.signum(left) * lines));
+            resize(play, getSize(NOTCHES[notch]));
         }
+    }
+
+    /**
+     * Move the picture towards the size of its notch, before a frame is drawn: a spring that never goes past it.
+     * 
+     * @param play The play.
+     * @param seconds The time since the last frame, seconds.
+     */
+    void slide(StagePlay play, double seconds)
+    {
+        final int target = last == OWN ? base.height() : NOTCHES[notch];
+        final double gap = lines - target;
+        final double pull = (speed + RATE * gap) * seconds;
+        final double fade = Math.exp(-RATE * seconds);
+        speed = (speed - RATE * pull) * fade;
+        lines = target + (gap + pull) * fade;
+        if (Math.abs(lines - target) + Math.abs(speed) / RATE < END)
+        {
+            settle(target);
+        }
+        final int height = 2 * Math.toIntExact(Math.round(lines / 2.0));
+        if (height != size.height() && last != OWN)
+        {
+            resize(play, getSize(height));
+        }
+    }
+
+    /**
+     * End the slide.
+     * 
+     * @param height The lines of the picture.
+     */
+    private void settle(int height)
+    {
+        lines = height;
+        speed = 0.0;
     }
 
     /**
@@ -148,10 +275,9 @@ final class PlayZoom
      */
     void fit(StagePlay play)
     {
-        if (size.height() > base.height() && !play.getCamera(0).hasRoom(view, size))
+        if ((notch < OWN || size.height() > base.height()) && !hasRoom(play))
         {
-            notch = OWN;
-            resize(play, base);
+            reset(play);
         }
     }
 
@@ -164,7 +290,18 @@ final class PlayZoom
     void refuse(StagePlay play)
     {
         first = OWN;
+        reset(play);
+    }
+
+    /**
+     * Give the picture its own size at once.
+     * 
+     * @param play The play.
+     */
+    private void reset(StagePlay play)
+    {
         notch = OWN;
+        settle(base.height());
         resize(play, base);
     }
 
@@ -176,7 +313,7 @@ final class PlayZoom
      */
     private boolean hasRoom(StagePlay play)
     {
-        return play.getCamera(0).hasRoom(view, view.getLargest());
+        return play.getCamera(0).hasRoom(view, view.getFarthest());
     }
 
     /**
@@ -189,5 +326,6 @@ final class PlayZoom
     {
         size = wanted;
         play.getViews().resizeView(0, wanted);
+        setBorders();
     }
 }

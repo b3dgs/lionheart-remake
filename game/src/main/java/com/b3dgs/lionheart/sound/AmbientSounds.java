@@ -20,10 +20,10 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * The sounds of the ambience of a stage on the voice of the effects (docs/remake/sound.md, "Sounds of the ambience").
- * They are sounds of the picture and not of the play: one is heard only while no effect of the play sounds nor keeps
- * its lock, and changes nothing for the next ones ({@link EffectService}). What the views ask in a step gives one sound
- * at most.
+ * The sounds of the ambience of a stage (docs/remake/sound.md, "Sounds of the ambience"): the thunder and the drops on
+ * the voice of the effects, the rain on voices of its own ({@link RainBed}). They are sounds of the picture and not of
+ * the play: a thunder or a drop is heard only while no effect of the play sounds nor keeps its lock, and changes
+ * nothing for the next ones ({@link EffectService}). What the views ask in a step gives one of them at most.
  */
 public final class AmbientSounds
 {
@@ -32,6 +32,8 @@ public final class AmbientSounds
 
     /** The effects, whose voice they take. */
     private final EffectService effects;
+    /** The sound of the rain. */
+    private final RainBed rain;
     /** The effect of each sound. */
     private final Map<AmbientSound, SoundEffect> rows = new EnumMap<>(AmbientSound.class);
     /** The sound asked in this step, {@code null} for none. */
@@ -52,12 +54,14 @@ public final class AmbientSounds
      * 
      * @param bank The effects of the modules.
      * @param effects The effects, whose voice they take.
+     * @param rain The sound of the rain.
      */
-    AmbientSounds(SoundBank bank, EffectService effects)
+    AmbientSounds(SoundBank bank, EffectService effects, RainBed rain)
     {
         super();
 
         this.effects = effects;
+        this.rain = rain;
         for (final AmbientSound sound : AmbientSound.values())
         {
             final SoundEffect row = sound.get(bank);
@@ -74,6 +78,26 @@ public final class AmbientSounds
     public void prepare()
     {
         rows.values().forEach(effects::prepare);
+        rain.prepare();
+    }
+
+    /**
+     * Ask the rain of a view in this step (docs/remake/sound.md, "The rain").
+     * 
+     * @param strength The strength of the rain shown, from 0 to 1.
+     */
+    public void rain(double strength)
+    {
+        rain.ask(strength);
+    }
+
+    /**
+     * Stop them at once: a stage is left.
+     */
+    void stop()
+    {
+        effects.stopAmbient();
+        rain.stop();
     }
 
     /**
@@ -113,10 +137,12 @@ public final class AmbientSounds
     }
 
     /**
-     * End the step, after the effects of the play: play the sound asked if the voice is free for it, else forget it.
+     * End the step, after the effects of the play: play the sound asked if the voice is free for it, else forget it,
+     * and follow the rain, silent when no view asked it.
      */
     public void step()
     {
+        rain.step();
         for (int i = 0; i < rests.length; i++)
         {
             rests[i] = Math.max(0, rests[i] - 1);

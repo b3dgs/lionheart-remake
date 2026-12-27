@@ -25,7 +25,7 @@ import com.b3dgs.lionheart.core.Scale;
 
 /**
  * The dynamic effects of the remake over the scenes of the original (docs/remake/cinematic-effects.md), whose numbers
- * come from no spec. An option off by default: each scene names its
+ * come from no spec. An option, on by default: each scene names its
  * effects and their numbers in its member {@code effects} of the timeline, and its script adds them to its shots where
  * they belong among its pictures. Without the option ({@link ScriptContext#effects()}), nothing is added.
  * 
@@ -33,10 +33,13 @@ import com.b3dgs.lionheart.core.Scale;
  * Numbers of the effects, by name:
  * </p>
  * <ul>
+ * <li>{@code rim} (red, green and blue, from 0 to 255, of the top colour of the lit border of the clouds): the pixels
+ * of that colour and of those next to it on the ramp glow, crests of light run along them, and they light those
+ * beside them;</li>
  * <li>{@code rays} (x and y of the light in its picture, angle of its rays in degrees, counter-clockwise from the
  * right, half the length and half the width of the lit oval, tone: 0 for a warm light, 100 for the pale grey rays that
- * cross the clouds; by six, the four lights nearest to the middle of the screen are shown): the light shimmers along
- * its rays;</li>
+ * cross the clouds; by six, every light that reaches the screen is shown): shafts of light brighten in turn along
+ * its rays, and a light runs along them;</li>
  * <li>{@code fall} (x and y of the middle of the lintel of the gate, half its width, height of the seam of the gate
  * under it, frames the dust falls): dust falls from the lintel and the seam of the gate, shut for long, as it
  * opens;</li>
@@ -64,6 +67,8 @@ import com.b3dgs.lionheart.core.Scale;
  */
 final class SceneEffects
 {
+    /** Effect of the lit border of the clouds. */
+    static final String RIM = "rim";
     /** Effect of the rays. */
     static final String RAYS = "rays";
     /** Effect of the fall. */
@@ -82,6 +87,10 @@ final class SceneEffects
     static final String BLOWN = "blown";
     /** Effect of the breaths of wind. */
     static final String BREEZE = "breeze";
+    /** Numbers of the lit border of the clouds. */
+    private static final int RIM_NUMBERS = 3;
+    /** Highest value of a channel of a colour. */
+    private static final double CHANNEL = 255.0;
     /** Numbers of a light of the rays. */
     private static final int RAY = 6;
     /** Index of the tone in a light. */
@@ -216,9 +225,32 @@ final class SceneEffects
     }
 
     /**
-     * Add the rays of the lights of a scrolled picture that reach the screen, in their order, so that a light starts
-     * and ends out of the screen, never in it: there is a filter for each light that can reach it at once
-     * ({@link EffectFilter#lights()}). Call it after the picture, before what is drawn over it.
+     * Add the glow of the lit border of the clouds of a scrolled picture. Call it after the picture, before its rays:
+     * the border is found by the colours of the picture.
+     * 
+     * @param shot The shot.
+     * @param context The scene.
+     * @param scroll The column of the picture at the left of the screen.
+     */
+    private static void addRim(Shot shot, ScriptContext context, int scroll)
+    {
+        final int[] rim = context.scene().effect(RIM);
+        final double level = context.effects() ? level(context) : 0.0;
+        if (level > 0.0 && rim.length == RIM_NUMBERS)
+        {
+            shot.add(new Effect(EffectFilter.RIM,
+                                -scroll,
+                                0.0,
+                                level,
+                                Arrays.stream(rim).mapToObj(channel -> Double.valueOf(channel / CHANNEL)).toList()));
+        }
+    }
+
+    /**
+     * Add the effects of the light of a scrolled picture: the glow of the lit border of its clouds, then the rays of
+     * the lights that reach the screen, in their order, so that a light starts and ends out of the screen, never in
+     * it: there is a filter for each light that can reach it at once ({@link EffectFilter#lights()}). Call it after
+     * the picture, before what is drawn over it.
      * 
      * @param shot The shot.
      * @param context The scene.
@@ -226,6 +258,7 @@ final class SceneEffects
      */
     static void addRays(Shot shot, ScriptContext context, int scroll)
     {
+        addRim(shot, context, scroll);
         final int[] rays = context.scene().effect(RAYS);
         final double level = context.effects() ? level(context) : 0.0;
         final Iterator<EffectFilter> filters = EffectFilter.lights().iterator();

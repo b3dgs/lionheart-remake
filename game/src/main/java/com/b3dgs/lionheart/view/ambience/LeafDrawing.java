@@ -24,7 +24,7 @@ import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
  * Leaves of the trees of the stage that fall now and then, from side to side, carried by the wind ({@link LeafField}):
- * small ones behind the tiles, others between the tiles and the actors. Their pictures ({@link LeafPictures})
+ * small ones behind the tiles, others over the actors and the heroes. Their pictures ({@link LeafPictures})
  * have the registers of the foliage of the tiles, so a leaf has the tones of the tree beside it, line by line.
  */
 final class LeafDrawing implements AmbienceEffect
@@ -33,12 +33,12 @@ final class LeafDrawing implements AmbienceEffect
     private final TilePictures pictures;
     /** The leaves behind the tiles. */
     private final LeafField far;
-    /** The leaves between the tiles and the actors. */
+    /** The leaves before the tiles, over the actors and the heroes. */
     private final LeafField near;
     /** The layer behind the tiles. */
     private final int behind;
-    /** The layer between the tiles and the actors. */
-    private final int among;
+    /** The layer before the tiles, over the actors and the heroes. */
+    private final int before;
 
     /**
      * Create the leaves.
@@ -55,7 +55,7 @@ final class LeafDrawing implements AmbienceEffect
         far = new LeafField(theme.density() / 2.0, LeafField.FAR, random);
         near = new LeafField(theme.density() / 2.0, LeafField.NEAR, random);
         behind = setup.behind();
-        among = setup.among();
+        before = setup.before();
     }
 
     @Override
@@ -69,7 +69,7 @@ final class LeafDrawing implements AmbienceEffect
     public void render(CommandBuffer commands, Air air)
     {
         render(commands, air, far, behind);
-        render(commands, air, near, among);
+        render(commands, air, near, before);
     }
 
     /**

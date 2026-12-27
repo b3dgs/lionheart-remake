@@ -102,6 +102,8 @@ public final class PassivePart implements ActorBehaviour
     private int dragonSteps;
     /** Picture of the saddle ({@code var15}), 0 to 12. */
     private int saddleSteps;
+    /** Move of the saddle by its table in its last step, meters, upwards. */
+    private double bob;
     /** The hero stood on the saddle when it last changed its picture. */
     private boolean carrying;
     /** Player whose hero the saddle carries. */
@@ -128,6 +130,7 @@ public final class PassivePart implements ActorBehaviour
         angle = 0;
         dragonSteps = DRAGON_RATE - 1;
         saddleSteps = 0;
+        bob = 0.0;
         carrying = false;
         placeX = Double.NaN;
     }
@@ -275,6 +278,7 @@ public final class PassivePart implements ActorBehaviour
                 up = Scale.toMeters(SADDLE_Y[saddleSteps]);
             }
         }
+        bob = up;
         actor.setMotion(0.0, speedY + up);
         final ActorAnimation animation = actor.getAnimation();
         actor.setOffset(animation.getFrameOffsetX(), animation.getFrameOffsetY());
@@ -288,6 +292,16 @@ public final class PassivePart implements ActorBehaviour
     public boolean isCarrying()
     {
         return carrying;
+    }
+
+    /**
+     * Get the move of the saddle by its table in its last step, with the picture of the flying dragon.
+     * 
+     * @return The move, meters, upwards, 0 for the other parts.
+     */
+    public double getBob()
+    {
+        return bob;
     }
 
     /**

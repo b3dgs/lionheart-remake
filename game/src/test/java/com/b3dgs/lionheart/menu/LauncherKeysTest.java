@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.Bindings;
+import com.b3dgs.lionengine.input.BindingsBuilder;
 import com.b3dgs.lionengine.input.GamepadAxis;
 import com.b3dgs.lionengine.input.GamepadButton;
 import com.b3dgs.lionengine.input.InputState;
@@ -48,11 +49,12 @@ final class LauncherKeysTest
         final Bindings defaults = Actions.createDefaultBindings();
 
         assertEquals("LEFT", LauncherKeys.getText(defaults, Actions.LEFT));
-        assertEquals("CONTROL", LauncherKeys.getText(defaults, Actions.ATTACK), "its two sides in one name");
-        assertEquals("CONTROL RIGHT",
-                     LauncherKeys.getText(LauncherKeys.bind(defaults, Actions.ATTACK, Key.CONTROL_RIGHT),
+        assertEquals("CTRL RIGHT", LauncherKeys.getText(defaults, Actions.ATTACK), "one side keeps its name");
+        assertEquals("CTRL LEFT", LauncherKeys.getText(defaults, Actions.CONTROL));
+        assertEquals("CTRL",
+                     LauncherKeys.getText(new BindingsBuilder(defaults).bind(Actions.ATTACK, Key.CONTROL_LEFT).build(),
                                           Actions.ATTACK),
-                     "one side alone keeps its name");
+                     "its two sides in one name");
         assertEquals("ESCAPE", LauncherKeys.getText(defaults, Actions.BACK));
         assertEquals("PAGE DOWN", LauncherKeys.getName(Key.PAGE_DOWN));
         assertTrue(LauncherKeys.isKey(Key.A));
@@ -103,19 +105,19 @@ final class LauncherKeysTest
     {
         final Bindings defaults = Actions.createDefaultBindings();
         assertEquals("LEFT / PAD LEFT", LauncherKeys.getFullText(defaults, Actions.LEFT));
-        assertEquals("CONTROL / X", LauncherKeys.getFullText(defaults, Actions.ATTACK));
+        assertEquals("CTRL RIGHT / X", LauncherKeys.getFullText(defaults, Actions.ATTACK));
         assertEquals("PAGE DOWN / -", LauncherKeys.getFullText(defaults, Actions.HELP));
 
         final Bindings bound = LauncherKeys.bind(defaults, Actions.JUMP, GamepadButton.X);
         assertEquals("SPACE / X", LauncherKeys.getFullText(bound, Actions.JUMP));
-        assertEquals("CONTROL / -", LauncherKeys.getFullText(bound, Actions.ATTACK));
+        assertEquals("CTRL RIGHT / -", LauncherKeys.getFullText(bound, Actions.ATTACK));
         assertEquals("SPACE / A",
                      LauncherKeys.getFullText(LauncherKeys.bind(defaults, Actions.JUMP, GamepadButton.A),
                                               Actions.JUMP),
                      "the button it had");
 
         final Bindings trigger = LauncherKeys.bind(defaults, Actions.ATTACK, GamepadAxis.RIGHT_TRIGGER);
-        assertEquals("CONTROL / RT", LauncherKeys.getFullText(trigger, Actions.ATTACK));
+        assertEquals("CTRL RIGHT / RT", LauncherKeys.getFullText(trigger, Actions.ATTACK));
 
         final Bindings left = LauncherKeys.bind(defaults, Actions.LEFT, GamepadButton.LEFT_SHOULDER);
         assertEquals("LEFT / LB", LauncherKeys.getFullText(left, Actions.LEFT));

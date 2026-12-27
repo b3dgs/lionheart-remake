@@ -48,6 +48,10 @@ public final class LauncherKeys
     private static final String NUMPAD = "NUMPAD";
     /** Name of the numeric keypad as shown. */
     private static final String NUM = "NUM";
+    /** Name of the control keys in their names. */
+    private static final String CONTROL = "CONTROL";
+    /** Name of the control keys as shown, short enough for a hint of the training with its side. */
+    private static final String CTRL = "CTRL";
     /** Name of the direction pad in the names of its buttons. */
     private static final String DPAD = "DPAD";
     /** Name of the direction pad as shown. */
@@ -92,8 +96,8 @@ public final class LauncherKeys
 
     /**
      * Get the name of a key or of a button as the panel shows it: the name of its code without its prefix, its words
-     * apart, shorter for the numeric keypad ("NUM 4"), the direction pad ("PAD LEFT"), and the shoulders, the triggers
-     * and the sticks pressed ("LB", "LT", "LS").
+     * apart, shorter for the control keys ("CTRL RIGHT"), the numeric keypad ("NUM 4"), the direction pad ("PAD LEFT"),
+     * and the shoulders, the triggers and the sticks pressed ("LB", "LT", "LS").
      * 
      * @param code The code of the key or of the button.
      * @return The name, in capitals.
@@ -105,11 +109,11 @@ public final class LauncherKeys
         {
             return BUTTONS.getOrDefault(name, name.replace(DPAD, PAD));
         }
-        return name.replace(NUMPAD, NUM);
+        return name.replace(NUMPAD, NUM).replace(CONTROL, CTRL);
     }
 
     /**
-     * Get the keys of an action; the left and the right key of a name, both given, as this name alone ("CONTROL").
+     * Get the keys of an action; the left and the right key of a name, both given, as this name alone ("CTRL").
      * 
      * @param bindings The bindings of the player.
      * @param action The action.

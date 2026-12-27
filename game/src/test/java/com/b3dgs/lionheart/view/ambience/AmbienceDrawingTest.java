@@ -70,8 +70,8 @@ final class AmbienceDrawingTest
     private static final int LONGEST = 10 * STEPS;
     /** Layer behind the tiles. */
     private static final int BEHIND = 2;
-    /** Layer between the tiles and the actors. */
-    private static final int AMONG = 3;
+    /** Layer before the tiles. */
+    private static final int BEFORE = 7;
     /** Layer over the scene. */
     private static final int FRONT = 8;
 
@@ -146,7 +146,7 @@ final class AmbienceDrawingTest
         {
             places = Places.of(new ThemeAmbience(kind, LEAVES, REGISTERS, 0.0), map());
         }
-        return new AmbienceSetup(textures, WIDTH, HEIGHT, map(), places, BEHIND, AMONG, FRONT);
+        return new AmbienceSetup(textures, WIDTH, HEIGHT, map(), places, BEHIND, BEFORE, FRONT);
     }
 
     /**
@@ -306,7 +306,7 @@ final class AmbienceDrawingTest
     }
 
     /**
-     * Test the layers: every kind but the snow is never over the actors.
+     * Test the layers: every kind but the snow is behind the tiles or in the layer before them, the snow over all.
      * 
      * @param kind The kind.
      */
@@ -321,7 +321,7 @@ final class AmbienceDrawingTest
                 drawing.step(view, Double.NEGATIVE_INFINITY);
                 for (final int[] entry : draw(drawing, 1.0))
                 {
-                    assertTrue(entry[1] == BEHIND || entry[1] == AMONG, "layer " + entry[1]);
+                    assertTrue(entry[1] == BEHIND || entry[1] == BEFORE, "layer " + entry[1]);
                 }
             }
         }

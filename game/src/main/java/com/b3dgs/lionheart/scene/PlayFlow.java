@@ -244,6 +244,10 @@ final class PlayFlow
      */
     void stepFlow()
     {
+        if (!current.getPlay().isStepped())
+        {
+            current.getPlay().getMusic().followStill();
+        }
         if (current.getPlay().isQuitWanted())
         {
             quit();

@@ -25,6 +25,8 @@ final class CpuEffects
 {
     /** Name of the rays. */
     static final String RAYS = "rays";
+    /** Name of the rim. */
+    static final String RIM = "rim";
     /** Name of the candle. */
     static final String CANDLE = "candle";
     /** Name of the fall. */
@@ -52,6 +54,7 @@ final class CpuEffects
         return switch (name)
         {
             case RAYS -> new RaysCpu();
+            case RIM -> new RimCpu();
             case CANDLE -> new CandleCpu();
             case FALL -> new FallCpu();
             case HAZE -> new HazeCpu();

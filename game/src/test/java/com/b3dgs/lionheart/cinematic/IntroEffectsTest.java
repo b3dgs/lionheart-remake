@@ -35,7 +35,7 @@ import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
 
 /**
  * Test the dynamic effects of the remake over the intro: off, the shots are those of the original; on, the same
- * pictures with the rays over the landscape, the dust of the gate that opens, the candle, the haze and the dust in
+ * pictures with the glow of the clouds and the rays over the landscape, the dust of the gate that opens, the candle, the haze and the dust in
  * the hall, the wind and the dust it raises behind the ride, each as strong as the screen is lit.
  */
 final class IntroEffectsTest
@@ -73,6 +73,45 @@ final class IntroEffectsTest
     private static Effect effect(Shot shot, EffectFilter filter)
     {
         return shot.getEffects().stream().filter(effect -> effect.filter() == filter).findFirst().orElse(null);
+    }
+
+    /**
+     * Get the rays of a shot.
+     * 
+     * @param shot The shot.
+     * @return The effects of its lights, in their order.
+     */
+    private static List<Effect> lights(Shot shot)
+    {
+        return shot.getEffects().stream().filter(effect -> EffectFilter.lights().contains(effect.filter())).toList();
+    }
+
+    /**
+     * Test the lit border of the clouds: right over the landscape, under its rays, with its top colour; it scrolls with
+     * the picture, is as strong as the screen is lit, and ends with the landscape.
+     */
+    @Test
+    void testRim()
+    {
+        final CinematicPlayer player = Intro.effects(1L);
+        Intro.until(player, 190);
+        final double dark = effect(player.getShot(), EffectFilter.RIM).strength();
+        assertTrue(dark > 0.0 && dark < 1.0);
+
+        Intro.until(player, 500);
+        final Effect rim = effect(player.getShot(), EffectFilter.RIM);
+        assertEquals(indexOf(player.getShot(), "landscape") + 1, player.getShot().getItems().indexOf(rim));
+        assertEquals(0.0, rim.x(), DELTA);
+        assertEquals(0.0, rim.y(), DELTA);
+        assertEquals(1.0, rim.strength(), DELTA);
+        assertEquals(217 / 255.0, rim.value("red"), DELTA);
+        assertEquals(144 / 255.0, rim.value("green"), DELTA);
+        assertEquals(68 / 255.0, rim.value("blue"), DELTA);
+
+        Intro.until(player, 234 + 438 + 1200);
+        assertEquals(-601.0, effect(player.getShot(), EffectFilter.RIM).x(), DELTA);
+        Intro.until(player, 2472);
+        assertNull(effect(player.getShot(), EffectFilter.RIM));
     }
 
     /**
@@ -125,8 +164,8 @@ final class IntroEffectsTest
         final CinematicPlayer player = Intro.effects(1L);
         Intro.until(player, 500);
         final Shot still = player.getShot();
-        assertEquals(EffectFilter.lights().subList(0, 5), still.getEffects().stream().map(Effect::filter).toList());
-        final Effect rays = still.getEffects().get(0);
+        assertEquals(EffectFilter.lights().subList(0, 5), lights(still).stream().map(Effect::filter).toList());
+        final Effect rays = lights(still).get(0);
         assertEquals(167.0, rays.x(), DELTA);
         assertEquals(90.0, rays.y(), DELTA);
         assertEquals(1.0, rays.strength(), DELTA);
@@ -135,9 +174,9 @@ final class IntroEffectsTest
         assertEquals(125.0, rays.value("reach"), DELTA);
         assertEquals(62.0, rays.value("spread"), DELTA);
         assertEquals(0.0, rays.value("tone"), DELTA);
-        assertEquals(indexOf(still, "landscape") + 1, still.getItems().indexOf(rays));
-        assertEquals(List.of(15.0, 185.0, 232.0, 348.0), still.getEffects().stream().skip(1).map(Effect::x).toList());
-        for (final Effect pale : still.getEffects().subList(1, 5))
+        assertEquals(indexOf(still, "landscape") + 2, still.getItems().indexOf(rays));
+        assertEquals(List.of(15.0, 185.0, 232.0, 348.0), lights(still).stream().skip(1).map(Effect::x).toList());
+        for (final Effect pale : lights(still).subList(1, 5))
         {
             assertEquals(1.0, pale.value("tone"), DELTA);
         }
@@ -146,7 +185,7 @@ final class IntroEffectsTest
         assertTrue(player.getShot().getEffects().stream().anyMatch(effect -> Math.abs(effect.x() - 66.0) < DELTA));
 
         Intro.until(player, 234 + 438 + 1200);
-        final List<Effect> end = player.getShot().getEffects();
+        final List<Effect> end = lights(player.getShot());
         assertEquals(List.of(614.0 - 601, 772.0 - 601, 910.0 - 601), end.stream().map(Effect::x).toList());
         assertEquals(0.0, end.get(2).value("tone"), DELTA);
     }
@@ -168,12 +207,12 @@ final class IntroEffectsTest
                                                            Credits.NONE,
                                                            new CinematicOptions(true, margin));
         Intro.until(player, 240);
-        List<Effect> before = player.getShot().getEffects();
+        List<Effect> before = lights(player.getShot());
         int most = 0;
         while (player.getFrame() < 2300)
         {
             player.step(false);
-            final List<Effect> now = player.getShot().getEffects();
+            final List<Effect> now = lights(player.getShot());
             most = Math.max(most, now.size());
             assertEdge(before, now, player.getFrame(), margin);
             assertEdge(now, before, player.getFrame(), margin);

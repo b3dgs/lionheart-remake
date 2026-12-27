@@ -16,9 +16,12 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.LogicalSize;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.ScalingPolicy;
+import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.menu.FrameResize;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -28,6 +31,13 @@ import com.b3dgs.lionheart.view.ViewSize;
  * back (engine area 160, "Switch the logical frame size between two scenes"). The platform applies a size at once,
  * or refuses one larger than both the screen and the size of its creation and keeps the current one; the frame of the
  * scenes is resized to the size applied, which is returned.
+ * 
+ * <p>
+ * The one of the frames drawn ({@link FrameRender}) also gives the window its scaling: the one of the options, or a
+ * frame stretched over the whole window while the play is zoomed ({@link #follow(Scene)}), since a scaling by whole
+ * multiples, or the proportion of the frame rounded to whole pixels, would change the size of the picture at each notch
+ * (docs/remake/views.md, "Zoom").
+ * </p>
  */
 final class FrameSwitch implements FrameResize
 {
@@ -35,6 +45,12 @@ final class FrameSwitch implements FrameResize
     private final Platform platform;
     /** The frame of the scenes. */
     private final CommandBuffer frame;
+    /** The scaling of the options, the last one asked by another than the zoom. */
+    private ScalingPolicy scaling = ViewSize.SCALING;
+    /** {@code true} from the frame that asks for the whole window to the one that gives the scaling back. */
+    private boolean asked;
+    /** {@code true} while the window stretches the frame: the platform applies a scaling between two frames. */
+    private boolean stretched;
 
     /**
      * Create the switch.
@@ -71,6 +87,63 @@ final class FrameSwitch implements FrameResize
     ViewSize getSize()
     {
         return new ViewSize(platform.getLogicalWidth(), platform.getLogicalHeight());
+    }
+
+    /**
+     * Give the window the scaling of the scene, before the scene is drawn: the whole window for a play zoomed, which
+     * draws the black borders of the picture without zoom itself, else the one of the options. The platform gives the
+     * scaling back between two frames, so the first frame of another scene after a play zoomed would be drawn out of
+     * its proportion.
+     * 
+     * @param scene The scene, {@code null} for none.
+     * @return {@code false} if the scene must not be seen in this frame, black instead.
+     */
+    boolean follow(Scene scene)
+    {
+        final PlayScene play = scene instanceof final PlayScene active ? active : null;
+        final boolean zoomed = play != null && play.isZoomed();
+        final boolean left = asked && !isPlay(play);
+        if (zoomed || asked || stretched)
+        {
+            stretch(zoomed);
+        }
+        if (play != null)
+        {
+            play.present(stretched ? scaling : null, platform.getSurfaceWidth(), platform.getSurfaceHeight());
+        }
+        return !left || !stretched;
+    }
+
+    /**
+     * Tell if a play is drawn.
+     * 
+     * @param play The play, {@code null} for another scene.
+     * @return {@code true} if it is.
+     */
+    private static boolean isPlay(PlayScene play)
+    {
+        return play != null && play.isShown();
+    }
+
+    /**
+     * Stretch the frame over the whole window, or give the window the scaling of the options back.
+     * 
+     * @param wanted {@code true} to stretch it.
+     */
+    private void stretch(boolean wanted)
+    {
+        final DisplayRequest request = platform.getDisplayRequest();
+        if (request.scalingPolicy() != ScalingPolicy.STRETCH)
+        {
+            scaling = request.scalingPolicy();
+        }
+        final ScalingPolicy policy = wanted ? ScalingPolicy.STRETCH : scaling;
+        if (request.scalingPolicy() != policy)
+        {
+            platform.apply(request.withScalingPolicy(policy));
+        }
+        asked = wanted;
+        stretched = platform.getEffectiveResult().effective().scalingPolicy() == ScalingPolicy.STRETCH;
     }
 
     @Override
