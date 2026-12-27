@@ -59,7 +59,9 @@ public final class PlayerView implements AmbienceView
     /** The size of the view for the logic, whatever the zoom. */
     private final ViewSize base;
     /** The largest size the view may take ({@link #resize(ViewSize)}). */
-    private ViewSize largest;
+    private ViewSize farthest;
+    /** The most lines of the frame around the view. */
+    private int frameLines;
     /** The view of the engine: the camera and its part of the frame. */
     private final View view;
     /** The reader of the camera at a part of the last step, sampled at each read ({@link #at(double)}). */
@@ -104,7 +106,8 @@ public final class PlayerView implements AmbienceView
 
         this.player = player;
         base = new ViewSize(viewport.width(), viewport.height());
-        largest = base;
+        farthest = base;
+        frameLines = base.height();
         camera = new Camera(viewport.width(), viewport.height(), Scale.toMeters(viewport.width()));
         view = new View(camera, viewport);
     }
@@ -114,10 +117,13 @@ public final class PlayerView implements AmbienceView
      * to the renderer for its picture holds it. Set it before the picture of the view is created.
      * 
      * @param size The size, pixels, its own size until set.
+     * @param lines The most lines of the frame around the view, its black borders included: the colours are by line of
+     *            the frame.
      */
-    public void setLargest(ViewSize size)
+    public void setFarthest(ViewSize size, int lines)
     {
-        largest = size;
+        farthest = size;
+        frameLines = lines;
     }
 
     /**
@@ -125,9 +131,35 @@ public final class PlayerView implements AmbienceView
      * 
      * @return The size, pixels.
      */
+    public ViewSize getFarthest()
+    {
+        return farthest;
+    }
+
+    /**
+     * Get the largest frame around the view: the columns of its largest size, and the lines of the frame with the black
+     * borders over and under it ({@link #place(int, int)}).
+     * 
+     * @return The size, pixels.
+     */
     public ViewSize getLargest()
     {
-        return largest;
+        return new ViewSize(farthest.width(), frameLines);
+    }
+
+    /**
+     * Put the view at a place of the frame, inside its black borders. Nothing changes at the same place.
+     * 
+     * @param left The columns of the frame left of the view.
+     * @param top The lines of the frame over the view.
+     */
+    public void place(int left, int top)
+    {
+        final Viewport viewport = view.getViewport();
+        if (viewport.x() != left || viewport.y() != top)
+        {
+            view.setViewport(new Viewport(left, top, viewport.width(), viewport.height(), viewport.zoom()));
+        }
     }
 
     /**
@@ -135,7 +167,7 @@ public final class PlayerView implements AmbienceView
      * more or less of the map around the same middle, until it is placed again.
      * {@link #getBase()} does not change.
      * 
-     * @param size The size, pixels, {@link #getLargest()} at most.
+     * @param size The size, pixels, {@link #getFarthest()} at most.
      */
     public void resize(ViewSize size)
     {
@@ -487,14 +519,14 @@ public final class PlayerView implements AmbienceView
     }
 
     /**
-     * Get the largest size of the view ({@link #getLargest()}) with its guard columns: the one the textures of its
+     * Get the largest size of the view ({@link #getFarthest()}) with its guard columns: the one the textures of its
      * picture are made for.
      * 
      * @return The size.
      */
     public ViewSize getLargestDrawn()
     {
-        return new ViewSize(largest.width() + guardLeft + guardRight, largest.height());
+        return new ViewSize(farthest.width() + guardLeft + guardRight, farthest.height());
     }
 
     /**

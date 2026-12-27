@@ -29,8 +29,9 @@ import com.b3dgs.lionengine.tilemap.TileMap;
  * @param places The places of the stage from which the ambience comes: the ceilings of the drops, the trees of
  *            the leaves, the grounds under the fireflies, {@link Places#NONE} for the other kinds.
  * @param behind The layer of what is behind the tiles.
- * @param among The layer of what is between the tiles and the actors.
- * @param front The layer of what is over the whole scene.
+ * @param before The layer of what is before the tiles, over the actors and the heroes: the layer {@code front} in
+ *            a play.
+ * @param front The layer of what is over the whole scene: the snow.
  */
 public record AmbienceSetup(TextureStore textures,
                             int width,
@@ -38,7 +39,7 @@ public record AmbienceSetup(TextureStore textures,
                             TileMap map,
                             Places places,
                             int behind,
-                            int among,
+                            int before,
                             int front)
 {
     // Values only

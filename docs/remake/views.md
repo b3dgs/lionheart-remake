@@ -141,7 +141,7 @@ Columns and lines a larger view shows around the picture of the original, the he
 Owner, 2026-12-26: "zoom in and out with mousewheel (reasonable range)". The wheel changes the picture drawn only: the simulation,
 the camera of the logic and its window are the same at every size (`PlayZoomTest.testLogic`). Class `scene.PlayZoom`.
 
-**The zoom is the size of the frame.** The play is drawn in a frame of more or fewer lines, at the proportion of the view, that the
+**The zoom is the size of the frame.** The play is drawn in a view of more or fewer lines, at the proportion of its own size, that the
 engine scales to the window. A pixel of the map stays one pixel of the frame, so the layers, the colours of the lines, the water,
 the light, the darkness and the effects are drawn as without zoom, and nothing is resampled in the frame. A zoom of the viewport
 was not taken: at one pixel for one, a part of the columns is doubled and they crawl while the view scrolls.
@@ -158,12 +158,26 @@ was not taken: at one pixel for one, a part of the columns is doubled and they c
   the logic (426 x 240): the actors are created 16 pixels around it, so a larger view would show them appear. The pictures of the
   actors outside the window come and go by their distance to it (`view.EdgeFade`: whole at 5 pixels, nothing at 13), so none pops
   in the 27 columns and 15 lines seen around it (`PlayZoomTest.testNoSuddenActor`).
+- **The same part of the window at every size** (owner, 2026-12-27). While the play is zoomed the engine stretches the frame over the
+  whole window (`FrameSwitch.follow`), and the frame has the black borders of the picture without zoom around the view, in pixels
+  of the view (`PlayZoom.present`). With the scaling of the options the frame of 216 lines, in a window where a whole scale fits
+  240, kept the scale and left black borders: the picture was smaller instead of nearer; and the proportion of a frame, rounded to
+  pixels, moved the edges of a fitted picture. The borders are whole pixels of the frame, so an edge of the picture is at most half a
+  pixel of the frame from its place without zoom, and where the picture without zoom has no border
+  there is none at any size. The black over the picture is a quarter
+  of its lines at most, enough from a scale of 2. The other scenes and a play at its own size have the scaling of the options.
+  The first frame of another scene after a play zoomed is black, since the platform gives the scaling back between two frames.
+  Tests: `PlayZoomTest.testWindow`, `testStretched`.
 - **Never outside the map.** The wheel does not zoom out where the map or the arena of a boss has no room for the larger view, and
   a view zoomed out goes back to its own size at once when it enters one (`StageCamera.hasRoom`, `PlayZoomTest.testNoRoom`). A
   window smaller than the frame zoomed out refuses it too.
 - **Zoomed in, the hero stays in sight**: the view follows him inside the view of its own size, with 40 columns at his sides,
   72 lines above his feet and 24 below them (`StageCamera.see`).
-- **Moves.** One notch by detent; the size goes to it over a few steps, a quarter of the rest at each, by even numbers of lines.
+- **Moves.** One notch by detent. The picture slides to it by the time of the frames drawn, not by the steps of the play: a spring
+  that never goes past its notch (rate 16 by second, a third of a second for a notch), by even numbers of lines, two at a time for a
+  notch at 60 pictures by second. Turned again in a slide, it goes on from its present size and speed. The view between two steps is
+  placed again at both ends of the step, so the camera keeps its move (`StageCamera.resize`). Tests: `PlayZoomTest.testSlide`,
+  `testSlideInMove`.
 - **Back to the own size**: the wheel, or a press of the wheel. The notch is kept in a pause, where the wheel works, after a death
   and from a stage to the next. It is not an option saved.
 - **Not zoomed**: the view of the original mode, the original display and the views of two players, the menus and the cinematics.

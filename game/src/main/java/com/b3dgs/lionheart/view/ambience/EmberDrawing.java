@@ -23,7 +23,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
- * Embers over a lava ({@link EmberField}) between the tiles and the actors: a heart of whole pixels in the tones of the
+ * Embers over a lava ({@link EmberField}), over the actors and the heroes: a heart of whole pixels in the tones of the
  * tiles as it cools, a glow around it and a tail behind its way while it is hot.
  */
 final class EmberDrawing implements AmbienceEffect
@@ -35,7 +35,7 @@ final class EmberDrawing implements AmbienceEffect
 
     /** The pictures: the points, then the glows. */
     private final TilePictures pictures;
-    /** The layer between the tiles and the actors. */
+    /** The layer before the tiles, over the actors and the heroes. */
     private final int layer;
     /** The embers. */
     private final EmberField field;
@@ -54,7 +54,7 @@ final class EmberDrawing implements AmbienceEffect
         pictures = new TilePictures(setup.textures(),
                                     List.of(() -> EmberPictures.createDots(theme),
                                             () -> EmberPictures.createGlows(theme)));
-        layer = setup.among();
+        layer = setup.before();
         field = new EmberField(setup, theme.density(), random);
     }
 

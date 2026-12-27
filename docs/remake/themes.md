@@ -93,7 +93,7 @@ lightest (`GrainField`). They go straight, at their speed and with the wind, dow
 |---|---|---|
 | `snow` | 1 px, -1.2 m/s, 0.6, 0.8 | 2 px, -2.0 m/s, 1, 1 |
 
-**Other kinds**, each at the depth 0.6 (behind the tiles) and 1 (between the tiles and the actors), the wind in the same part:
+**Other kinds**, each at the depth 0.6 (behind the tiles) and 1 (before the tiles, over the actors and the heroes), the wind in the same part:
 
 | Kind | Behind the tiles | Before the tiles | What it does |
 |---|---|---|---|
@@ -193,6 +193,9 @@ thickest 12 px over the ground, thin 50 px over it, clear at its edges, and has 
 A cloud is drawn at a whole pixel, as the tiles. Since it is soft, its move by a pixel changes a pixel of the screen by 3 of 255 at
 most, by 1 or none in nine steps of ten: no jerk is seen. Its opacity goes between two steps as its place.
 
+The actors and the hero stand in the fog. It is low, so it covers his legs and hardly his head, at 0.44 where it is the thickest: he is
+read in it ([fog-hero.png](../pictures/ambience/fog-hero.png), 2-1).
+
 **Dust and sand.** `DustDrawing`: one effect, on two floors.
 
 | | `dust` | `sand` |
@@ -219,7 +222,7 @@ most, by 1 or none in nine steps of ten: no jerk is seen. Its opacity goes betwe
   in half a second and comes elsewhere, over one of the grounds of a column, from 72 px above the view to 72 px under it. A cloud is drawn
   by columns of 8 px, each on its own ground, 0.6 times as strong by column after the end of the ground.
 
-**Rain.** All of it is between the tiles and the actors, wherever the view is in the level (`RainField`). A drop falls to the first
+**Rain.** All of it is before the tiles, over the actors and the heroes, wherever the view is in the level (`RainField`). A drop falls to the first
 ground, slope or water under it and ends there in a splash. Another drop starts 12 to 72 px under that ground, before the
 stones, and comes in 24 px; so it rains as much under a floating rock or a bridge as over it. No drop falls in the water.
 
@@ -400,9 +403,11 @@ colour of the picture is replaced by the sky some entries lower. The generator p
 
 ## Placement
 
-From back to front: sky, light, layers, ground, the far ambience, tiles, the near ambience, actors, hero, waves, snow
-(`StagePicture.LAYER_AMBIENCE`), the hole of the mask of a change of scene, panel. The leaves, the fog, the rain, the dust, the
-sand, the drops, the wisps, the fireflies, the embers and the wind are never over an actor, a shot nor the hero, so nothing to read is hidden. The three
+From back to front: sky, light, layers, ground, the far ambience, tiles, actors, hero, waves, foreground of the ride, the near ambience
+(`StagePicture.LAYER_AMBIENCE`), the masks of the guard columns, the hole of the mask of a change of scene, panel, debug view. The near ambience of every
+kind is over the actors, the shots and the heroes (owner, 2026-12-27: "dynamic effects must be over actors, including hero, especially
+fog"); only what is behind the tiles is behind them. It is thin, small or faint enough for the hero to be read through it. It is drawn
+after the wobble of the water, which moves what is under the surface and not the ambience before it. The three
 views have the same members; the density is by square meter, so a larger view holds more particles.
 
 **In the world.** `view.ambience.Air` follows the camera: what is at the depth of the tiles moves with them, what is behind by
@@ -545,7 +550,7 @@ What the ambience moves is drawn between its two last places, as the actors, and
 | `WispFieldTest` | In five views of 8-1, an hour each: the number at once, none at times; each life and each pulse inside its bounds, the place by less than a pixel from step to step, the opacity by little; in the open air and over the water that goes up and down; both tones and both sizes. A camera that runs: no wisp comes nor goes in the view; one that jumps before a wall: they go out; a water that rises takes them up. The pictures: soft, a glow around the heart |
 | `FireflyFieldTest` | The grounds of 5-1 and of 5-e, the ground of the ride being the one of the play. In five views, an hour each: the number at once, none at times, seldom many; each life, each light and each dark inside its bounds, the place by less than a pixel from step to step, the opacity by little; over the grounds, apart from each other. A camera of 3, -3 and 12 px by step: as many are met, none comes nor goes in the view while it shines. The passage from 5-1 to 5-e; a water that rises; the same from the same seed; the pictures |
 | `EmberFieldTest` | In five views of 7-2, an hour each, the lava at several heights: the number at once, hardly ever none, the bursts, each life inside its bounds, up by the speeds allowed, the opacities by little, cooler and cooler; the glow goes out first, then the tail, then a dark point; fewer and fewer upwards. No heart, glow nor tail under the lava that rises and falls faster than them, none born in the floor of the hall nor over the edge of the map; those lost at a cut; the grounds of a stage without water; the pictures; the same from the same seed |
-| `StageAmbienceTest` | The picture of a stage of each world: something light, each pixel in the colour of a tile on its line, or in a blend of two of them, at several heights of the camera and under the water; the line palette in a slide; the light of a lightning in the colours of the tiles, nothing of it left after the storm; the grains, the clouds and the lines of wind of the desert in its three hours; the same picture as without it in the original game |
+| `StageAmbienceTest` | The picture of a stage of each world: something light, each pixel in the colour of a tile on its line, or in a blend of two of them, at several heights of the camera and under the water; the line palette in a slide; the light of a lightning in the colours of the tiles, nothing of it left after the storm; the grains, the clouds and the lines of wind of the desert in its three hours; the same picture as without it in the original game; the ambience of each world over actors and a hero that cover the whole picture |
 | Tool `view.AmbiencePictures` | None: it writes the pictures of a stage with its ambience at a place of the hero and at given steps, in the theme of another hour if one is named, for the eye |
 | `scene.OptionsPictureTest.testAmbience` | The option on, off, and in the original game |
 | `StagePictureTest`, `StageScreensTest` | The stages of the original, without the ambience, unchanged |
