@@ -47,8 +47,8 @@ import com.b3dgs.lionheart.stage.DifficultyFile;
  * <p>
  * Before a mode starts, the frame of the play takes the size of the view chosen ({@link MenuScenes#applyView()}).
  * The changes that the game follows at once go through {@link MenuScenes}: the texts of a new language, the keys of
- * the players, the volumes; the filter and the scaling of the display go to the launcher of the platform
- * ({@link #setDisplay(Consumer)}).
+ * the players, the volumes; the filter, the scaling and the vertical synchronization of the display go to the
+ * launcher of the platform ({@link #setDisplay(Consumer, boolean)}).
  * </p>
  */
 final class LauncherFlow
@@ -63,11 +63,13 @@ final class LauncherFlow
     private final List<Player> players;
     /** {@code true} for the original display. */
     private final boolean original;
-    /** Applies the filter and the scaling of the options to the display. */
+    /** Applies the filter, the scaling and the vertical synchronization of the options to the display. */
     private Consumer<Options> display = options ->
     {
         // No display to change.
     };
+    /** {@code true} if the player chooses the vertical synchronization. */
+    private boolean verticalSync;
     /** The data folder of the player, read after the files of a level made from a seed, {@code null} for none. */
     private DataFolder dataFolder;
     /** The start of the network games, {@code null} without a network. */
@@ -102,13 +104,16 @@ final class LauncherFlow
     }
 
     /**
-     * Give the flow what applies the filter and the scaling of the options to the display, after a change.
+     * Give the flow what applies the filter, the scaling and the vertical synchronization of the options to the
+     * display, after a change, before the model is created.
      * 
      * @param applier Told the options.
+     * @param sync {@code true} if the display lets the player choose the vertical synchronization.
      */
-    void setDisplay(Consumer<Options> applier)
+    void setDisplay(Consumer<Options> applier, boolean sync)
     {
         display = applier;
+        verticalSync = sync;
     }
 
     /**
@@ -172,6 +177,7 @@ final class LauncherFlow
         final LauncherModel.Features features = new LauncherModel.Features(menus.getFeatures().supported(),
                                                                            menus.getFeatures().touch(),
                                                                            !original,
+                                                                           verticalSync,
                                                                            Locale.getDefault().getLanguage());
         final Runnable quit = services.quit() == null ? null : () -> scene.leave(services.quit());
         final LauncherModel.Requests requests = new LauncherModel.Requests(() -> scene.leave(this::start),

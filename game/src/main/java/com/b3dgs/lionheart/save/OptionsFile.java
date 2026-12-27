@@ -129,6 +129,10 @@ public final class OptionsFile
     private static final Parameter<Boolean> WHOLE_SCALING = SCHEMA.bool("wholeScaling")
                                                                   .description("Scale by whole multiples only.")
                                                                   .defaultValue(Boolean.FALSE);
+    /** The vertical synchronization. */
+    private static final Parameter<Boolean> VERTICAL_SYNC =
+        SCHEMA.bool("verticalSync").description("Vertical synchronization, where the platform can turn it off (V12).")
+              .defaultValue(Boolean.TRUE);
     /** The hand of the touch controls. */
     private static final Parameter<Boolean> TOUCH_LEFT = SCHEMA.bool("touchLeftHanded")
                                                                .description("Touch controls for the left hand.")
@@ -228,6 +232,7 @@ public final class OptionsFile
         final String story = STORY.read(configuration);
         final String difficulty = DIFFICULTY.read(configuration);
         final boolean wholeScaling = WHOLE_SCALING.readBoolean(configuration);
+        final boolean verticalSync = VERTICAL_SYNC.readBoolean(configuration);
         final boolean touchLeft = TOUCH_LEFT.readBoolean(configuration);
         final int touchSize = TOUCH_SIZE.readInt(configuration);
         final boolean jumpWithUp = JUMP_WITH_UP.readBoolean(configuration);
@@ -249,6 +254,7 @@ public final class OptionsFile
                            story,
                            difficulty,
                            wholeScaling,
+                           verticalSync,
                            touchLeft,
                            touchSize,
                            jumpWithUp,
@@ -309,6 +315,7 @@ public final class OptionsFile
         writer.name(STORY.getName()).value(options.story());
         writer.name(DIFFICULTY.getName()).value(options.difficulty());
         writer.name(WHOLE_SCALING.getName()).value(options.wholeScaling());
+        writer.name(VERTICAL_SYNC.getName()).value(options.verticalSync());
         writer.name(TOUCH_LEFT.getName()).value(options.touchLeftHanded());
         writer.name(TOUCH_SIZE.getName()).value(options.touchSize());
         writer.name(JUMP_WITH_UP.getName()).value(options.jumpWithUp());

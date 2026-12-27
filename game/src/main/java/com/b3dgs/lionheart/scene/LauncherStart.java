@@ -31,8 +31,8 @@ import com.b3dgs.lionheart.view.ViewSize;
  * The wiring of the launcher menu at a start: the menu scenes are given the launcher menu ({@link LauncherFlow}) as
  * their first scene, and what lets it change the display without a new start: the frame of the play of each view on
  * the platform ({@link Game#frame(Platform, com.b3dgs.lionheart.save.Options)}), the introduction and the
- * extro created again for the frame of a new view, and the display request of a new filter or scaling
- * ({@link DisplayFilters}).
+ * extro created again for the frame of a new view, and the display request of a new filter, scaling or
+ * vertical synchronization ({@link DisplayFilters}).
  */
 final class LauncherStart
 {
@@ -75,7 +75,7 @@ final class LauncherStart
         final ViewSize fixed = Game.frameOriginal();
         menus.setView(options -> launch.original() ? fixed : Game.frame(display.platform(), options), cinematics);
         final LauncherFlow launcher = new LauncherFlow(menus, switcher, frame, players, launch.original());
-        launcher.setDisplay(display::apply);
+        launcher.setDisplay(display::apply, Game.isVerticalSyncOffered(display.platform()));
         launcher.setDataFolder(launch.dataFolder());
         if (!launch.original())
         {

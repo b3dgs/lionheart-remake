@@ -50,6 +50,8 @@ public final class OptionsBuilder
     private String difficulty;
     /** The scaling by whole multiples. */
     private boolean wholeScaling;
+    /** The vertical synchronization. */
+    private boolean verticalSync;
     /** The touch controls for the left hand. */
     private boolean touchLeftHanded;
     /** The size of the touch controls. */
@@ -88,6 +90,7 @@ public final class OptionsBuilder
         story = options.story();
         difficulty = options.difficulty();
         wholeScaling = options.wholeScaling();
+        verticalSync = options.verticalSync();
         touchLeftHanded = options.touchLeftHanded();
         touchSize = options.touchSize();
         jumpWithUp = options.jumpWithUp();
@@ -243,6 +246,18 @@ public final class OptionsBuilder
     }
 
     /**
+     * Set the vertical synchronization.
+     * 
+     * @param verticalSync {@code true} to show each picture whole, {@code false} without synchronization.
+     * @return This builder.
+     */
+    public OptionsBuilder verticalSync(boolean verticalSync)
+    {
+        this.verticalSync = verticalSync;
+        return this;
+    }
+
+    /**
      * Set the hand of the touch controls.
      * 
      * @param touchLeftHanded {@code true} for the left hand.
@@ -359,6 +374,7 @@ public final class OptionsBuilder
                            story,
                            difficulty,
                            wholeScaling,
+                           verticalSync,
                            touchLeftHanded,
                            touchSize,
                            jumpWithUp,

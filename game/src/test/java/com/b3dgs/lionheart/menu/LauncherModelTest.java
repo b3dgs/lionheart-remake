@@ -313,7 +313,7 @@ final class LauncherModelTest
         assertFalse(model.getPicture().isDynamicEffectsShown());
 
         final LauncherFixture plain = new LauncherFixture();
-        final LauncherModel fixed = plain.model(new LauncherModel.Features(filter -> false, false, false, "en"), false);
+        final LauncherModel fixed = plain.model(new LauncherModel.Features(filter -> false, false, false, false, "en"), false);
         fixed.getPicture().changeView(1);
         fixed.getPicture().toggleOriginalGame();
         fixed.getPicture().toggleDynamicEffects();
@@ -325,6 +325,31 @@ final class LauncherModelTest
         assertEquals("Original", fixed.getPicture().getViewText());
         assertEquals(List.of(OutputFilter.NONE.id()), fixed.getPicture().getFilters());
         assertNull(fixed.getRequests().quit());
+        assertTrue(plain.pings.isEmpty());
+    }
+
+    /**
+     * Test the vertical synchronization: on at a first start, told to the display at once, also in the original game;
+     * nothing changes where the platform fixes it.
+     */
+    @Test
+    void testVerticalSync()
+    {
+        assertTrue(fixture.options().verticalSync(), "on at a first start");
+        model.getPicture().toggleVerticalSync();
+        assertFalse(fixture.options().verticalSync());
+        model.getPicture().toggleOriginalGame();
+        model.getPicture().toggleVerticalSync();
+        assertTrue(fixture.options().verticalSync(), "how the screen shows the picture, free in the original game");
+        assertEquals(List.of("display lionengine:none false unsynchronized", "display lionengine:none false"),
+                     fixture.asked);
+
+        final LauncherFixture plain = new LauncherFixture();
+        final LauncherModel fixed = plain.model(new LauncherModel.Features(filter -> true, false, true, false, "en"),
+                                                true);
+        fixed.getPicture().toggleVerticalSync();
+        assertTrue(plain.options().verticalSync());
+        assertTrue(plain.asked.isEmpty());
         assertTrue(plain.pings.isEmpty());
     }
 

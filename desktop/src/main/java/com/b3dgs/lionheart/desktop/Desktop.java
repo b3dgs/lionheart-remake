@@ -27,6 +27,7 @@ import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
+import com.b3dgs.lionengine.platform.VerticalSync;
 import com.b3dgs.lionengine.platform.WindowSize;
 import com.b3dgs.lionengine.platform.lwjgl.LwjglPlatform;
 import com.b3dgs.lionengine.resources.FileStorageProvider;
@@ -92,9 +93,14 @@ public final class Desktop
         final Options options = Game.readOptions(storage, log);
         final ViewSize frame = original ? Game.frameOriginal()
                                         : Game.frame(mode.getWidth(), mode.getHeight(), options);
+        final boolean openGl = isOpenGl(log, args);
         final DisplayRequest display = original ? displayOriginal(mode.getWidth(), mode.getHeight())
                                                 : Game.display(options);
-        final DesktopWindow window = DesktopWindow.create(isOpenGl(log, args), frame, display, data, log);
+        final DesktopWindow window = DesktopWindow.create(openGl,
+                                                          frame,
+                                                          display.withVerticalSync(getVerticalSync(openGl, options)),
+                                                          data,
+                                                          log);
         final Launch launch = DesktopLaunch.create(window,
                                                    storage,
                                                    getDeveloperMode(args),
@@ -122,6 +128,19 @@ public final class Desktop
     }
 
     /**
+     * Get the vertical synchronization of the window at the start: the one of the options with OpenGL (requirement
+     * V12), whose window turns it on and off; an AWT window has none, and keeps its own.
+     * 
+     * @param openGl <code>true</code> for OpenGL, <code>false</code> for AWT.
+     * @param options The options of the player.
+     * @return The synchronization, {@link VerticalSync#DEFAULT} for the one of the window.
+     */
+    static VerticalSync getVerticalSync(boolean openGl, Options options)
+    {
+        return openGl ? Game.getVerticalSync(options) : VerticalSync.DEFAULT;
+    }
+
+    /**
      * Get what the arguments add for a developer.
      * 
      * @param args The arguments.
@@ -140,7 +159,8 @@ public final class Desktop
     /**
      * Get the frame rate cap of the loop (engine ADR-0448): one frame per update step on the original display, 50 per
      * second as on a PAL display whatever the refresh rate of the monitor; the refresh rate otherwise, the drawing
-     * interpolated between steps.
+     * interpolated between steps. Below the refresh rate the engine paces the frames without vertical synchronization,
+     * whatever the option (requirement V12).
      * 
      * @param original {@code true} for the original display ({@value #ORIGINAL}).
      * @return {@link Scale#RATE} on the original display, {@link LoopDriver#UNCAPPED} otherwise.

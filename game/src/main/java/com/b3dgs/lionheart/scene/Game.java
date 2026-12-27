@@ -26,6 +26,7 @@ import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.platform.ScreenMode;
+import com.b3dgs.lionengine.platform.VerticalSync;
 import com.b3dgs.lionengine.platform.WindowAppearance;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.render.RenderBackend;
@@ -102,7 +103,9 @@ public final class Game
     }
 
     /**
-     * Create the display request of the saved options: the filter and the scaling by whole multiples they choose.
+     * Create the display request of the saved options: the filter and the scaling by whole multiples they choose. The
+     * vertical synchronization is the one of the platform: a launcher whose platform turns it on and off adds the one
+     * of the options ({@link #getVerticalSync(Options)}).
      * 
      * @param options The options.
      * @return The display request, as {@link #display()} with the filter and the scaling policy of the options.
@@ -137,8 +140,32 @@ public final class Game
     }
 
     /**
+     * Get the vertical synchronization the player chose (requirement V12), for the request of a platform that turns it
+     * on and off ({@link #isVerticalSyncOffered(Platform)}).
+     * 
+     * @param options The options.
+     * @return {@link VerticalSync#ON} or {@link VerticalSync#OFF}.
+     */
+    public static VerticalSync getVerticalSync(Options options)
+    {
+        return options.verticalSync() ? VerticalSync.ON : VerticalSync.OFF;
+    }
+
+    /**
+     * Tell if the player chooses the vertical synchronization: where the platform can turn it on and off.
+     * 
+     * @param platform The platform.
+     * @return {@code true} if it accepts both, {@code false} when it fixes the synchronization.
+     */
+    static boolean isVerticalSyncOffered(Platform platform)
+    {
+        return platform.isVerticalSyncSupported(VerticalSync.ON) && platform.isVerticalSyncSupported(VerticalSync.OFF);
+    }
+
+    /**
      * Create the display request of the options on a running platform: the last request given to it with the filter
-     * and the scaling policy of the options ({@link #display(DisplayRequest, Options)}).
+     * and the scaling policy of the options ({@link #display(DisplayRequest, Options)}), and their vertical
+     * synchronization where the player chooses it, else the one of the platform.
      * 
      * @param platform The platform.
      * @param options The options.
@@ -146,7 +173,8 @@ public final class Game
      */
     public static DisplayRequest display(Platform platform, Options options)
     {
-        return display(platform.getDisplayRequest(), options);
+        final VerticalSync sync = isVerticalSyncOffered(platform) ? getVerticalSync(options) : VerticalSync.DEFAULT;
+        return display(platform.getDisplayRequest(), options).withVerticalSync(sync);
     }
 
     /**
