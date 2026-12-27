@@ -53,8 +53,10 @@ final class ActorSheets
 
     /** The sprite of each sheet in each set of colours of the boss. */
     private final Map<ResourceKey, Map<List<Integer>, Sprite>> bossSprites = new HashMap<>();
-    /** The sprite last asked of each sheet of the boss part, with its colours. */
-    private final Map<ResourceKey, Coloured> lastBoss = new HashMap<>();
+    /** The sprite last asked of each sheet of the boss part. */
+    private final Map<ResourceKey, Sprite> lastBossSprites = new HashMap<>();
+    /** The colours of the boss of the sprite last asked of each sheet, never changed. */
+    private final Map<ResourceKey, int[]> lastBossColours = new HashMap<>();
     /** The images of the scene. */
     private final ImageCache cache;
     /** The sheets of the scene. */
@@ -226,13 +228,14 @@ final class ActorSheets
     Sprite getBossSprite(ResourceKey key, int[] bossKeys, int[] bossColours)
     {
         getSprite(key);
-        final Coloured known = lastBoss.get(key);
-        if (known != null && Arrays.equals(known.colours(), bossColours))
+        final Sprite known = lastBossSprites.get(key);
+        if (known != null && Arrays.equals(lastBossColours.get(key), bossColours))
         {
-            return known.sprite();
+            return known;
         }
         final Sprite sprite = findBossSprite(key, bossKeys, bossColours);
-        lastBoss.put(key, new Coloured(bossColours.clone(), sprite));
+        lastBossSprites.put(key, sprite);
+        lastBossColours.put(key, bossColours.clone());
         return sprite;
     }
 
@@ -432,7 +435,8 @@ final class ActorSheets
         pulseMaps.clear();
         flashes.clear();
         bossSprites.clear();
-        lastBoss.clear();
+        lastBossSprites.clear();
+        lastBossColours.clear();
         for (final Image image : baked)
         {
             if (!image.isReleased())
@@ -607,49 +611,5 @@ final class ActorSheets
             }
         }
         return slots;
-    }
-
-    /**
-     * A sprite of the boss part in some colours.
-     */
-    private static final class Coloured
-    {
-        /** The colours of the boss, never changed. */
-        private final int[] colours;
-        /** The sprite. */
-        private final Sprite sprite;
-
-        /**
-         * Create the pair.
-         * 
-         * @param colours The colours of the boss, never changed.
-         * @param sprite The sprite.
-         */
-        Coloured(int[] colours, Sprite sprite)
-        {
-            super();
-            this.colours = colours;
-            this.sprite = sprite;
-        }
-
-        /**
-         * Get the colours.
-         * 
-         * @return The colours of the boss, never changed.
-         */
-        int[] colours()
-        {
-            return colours;
-        }
-
-        /**
-         * Get the sprite.
-         * 
-         * @return The sprite.
-         */
-        Sprite sprite()
-        {
-            return sprite;
-        }
     }
 }
