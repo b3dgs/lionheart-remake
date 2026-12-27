@@ -32,7 +32,10 @@ import com.b3dgs.lionheart.core.Scale;
  * The drops of a rain, all of them before the tiles, wherever the view is in the level. A drop falls to the first
  * ground, slope or water under it and ends there in a splash. Another one starts a little under that ground, before the
  * stones, so it rains as much under a bridge or a floating rock as over it; none falls in the water. The drops are in
- * {@value #PACES} fields, each one with its own part of the speed, since the things of a field fall at one speed.
+ * {@value #PACES} fields, each one with its own part of the speed, since the things of a field fall at one speed
+ * (<a href="https://github.com/b3dgs/lionengine/issues/1445">engine change request 1445</a>), and the speed of its
+ * field stands for the size of a drop that lands, which the engine does not tell
+ * (<a href="https://github.com/b3dgs/lionengine/issues/1447">engine change request 1447</a>).
  */
 final class RainField
 {

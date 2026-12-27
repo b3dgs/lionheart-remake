@@ -32,7 +32,9 @@ import com.b3dgs.lionheart.core.Scale;
 /**
  * Things that fall at one speed in the {@link Air}, everywhere in the view, as particles of the engine
  * ({@link Precipitation}) whose places are those of the air in meters, y upwards. None is under the surface of the
- * water. They are given to the renderer by {@link #make()}: the engine gives a texture for them, which nothing draws.
+ * water. They are given to the renderer by {@link #make()}: the engine gives a texture for them, which nothing draws,
+ * so each field is made in a step of its own until an emitter drawn by its painter takes none
+ * (<a href="https://github.com/b3dgs/lionengine/issues/1446">engine change request 1446</a>).
  */
 final class FallField
 {
