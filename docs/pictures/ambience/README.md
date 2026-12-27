@@ -7,6 +7,7 @@ The effects of [themes.md](../../remake/themes.md) ("Ambience of the worlds") in
 |---|---|
 | [leaves.png](leaves.png) | The leaves of the swamp, on the left the whole view, on the right a part four times larger: in 1-2 one from the bush before which it falls, then in 1-1 two from the crown of a palm at the same step and at two heights of the camera, their tones being those of the palm on their lines |
 | [fog.png](fog.png) | The fog of the spider cave, 2-1 above, 2-2 below: the same place without fog, then with a bank over its ground 10 seconds later |
+| [fog-hero.png](fog-hero.png) | The hero in a bank of the fog of 2-1, two times larger: the fog is over his legs |
 | [rain.png](rain.png) | The rain of the ancient town: the same place of 3-1 in a drizzle and in a downpour; then a lightning in 3-1 and one in 3-2 |
 | [dust.png](dust.png) | The dust of the lava, 4-1: the same place just over the lava at three times, the puffs elsewhere each time; then the top of the stage, where there is almost none |
 | [sand.png](sand.png) | The sand and the wind of the desert: `d-1` at dawn, `d-2` by day at two times, `d-e` at dusk |
