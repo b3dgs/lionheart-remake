@@ -7,7 +7,7 @@ How the code of the remake is organised. Every session reads this page; [game.md
 | Module | Holds | Shipped |
 |---|---|---|
 | `game` | All the logic and drawing, platform-free, and all the resources | In both launchers |
-| `desktop` | Desktop launcher: an OpenGL window (`LwjglPlatform`, `GlRenderBackend`), or an AWT one without OpenGL or with the argument `--awt`, as `DesktopLauncher.isOpenGl` of the engine chooses, keyboard and mouse, gamepads (`SdlGamepads` of the engine, its SDL natives in the jar; without them the game starts with the keyboard), `FileStorageProvider.forUserData("lionheart-remake")` | Yes |
+| `desktop` | Desktop launcher: an OpenGL window (`LwjglPlatform`, `GlRenderBackend`), or an AWT one without OpenGL or with the argument `--awt`, as `DesktopLauncher.isOpenGl` of the engine chooses, keyboard and mouse, gamepads (`SdlGamepads` of the engine, its SDL natives in the jar; without them the game starts with the keyboard), `FileStorageProvider.forUserData("lionheart-remake")`. The launch itself is the game's (`DesktopLaunch`): it owns the drawing of the frame and the capacity of its commands, which `DesktopLauncher.launch` of the engine does not give (b3dgs/lionengine#1451) | Yes |
 | `android` | Gradle build of the sources of `game` with its activity, `ApplicationStorage.forFilesFolder(context)` | Yes |
 | `editor` | Editor of the data of `game`, with the playtest hook | Never |
 | `convert` | Converters from `original/` to the resources of `game`, `java -jar convert/target/lionheart-remake-convert.jar <converter...\|all> [--check]` | Never |
