@@ -257,7 +257,7 @@ final class RainField
      */
     double getSize(ParticleEmitter emitter, int index)
     {
-        return Math.clamp(strength + emitter.getParticleSize(index) - 1.0, 0.0, 1.0);
+        return Math.clamp(strength + emitter.getParticles().getSize(index) - 1.0, 0.0, 1.0);
     }
 
     /**
@@ -269,6 +269,6 @@ final class RainField
      */
     static double getOpacity(ParticleEmitter emitter, int index)
     {
-        return Math.min(1.0, emitter.getParticleWay(index) / FADE);
+        return Math.min(1.0, emitter.getParticles().getWay(index) / FADE);
     }
 }

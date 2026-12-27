@@ -216,7 +216,7 @@ final class RainTest
         {
             if (RainField.getOpacity(drops, index) > 0.0)
             {
-                places.put(Double.valueOf(drops.getParticleSize(index)), new double[]
+                places.put(Double.valueOf(drops.getParticles().getSize(index)), new double[]
                 {
                     x - air.getDrawnX(0.0, 1.0), y - air.getDrawnY(0.0, 1.0)
                 });
