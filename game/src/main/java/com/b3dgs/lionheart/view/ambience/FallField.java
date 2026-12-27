@@ -16,8 +16,6 @@
  */
 package com.b3dgs.lionheart.view.ambience;
 
-import java.util.function.Supplier;
-
 import com.b3dgs.lionengine.RandomSource;
 import com.b3dgs.lionengine.graphics.ParticleDefinition;
 import com.b3dgs.lionengine.graphics.ParticleDefinitionBuilder;
@@ -30,18 +28,19 @@ import com.b3dgs.lionengine.scenery.Precipitation;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
- * Things that fall at one speed in the {@link Air}, everywhere in the view, as particles of the engine
+ * Things that fall in the {@link Air}, everywhere in the view, as particles of the engine
  * ({@link Precipitation}) whose places are those of the air in meters, y upwards. None is under the surface of the
- * water. They are given to the renderer by {@link #make()}: the engine gives a texture for them, which nothing draws,
- * so each field is made in a step of its own until an emitter drawn by its painter takes none
- * (<a href="https://github.com/b3dgs/lionengine/issues/1446">engine change request 1446</a>).
+ * water. A {@link ParticlePainter} draws them: nothing is given to the renderer for them, so nothing is released.
  */
 final class FallField
 {
     /** The drag of the things, by second: they take the wind and the speed at once. */
     private static final double DRAG = 1.0E4;
-    /** The speed that the gravity gives with the drag, meters by second: the wind gives what is missing. */
-    private static final double SPEED = 1.0;
+    /**
+     * The speed that the gravity gives with the drag, meters by second, more than that of the fastest fall: the wind
+     * takes what is too much, and the spread is a part of it.
+     */
+    private static final double SPEED = 32.0;
     /** The life of a thing, seconds: more than the time in which the slowest one crosses the largest view. */
     private static final double LIFE = 120.0;
     /** Things held at once by thing of the largest view, for those that wait around it or under a ground. */
@@ -49,26 +48,29 @@ final class FallField
 
     /** The things by square meter at the full strength. */
     private final double density;
-    /** Creates the things. */
-    private final Supplier<ParticleEmitter> maker;
-    /** The things, {@code null} until they are made. */
-    private ParticleEmitter emitter;
-    /** What keeps as many of them in the view, {@code null} until they are made. */
-    private Precipitation precipitation;
+    /** The part of the speed that the largest things have more and the smallest ones less. */
+    private final double spread;
+    /** The things. */
+    private final ParticleEmitter emitter;
+    /** What keeps as many of them in the view. */
+    private final Precipitation precipitation;
 
     /**
-     * Create the field, its things not made yet.
+     * Create the field, nothing in the air before the first step.
      * 
      * @param setup What the ambience is drawn from.
      * @param density The things by square meter at the full strength.
      * @param sizes The sizes of the things, drawn for each one.
+     * @param spread The part of the speed that the largest things have more and the smallest ones less, 0 for one
+     *            speed.
      * @param random The source of the things.
      */
-    FallField(AmbienceSetup setup, double density, ParticleRange sizes, RandomSource random)
+    FallField(AmbienceSetup setup, double density, ParticleRange sizes, double spread, RandomSource random)
     {
         super();
 
         this.density = density;
+        this.spread = spread;
         final double area = Scale.toMeters(setup.width()) * Scale.toMeters(setup.height());
         final int capacity = (int) Math.ceil(density * area * SPARE) + 1;
         final ParticleDefinition definition = new ParticleDefinitionBuilder().gravity(0.0, -SPEED * DRAG)
@@ -77,23 +79,8 @@ final class FallField
                                                                              .life(ParticleRange.of(LIFE))
                                                                              .size(sizes, sizes)
                                                                              .build();
-        maker = () -> new ParticleEmitter(definition, capacity, random, setup.textures());
-    }
-
-    /**
-     * Make the things, none in the air before the first step.
-     * 
-     * @return {@code true} if they were made and given to the renderer, {@code false} if they were before.
-     */
-    boolean make()
-    {
-        if (emitter != null)
-        {
-            return false;
-        }
-        emitter = maker.get();
+        emitter = new ParticleEmitter(definition, capacity, random, setup.textures());
         precipitation = new Precipitation(emitter);
-        return true;
     }
 
     /**
@@ -113,14 +100,16 @@ final class FallField
      * 
      * @param air The air.
      * @param part The part of the density that falls, from 0 to 1.
-     * @param fall The speed of the fall, pixels by step.
+     * @param fall The speed of the fall of a thing of the middle size, pixels by step.
      * @param wind The speed to the right, pixels by step.
      */
     void step(Air air, double part, double fall, double wind)
     {
-        emitter.setWind(Scale.toSpeed(wind), SPEED - Scale.toSpeed(fall));
+        final double speed = Scale.toSpeed(fall);
+        emitter.setWind(Scale.toSpeed(wind), SPEED - speed);
         emitter.setGround(-Scale.toMeters(air.getSurface()));
         precipitation.setDensity(density * part);
+        precipitation.setFallSpread(spread * speed / SPEED);
         precipitation.update(Scale.STEP_SECONDS,
                              Scale.toMeters(air.getLeft()),
                              -Scale.toMeters(air.getY() + air.getHeight() / 2.0),
@@ -179,13 +168,13 @@ final class FallField
     }
 
     /**
-     * Release what the renderer was given for the things, if they were made.
+     * Get the size of a thing that ended.
+     * 
+     * @param index The index, less than {@link #getLandingCount()}.
+     * @return Its size, one of those of the field.
      */
-    void release()
+    double getLandingSize(int index)
     {
-        if (emitter != null)
-        {
-            emitter.close();
-        }
+        return emitter.getLandingSize(index);
     }
 }
