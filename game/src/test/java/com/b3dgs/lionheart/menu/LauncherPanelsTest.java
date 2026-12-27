@@ -327,7 +327,7 @@ final class LauncherPanelsTest
     {
         final LauncherPanel panel = LauncherPanels.display(model, new LauncherPage(LauncherPanels.first(model)));
 
-        assertEquals(List.of("Original game", "View", "Filter", "Whole scaling", "Dynamic effects", "Done"),
+        assertEquals(List.of("Original game", "View", "Filter", "Whole scaling", "Vsync", "Dynamic effects", "Done"),
                      labels(panel));
         assertEquals("Off", row(panel, "Original game").getValue());
         assertEquals("The whole game as on the Amiga", row(panel, "Original game").getHint());
@@ -344,6 +344,32 @@ final class LauncherPanelsTest
         assertEquals("Off", row(panel, "Dynamic effects").getValue());
         assertFalse(fixture.options().dynamicEffects());
         assertEquals("Effects of the cinematics and the play", row(panel, "Dynamic effects").getHint());
+    }
+
+    /**
+     * Test the row of the vertical synchronization: on at a first start, with what the panel says of it, after the
+     * scaling; it is not there where the platform fixes the synchronization.
+     */
+    @Test
+    void testVerticalSync()
+    {
+        final LauncherPanel panel = LauncherPanels.display(model, new LauncherPage(LauncherPanels.first(model)));
+        assertEquals(List.of("Original game", "View", "Filter", "Whole scaling", "Vsync", "Dynamic effects", "Done"),
+                     labels(panel));
+        assertEquals("On", row(panel, "Vsync").getValue());
+        assertEquals("Avoids tears in the picture", row(panel, "Vsync").getHint());
+        row(panel, "Vsync").change(1);
+        assertEquals("Off", row(panel, "Vsync").getValue());
+        assertFalse(fixture.options().verticalSync());
+
+        final LauncherModel fixed = new LauncherFixture().model(new LauncherModel.Features(filter -> true,
+                                                                                           false,
+                                                                                           true,
+                                                                                           false,
+                                                                                           "en"),
+                                                                true);
+        assertEquals(List.of("Original game", "View", "Filter", "Whole scaling", "Dynamic effects", "Done"),
+                     labels(LauncherPanels.display(fixed, new LauncherPage(LauncherPanels.first(fixed)))));
     }
 
     /**
@@ -379,7 +405,7 @@ final class LauncherPanelsTest
     void testDisplayFixed()
     {
         final LauncherFixture plain = new LauncherFixture();
-        final LauncherModel fixed = plain.model(new LauncherModel.Features(filter -> false, false, false, "en"), true);
+        final LauncherModel fixed = plain.model(new LauncherModel.Features(filter -> false, false, false, false, "en"), true);
         final LauncherPanel other = LauncherPanels.display(fixed, new LauncherPage(LauncherPanels.first(fixed)));
         assertFalse(row(other, "Original game").isEnabled());
         assertEquals("On", row(other, "Original game").getValue(), "forced by the original display");
@@ -448,6 +474,7 @@ final class LauncherPanelsTest
 
         final LauncherModel desktop = new LauncherFixture().model(new LauncherModel.Features(filter -> true,
                                                                                              false,
+                                                                                             true,
                                                                                              true,
                                                                                              "en"),
                                                                   true);
@@ -536,6 +563,7 @@ final class LauncherPanelsTest
             final LauncherModel translated = new LauncherFixture().model(new LauncherModel.Features(filter -> true,
                                                                                                     true,
                                                                                                     true,
+                                                                                                    true,
                                                                                                     language),
                                                                          true);
             LauncherKeys.give(translated, 0, Actions.LEFT, Key.NUMPAD_SUBTRACT);
@@ -574,6 +602,7 @@ final class LauncherPanelsTest
             {
                 final LauncherFixture other = new LauncherFixture();
                 final LauncherModel translated = other.model(new LauncherModel.Features(filter -> true,
+                                                                                        true,
                                                                                         true,
                                                                                         true,
                                                                                         language),

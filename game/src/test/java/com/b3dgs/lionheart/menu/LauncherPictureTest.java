@@ -100,6 +100,7 @@ final class LauncherPictureTest
         final LauncherModel model = new LauncherFixture().model(new LauncherModel.Features(filter -> true,
                                                                                            false,
                                                                                            true,
+                                                                                           true,
                                                                                            language),
                                                                 true);
         model.changeLanguage(-1);

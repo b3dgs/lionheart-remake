@@ -33,12 +33,14 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.InboxEvent;
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.audio.FakeAudioBackend;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.SystemCursor;
+import com.b3dgs.lionengine.platform.VerticalSync;
 import com.b3dgs.lionengine.platform.WindowSize;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.OutputFilter;
@@ -50,6 +52,7 @@ import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.input.DeviceSet;
 import com.b3dgs.lionheart.menu.GameMode;
 import com.b3dgs.lionheart.menu.LauncherModel;
 import com.b3dgs.lionheart.menu.LauncherScene;
@@ -762,7 +765,8 @@ final class LauncherFlowTest
 
         create(null);
         final List<String> applied = new ArrayList<>();
-        flow.setDisplay(changed -> applied.add(changed.filter() + " " + changed.wholeScaling()));
+        flow.setDisplay(changed -> applied.add(changed.filter() + " " + changed.wholeScaling()), false);
+        assertFalse(flow.getModel().getFeatures().verticalSync(), "fixed by the display");
         flow.getModel().getPicture().changeFilter(1);
         flow.getModel().getPicture().toggleScaling();
         assertEquals(List.of("lionengine:bilinear false", "lionengine:bilinear true"), applied);
@@ -781,6 +785,63 @@ final class LauncherFlowTest
         assertEquals(ScreenMode.WINDOWED, pending.screenMode());
         assertEquals(new WindowSize(640, 480), pending.windowSize(), "the last request given, not applied yet");
         assertEquals(List.of(OutputFilter.CRT), pending.filters());
+    }
+
+    /**
+     * Test the vertical synchronization at a start: the launcher menu offers it on a platform that turns it on and off,
+     * and its row changes the request at once; not on a platform that fixes it, as AWT or Android.
+     */
+    @Test
+    void testVerticalSync()
+    {
+        final HeadlessPlatform platform = new HeadlessPlatform(320, 240, Game.display(), new Log().getSink());
+        final LauncherModel model = wire(platform);
+        assertTrue(model.getFeatures().verticalSync());
+        model.getPicture().toggleVerticalSync();
+        assertEquals(VerticalSync.OFF, platform.getDisplayRequest().verticalSync());
+        model.getPicture().toggleVerticalSync();
+        assertEquals(VerticalSync.ON, platform.getDisplayRequest().verticalSync());
+
+        for (final VerticalSync fixed : List.of(VerticalSync.ON, VerticalSync.OFF))
+        {
+            final HeadlessPlatform other = new HeadlessPlatform(320, 240, Game.display(), new Log().getSink());
+            other.setFixedVerticalSync(fixed);
+            final LauncherModel hidden = wire(other);
+            assertFalse(hidden.getFeatures().verticalSync(), fixed.name());
+            hidden.getPicture().toggleScaling();
+            assertEquals(VerticalSync.DEFAULT, other.getDisplayRequest().verticalSync());
+        }
+    }
+
+    /**
+     * Wire the launcher menu on a platform as a start does.
+     * 
+     * @param platform The platform.
+     * @return The model of the launcher menu.
+     */
+    private LauncherModel wire(HeadlessPlatform platform)
+    {
+        create(null);
+        final RecordingBackend renderer = new RecordingBackend();
+        final Launch launch = new Launch(inbox -> DeviceSet.of(),
+                                         FakeAudioBackend::new,
+                                         files,
+                                         DeveloperMode.OFF,
+                                         null,
+                                         () -> 0L,
+                                         LoopDriver.UNCAPPED,
+                                         false,
+                                         null,
+                                         60,
+                                         new Log());
+        LauncherStart.wire(menus,
+                           new DisplayFilters(platform, renderer, launch.log()),
+                           launch,
+                           frame,
+                           players,
+                           switched::add,
+                           CinematicEffects.NONE);
+        return ((LauncherScene) menus.start()).getModel();
     }
 
     /**

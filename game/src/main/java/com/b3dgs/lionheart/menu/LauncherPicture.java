@@ -26,8 +26,8 @@ import com.b3dgs.lionheart.view.ViewMode;
 
 /**
  * The options of the picture that the launcher menu reads and changes: the view, the original game, the filter, the
- * scaling and the effects. Each change is kept in the options of the model with the tune effect of a change
- * ({@link LauncherModel}).
+ * scaling, the vertical synchronization and the effects. Each change is kept in the options of the model
+ * with the tune effect of a change ({@link LauncherModel}).
  */
 public final class LauncherPicture
 {
@@ -189,6 +189,20 @@ public final class LauncherPicture
         final boolean whole = !model.getOptions().wholeScaling();
         model.change(options -> options.wholeScaling(whole));
         model.getRequests().display().accept(model.getOptions());
+    }
+
+    /**
+     * Switch the vertical synchronization (requirement V12). The display follows at once. Nothing changes where the
+     * platform fixes it.
+     */
+    public void toggleVerticalSync()
+    {
+        if (model.getFeatures().verticalSync())
+        {
+            final boolean sync = !model.getOptions().verticalSync();
+            model.change(options -> options.verticalSync(sync));
+            model.getRequests().display().accept(model.getOptions());
+        }
     }
 
     /**

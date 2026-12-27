@@ -14,7 +14,7 @@ Elsewhere:
 
 - The main menu of the original, its options, the question of the continue and the game over: [menu.md](../reference/specs/menu.md), "Screens".
 - What an option does once it is set: requirement V1 (view and "Original game", which also gives V4, the flicker, and V5, the 25
-  pictures of the flight; [views.md](views.md), "Decisions"), V7 (filters), S8 and S10 (dynamic effects,
+  pictures of the flight; [views.md](views.md), "Decisions"), V7 (filters), V12 (vertical synchronization), S8 and S10 (dynamic effects,
   specified in [cinematic-effects.md](cinematic-effects.md) for the cinematics, [themes.md](themes.md) for the play), P4 (assisted jump), S1 (sword level,
   [game.md](../game.md), "Sword level in the panel"), P5 (keys and buttons), P1 and P2 (difficulty, progress).
 
@@ -37,6 +37,7 @@ Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left
 | `view` | choice | `wide` | `base`, `wide`: the view played when `originalGame` is false, kept while it is true | When a mode starts |
 | `filter` | id of the engine | `lionengine:none` | Any id | At once |
 | `wholeScaling` | boolean | false | | At once |
+| `verticalSync` | boolean | true | Read only where the row Vsync is shown, its value kept elsewhere | At the start of the program, then at once |
 | `dynamicEffects` | boolean | true | | At the next cinematic, and when a mode starts; none in the original game, its value kept |
 | `swordLevel` | boolean | false | | When a stage is loaded; off in the original game, its value kept |
 | `musicVolume`, `effectsVolume` | number | 1.0 | 0 to 1 | At once |
@@ -49,7 +50,8 @@ Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left
 The file is of the version 2. The version 1 had `cinematicEffects`, off by default, and `ambience`, on by default, instead of
 `dynamicEffects`: the option is on if either was on, off only if both were off, a missing one counting with its default
 (`save.OptionsFile.MIGRATIONS`). The one option is on by default (owner, 2026-12-26), so the effects of the cinematics, off
-by default before, are now on by default.
+by default before, are now on by default. A file written before `verticalSync`, of either version, has no such member and gives
+its default, on: the version does not change for it.
 
 **When it is written.** A change goes at once to the options held in memory. The file is written, if its content changed:
 
@@ -68,7 +70,7 @@ The file takes them at the next write.
 |---|---|
 | Texts | The table of the language chosen, loaded again when the language changes |
 | Story sets | Their names, read once from `stories.json` |
-| Features | Filters the renderer supports, touch controls present, view that can be chosen (not on the original display), language of the system |
+| Features | Filters the renderer supports, touch controls present, view that can be chosen (not on the original display), vertical synchronization that can be chosen, language of the system |
 
 **Kept while the scene is shown** (`menu.LauncherPage`, `menu.LauncherScene`), created again at each return to the menu:
 
@@ -214,6 +216,7 @@ Under Sword level: "The sword and its level in the panel" (`launcher.hint.sword-
 | View | `launcher.view` | 4:3 = `base`, Wide = `wide`; shows Original (`launcher.view.original`) in the original game | Wide | In the original game, and on the original display |
 | Filter | `launcher.filter` | None = `lionengine:none`, Smooth = `lionengine:bilinear`, HQ2X, HQ3X, CRT; those the renderer supports | None | |
 | Whole scaling | `launcher.scaling` | Off = false, On = true | Off | |
+| Vsync | `launcher.vertical-sync` | Off = `verticalSync` false, On = true; shown only where the platform turns it on and off | On | |
 | Dynamic effects | `launcher.dynamic-effects` | Off = `dynamicEffects` false, On = true; shows Off in the original game | On | In the original game, and on the original display |
 | | Space | | | |
 | Done | `menu.done` | | | |
@@ -226,6 +229,7 @@ The line under the rows, the keys starting with `launcher.hint.`:
 | View | `view` "Applied when the game starts" | `set-by-original` "Set by Original game" | `view-fixed` |
 | Filter | None | None | None |
 | Whole scaling | `scaling` "Whole pixels only, with borders" | The same | The same |
+| Vsync | `vertical-sync` "Avoids tears in the picture" | The same | The same |
 | Dynamic effects | `dynamic-effects` "Effects of the cinematics and the play" | `set-by-original` | `view-fixed` |
 
 **Original game** (owner, 2026-12-24; [views.md](views.md), "Decisions"). On, the remake is the original game in every aspect: the
@@ -235,8 +239,23 @@ or a multiple of it (requirement V4: every element that alternates, averaged at 
 pictures a second (V5), no dynamic effect in the cinematics nor in the play and no sword in the panel. The
 effects of the play do not change; the thunder and the drops go with the dynamic effects ([sound.md](sound.md), "Sounds of the ambience"). Off, the view chosen (Base or Wide), the mean of the alternating
 elements, the flight at the rate of the screen. The view chosen, the dynamic effects and the sword level are kept while it is on, and come back when
-it is switched off. The filter and the whole scaling stay free (owner: as in an emulator): they are how the screen shows the picture, not the game. The
+it is switched off. The filter, the whole scaling and the vertical synchronization stay free (owner: as in an emulator): they are how the screen shows the picture, not the game. The
 original display (`--original`) forces it on without writing it.
+
+**Vsync** (requirement V12; owner, 2026-12-26). The vertical synchronization of the engine (`VerticalSync`): each picture is shown whole.
+The row is shown where the platform accepts it both on and off (`Platform.isVerticalSyncSupported`, `scene.Game.isVerticalSyncOffered`):
+
+| Platform | Row | What is asked |
+|---|---|---|
+| Desktop with OpenGL | Shown | `ON` or `OFF`, as the option: in the first request of the window (`desktop.Desktop.getVerticalSync`), then at each change |
+| Desktop with AWT (`--awt`, or without OpenGL) | Hidden | `DEFAULT`: the window has none |
+| Android | Hidden | `DEFAULT`: the system always has it |
+
+It is on by default because that is what the engine takes with OpenGL when it is left to choose (`DEFAULT` is on there). The rate of
+the pictures does not change with it: they are paced at the refresh rate of the screen, the play between two of its 50 steps per
+second is interpolated. On the original display, capped at 50 pictures per second (`Desktop.getMaxFrameRate`), the engine paces the
+pictures without vertical synchronization while the screen is faster than the cap, on a screen of 60 Hz for example: On or Off is then the
+same, one picture per step, and a picture may tear. On a screen of 50 Hz the option acts as elsewhere.
 
 The cursor goes on a disabled row that has such a text, so that it is read; the row does nothing.
 
@@ -646,6 +665,10 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `menu.LauncherPanelsTest#testPanelsFitInEveryLanguage` | Large font in the base and wide view, no text over another, in six languages, "Original game" off and on |
 | `menu.LauncherModelTest#testOriginalGame`, `save.OptionsFileTest#testOriginalGame`, `scene.MenuScenesTest#testOriginalDisplay` | The option "Original game": its view, the view chosen kept, no dynamic effect, one member of the file, forced by the original display |
 | `menu.LauncherModelTest#testQuit`, `#testUnknownNames` | Options written before the quit; unknown story set, difficulty and stage replaced |
+| `menu.LauncherPanelsTest#testVerticalSync`, `menu.LauncherModelTest#testVerticalSync`, `scene.LauncherFlowTest#testVerticalSync` | Vsync: its row, on by default, told to the display at once; hidden, and `DEFAULT` asked, on a platform that fixes it |
+| `save.OptionsFileTest#testVerticalSync` | `verticalSync` written, read, on in a file without it, of either version |
+| `scene.DisplayFiltersTest#testVerticalSync`, `#testVerticalSyncFixed` | The request at the start and after a change, in effect from the next picture; nothing refused by a platform that fixes it |
+| `desktop.DesktopTest#testVerticalSync`, `#testVerticalSyncOfTheWindows` (module desktop) | The first request with OpenGL and with AWT; what each window accepts, on by default with OpenGL |
 | `menu.LauncherModelTest#testSeed` | The seed as a ring, kept in the options, the next one written |
 | `menu.LauncherModelTest` (the other tests) | Change of each option, what is told to the game, best time of the stage chosen, how a time is written |
 | `menu.LauncherKeysTest#testNames`, `#testBind`, `#testTaken`, `#testButtons` | Names of the keys and of the buttons, key or button given, taken from another action, cheat keys and stick kept |

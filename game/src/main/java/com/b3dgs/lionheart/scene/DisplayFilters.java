@@ -65,7 +65,8 @@ record DisplayFilters(Platform platform, RenderBackend renderer, Log log)
     }
 
     /**
-     * Apply the filter and the scaling of the options to the display, after a change. Runtime thread only.
+     * Apply the filter, the scaling and the vertical synchronization of the options to the display, after a
+     * change. Runtime thread only.
      * 
      * @param options The options.
      */

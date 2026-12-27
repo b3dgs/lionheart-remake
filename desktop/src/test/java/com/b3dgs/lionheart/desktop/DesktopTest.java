@@ -53,9 +53,12 @@ import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.platform.DisplayRequest;
+import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.platform.ScreenMode;
+import com.b3dgs.lionengine.platform.VerticalSync;
 import com.b3dgs.lionengine.platform.WindowSize;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.scene.DeveloperMode;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -200,6 +203,41 @@ final class DesktopTest
     void testAwtArgument()
     {
         assertFalse(Desktop.isOpenGl(LOG, Desktop.DEBUG, Desktop.AWT));
+    }
+
+    /**
+     * Test the vertical synchronization of the first request: on by default and the one of the options with OpenGL, the
+     * one of the window with AWT, whatever the options say.
+     */
+    @Test
+    void testVerticalSync()
+    {
+        final Options off = Options.DEFAULT.change().verticalSync(false).build();
+        assertEquals(VerticalSync.ON, Desktop.getVerticalSync(true, Options.DEFAULT));
+        assertEquals(VerticalSync.OFF, Desktop.getVerticalSync(true, off));
+        assertEquals(VerticalSync.DEFAULT, Desktop.getVerticalSync(false, Options.DEFAULT));
+        assertEquals(VerticalSync.DEFAULT, Desktop.getVerticalSync(false, off));
+    }
+
+    /**
+     * Test the two windows: the one of OpenGL turns the vertical synchronization on and off, its default being on; the
+     * one of AWT has none, and refuses nothing of the request.
+     */
+    @Test
+    @EnabledIfSystemProperty(named = "screenTest", matches = "true")
+    void testVerticalSyncOfTheWindows()
+    {
+        final ViewSize frame = Game.frameOriginal();
+        final Platform awt = DesktopWindow.create(false, frame, Game.display(), null, LOG).platform();
+        assertFalse(awt.isVerticalSyncSupported(VerticalSync.ON));
+        assertTrue(awt.isVerticalSyncSupported(VerticalSync.OFF));
+        assertEquals(VerticalSync.OFF, awt.getEffectiveResult().effective().verticalSync());
+
+        assumeTrue(Desktop.isOpenGl(LOG), "No OpenGL here");
+        final Platform openGl = DesktopWindow.create(true, frame, Game.display(), null, LOG).platform();
+        assertTrue(openGl.isVerticalSyncSupported(VerticalSync.ON));
+        assertTrue(openGl.isVerticalSyncSupported(VerticalSync.OFF));
+        assertEquals(VerticalSync.ON, openGl.getEffectiveResult().effective().verticalSync());
     }
 
     /**

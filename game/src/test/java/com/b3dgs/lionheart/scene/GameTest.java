@@ -44,6 +44,7 @@ import com.b3dgs.lionengine.input.Key;
 import com.b3dgs.lionengine.platform.DisplayMode;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
+import com.b3dgs.lionengine.platform.VerticalSync;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.render.ScalingPolicy;
 import com.b3dgs.lionengine.resources.MemoryProvider;
@@ -117,6 +118,7 @@ final class GameTest
         assertNull(request.windowSize());
         assertEquals(ViewSize.SCALING, request.scalingPolicy());
         assertTrue(request.filters().isEmpty());
+        assertEquals(VerticalSync.DEFAULT, request.verticalSync());
     }
 
     /**
@@ -131,7 +133,8 @@ final class GameTest
 
     /**
      * Test the options saved by the player at the start: the frame has the size of their view, the one of the original
-     * with the option "Original game", and the display request their filter and their scaling.
+     * with the option "Original game", and the display request their filter and their scaling; their vertical
+     * synchronization is given apart, for the platform that turns it on and off.
      * 
      * @throws IOException If the options cannot be written.
      */
@@ -148,6 +151,11 @@ final class GameTest
         assertEquals(new ViewSize(280, 208), Game.frame(SCREEN_WIDTH, SCREEN_HEIGHT, original));
         assertEquals(List.of(), Game.display(original).filters());
         assertEquals(ViewSize.SCALING, Game.display(original).scalingPolicy());
+
+        assertEquals(VerticalSync.ON, Game.getVerticalSync(base));
+        final Options unsynchronized = readOptions("\"verticalSync\": false");
+        assertEquals(VerticalSync.OFF, Game.getVerticalSync(unsynchronized));
+        assertEquals(VerticalSync.DEFAULT, Game.display(unsynchronized).verticalSync(), "left to the launcher");
 
         final Options wide = readOptions("\"view\": \"wide\"");
         assertEquals(new ViewSize(WIDE_WIDTH, WIDE_HEIGHT), Game.frame(SCREEN_WIDTH, SCREEN_HEIGHT, wide));

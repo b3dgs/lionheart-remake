@@ -198,6 +198,26 @@ final class OptionsFileTest
     }
 
     /**
+     * Test that the vertical synchronization is on by default, also in a file written before it, of each version, and is
+     * written and read again.
+     */
+    @Test
+    void testVerticalSync()
+    {
+        assertTrue(Options.DEFAULT.verticalSync());
+        assertTrue(read("{\"format\": \"lionheart.options\", \"version\": 2, \"wholeScaling\": true}").verticalSync());
+        assertTrue(read("{\"format\": \"lionheart.options\", \"version\": 1, \"ambience\": false}").verticalSync());
+
+        final Options options = Options.DEFAULT.change().verticalSync(false).build();
+        final Options read = OptionsFile.decode(KEY, OptionsFile.write(options));
+        assertFalse(read.verticalSync());
+        assertFalse(read.wholeScaling(), "each member read in its own place");
+        assertFalse(read.touchLeftHanded());
+        assertArrayEquals(OptionsFile.write(options), OptionsFile.write(read));
+        assertTrue(read.change().verticalSync(true).build().verticalSync());
+    }
+
+    /**
      * Test a file of the version 1: the option is on if either old member was, a missing one counting with its default
      * (cinematics off, ambience on), and the next save writes the new member only.
      * 

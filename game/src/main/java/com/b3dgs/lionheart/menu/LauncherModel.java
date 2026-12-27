@@ -650,9 +650,15 @@ public final class LauncherModel
      * @param touch {@code true} if the device has touch controls to set.
      * @param view {@code true} if the player chooses the view, {@code false} when the display fixes it (the original
      *            display of the desktop launcher, which forces the option "Original game").
+     * @param verticalSync {@code true} if the player chooses the vertical synchronization, {@code false} when the
+     *            platform fixes it.
      * @param language The language of the system.
      */
-    public record Features(Predicate<OutputFilter> supported, boolean touch, boolean view, String language)
+    public record Features(Predicate<OutputFilter> supported,
+                           boolean touch,
+                           boolean view,
+                           boolean verticalSync,
+                           String language)
     {
         // Record
     }

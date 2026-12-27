@@ -17,17 +17,21 @@
 package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
+import com.b3dgs.lionengine.platform.VerticalSync;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.render.ScalingPolicy;
 import com.b3dgs.lionengine.runtime.GameLoop;
@@ -38,7 +42,8 @@ import com.b3dgs.lionheart.save.Options;
 
 /**
  * Test {@link DisplayFilters} over a renderer whose driver refuses the shader of a filter it supports: the filter is
- * replaced by none with a warning, at the start and after a change of the options.
+ * replaced by none with a warning, at the start and after a change of the options. The vertical synchronization goes with
+ * them, where the platform turns it on and off.
  */
 final class DisplayFiltersTest
 {
@@ -64,7 +69,17 @@ final class DisplayFiltersTest
      */
     private DisplayFilters start(Options options)
     {
-        final HeadlessPlatform platform = new HeadlessPlatform(320, 240, Game.display(options), log.getSink());
+        return start(new HeadlessPlatform(320, 240, Game.display(options), log.getSink()));
+    }
+
+    /**
+     * Start a platform.
+     * 
+     * @param platform The platform, with its first request.
+     * @return The display of the platform started, no frame run.
+     */
+    private DisplayFilters start(HeadlessPlatform platform)
+    {
         platform.attach(renderer);
         final GameLoop loop = new GameLoop(Game.loop(Scale.RATE, LoopDriver.UNCAPPED), () -> 0L, log, step ->
         {
@@ -148,5 +163,64 @@ final class DisplayFiltersTest
         assertEquals(List.of(), shown.filters());
         assertEquals(ScalingPolicy.INTEGER, shown.scalingPolicy());
         assertEquals(1, logged.size(), logged.toString());
+    }
+
+    /**
+     * Test the vertical synchronization of a platform that turns it on and off: the one of the request at the start is
+     * kept while the filters are tried, a change of the option is in effect from the next frame, and the other options
+     * keep it.
+     */
+    @Test
+    void testVerticalSync()
+    {
+        final HeadlessPlatform platform = new HeadlessPlatform(320,
+                                                               240,
+                                                               Game.display(BILINEAR).withVerticalSync(VerticalSync.OFF),
+                                                               log.getSink());
+        final DisplayFilters display = start(platform);
+        assertTrue(Game.isVerticalSyncOffered(platform));
+        final DisplayRequest shown = frames(display);
+        assertEquals(VerticalSync.OFF, shown.verticalSync());
+        assertEquals(List.of(OutputFilter.BILINEAR), shown.filters());
+
+        display.apply(BILINEAR);
+        assertEquals(VerticalSync.ON, frames(display).verticalSync());
+        display.apply(BILINEAR.change().verticalSync(false).build());
+        assertEquals(VerticalSync.OFF, frames(display).verticalSync());
+        display.apply(BILINEAR.change().verticalSync(false).wholeScaling(true).build());
+        assertEquals(VerticalSync.OFF, frames(display).verticalSync());
+        assertFalse(platform.getEffectiveResult().degraded());
+        assertTrue(logged.isEmpty(), logged.toString());
+    }
+
+    /**
+     * Test a platform that fixes the vertical synchronization, as AWT without it and Android with it: it is not offered,
+     * and whatever the options say the platform is asked for its own, so that nothing is refused.
+     * 
+     * @param fixed The synchronization of the platform.
+     */
+    @ParameterizedTest
+    @EnumSource(value = VerticalSync.class, names =
+    {
+        "ON", "OFF"
+    })
+    void testVerticalSyncFixed(VerticalSync fixed)
+    {
+        final HeadlessPlatform platform = new HeadlessPlatform(320, 240, Game.display(BILINEAR), log.getSink());
+        platform.setFixedVerticalSync(fixed);
+        final DisplayFilters display = start(platform);
+        assertFalse(Game.isVerticalSyncOffered(platform));
+
+        for (final boolean chosen : new boolean[]
+        {
+            true, false
+        })
+        {
+            display.apply(BILINEAR.change().verticalSync(chosen).build());
+            assertEquals(fixed, frames(display).verticalSync());
+            assertEquals(VerticalSync.DEFAULT, platform.getDisplayRequest().verticalSync());
+            assertFalse(platform.getEffectiveResult().degraded());
+        }
+        assertTrue(logged.isEmpty(), logged.toString());
     }
 }

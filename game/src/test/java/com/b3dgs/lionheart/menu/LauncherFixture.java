@@ -74,13 +74,14 @@ final class LauncherFixture
     }
 
     /**
-     * Create a model on a platform that offers everything: every filter, the flicker, the touch controls, the view.
+     * Create a model on a platform that offers everything: every filter, the touch controls, the view, the vertical
+     * synchronization.
      * 
      * @return The model.
      */
     LauncherModel model()
     {
-        return model(new LauncherModel.Features(filter -> true, true, true, "fr"), true);
+        return model(new LauncherModel.Features(filter -> true, true, true, true, "fr"), true);
     }
 
     /**
@@ -102,7 +103,9 @@ final class LauncherFixture
                                                                            options -> asked.add("display "
                                                                                                 + options.filter()
                                                                                                 + " "
-                                                                                                + options.wholeScaling()),
+                                                                                                + options.wholeScaling()
+                                                                                                + (options.verticalSync() ? ""
+                                                                                                    : " unsynchronized")),
                                                                            options -> asked.add("volumes "
                                                                                                 + options.musicVolume()
                                                                                                 + " "

@@ -234,8 +234,9 @@ public final class LauncherPanels
 
     /**
      * Create the panel of the display: the option "Original game" (docs/remake/views.md, "Decisions"), first, then the
-     * view (requirement V1), the output filter (V7), the scaling by whole multiples, the dynamic effects of the
-     * cinematics (S8) and the ambience of the worlds (S10). The option "Original game" sets the view, the effects and
+     * view (requirement V1), the output filter (V7), the scaling by whole multiples, the vertical synchronization where
+     * the platform can turn it on and off (V12), the dynamic effects of the cinematics (S8) and the ambience of the
+     * worlds (S10). The option "Original game" sets the view, the effects and
      * the ambience, which then show its values with the hint {@value #SET_BY_ORIGINAL}; the original display fixes the
      * four ({@value #VIEW_FIXED}).
      * 
@@ -264,6 +265,10 @@ public final class LauncherPanels
                         "launcher.scaling",
                         () -> model.getOptions().wholeScaling(),
                         model.getPicture()::toggleScaling));
+        rows.add(toggle(model,
+                        "launcher.vertical-sync",
+                        () -> model.getOptions().verticalSync(),
+                        model.getPicture()::toggleVerticalSync).shownWhen(() -> model.getFeatures().verticalSync()));
         final LauncherRow effects = toggle(model,
                                            "launcher.dynamic-effects",
                                            model.getPicture()::isDynamicEffectsShown,

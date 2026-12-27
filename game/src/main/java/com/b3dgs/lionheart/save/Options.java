@@ -45,6 +45,8 @@ import com.b3dgs.lionheart.view.ViewMode;
  * @param story The name of the story played, the folder of {@code stories/} (requirement P2).
  * @param difficulty The name of the difficulty played, the file of {@code difficulties/} without extension.
  * @param wholeScaling {@code true} to scale the frame by whole multiples only (ADR 0003), {@code false} to fit.
+ * @param verticalSync {@code true} for the vertical synchronization, each picture shown whole, {@code false} without it
+ *            (requirement V12); read only where the player has the choice.
  * @param touchLeftHanded {@code true} for the touch controls with the pad at the right.
  * @param touchSize The size of the touch controls, from 0 (small) to {@link #TOUCH_SIZES} - 1 (large).
  * @param jumpWithUp {@code true} if the stick up jumps (one button, the original default), {@code false}
@@ -71,6 +73,7 @@ public record Options(ViewMode view,
                       String story,
                       String difficulty,
                       boolean wholeScaling,
+                      boolean verticalSync,
                       boolean touchLeftHanded,
                       int touchSize,
                       boolean jumpWithUp,
@@ -113,6 +116,7 @@ public record Options(ViewMode view,
                                                       DEFAULT_STORY,
                                                       DEFAULT_DIFFICULTY,
                                                       false,
+                                                      true,
                                                       false,
                                                       DEFAULT_TOUCH_SIZE,
                                                       true,
@@ -137,6 +141,7 @@ public record Options(ViewMode view,
      * @param story The name of the story played.
      * @param difficulty The name of the difficulty played.
      * @param wholeScaling The scaling by whole multiples.
+     * @param verticalSync The vertical synchronization.
      * @param touchLeftHanded The touch controls for the left hand.
      * @param touchSize The size of the touch controls.
      * @param jumpWithUp The stick up jumps.
@@ -166,7 +171,8 @@ public record Options(ViewMode view,
     }
 
     /**
-     * Keep the values, the story, the scaling, the touch controls, the dynamic effects and the mode of a first start.
+     * Keep the values, the story, the scaling, the synchronization, the touch controls, the dynamic effects and the
+     * mode of a first start.
      * 
      * @param view The view.
      * @param originalGame The option "Original game".
@@ -200,6 +206,7 @@ public record Options(ViewMode view,
              DEFAULT_STORY,
              DEFAULT_DIFFICULTY,
              false,
+             true,
              false,
              DEFAULT_TOUCH_SIZE,
              true,
