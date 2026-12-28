@@ -96,7 +96,7 @@ final class Startup
             render.setStatistics(DebugStatistics.create(resources, renderer.getTextureStore()));
         }
         final AudioSetup audio = new AudioSetup(frontEnd.audio(),
-                                                setup.edition().music().createDecoder(resources, log),
+                                                setup.edition().music().apply(resources, log),
                                                 resources);
         wiring.attachAudio(audio.getAudio());
         audio.applyVolumes(saves.getOptions().musicVolume(), saves.getOptions().effectsVolume());

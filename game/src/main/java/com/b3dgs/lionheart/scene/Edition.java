@@ -16,6 +16,8 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import java.util.function.BiFunction;
+
 import com.b3dgs.lionengine.Clock;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.audio.AudioStreamDecoder;
@@ -32,11 +34,14 @@ import com.b3dgs.lionheart.sound.AudioSetup;
  * no native library and no socket.
  * 
  * @param files The files of the game.
- * @param music Creates the decoder of the modules of music.
+ * @param music Creates the decoder of the modules of music from the resources of the game and the log, warned when
+ *            there is no music: {@code null} then.
  * @param network Opens the way to the network, {@code null} for no network play: the mode is listed and cannot be
  *            started.
  */
-public record Edition(GameFiles files, Music music, Network network)
+public record Edition(GameFiles files,
+                      BiFunction<Resources, Log, AudioStreamDecoder> music,
+                      Network network)
 {
     /**
      * Create the edition of the desktop and Android: the files in the class path, the modules of music played by the
@@ -49,22 +54,6 @@ public record Edition(GameFiles files, Music music, Network network)
     public static Edition createStandard(DataFolder data)
     {
         return new Edition(new PackagedFiles(data), AudioSetup::createDecoder, NetworkAccess::of);
-    }
-
-    /**
-     * Creates the decoder of the modules of music.
-     */
-    @FunctionalInterface
-    public interface Music
-    {
-        /**
-         * Create the decoder.
-         * 
-         * @param resources The resources of the game.
-         * @param log The log, warned when there is no music.
-         * @return The decoder, {@code null} for no music.
-         */
-        AudioStreamDecoder createDecoder(Resources resources, Log log);
     }
 
     /**
