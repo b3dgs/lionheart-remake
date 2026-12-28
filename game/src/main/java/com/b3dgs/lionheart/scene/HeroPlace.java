@@ -75,9 +75,7 @@ final class HeroPlace
     }
 
     /**
-     * Get the whole line of the bottom of the box of the hero the camera follows: {@code heroY} without its fraction,
-     * the next whole line upwards, as the objects are drawn ({@link PlayerView#getLine(Transformable)}). A hero
-     * carried by an object that moves by parts of a pixel so keeps his place on it.
+     * Get the whole line of the bottom of the box of the hero the camera follows.
      * 
      * @param y The vertical place of the middle of the box, m, y upwards.
      * @param height The height of the box, m.
@@ -85,7 +83,22 @@ final class HeroPlace
      */
     static int getLine(double y, double height)
     {
-        return (int) Math.ceil(Scale.toPixels(y - height / 2.0) - EDGE);
+        return (int) Math.round(Scale.toPixels(y - height / 2.0));
+    }
+
+    /**
+     * Get the whole line where the bottom of the box of the hero is drawn. On an object it is the next whole line
+     * upwards, as the object is drawn ({@link PlayerView#getLine(Transformable)}), so he keeps his place on one that
+     * moves by parts of a pixel (5_e recording of the owner, 209 s: the stone of the catapult).
+     * 
+     * @param y The vertical place of the middle of the box, m, y upwards.
+     * @param height The height of the box, m.
+     * @param standing {@code true} if he stands on an object.
+     * @return The line, pixels from the bottom of the level, y upwards.
+     */
+    static int getDrawnLine(double y, double height, boolean standing)
+    {
+        return standing ? (int) Math.ceil(Scale.toPixels(y - height / 2.0) - EDGE) : getLine(y, height);
     }
 
     /**

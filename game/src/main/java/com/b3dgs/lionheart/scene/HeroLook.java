@@ -37,6 +37,8 @@ final class HeroLook
     boolean swallowed;
     /** On his mount or his dragon. */
     boolean carried;
+    /** Stands on an object that carries him. */
+    boolean standing;
     /** Picture of the sheet. */
     int picture;
     /** Picture of the trail of his sword, {@link HeroSprites#NO_TRAIL} for none. */
@@ -74,6 +76,7 @@ final class HeroLook
         right = hero.isFacingRight();
         swallowed = play.getFights().isSwallowed(player);
         carried = hero.isRiding() || hero.isFlying();
+        standing = play.isCarried(player);
         picture = hero.getPicture();
         trail = fighter.isTrailShown() ? fighter.getTrailPicture() : HeroSprites.NO_TRAIL;
         sword = fighter.getSword();

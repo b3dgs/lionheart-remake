@@ -110,6 +110,10 @@ final class PlayDrawing implements AutoCloseable
     private final boolean[] hanging;
     /** Whether the hero of each player caught or left a rope or a ledge in the last step. */
     private final boolean[] caught;
+    /** Whether the hero of each player stands on an object at the end of the last step. */
+    private final boolean[] standing;
+    /** Whether he stood on one at the end of the step before. */
+    private final boolean[] stood;
     /** The offset of the drawing of each hero over the mount of the ride at the end of the last step, pixels. */
     private final int[] offsets;
     /** The one at the end of the step before. */
@@ -174,6 +178,8 @@ final class PlayDrawing implements AutoCloseable
         panels = new PlayPanels(play, cache, resources);
         hanging = new boolean[play.getPlayerCount()];
         caught = new boolean[play.getPlayerCount()];
+        standing = new boolean[play.getPlayerCount()];
+        stood = new boolean[play.getPlayerCount()];
         offsets = new int[play.getPlayerCount()];
         previousOffsets = new int[play.getPlayerCount()];
         starts = new int[play.getViews().getViewCount()];
@@ -567,7 +573,7 @@ final class PlayDrawing implements AutoCloseable
     double getHeroFeet(PlayerView view, int player, double alpha)
     {
         final Transformable place = play.getPlace(player);
-        return view.getLineY(getPreviousLine(player), HeroPlace.getLine(place.getY(), place.getHeight()), alpha);
+        return view.getLineY(getPreviousLine(player), getLine(player, place.getY(), standing[player]), alpha);
     }
 
     /**
@@ -580,7 +586,21 @@ final class PlayDrawing implements AutoCloseable
     private int getPreviousLine(int player)
     {
         final Transformable place = play.getPlace(player);
-        return HeroPlace.getLine(caught[player] ? place.getY() : place.getPreviousY(), place.getHeight());
+        return caught[player] ? getLine(player, place.getY(), standing[player])
+                              : getLine(player, place.getPreviousY(), stood[player]);
+    }
+
+    /**
+     * Get the line where the bottom of the box of the hero of a player is drawn.
+     * 
+     * @param player The player of the hero.
+     * @param y The vertical place of the middle of his box, m, y upwards.
+     * @param object {@code true} if he stands on an object there.
+     * @return The line, pixels from the bottom of the level, y upwards.
+     */
+    private int getLine(int player, double y, boolean object)
+    {
+        return HeroPlace.getDrawnLine(y, play.getPlace(player).getHeight(), object);
     }
 
     /**
@@ -595,7 +615,7 @@ final class PlayDrawing implements AutoCloseable
     double getMountOffset(int player, double alpha)
     {
         final Transformable place = play.getPlace(player);
-        final boolean level = getPreviousLine(player) == HeroPlace.getLine(place.getY(), place.getHeight());
+        final boolean level = getPreviousLine(player) == getLine(player, place.getY(), standing[player]);
         return level ? offsets[player] : Values.lerp(previousOffsets[player], offsets[player], alpha);
     }
 
@@ -679,15 +699,25 @@ final class PlayDrawing implements AutoCloseable
             picture.step();
         }
         skySwitched = play.getCheats().isSkySwitched();
+        keepLooks();
+        boss.stepHover(actors, pictures);
+    }
+
+    /**
+     * Keep what each hero does at the end of the step, beside what he did at its start.
+     */
+    private void keepLooks()
+    {
         for (int player = 0; player < hanging.length; player++)
         {
             final boolean now = play.getLook(player).hanging;
             caught[player] = now != hanging[player];
             hanging[player] = now;
+            stood[player] = standing[player];
+            standing[player] = play.getLook(player).standing;
             previousOffsets[player] = offsets[player];
             offsets[player] = play.getLook(player).mountOffset;
         }
-        boss.stepHover(actors, pictures);
     }
 
     /**

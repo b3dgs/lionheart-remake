@@ -272,7 +272,7 @@ final class PlayWriter
         final Transformable place = play.getPlace(player);
         final Shown shownPlace = places.get(player);
         shownPlace.set(ShownHero.COLUMN, HeroPlace.getColumn(place.getX()));
-        shownPlace.set(ShownHero.LINE, HeroPlace.getLine(place.getY(), place.getHeight()));
+        shownPlace.set(ShownHero.LINE, HeroPlace.getDrawnLine(place.getY(), place.getHeight(), look.standing));
 
         play.getPanel(player).copyTo(stock);
         final Shown panel = shownPanels.get(player);

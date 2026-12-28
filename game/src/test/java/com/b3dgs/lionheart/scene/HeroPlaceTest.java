@@ -73,6 +73,20 @@ final class HeroPlaceTest
     }
 
     /**
+     * Test the line drawn: on an object the next whole line upwards, as the object is drawn, else the nearest one.
+     */
+    @Test
+    void testDrawnLine()
+    {
+        for (final double part : new double[] {0.0, 0.125, 0.375, 0.5, 0.875})
+        {
+            final double middle = Scale.toMeters(100.0 + part) + 1.5;
+            assertEquals(Math.round(100.0 + part), HeroPlace.getDrawnLine(middle, 3.0, false));
+            assertEquals(part > 0.0 ? 101 : 100, HeroPlace.getDrawnLine(middle, 3.0, true));
+        }
+    }
+
+    /**
      * Get the line of the feet of the hero.
      * 
      * @param play The play.
