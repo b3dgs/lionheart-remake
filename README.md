@@ -51,6 +51,7 @@ mvn -q -DskipTests package           # builds the editor launcher as well
 java -jar editor/target/lionheart-remake-editor.jar validate game/src/main/resources
 python3 -I scripts/check-assets.py   # checks the game assets
 java -jar convert/target/lionheart-remake-convert.jar all --check   # converted files equal to their converters
+java -jar editor/target/lionheart-remake-editor.jar pack game/src/main/resources game/src/main/resources game/src/assets/packing/hero.json   # packs the pictures of the hero again, after a change of his sheets
 python3 -I scripts/check-sonar.py    # SonarCloud check before the first push of a pull request (AGENTS.md)
 ```
 

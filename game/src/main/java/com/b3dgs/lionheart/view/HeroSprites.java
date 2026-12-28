@@ -21,9 +21,11 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
+import com.b3dgs.lionengine.graphics.AtlasLoader;
 import com.b3dgs.lionengine.graphics.ColorMapping;
 import com.b3dgs.lionengine.graphics.ColorTransform;
 import com.b3dgs.lionengine.graphics.Image;
+import com.b3dgs.lionengine.graphics.ImageAtlas;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.IndexMap;
 import com.b3dgs.lionengine.graphics.LinePalette;
@@ -64,6 +66,8 @@ public final class HeroSprites implements AutoCloseable
     public static final String SWORD = "sword-";
     /** Number of sword levels, each a template (hero-fight.md, "Sword levels"). */
     public static final int SWORDS = 4;
+    /** Key of the atlas of the pictures of the sheets, packed from them (docs/game.md, "The sheets of the hero"). */
+    private static final ResourceKey ATLAS = new ResourceKey("atlas/hero.json");
     /** The sheets, in the order of the sprites of a look. */
     private static final List<ResourceKey> SHEETS = List.of(SHEET, HANG, TRAIL);
     /** Index of the body on the ground in the sprites of a look. */
@@ -119,10 +123,7 @@ public final class HeroSprites implements AutoCloseable
         final HeroColors clothes = HeroColors.load(resources);
 
         frames = HeroFrames.load(resources);
-        final SheetLoader loader = new SheetLoader(resources);
-        final List<SpriteSheet> sheets = SHEETS.stream()
-                                               .map(key -> group.has(key) ? group.get(key) : loader.load(group, key))
-                                               .toList();
+        final List<SpriteSheet> sheets = loadSheets(resources, cache, group);
         for (int i = 0; i < baked.length; i++)
         {
             final SpriteSheet sheet = sheets.get(i % SHEETS.size());
@@ -139,6 +140,34 @@ public final class HeroSprites implements AutoCloseable
         {
             indexMaps[i] = cache.bakeIndexMap(baked[i], sources);
         }
+    }
+
+    /**
+     * Load the sheets that are missing, their pictures packed in one without the empty borders of their cells: every
+     * picture baked from them is as small. The sheets hold the pictures, so the atlas is released at once.
+     * 
+     * @param resources The resources of the game.
+     * @param cache The images of the scene.
+     * @param group The sheets of the scene.
+     * @return The sheets, in the order of {@link #SHEETS}.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If a file cannot be read.
+     */
+    private static List<SpriteSheet> loadSheets(Resources resources, ImageCache cache, SheetGroup group)
+    {
+        if (!SHEETS.stream().allMatch(group::has))
+        {
+            final ImageAtlas atlas = new AtlasLoader(resources).load(cache, ATLAS);
+            final SheetLoader loader = new SheetLoader(resources);
+            for (final ResourceKey key : SHEETS)
+            {
+                if (!group.has(key))
+                {
+                    loader.load(group, key);
+                }
+            }
+            atlas.release();
+        }
+        return SHEETS.stream().map(group::get).toList();
     }
 
     /**

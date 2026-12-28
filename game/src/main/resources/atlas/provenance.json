@@ -1,0 +1,26 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "hero-0.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "LionEngine editor command pack",
+        "game/src/assets/packing"
+      ],
+      "comment": "Packed from the sheets of hero/, converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "hero.json": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "LionEngine editor command pack",
+        "game/src/assets/packing"
+      ],
+      "comment": "Packed from the sheets of hero/, converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    }
+  }
+}

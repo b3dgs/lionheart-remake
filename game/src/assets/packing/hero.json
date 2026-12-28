@@ -1,0 +1,10 @@
+{
+  "format": "lionengine.packing",
+  "version": 1,
+  "atlas": "atlas/hero.json",
+  "sheets": [
+    "hero/hero.json",
+    "hero/hero-hang.json",
+    "hero/hero-trail.json"
+  ]
+}
