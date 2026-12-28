@@ -9,6 +9,128 @@
     "width": 38,
     "height": 65
   },
+  "boxes": [
+    {
+      "first": 1,
+      "last": 1,
+      "box": {
+        "x": 4,
+        "y": 0,
+        "width": 38,
+        "height": 65
+      }
+    },
+    {
+      "first": 2,
+      "last": 2,
+      "box": {
+        "x": 3,
+        "y": 0,
+        "width": 27,
+        "height": 68
+      }
+    },
+    {
+      "first": 3,
+      "last": 3,
+      "box": {
+        "x": 19,
+        "y": 0,
+        "width": 27,
+        "height": 68
+      }
+    },
+    {
+      "first": 4,
+      "last": 10,
+      "box": {
+        "x": 7,
+        "y": 7,
+        "width": 34,
+        "height": 34
+      }
+    },
+    {
+      "first": 11,
+      "last": 11,
+      "box": {
+        "x": 0,
+        "y": 14,
+        "width": 61,
+        "height": 9
+      }
+    },
+    {
+      "first": 12,
+      "last": 13,
+      "box": {
+        "x": 25,
+        "y": 0,
+        "width": 31,
+        "height": 64
+      }
+    },
+    {
+      "first": 14,
+      "last": 14,
+      "box": {
+        "x": 21,
+        "y": 13,
+        "width": 59,
+        "height": 10
+      }
+    },
+    {
+      "first": 15,
+      "last": 16,
+      "box": {
+        "x": 7,
+        "y": 0,
+        "width": 31,
+        "height": 64
+      }
+    },
+    {
+      "first": 17,
+      "last": 20,
+      "box": {
+        "x": 11,
+        "y": 3,
+        "width": 30,
+        "height": 65
+      }
+    },
+    {
+      "first": 21,
+      "last": 24,
+      "box": {
+        "x": 9,
+        "y": 4,
+        "width": 28,
+        "height": 64
+      }
+    },
+    {
+      "first": 25,
+      "last": 25,
+      "box": {
+        "x": 9,
+        "y": 0,
+        "width": 31,
+        "height": 65
+      }
+    },
+    {
+      "first": 26,
+      "last": 26,
+      "box": {
+        "x": 6,
+        "y": 0,
+        "width": 20,
+        "height": 67
+      }
+    }
+  ],
   "baseLine": 67,
   "values": {
     "hitSound": 55,

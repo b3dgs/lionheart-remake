@@ -40,9 +40,12 @@ import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.boss.BossBody;
 import com.b3dgs.lionheart.actor.boss.BossPart;
+import com.b3dgs.lionheart.actor.boss.weakpoint.DragonFight;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.stage.StageFile;
+import com.b3dgs.lionheart.view.ActorSprites;
 import com.b3dgs.lionheart.view.BossColours;
+import com.b3dgs.lionheart.view.Hover;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.SheetTint;
 import com.b3dgs.lionheart.view.StagePicture;
@@ -53,7 +56,8 @@ import com.b3dgs.lionheart.view.StagePicture;
  * original is behind the picture of the ground (docs/reference/specs/bosses.md, "Start of the fight of boss 1", "Body
  * of boss 1", "Hardware"). The values of the type file of the boss: {@value BossBody#BANK}, {@value BossBody#OFFSET}
  * and {@value BossBody#PALETTE}, the colours 1 to 7 of the bank, replaced by those of the boss ({@link BossColours}).
- * It changes nothing of the play.
+ * With it the hover of the map of a boss part ({@link Hover}: the airship, the metal dragon). It changes nothing of the
+ * play.
  */
 final class BossDrawing implements AutoCloseable
 {
@@ -72,6 +76,8 @@ final class BossDrawing implements AutoCloseable
     private final ImageCache cache;
     /** The sheets of the scene. */
     private final SheetGroup group;
+    /** The hover of the map of a boss part with a map of its own: the airship and the metal dragon. */
+    private final Hover hover;
     /** The colours of the boss of this frame. */
     private final int[] frameColours = new int[BossBody.COLOURS];
     /** The sprite of each set of colours. */
@@ -103,6 +109,49 @@ final class BossDrawing implements AutoCloseable
         this.resources = resources;
         this.cache = cache;
         this.group = group;
+        hover = new Hover(play.getPlayerCount());
+    }
+
+    /**
+     * Move the hover by one step in the map of a boss part, the maps of worlds 5 and 6 played after the switch
+     * ({@link StageLevel#switchMap(com.b3dgs.lionengine.resources.ResourceKey)}); in the other stages nothing hovers.
+     * 
+     * @param actors The drawing of the actors of the map.
+     * @param pictures The pictures of the views.
+     */
+    void stepHover(ActorSprites actors, List<StagePicture> pictures)
+    {
+        hover.step(play.getActors().getSteps(), play.getStage().getVersion() > 0);
+        for (int player = 0; player < play.getPlayerCount(); player++)
+        {
+            hover.stepHero(player, play.getLook(player).carried);
+        }
+        actors.setLift(hover.getLines());
+        for (final StagePicture picture : pictures)
+        {
+            picture.setLift(hover.getLines());
+        }
+    }
+
+    /**
+     * Get the height of a hero over his place by the hover.
+     * 
+     * @param player The player of the hero.
+     * @return The lines, 0 at rest.
+     */
+    int getHeroLines(int player)
+    {
+        return hover.getHeroLines(player);
+    }
+
+    /**
+     * Get the colours the flash of the lantern of the metal dragon writes to the registers of the map.
+     * 
+     * @return The colours, empty for those of the stage.
+     */
+    int[] getFlashColours()
+    {
+        return DragonFight.get(play.getActors()).getFlashColours(play.getActors());
     }
 
     /**

@@ -61,6 +61,10 @@ final class FrameOffsetsTest
     private static final int FREEZABLE = 2;
     /** Type of the hooded fighter: his jump, the hop of his rule, is added to the offset of the frame. */
     private static final int DUELIST = 41;
+    /** Type of the guard of the airship: the first record is the helmsman, who waits for a stroke. */
+    private static final int GUARD = 76;
+    /** Feet of the hero before the guard, who ignores a hero much lower, meters. */
+    private static final double GUARD_FEET = 4.0;
     /** Feet of the hero under the actor, meters. */
     private static final double LOW = -1.5;
     /** Left of the actor in the view, meters. */
@@ -118,7 +122,10 @@ final class FrameOffsetsTest
                                                                        0,
                                                                        0,
                                                                        new int[1]));
-        id = play.getActors().create(kind, placement, LEFT, TOP, 0, false);
+        final Placed record = type == GUARD
+                              ? Placed.at(type, LEFT, TOP, placement.getFlags(), placement.getParam(1), placement.getParam(2))
+                              : placement;
+        id = play.getActors().create(kind, record, LEFT, TOP, 0, false);
         play.getSimulation().getWorld().flush();
     }
 
@@ -132,7 +139,7 @@ final class FrameOffsetsTest
     @ParameterizedTest
     @CsvSource(
     {
-        "1-2, 2, 1", "1-2, 18, 4", "1-3, 21, 4", "3-1, 41, 5", "6-1, 82, 1", "6-1, 93, 1"
+        "1-2, 2, 1", "1-2, 18, 4", "1-3, 21, 4", "3-1, 41, 5", "5-e, 76, 5", "6-1, 82, 1", "6-1, 93, 1"
     })
     void testFrames(String stage, int type, int poses)
     {
@@ -141,8 +148,8 @@ final class FrameOffsetsTest
         for (int step = 0; step < STEPS; step++)
         {
             final Actor actor = play.getActors().get(id);
-            play.hero(0, LEFT + SIDE * Math.sin(step * 2.0 * Math.PI / TURN), LOW);
-            if (type == FREEZABLE && step == TURN)
+            play.hero(0, LEFT + SIDE * Math.sin(step * 2.0 * Math.PI / TURN), type == GUARD ? GUARD_FEET : LOW);
+            if ((type == FREEZABLE || type == GUARD) && step == TURN)
             {
                 assertTrue(actor.strike(1, Actor.RIGHT));
             }
@@ -169,6 +176,26 @@ final class FrameOffsetsTest
             }
         }
         assertTrue(seen.size() >= poses, seen.toString());
+    }
+
+    /**
+     * Test the boxes of the pictures of the airship (objects.md, "Creation and drawing", 8): the lever of a catapult is
+     * right of its middle to the left and left of it to the right, the stroke of the guard is longer than he is.
+     */
+    @Test
+    void testBoxes()
+    {
+        create("5-e", 66);
+        assertEquals(Scale.toMeters(52.0), kind.getFile().getBox(0).x(), EPSILON);
+        assertEquals(Scale.toMeters(33.0), kind.getFile().getBox(3).x(), EPSILON);
+        assertEquals(play.getActors().get(id).getRecord().getParam(1) < 0 ? 0 : 3,
+                     play.getActors().get(id).getAnimation().getFrame());
+
+        create("5-e", GUARD);
+        assertEquals(26, play.getActors().get(id).getAnimation().getFrame(), "the helmsman at the wheel");
+        assertEquals(Scale.toMeters(20.0), kind.getFile().getBox(26).width(), EPSILON);
+        assertEquals(Scale.toMeters(61.0), kind.getFile().getBox(11).width(), EPSILON);
+        assertEquals(kind.getFile().box(), kind.getFile().getBox(0));
     }
 
     /**

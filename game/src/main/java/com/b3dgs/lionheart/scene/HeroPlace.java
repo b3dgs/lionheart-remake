@@ -19,6 +19,7 @@ package com.b3dgs.lionheart.scene;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.ActorGround;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.view.PlayerView;
 
 /**
  * The place of a hero as the original keeps it, from the position of his object.
@@ -34,6 +35,8 @@ final class HeroPlace
     static final int START_COLUMN = 8;
     /** Rows searched down for the ground of a start (game-loop.md, "Start and restart", point 10: 21 rows). */
     static final int START_ROWS = 21;
+    /** Part of a pixel under which a line is a whole one. */
+    private static final double EDGE = 1.0E-6;
     /** Half a pixel, m: the feet of a start in the row of their pixel line, not in the row over it. */
     private static final double HALF_PIXEL = Scale.toMeters(0.5);
 
@@ -72,7 +75,9 @@ final class HeroPlace
     }
 
     /**
-     * Get the whole line of the bottom of the box of the hero the camera follows.
+     * Get the whole line of the bottom of the box of the hero the camera follows: {@code heroY} without its fraction,
+     * the next whole line upwards, as the objects are drawn ({@link PlayerView#getLine(Transformable)}). A hero
+     * carried by an object that moves by parts of a pixel so keeps his place on it.
      * 
      * @param y The vertical place of the middle of the box, m, y upwards.
      * @param height The height of the box, m.
@@ -80,7 +85,7 @@ final class HeroPlace
      */
     static int getLine(double y, double height)
     {
-        return (int) Math.round(Scale.toPixels(y - height / 2.0));
+        return (int) Math.ceil(Scale.toPixels(y - height / 2.0) - EDGE);
     }
 
     /**

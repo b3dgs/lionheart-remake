@@ -32,7 +32,6 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.WaterLine;
-import com.b3dgs.lionheart.actor.boss.weakpoint.DragonFight;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.Heroes;
@@ -507,6 +506,7 @@ final class PlayDrawing implements AutoCloseable
         final double alpha = frame.getAlpha();
         final double feet = getHeroFeet(view, player, alpha)
                             + Scale.toPixels(look.sink)
+                            - boss.getHeroLines(player)
                             + getMountOffset(player, alpha);
         final double x = getHeroX(view, player, alpha) + view.getGuardLeft() + Scale.toPixels(Heroes.PIVOT_X);
         heroes.render(commands,
@@ -687,13 +687,14 @@ final class PlayDrawing implements AutoCloseable
             previousOffsets[player] = offsets[player];
             offsets[player] = play.getLook(player).mountOffset;
         }
+        boss.stepHover(actors, pictures);
     }
 
     /**
      * Draw the views and the panels; nothing while the play is black ({@link StagePlay#isBlack()}). The frame keeps a
      * guard band of {@link #GUARD} columns at each side, where the views at the edges of the frame draw their guard
      * columns; the guard columns of a view inside the frame (the original display) are masked in black. The scenery
-     * takes the colours of the flash of the lantern of the metal dragon ({@link DragonFight#getFlashColours(Actors)})
+     * takes the colours of the flash of the lantern of the metal dragon ({@link BossDrawing#getFlashColours()})
      * and the pulse of its theme at the last step played.
      * 
      * @param frame The frame.
@@ -706,7 +707,7 @@ final class PlayDrawing implements AutoCloseable
             return;
         }
         frame.setGuard(GUARD);
-        final int[] written = DragonFight.get(play.getActors()).getFlashColours(play.getActors());
+        final int[] written = boss.getFlashColours();
         for (int player = 0; player < pictures.size(); player++)
         {
             pictures.get(player).setWritten(written);

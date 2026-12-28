@@ -36,7 +36,7 @@ final class ActorBoxes
     static void update(Actor actor, Collidable box)
     {
         final ActorKind kind = actor.getKind();
-        final ActorBox read = kind.getFile().box();
+        final ActorBox read = kind.getFile().getBox(actor.getAnimation().getFrame());
         final double width = read != null ? read.width() : kind.getSheet().cellWidth();
         final double height = read != null ? read.height() : kind.getSheet().cellHeight();
         final double x = read != null ? read.x() : 0.0;

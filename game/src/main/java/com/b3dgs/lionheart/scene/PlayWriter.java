@@ -259,6 +259,7 @@ final class PlayWriter
         flags |= look.hidden ? ShownHero.HIDDEN : 0;
         flags |= look.hanging ? ShownHero.HANGING : 0;
         flags |= look.swallowed ? ShownHero.SWALLOWED : 0;
+        flags |= look.carried ? ShownHero.CARRIED : 0;
         shown.set(ShownHero.FLAGS, flags);
         shown.set(ShownHero.PICTURE, look.picture);
         shown.set(ShownHero.TRAIL, look.trail);

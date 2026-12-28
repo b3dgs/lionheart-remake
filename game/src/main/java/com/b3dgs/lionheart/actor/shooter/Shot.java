@@ -158,7 +158,8 @@ public final class Shot implements ActorBehaviour
     }
 
     /**
-     * Tell if it is in a wall: any ground in the cell under its position, from the 11th step on (point 4); on the ride
+     * Tell if it is in a wall: any ground value in the cell under its position, be it a ground, a wall or a ceiling,
+     * from the 11th step on (point 4); on the ride
      * also the invented ground of the objects ({@code realFakeGround}, {@link ActorGround#getRide()}) under its base.
      * 
      * @param actors The actors of the play.
@@ -177,7 +178,7 @@ public final class Shot implements ActorBehaviour
         final double y = transformable.getY() - Scale.toMeters(WALL_LINE);
         final ActorGround ground = actors.getGround();
         return wallDelay < 0
-               && (ground.find(transformable.getX(), y, 1) || isUnderRide(actors, id, ground.getRide()));
+               && (ground.isFilled(transformable.getX(), y) || isUnderRide(actors, id, ground.getRide()));
     }
 
     /**
