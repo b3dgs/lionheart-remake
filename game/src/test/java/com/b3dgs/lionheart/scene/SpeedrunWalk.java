@@ -137,6 +137,7 @@ final class SpeedrunWalk
             return wanted;
         }), players, original, filter -> true, 60);
         flow = new LauncherFlow(menus, switched::add, frame, players, original);
+        flow.setFiles(new PackagedFiles(null));
         menus.setLauncher(flow::create);
     }
 

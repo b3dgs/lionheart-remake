@@ -18,9 +18,10 @@ package com.b3dgs.lionheart.actor.catalog;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.NavigableMap;
-import java.util.NavigableSet;
+import java.util.SortedMap;
+import java.util.SortedSet;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
 import com.b3dgs.lionheart.actor.ActorRegistry;
@@ -97,7 +98,7 @@ public final class ActorCatalog
     }
 
     /** The registry of each type. */
-    private final NavigableMap<Integer, ActorRegistry> registries;
+    private final SortedMap<Integer, ActorRegistry> registries;
 
     /**
      * Create the catalog of every package of actors.
@@ -119,7 +120,7 @@ public final class ActorCatalog
     {
         super();
 
-        final NavigableMap<Integer, ActorRegistry> types = new TreeMap<>();
+        final SortedMap<Integer, ActorRegistry> types = new TreeMap<>();
         for (final ActorRegistry registry : list)
         {
             for (final Integer type : registry.getFactories().keySet())
@@ -135,7 +136,7 @@ public final class ActorCatalog
                 }
             }
         }
-        registries = Collections.unmodifiableNavigableMap(types);
+        registries = Collections.unmodifiableSortedMap(types);
     }
 
     /**
@@ -143,9 +144,9 @@ public final class ActorCatalog
      * 
      * @return The types, ascending.
      */
-    NavigableSet<Integer> getTypes()
+    SortedSet<Integer> getTypes()
     {
-        return registries.navigableKeySet();
+        return Collections.unmodifiableSortedSet(new TreeSet<>(registries.keySet()));
     }
 
     /**

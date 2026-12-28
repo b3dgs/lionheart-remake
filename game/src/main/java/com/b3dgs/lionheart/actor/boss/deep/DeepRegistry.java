@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.boss.deep;
 
 import java.util.Collections;
-import java.util.NavigableMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
@@ -34,14 +34,14 @@ public final class DeepRegistry implements ActorRegistry
     /** Type 104: grows, turns around its start, then flies to the hero (section "Bubbles"). */
     public static final int AIMED_BUBBLE = 104;
     /** The factory of each type, of the package. */
-    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
+    private static final SortedMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        final SortedMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(PIT_BOSS), ActorFactory.of(PitBoss::new));
         factories.put(Integer.valueOf(AIMED_BUBBLE), ActorFactory.of(AimedBubble::new));
-        FACTORIES = Collections.unmodifiableNavigableMap(factories);
+        FACTORIES = Collections.unmodifiableSortedMap(factories);
     }
 
     /**
@@ -53,7 +53,7 @@ public final class DeepRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, ActorFactory> getFactories()
+    public SortedMap<Integer, ActorFactory> getFactories()
     {
         return FACTORIES;
     }

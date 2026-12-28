@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.launcher;
 
 import java.util.Collections;
-import java.util.NavigableMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
@@ -44,11 +44,11 @@ public final class LauncherRegistry implements ActorRegistry
     /** Type 44: a thrown stone (section "Type 44: stone of the window man"). */
     public static final int THROWN_STONE = 44;
     /** The factory of each type. */
-    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
+    private static final SortedMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        final SortedMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(BALL_LAUNCHER), ActorFactory.of(BallLauncher::new));
         factories.put(Integer.valueOf(BOUNCING_BALL), ActorFactory.of(BouncingBall::new));
         factories.put(Integer.valueOf(LID_SHOOTER), ActorFactory.of(LidShooter::new));
@@ -56,7 +56,7 @@ public final class LauncherRegistry implements ActorRegistry
         factories.put(Integer.valueOf(WALL_CANNON), ActorFactory.of(WallCannon::new));
         factories.put(Integer.valueOf(HIDING_THROWER), ActorFactory.of(HidingThrower::new));
         factories.put(Integer.valueOf(THROWN_STONE), ActorFactory.of(ThrownStone::new));
-        FACTORIES = Collections.unmodifiableNavigableMap(factories);
+        FACTORIES = Collections.unmodifiableSortedMap(factories);
     }
 
     /**
@@ -68,7 +68,7 @@ public final class LauncherRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, ActorFactory> getFactories()
+    public SortedMap<Integer, ActorFactory> getFactories()
     {
         return FACTORIES;
     }

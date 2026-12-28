@@ -5,7 +5,7 @@
 [![Build](https://img.shields.io/github/actions/workflow/status/b3dgs/lionheart-remake/build.yml?branch=main&label=build&logo=github)](https://github.com/b3dgs/lionheart-remake/actions/workflows/build.yml?query=branch%3Amain)
 [![Version](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fb3dgs%2Flionheart-remake%2Fmain%2Fpom.xml&query=%2F*%5Blocal-name%28%29%3D%27project%27%5D%2F*%5Blocal-name%28%29%3D%27version%27%5D&label=version&color=yellow)](https://github.com/b3dgs/lionheart-remake/releases)
 [![Java](https://img.shields.io/badge/Java-21%2B-orange?logo=openjdk&logoColor=white)](#quick-start)
-[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-blue)](#layout)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android%20%7C%20Web-blue)](#layout)
 [![License](https://img.shields.io/github/license/b3dgs/lionheart-remake)](LICENSE)
 
 [![Quality gate](https://img.shields.io/sonar/quality_gate/b3dgs_lionheart-remake?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/summary/overall?id=b3dgs_lionheart-remake)
@@ -18,7 +18,7 @@ remake works, how to mod and how the original works, in the six languages of the
 **Presentation: [presentation](presentation/README.md)** (a talk of about 29 minutes on how the remake was made, in English and in French).
 
 A remake of the Amiga game Lionheart (Thalion, 1993) on [LionEngine](https://github.com/b3dgs/lionengine) 11, in Java 21,
-with a desktop (OpenGL, AWT as its fallback) and an Android launcher. The gameplay follows the original, with a picture as close as possible. The whole
+with a desktop (OpenGL, AWT as its fallback), an Android and a web launcher. The gameplay follows the original, with a picture as close as possible. The whole
 story is played, from the intro to both endings, in four difficulties (beginner, normal, hard, lionhard). What the owner asked for
 is in [docs/requirements.md](docs/requirements.md), how the game is made in [docs/game.md](docs/game.md), and what is still to do in
 [docs/batches](docs/batches/README.md); the notes of the release candidate are in [docs/release-notes.md](docs/release-notes.md).
@@ -69,13 +69,14 @@ Central's snapshot repository and the install step becomes optional.
 | [game](game) | `lionheart-remake-game`: shared game logic and its headless tests |
 | [desktop](desktop) | `lionheart-remake-desktop`: desktop launcher (an OpenGL window, or an AWT one where OpenGL is not available or with `--awt`), its display tests and the executable JAR |
 | [android](android) | Gradle application: Android launcher, compiled with the sources of `game` |
+| [web](web) | Gradle application: the game in a web page, WebAssembly with a JavaScript build for older browsers, compiled with the sources of `game` by [TeaVM](https://teavm.org) |
 | [editor](editor) | `lionheart-remake-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |
 | [convert](convert) | `lionheart-remake-convert`: converters of `original/` to the resources of `game` (`<converter...\|all> [--check]`), never shipped |
 | [.claude/skills/lionengine](.claude/skills/lionengine/SKILL.md) | LionEngine agent pack of the pinned revision: what a coding agent reads to use the engine API |
 
 Checkstyle runs in every build with the [b3dgs-buildtools](https://github.com/b3dgs/b3dgs-buildtools)
 rules and license header: in the Maven `validate` phase for every module,
-and before the Gradle build for `android`. A violation fails the build.
+and before the Gradle build for `android` and `web`. A violation fails the build.
 
 [.mcp.json](.mcp.json) starts the editor agent server (`serve`), which needs the editor jar built first.
 
@@ -117,6 +118,22 @@ adb shell am start -n com.b3dgs.lionheart/.android.GameActivity
 Use android/gradlew.bat on Windows. Set `-PengineDir=/absolute/path/to/lionengine`
 to change the checkout.
 
+## Web
+
+The page needs the checkout made by `scripts/install-engine.sh`, as Android does, and no other tool than the JDK and `ffmpeg`.
+
+```sh
+./web/gradlew -p web webPage
+python3 -m http.server 8080 -d web/build/web   # then open http://localhost:8080
+python3 -I scripts/check-web.py                # runs the page in Chrome: it starts, draws and raises no error
+```
+
+The folder `web/build/web` is the whole game: any static server gives it, a file opened from the disk does not work.
+The browser keeps the options and the saves, for its address. The sound starts at the first key or press, and the full screen is
+the one of the browser. The game has no network play in a page, and its songs are rendered by the build, which needs the program `ffmpeg`
+with libvorbis: the player of the original modules is a native library. `?build=js` or `?build=wasm` chooses the build. The page is checked in Chrome
+only: Safari, a phone and a gamepad are not tried. Nothing publishes it.
+
 ## Verify the initial scene
 
 The first scene check is [first-scene-check.json](game/src/test/resources/first-scene-check.json).
@@ -132,14 +149,14 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
   starts **no build**: [docs-check.yml](.github/workflows/docs-check.yml) checks it, as it
   checks every pull request. The **short** build, for every other pull request and for
   main after a merge, runs on Linux with JDK 21: compilation, checkstyle,
-  headless tests, data checks and the Android compilation. Both builds send the
+  headless tests, data checks, the Android compilation and the web page run in Chrome. Both builds send the
   [SonarCloud analysis](https://sonarcloud.io/summary/overall?id=b3dgs_lionheart-remake)
   from Linux with JDK 21 when the secret `SONAR_TOKEN` is available (not for
   pull requests from forks): a failed quality gate fails the build. The **long** build
   adds JDK 25 on Linux, Windows with JDK 21, the screen test, Android lint and the
   emulator check, and packages the Windows and Linux applications with their own
   Java runtime ([package-desktop.py](scripts/package-desktop.py)) and the Android APK
-  and bundle (the debug APK is for testing only), in the jobs that built them;
+  and bundle (the debug APK is for testing only) and the web page, in the jobs that built them;
   [check-apk.py](scripts/check-apk.py) refuses a package that holds a file that is
   not shipped. It runs when a path of
   [long-build-paths.txt](.github/long-build-paths.txt) changes, when the pull

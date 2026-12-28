@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.gunner;
 
 import java.util.Collections;
-import java.util.NavigableMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
@@ -44,11 +44,11 @@ public final class GunnerRegistry implements ActorRegistry
     /** Type 76: guards its area; one of them is the boss of the ship (section "76 Killer"). */
     public static final int AREA_GUARD = 76;
     /** The factory of each type. */
-    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
+    private static final SortedMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        final SortedMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(TURRET_HEAD), ActorFactory.of(TurretHead::new));
         factories.put(Integer.valueOf(LASER), ActorFactory.of(Laser::new));
         factories.put(Integer.valueOf(LASER_FLASH), ActorFactory.of(LaserFlash::new));
@@ -56,7 +56,7 @@ public final class GunnerRegistry implements ActorRegistry
         factories.put(Integer.valueOf(LASER_DUST), ActorFactory.of(LaserDust::new));
         factories.put(Integer.valueOf(DIVING_FLYER), ActorFactory.of(DivingFlyer::new));
         factories.put(Integer.valueOf(AREA_GUARD), ActorFactory.of(AreaGuard::new));
-        FACTORIES = Collections.unmodifiableNavigableMap(factories);
+        FACTORIES = Collections.unmodifiableSortedMap(factories);
     }
 
     /**
@@ -68,7 +68,7 @@ public final class GunnerRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, ActorFactory> getFactories()
+    public SortedMap<Integer, ActorFactory> getFactories()
     {
         return FACTORIES;
     }

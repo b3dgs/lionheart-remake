@@ -7,7 +7,7 @@ Usage (from the repository root):
 <name> names the Maven artifacts (<name>-game, <name>-desktop, <name>-editor), the JARs (<name>.jar,
 <name>-editor.jar), the Gradle root project and the APK. <package> is the Maven groupId, the Java package of every
 module (sources, tests and resources move with it), the Android namespace and application ID. <title> is the
-display name: Maven names, the Android label, the strings files, the headings of AGENTS.md and docs/game.md, and,
+display name: Maven names, the Android label, the title of the web page, the strings files, the headings of AGENTS.md and docs/game.md, and,
 without spaces, the jpackage application and the CI artifacts. --repository sets the GitHub repository of the badges
 and URLs (default: the origin remote when it is on GitHub and not the template's), and with it the SonarCloud
 organization (OWNER) and project key (OWNER_REPO), as SonarCloud names a repository it imports from GitHub.
@@ -109,12 +109,13 @@ def rules(old, new):
         (rf"(?<=%2F){o_owner}%2F{o_project}(?=%2F)", f"{owner}%2F{project}", everywhere),
         (rf"(?<![\w.-]){o_owner}_{o_project}(?![\w.-])", f"{owner}_{project}", everywhere),
         (rf"(sonar\.organization=|ORGANIZATION = \"){o_owner}(?![\w.-])", rf"\g<1>{owner}", everywhere),
-        (rf"(?<![\w.-]){o_name}(?=-(game|desktop|editor|debug)\b)", name, everywhere),
+        (rf"(?<![\w.-]){o_name}(?=-(game|desktop|editor|debug|web)\b)", name, everywhere),
         (rf"(?<![\w.-]){o_name}(?=\.(jar|apk|png)\b)", name, everywhere),
         (rf"<(artifactId|finalName)>{o_name}</", rf"<\1>{name}</", everywhere),
         (rf'rootProject\.name = "{o_name}"', f'rootProject.name = "{name}"', everywhere),
         (rf"<name>{o_title}(?=( Game| Desktop| Editor)?</name>)", f"<name>{title}", everywhere),
         (rf'android:label="{o_title}"', f'android:label="{title}"', everywhere),
+        (rf'"@title@", "{o_title}"', f'"@title@", "{title}"', everywhere),
         (rf'"game\.title": "{o_title}"', f'"game.title": {json.dumps(title, ensure_ascii=False)}', everywhere),
         (rf"^(#+ .*?)(?<!\w){o_title}(?!\w)", rf"\g<1>{title}", lambda p: p.suffix == ".md"),
         (rf"(?<![\w-]){o_app}(?![\w])", app_name(title), lambda p: p.suffix in (".yml", ".yaml")),

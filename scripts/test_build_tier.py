@@ -51,7 +51,7 @@ class BuildTierTest(unittest.TestCase):
         """The build files, the workflows and the Android module are the long build."""
         for path in ("pom.xml", "game/pom.xml", "desktop/pom.xml", ".github/workflows/build.yml",
                      ".github/actions/setup-build/action.yml", "android/build.gradle.kts",
-                     "android/src/main/AndroidManifest.xml", "scripts/engine.env"):
+                     "android/src/main/AndroidManifest.xml", "web/build.gradle.kts", "scripts/engine.env"):
             self.assertEqual("long", self.tier(path), path)
 
     def test_one_long_path_makes_the_change_long(self):

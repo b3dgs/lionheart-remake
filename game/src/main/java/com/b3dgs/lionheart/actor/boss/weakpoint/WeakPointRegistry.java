@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.boss.weakpoint;
 
 import java.util.Collections;
-import java.util.NavigableMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
@@ -36,15 +36,15 @@ public final class WeakPointRegistry implements ActorRegistry
     /** Type 101: carries the hit points of the boss and counts the hits (section "101 Laterne"). */
     public static final int WEAK_POINT = 101;
     /** The factory of each type. */
-    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
+    private static final SortedMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        final SortedMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(NECK_HEAD), ActorFactory.of(NeckHead::new));
         factories.put(Integer.valueOf(HEAD_BEAM), ActorFactory.of(HeadBeam::new));
         factories.put(Integer.valueOf(WEAK_POINT), ActorFactory.of(WeakPoint::new));
-        FACTORIES = Collections.unmodifiableNavigableMap(factories);
+        FACTORIES = Collections.unmodifiableSortedMap(factories);
     }
 
     /**
@@ -56,7 +56,7 @@ public final class WeakPointRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, ActorFactory> getFactories()
+    public SortedMap<Integer, ActorFactory> getFactories()
     {
         return FACTORIES;
     }

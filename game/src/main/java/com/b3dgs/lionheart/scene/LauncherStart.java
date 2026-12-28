@@ -77,13 +77,14 @@ final class LauncherStart
         menus.setView(options -> setup.original() ? fixed : Game.frame(display.platform(), options), cinematics);
         final LauncherFlow launcher = new LauncherFlow(menus, switcher, frame, players, setup.original());
         launcher.setDisplay(display::apply, Game.isVerticalSyncOffered(display.platform()));
-        launcher.setDataFolder(setup.dataFolder());
-        if (!setup.original())
+        launcher.setFiles(setup.edition().files());
+        final Edition.Network network = setup.edition().network();
+        if (!setup.original() && network != null)
         {
-            final NetworkAccess access = NetworkAccess.of(display.platform(),
-                                                          frontEnd.clock(),
-                                                          setup.localNetwork(),
-                                                          frontEnd.log());
+            final NetworkAccess access = network.open(display.platform(),
+                                                      frontEnd.clock(),
+                                                      setup.localNetwork(),
+                                                      frontEnd.log());
             launcher.setNetwork(new NetworkStart(menus, frame, players.get(0), access));
         }
         menus.setLauncher(launcher::create);

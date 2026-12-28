@@ -16,7 +16,7 @@
  */
 package com.b3dgs.lionheart.actor;
 
-import java.util.NavigableMap;
+import java.util.SortedMap;
 
 /**
  * The registry of a package of actors: the types of the package, each mapped to the factory of its behaviour, a class
@@ -33,5 +33,5 @@ public interface ActorRegistry
      * 
      * @return The factory of each type, by ascending type, unmodifiable.
      */
-    NavigableMap<Integer, ActorFactory> getFactories();
+    SortedMap<Integer, ActorFactory> getFactories();
 }

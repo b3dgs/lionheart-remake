@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.pickup;
 
 import java.util.Collections;
-import java.util.NavigableMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
@@ -42,18 +42,18 @@ public final class PickupRegistry implements ActorRegistry
     /** Type 60: the amulet (section "Type 60: amulet"). */
     public static final int AMULET = 60;
     /** The factory of each type. */
-    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
+    private static final SortedMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        final SortedMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(CRYSTAL), ActorFactory.of(Pickup::new));
         factories.put(Integer.valueOf(SMALL_POTION), ActorFactory.of(Pickup::new));
         factories.put(Integer.valueOf(BIG_POTION), ActorFactory.of(Pickup::new));
         factories.put(Integer.valueOf(EXTRA_LIFE), ActorFactory.of(Pickup::new));
         factories.put(Integer.valueOf(SWORD), ActorFactory.of(Pickup::new));
         factories.put(Integer.valueOf(AMULET), ActorFactory.of(Pickup::new));
-        FACTORIES = Collections.unmodifiableNavigableMap(factories);
+        FACTORIES = Collections.unmodifiableSortedMap(factories);
     }
 
     /**
@@ -76,7 +76,7 @@ public final class PickupRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, ActorFactory> getFactories()
+    public SortedMap<Integer, ActorFactory> getFactories()
     {
         return FACTORIES;
     }

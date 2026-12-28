@@ -12,14 +12,14 @@ Never clone or browse the engine to learn its API, never edit the pack or an eng
 
 - [ ] 1. Read the head: `git ls-remote https://github.com/b3dgs/lionengine refs/heads/main`. Only a commit of `main`
   is pinned: a branch of a pull request can go away.
-- [ ] 2. Set `ENGINE_REF` in `scripts/engine.env`. The engine version (`11.0.0-SNAPSHOT`) is also in `pom.xml` and
-  `android/build.gradle.kts`: change the three together when it changes.
+- [ ] 2. Set `ENGINE_REF` in `scripts/engine.env`. The engine version (`11.0.0-SNAPSHOT`) is also in `pom.xml`,
+  `android/build.gradle.kts` and `web/build.gradle.kts`: change the four together when it changes.
 - [ ] 3. `bash scripts/install-engine.sh`: it moves the checkout `../lionengine` to the pin and installs the
   modules. It refuses a checkout that is on a branch or has changed files (somebody works in it): give it a folder of
   its own, `bash scripts/install-engine.sh .engine`, and pass that folder to Gradle (`-PengineDir="$PWD/.engine"`).
 - [ ] 4. `python3 -I scripts/engine-pack.py` replaces the pack by the one of the new revision; commit it with the
   pin. `python3 -I scripts/engine-pack.py --check --engine <folder>` compares every file, as the build does.
-- [ ] 5. `mvn -B -q verify`, then the Android build. An API the engine changed is followed here, before the task
+- [ ] 5. `mvn -B -q verify`, then the Android build and the web page. An API the engine changed is followed here, before the task
   itself: read its new signature in `api/<module>.txt` and its note in `areas/`.
 - [ ] 6. One commit for the move alone: `build(engine): pin <short revision>`. Say in the report that the pin moved,
   or that a move could not be absorbed and why.
@@ -36,7 +36,7 @@ What goes wrong:
 ## Use a capability the game does not use yet
 
 - [ ] Find the task in `tasks.md` of the pack: it names the module, the types and the compiled example.
-- [ ] Add the module to the `pom.xml` of the game module that uses it (and to `android/build.gradle.kts` when the
+- [ ] Add the module to the `pom.xml` of the game module that uses it (and to `android/build.gradle.kts` and `web/build.gradle.kts` when the
   shared code uses it). Platform modules (a window, a renderer, an input adapter, an audio backend) only in the
   launchers, never in `game`.
 - [ ] Copy the structure of the example; read its file in the engine checkout only when the pack names it and its

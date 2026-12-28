@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.boss.brood;
 
 import java.util.Collections;
-import java.util.NavigableMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
@@ -42,18 +42,18 @@ public final class BroodRegistry implements ActorRegistry
     /** Type 53: an explosion that rises (section "Death of boss 1"). */
     public static final int RISING_EXPLOSION = 53;
     /** The factory of each type. */
-    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
+    private static final SortedMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        final SortedMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(BROOD_BOSS), ActorFactory.of(BroodBoss::new));
         factories.put(Integer.valueOf(EGG), ActorFactory.of(Egg::new));
         factories.put(Integer.valueOf(HATCHLING), ActorFactory.of(Hatchling::new));
         factories.put(Integer.valueOf(FLUTTERER), ActorFactory.of(Flutterer::new));
         factories.put(Integer.valueOf(FOLLOWING_BOX), ActorFactory.of(FollowingBox::new));
         factories.put(Integer.valueOf(RISING_EXPLOSION), ActorFactory.of(RisingExplosion::new));
-        FACTORIES = Collections.unmodifiableNavigableMap(factories);
+        FACTORIES = Collections.unmodifiableSortedMap(factories);
     }
 
     /**
@@ -65,7 +65,7 @@ public final class BroodRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, ActorFactory> getFactories()
+    public SortedMap<Integer, ActorFactory> getFactories()
     {
         return FACTORIES;
     }

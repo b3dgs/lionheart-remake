@@ -90,12 +90,14 @@ final class Startup
         PlayerBindings.bind(players, saves.getOptions().getBindingsOf(players.size()));
         frontEnd.devices().assign(players);
         platform.addLifecycleListener(saves);
-        final Resources resources = Game.createPlayerResources(setup.dataFolder());
+        final Resources resources = setup.edition().files().createResources();
         if (setup.developer().hasDebug())
         {
             render.setStatistics(DebugStatistics.create(resources, renderer.getTextureStore()));
         }
-        final AudioSetup audio = AudioSetup.create(frontEnd.audio(), resources, log);
+        final AudioSetup audio = new AudioSetup(frontEnd.audio(),
+                                                setup.edition().music().createDecoder(resources, log),
+                                                resources);
         wiring.attachAudio(audio.getAudio());
         audio.applyVolumes(saves.getOptions().musicVolume(), saves.getOptions().effectsVolume());
         final PlayServices services = PlayServices.of(setup,

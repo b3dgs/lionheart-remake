@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.walker;
 
 import java.util.Collections;
-import java.util.NavigableMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
@@ -38,16 +38,16 @@ public final class WalkerRegistry implements ActorRegistry
     /** Type 8: eats the hero who stands on it, harmless from the side (section "Type 8: Mampfer"). */
     public static final int EATER = 8;
     /** The factory of each type. */
-    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
+    private static final SortedMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        final SortedMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(HOLE_JUMPER), ActorFactory.of(HoleJumper::new));
         factories.put(Integer.valueOf(BLOCK_CRAWLER), ActorFactory.of(BlockCrawler::new));
         factories.put(Integer.valueOf(SLOPE_WALKER), ActorFactory.of(SlopeWalker::new));
         factories.put(Integer.valueOf(EATER), ActorFactory.of(Eater::new));
-        FACTORIES = Collections.unmodifiableNavigableMap(factories);
+        FACTORIES = Collections.unmodifiableSortedMap(factories);
     }
 
     /**
@@ -59,7 +59,7 @@ public final class WalkerRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, ActorFactory> getFactories()
+    public SortedMap<Integer, ActorFactory> getFactories()
     {
         return FACTORIES;
     }

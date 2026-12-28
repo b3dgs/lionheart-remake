@@ -141,6 +141,7 @@ final class LauncherFlowTest
             return wanted;
         }), players, false, filter -> true, 60);
         flow = new LauncherFlow(menus, switched::add, frame, players, false);
+        flow.setFiles(new PackagedFiles(null));
         menus.setLauncher(flow::create);
     }
 
@@ -614,6 +615,7 @@ final class LauncherFlowTest
             return wanted;
         }), players, false, filter -> true, 60);
         flow = new LauncherFlow(menus, switched::add, frame, players, false);
+        flow.setFiles(new PackagedFiles(null));
         menus.setLauncher(flow::create);
         final LauncherScene scene = (LauncherScene) menus.start();
         scene.enter();

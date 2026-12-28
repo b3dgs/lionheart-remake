@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.ambush;
 
 import java.util.Collections;
-import java.util.NavigableMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
@@ -36,15 +36,15 @@ public final class AmbushRegistry implements ActorRegistry
     /** Type 107: flies in waves and dives at the hero under it (desert.md, "Actors"). */
     public static final int WAVE_DIVER = 107;
     /** The factory of each type, of the package. */
-    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
+    private static final SortedMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        final SortedMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(STRIKER), ActorFactory.of(Striker::new));
         factories.put(Integer.valueOf(LURKER), ActorFactory.of(Lurker::new));
         factories.put(Integer.valueOf(WAVE_DIVER), ActorFactory.of(WaveDiver::new));
-        FACTORIES = Collections.unmodifiableNavigableMap(factories);
+        FACTORIES = Collections.unmodifiableSortedMap(factories);
     }
 
     /**
@@ -56,7 +56,7 @@ public final class AmbushRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, ActorFactory> getFactories()
+    public SortedMap<Integer, ActorFactory> getFactories()
     {
         return FACTORIES;
     }

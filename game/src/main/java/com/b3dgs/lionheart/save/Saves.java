@@ -74,9 +74,20 @@ public final class Saves implements LifecycleListener
      */
     public Saves(ResourceProvider storage, Log log)
     {
+        this(new SaveStore(storage), log);
+    }
+
+    /**
+     * Create the saves over the store of the launcher.
+     * 
+     * @param store The store, off to keep nothing.
+     * @param log The log of the warnings.
+     */
+    public Saves(SaveStore store, Log log)
+    {
         super();
 
-        store = new SaveStore(storage);
+        this.store = store;
         this.log = log;
     }
 

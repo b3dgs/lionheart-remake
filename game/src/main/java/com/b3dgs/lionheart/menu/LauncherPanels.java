@@ -56,8 +56,10 @@ public final class LauncherPanels
     private static final String COOP = "launcher.hint.coop";
     /** Key of what the first panel says of the story of two players, each with his view. */
     private static final String COOP_SPLIT = "launcher.hint.coop-split";
-    /** Key of what the panel says of a mode this machine cannot play. */
+    /** Key of what the panel says of a mode the original display cannot play. */
     private static final String UNAVAILABLE = "launcher.hint.unavailable";
+    /** Key of what the panel says of the network on a platform without one. */
+    private static final String NO_NETWORK = "launcher.hint.end-unavailable";
     /** Key of what the panel says of an option that the original display fixes. */
     private static final String VIEW_FIXED = "launcher.hint.view-fixed";
     /** Key of what the panel says of an option that the option "Original game" sets. */
@@ -187,7 +189,7 @@ public final class LauncherPanels
         final String state;
         if (!model.isAvailable())
         {
-            state = model.text(UNAVAILABLE);
+            state = model.text(model.getFeatures().view() ? NO_NETWORK : UNAVAILABLE);
         }
         else if (model.getMode().isTimed() || model.getMode().isHeld())
         {

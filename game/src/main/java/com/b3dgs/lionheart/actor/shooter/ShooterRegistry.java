@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.shooter;
 
 import java.util.Collections;
-import java.util.NavigableMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
@@ -41,16 +41,16 @@ public final class ShooterRegistry implements ActorRegistry
      */
     public static final int JUMPING_SHOOTER = 21;
     /** The factory of each type. */
-    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
+    private static final SortedMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        final SortedMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(TIMED_SHOOTER), ActorFactory.of(TimedShooter::new));
         factories.put(Integer.valueOf(SHOT), ActorFactory.of(Shot::new));
         factories.put(Integer.valueOf(NEST), ActorFactory.of(Nest::new));
         factories.put(Integer.valueOf(JUMPING_SHOOTER), ActorFactory.of(JumpingShooter::new));
-        FACTORIES = Collections.unmodifiableNavigableMap(factories);
+        FACTORIES = Collections.unmodifiableSortedMap(factories);
     }
 
     /**
@@ -62,7 +62,7 @@ public final class ShooterRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, ActorFactory> getFactories()
+    public SortedMap<Integer, ActorFactory> getFactories()
     {
         return FACTORIES;
     }

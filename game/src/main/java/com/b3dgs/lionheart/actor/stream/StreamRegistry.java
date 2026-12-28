@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.stream;
 
 import java.util.Collections;
-import java.util.NavigableMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
@@ -36,15 +36,15 @@ public final class StreamRegistry implements ActorRegistry
     /** Type 64: swims up, leaps out of the water and shoots, three times (section "64 SuperFish"). */
     public static final int LEAPER = 64;
     /** The factory of each type. */
-    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
+    private static final SortedMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        final SortedMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(STREAM_MARKER), ActorFactory.of(StreamMarker::new));
         factories.put(Integer.valueOf(SPITTING_HEAD), ActorFactory.of(SpittingHead::new));
         factories.put(Integer.valueOf(LEAPER), ActorFactory.of(Leaper::new));
-        FACTORIES = Collections.unmodifiableNavigableMap(factories);
+        FACTORIES = Collections.unmodifiableSortedMap(factories);
     }
 
     /**
@@ -56,7 +56,7 @@ public final class StreamRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, ActorFactory> getFactories()
+    public SortedMap<Integer, ActorFactory> getFactories()
     {
         return FACTORIES;
     }

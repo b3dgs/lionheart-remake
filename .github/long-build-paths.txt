@@ -14,6 +14,7 @@ pom.xml
 .github/no-build-paths.txt
 .github/check-android-requirements.txt
 android/*
+web/*
 scripts/engine.env
 scripts/install-engine.sh
 scripts/build-tier.py
@@ -26,4 +27,5 @@ android/src/main/*
 scripts/package-desktop.py
 scripts/check-apk.py
 scripts/check-android.py
+scripts/check-web.py
 game/src/test/resources/first-scene-check.json

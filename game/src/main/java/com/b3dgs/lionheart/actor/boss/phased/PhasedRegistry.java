@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.boss.phased;
 
 import java.util.Collections;
-import java.util.NavigableMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
@@ -44,11 +44,11 @@ public final class PhasedRegistry implements ActorRegistry
     /** Type 88: a ball of the boss (section "Boss 7: the demon"). */
     public static final int SCATTER_BALL = 88;
     /** The factory of each type. */
-    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
+    private static final SortedMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        final SortedMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(PHASED_BOSS), ActorFactory.of(PhasedBoss::new));
         factories.put(Integer.valueOf(BOSS_FLYER), ActorFactory.of(BossFlyer::new));
         factories.put(Integer.valueOf(WALL_LANDER), ActorFactory.of(WallLander::new));
@@ -56,7 +56,7 @@ public final class PhasedRegistry implements ActorRegistry
         factories.put(Integer.valueOf(POST), ActorFactory.of(Post::new));
         factories.put(Integer.valueOf(THROWN_PLATFORM), ActorFactory.of(ThrownPlatform::new));
         factories.put(Integer.valueOf(SCATTER_BALL), ActorFactory.of(ScatterBall::new));
-        FACTORIES = Collections.unmodifiableNavigableMap(factories);
+        FACTORIES = Collections.unmodifiableSortedMap(factories);
     }
 
     /**
@@ -68,7 +68,7 @@ public final class PhasedRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, ActorFactory> getFactories()
+    public SortedMap<Integer, ActorFactory> getFactories()
     {
         return FACTORIES;
     }

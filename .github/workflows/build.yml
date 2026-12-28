@@ -3,11 +3,12 @@
 #   still runs), and for the daily build when main has changed nothing else since the last long build: every job is
 #   skipped;
 # - short, for every other pull request and for main after a merge: Linux, JDK 21, compilation, checkstyle, headless
-#   tests, data checks and the Android compilation without emulator;
+#   tests, data checks, the Android compilation without emulator and the web page in a browser;
 # - long, when a pull request changes a path of .github/long-build-paths.txt (platform and build files) or carries the
 #   label "full-build", by hand, for a tag, and once a day when main changed since the last long build: Linux with
 #   JDK 21 and JDK 25, Windows with JDK 21, the screen test, Android lint and emulator check, and the packages (Windows
-#   and Linux applications with their own Java runtime, Android APK and bundle), made by the jobs that built them.
+#   and Linux applications with their own Java runtime, Android APK and bundle, web page), made by the jobs that
+#   built them.
 #   The build of main after a merge is short even then: the long build ran on the merge result of the pull request, and
 #   the daily build covers main.
 # - macOS only on demand: start the workflow by hand with the input "macos" (now and then, e.g. before a release). Its
@@ -250,6 +251,7 @@ jobs:
           python3 -m pip install --only-binary :all: --require-hashes -r .github/check-android-requirements.txt
           python3 scripts/test_check_android.py
           python3 -I scripts/test_check_sonar.py
+          python3 -I scripts/test_check_web.py
           python3 -I scripts/test_package_desktop.py
           python3 -I scripts/build-tier.py --check
           python3 -I scripts/engine-pack.py --check --engine .engine
@@ -353,6 +355,38 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: python3 scripts/check-android.py
+  web:
+    # The page of the game, WebAssembly and JavaScript, run in the Chrome of the runner (scripts/check-web.py): it must
+    # start, draw and raise no error. The long build keeps it as an artifact. Nothing here publishes it.
+    needs: [plan, engine]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.tier != 'none' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: web-gradle-${{ runner.os }}-${{ hashFiles('web/build.gradle.kts', 'web/settings.gradle.kts', 'web/gradle.properties', 'web/gradle/wrapper/gradle-wrapper.properties', 'scripts/engine.env') }}
+          restore-keys: web-gradle-${{ runner.os }}-
+      # Encodes the songs of the page (web/build.gradle.kts).
+      - run: |
+          sudo apt-get -o Acquire::Retries=3 update -q
+          sudo apt-get -o Acquire::Retries=3 install -y -q --no-install-recommends ffmpeg
+      - run: ./web/gradlew -p web -PengineDir="$PWD/.engine" test webPage
+      - run: python3 -I scripts/check-web.py --save web/build/pictures
+      - if: needs.plan.outputs.tier == 'long'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: LionheartRemake-Web
+          path: web/build/web
+          if-no-files-found: error
+          retention-days: 7
   generators:
     # The generators of the assets write again what is committed (scripts/test_generate_*.py, Python with the Pillow of
     # the lock file, no JDK nor engine): in the long build, and in a short one that changes a generator or its test.
@@ -375,7 +409,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: always()
-    needs: [plan, engine, desktop, android, generators]
+    needs: [plan, engine, desktop, android, web, generators]
     env:
       TIER: ${{ needs.plan.outputs.tier }}
       GENERATORS: ${{ needs.plan.outputs.generators }}
@@ -384,6 +418,7 @@ jobs:
       ENGINE: ${{ needs.engine.result }}
       DESKTOP: ${{ needs.desktop.result }}
       ANDROID: ${{ needs.android.result }}
+      WEB: ${{ needs.web.result }}
     steps:
       - run: |
           status=0
@@ -405,6 +440,7 @@ jobs:
           check engine "$ENGINE" "$wanted"
           check desktop "$DESKTOP" "$wanted"
           check android "$ANDROID" "$wanted"
+          check web "$WEB" "$wanted"
           wanted=skipped
           if [ "$GENERATORS" = true ]; then wanted=success; fi
           check generators "$GENERATED" "$wanted"

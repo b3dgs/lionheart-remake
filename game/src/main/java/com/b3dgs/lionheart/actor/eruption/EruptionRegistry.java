@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.eruption;
 
 import java.util.Collections;
-import java.util.NavigableMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
@@ -40,17 +40,17 @@ public final class EruptionRegistry implements ActorRegistry
     /** Type 57: a ball of the arc (section "Type 57: fire ball of the arc"). */
     public static final int ARC_BALL = 57;
     /** The factory of each type. */
-    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
+    private static final SortedMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        final SortedMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(FOUNTAIN), ActorFactory.of(Fountain::new));
         factories.put(Integer.valueOf(FOUNTAIN_PIECE), ActorFactory.of(FountainPiece::new));
         factories.put(Integer.valueOf(FOUNTAIN_STONE), ActorFactory.of(FountainStone::new));
         factories.put(Integer.valueOf(FIRE_ARC), ActorFactory.of(FireArc::new));
         factories.put(Integer.valueOf(ARC_BALL), ActorFactory.of(ArcBall::new));
-        FACTORIES = Collections.unmodifiableNavigableMap(factories);
+        FACTORIES = Collections.unmodifiableSortedMap(factories);
     }
 
     /**
@@ -62,7 +62,7 @@ public final class EruptionRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, ActorFactory> getFactories()
+    public SortedMap<Integer, ActorFactory> getFactories()
     {
         return FACTORIES;
     }

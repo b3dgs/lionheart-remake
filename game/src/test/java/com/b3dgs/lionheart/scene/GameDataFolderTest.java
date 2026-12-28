@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.platform.DisplayMode;
 import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
@@ -79,7 +80,16 @@ final class GameDataFolderTest
 
         assertEquals("replaced", read(Game.createPlayerResources(data), strings));
         assertEquals("new", read(Game.createPlayerResources(data), new ResourceKey("new.txt")));
-        assertEquals("replaced", read(Game.createPlayerResources(data, new MemoryProvider()), strings));
+        final GameSetup setup = new GameSetup(new MemoryProvider(),
+                                              DeveloperMode.OFF,
+                                              null,
+                                              false,
+                                              null,
+                                              DisplayMode.UNKNOWN,
+                                              data,
+                                              null);
+        assertEquals("replaced", read(setup.edition().files().createResources(), strings));
+        assertEquals("replaced", read(setup.edition().files().createResources(new MemoryProvider()), strings));
         assertEquals(1, lines.size());
         assertTrue(lines.get(0).contains(DataFolder.NAME), lines.get(0));
 

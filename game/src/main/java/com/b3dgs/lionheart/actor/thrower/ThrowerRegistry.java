@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.thrower;
 
 import java.util.Collections;
-import java.util.NavigableMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
@@ -44,11 +44,11 @@ public final class ThrowerRegistry implements ActorRegistry
     /** Type 100: falls faster and faster, explodes on the ground (section "100 Granate"). */
     public static final int GRENADE = 100;
     /** The factory of each type. */
-    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
+    private static final SortedMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        final SortedMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(CATAPULT), ActorFactory.of(Catapult::new));
         factories.put(Integer.valueOf(CATAPULT_STONE), ActorFactory.of(CatapultStone::new));
         factories.put(Integer.valueOf(BARREL_THROWER), ActorFactory.of(BarrelThrower::new));
@@ -56,7 +56,7 @@ public final class ThrowerRegistry implements ActorRegistry
         factories.put(Integer.valueOf(BLAST), ActorFactory.of(Blast::new));
         factories.put(Integer.valueOf(GRENADE_THROWER), ActorFactory.of(GrenadeThrower::new));
         factories.put(Integer.valueOf(GRENADE), ActorFactory.of(Grenade::new));
-        FACTORIES = Collections.unmodifiableNavigableMap(factories);
+        FACTORIES = Collections.unmodifiableSortedMap(factories);
     }
 
     /**
@@ -68,7 +68,7 @@ public final class ThrowerRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, ActorFactory> getFactories()
+    public SortedMap<Integer, ActorFactory> getFactories()
     {
         return FACTORIES;
     }

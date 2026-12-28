@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.scene;
 
 import com.b3dgs.lionengine.platform.DisplayMode;
 import com.b3dgs.lionengine.resources.ResourceProvider;
+import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.lionheart.core.DataFolder;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.TouchLayout;
@@ -27,7 +28,7 @@ import com.b3dgs.lionheart.network.NetworkPermission;
  * What only the game knows of its start, whoever opens its window, its devices and its sound: a launcher of the engine
  * ({@link Game#createFactory}) or the launcher of the game ({@link Launch}).
  * 
- * @param storage The writable storage of the options and the saves of the player.
+ * @param store The store of the options and the saves of the player, off to keep none.
  * @param developer What is added for a developer: nothing, the debug view, or a development build, which starts on the
  *            gallery.
  * @param touch The layout of the touch controls of the first player, {@code null} without a touch screen.
@@ -39,36 +40,66 @@ import com.b3dgs.lionheart.network.NetworkPermission;
  * @param refreshRate The refresh rate of the display, hertz: that of the screen, {@link Scale#RATE} on the original
  *            display, {@link DisplayMode#UNKNOWN} when the launcher does not know it. The option "Original game" shows
  *            the flicker of the original at 50 or a multiple of it only (requirement V4).
- * @param dataFolder The data folder of the player, read before the files of the package
- *            ({@link Game#openDataFolder}), {@code null} for none.
  * @param localNetwork The permission of the player to reach the local network, asked when he hosts or joins a game and
  *            never before, {@code null} on a system which does not ask.
+ * @param edition What the platform does in its own way: the files, the music and the network.
  */
-public record GameSetup(ResourceProvider storage,
+public record GameSetup(SaveStore store,
                         DeveloperMode developer,
                         TouchLayout touch,
                         boolean original,
                         ResourceProvider screenshots,
                         int refreshRate,
-                        DataFolder dataFolder,
-                        NetworkPermission localNetwork)
+                        NetworkPermission localNetwork,
+                        Edition edition)
 {
     /**
-     * Get the same setup with the data folder of the player.
+     * Create the setup of the standard edition ({@link Edition#createStandard(DataFolder)}).
+     * 
+     * @param storage The writable storage.
+     * @param developer What is added for a developer.
+     * @param touch The layout of the touch controls, {@code null} for none.
+     * @param original {@code true} for the original display.
+     * @param screenshots The folder of the screenshots, {@code null} for none.
+     * @param refreshRate The refresh rate of the display, hertz.
+     * @param dataFolder The data folder of the player, {@code null} for none.
+     * @param localNetwork The permission of the player, {@code null} on a system which does not ask.
+     */
+    public GameSetup(ResourceProvider storage,
+                     DeveloperMode developer,
+                     TouchLayout touch,
+                     boolean original,
+                     ResourceProvider screenshots,
+                     int refreshRate,
+                     DataFolder dataFolder,
+                     NetworkPermission localNetwork)
+    {
+        this(new SaveStore(storage),
+             developer,
+             touch,
+             original,
+             screenshots,
+             refreshRate,
+             localNetwork,
+             Edition.createStandard(dataFolder));
+    }
+
+    /**
+     * Get the same setup in the standard edition with the data folder of the player.
      * 
      * @param folder The data folder, {@code null} for none.
      * @return The setup.
      */
     GameSetup withDataFolder(DataFolder folder)
     {
-        return new GameSetup(storage,
+        return new GameSetup(store,
                              developer,
                              touch,
                              original,
                              screenshots,
                              refreshRate,
-                             folder,
-                             localNetwork);
+                             localNetwork,
+                             Edition.createStandard(folder));
     }
 
     /**
@@ -79,13 +110,13 @@ public record GameSetup(ResourceProvider storage,
      */
     GameSetup withLocalNetwork(NetworkPermission permission)
     {
-        return new GameSetup(storage,
+        return new GameSetup(store,
                              developer,
                              touch,
                              original,
                              screenshots,
                              refreshRate,
-                             dataFolder,
-                             permission);
+                             permission,
+                             edition);
     }
 }
