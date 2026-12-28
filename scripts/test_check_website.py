@@ -56,6 +56,14 @@ class CheckWebsiteTest(unittest.TestCase):
         self.assertEqual(1, code, output)
         self.assertIn(expected, output)
 
+    def test_game(self):
+        """The game is no page of the site, its links are bound to the base; another bound link must resolve."""
+        link = """<a :href="withBase('/play/')" target="_self">Play</a>\n"""
+        self.write("website/src/index.md", PAGE + link)
+        code, output = self.run_check()
+        self.assertEqual(0, code, output)
+        self.refused(PAGE + link.replace("play", "other"), "/other/ does not resolve")
+
     def test_sound_site(self):
         """A sound site passes, a date is not a range of lines."""
         code, output = self.run_check()

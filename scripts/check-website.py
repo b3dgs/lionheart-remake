@@ -45,6 +45,9 @@ FRONT_PATH = re.compile(r"^\s+(?:-\s+)?(src|link):\s*(\S+)\s*$", re.M)
 FRONT_ALT = re.compile(r"^\s+alt:\s*\S", re.M)
 FENCE = re.compile(r"^(```|~~~).*?^\1\s*$", re.M | re.S)
 URL = re.compile(r"(?:[a-z][a-z0-9+.-]*://|mailto:)[^\s)\"'<>`]+", re.I)
+# The game itself, put beside the pages by website.yml, and a link bound to the base of the site (Vue).
+GAME = "/play/"
+BOUND = re.compile(r"^withBase\('([^']*)'\)$")
 LANGUAGE = re.compile(r"[a-z]{2}")
 HEADING = re.compile(r"^(#{1,6})[ \t]", re.M)
 TABLE_ROW = re.compile(r"^[ \t]*\|", re.M)
@@ -65,7 +68,7 @@ def read(path):
 def resolve(root, page, target):
     """Return True if a link or picture of a page resolves to a file of the site."""
     target = target.split("#", 1)[0].split("?", 1)[0]
-    if not target:
+    if not target or target == GAME:
         return True
     if target.startswith("/"):
         relative = target.lstrip("/")
@@ -94,7 +97,7 @@ def references(text):
         values = dict(ATTRIBUTE.findall(attributes))
         target = values.get("src" if tag == "img" else "href")
         if target:
-            found.append((target, tag == "img", values.get("alt", "")))
+            found.append((BOUND.sub(r"\1", target), tag == "img", values.get("alt", "")))
     return found
 
 
@@ -198,7 +201,7 @@ def shape(path, lang):
         if picture:
             pictures.append(target)
             continue
-        if lang and target.startswith("/") and not target.startswith(("//", "/shots/")):
+        if lang and target.startswith("/") and not target.startswith(("//", "/shots/", GAME)):
             if target.startswith(f"/{lang}/"):
                 target = target[len(lang) + 1:]
             else:

@@ -11,6 +11,9 @@ hero:
     alt: The start of the first stage, rebuilt from the data of the original
   actions:
     - theme: brand
+      text: Play in the browser
+      link: /05-play/
+    - theme: alt
       text: Downloads
       link: /01-download/
     - theme: alt
