@@ -253,6 +253,7 @@ final class PlayMirror
         look.hidden = shown.has(ShownHero.FLAGS, ShownHero.HIDDEN);
         look.hanging = shown.has(ShownHero.FLAGS, ShownHero.HANGING);
         look.swallowed = shown.has(ShownHero.FLAGS, ShownHero.SWALLOWED);
+        look.carried = shown.has(ShownHero.FLAGS, ShownHero.CARRIED);
         look.picture = shown.get(ShownHero.PICTURE);
         look.trail = shown.get(ShownHero.TRAIL);
         look.sword = shown.get(ShownHero.SWORD);

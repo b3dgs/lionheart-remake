@@ -81,12 +81,12 @@
     ]
   },
   "ambience": {
-    "kind": "fireflies",
-    "density": 0.011,
+    "kind": "wind",
+    "density": 0.033,
     "registers": [
-      2
+      1
     ],
-    "wind": 0.0,
-    "gusts": 0.0
+    "wind": -7.7,
+    "gusts": 0.7
   }
 }

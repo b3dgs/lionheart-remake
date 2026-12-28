@@ -39,7 +39,7 @@ Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left
 | `wholeScaling` | boolean | false | | At once |
 | `verticalSync` | boolean | true | Read only where the row Vsync is shown, its value kept elsewhere | At the start of the program, then at once |
 | `dynamicEffects` | boolean | true | | At the next cinematic, and when a mode starts; none in the original game, its value kept |
-| `swordLevel` | boolean | false | | When a stage is loaded; off in the original game, its value kept |
+| `swordLevel` | boolean | true | | When a stage is loaded; off in the original game, its value kept |
 | `musicVolume`, `effectsVolume` | number | 1.0 | 0 to 1 | At once |
 | `jumpWithUp` | boolean | true (1 button) | | In the next play |
 | `assistedJump` | boolean | false | | In the next play |
@@ -47,7 +47,7 @@ Units: pixels of the frame of the menu, y downwards, steps of 1/50 second. "Left
 | `touchLeftHanded` | boolean | false | | When a play starts |
 | `bindings` | list, a document per player | the default keys and buttons of each player (`input.Actions.createDefaultBindings`) | The menu changes the first two players; a key given to two is left to the first ([versus.md](versus.md)) | At once |
 
-The file is of the version 3. The version 1 had `cinematicEffects`, off by default, and `ambience`, on by default, instead of
+The file is of the version 4. The version 1 had `cinematicEffects`, off by default, and `ambience`, on by default, instead of
 `dynamicEffects`: the option is on if either was on, off only if both were off, a missing one counting with its default
 (`save.OptionsFile.MIGRATIONS`). The one option is on by default (owner, 2026-12-26), so the effects of the cinematics, off
 by default before, are now on by default. A file written before `verticalSync`, of either version, has no such member and gives
@@ -55,8 +55,11 @@ its default, on: the version does not change for it.
 
 The versions 1 and 2 were written with the stroke (`attack`) and the control of the cheat mode (`control`) on the two control keys, or
 on the left one. Read, such a file has the stroke on the right control key and the control on the left one, the gamepad buttons and the
-keys chosen by the player kept; a right control key he gave to another action stays there. A file of the version 3 is read as it is, so
+keys chosen by the player kept; a right control key he gave to another action stays there. A file of the version 3 or newer keeps its keys, so
 the left control key given back to the stroke stays.
+
+The versions 1 to 3 were written with `swordLevel` off by default: read, such a file drops its value and takes the default, on. A file
+of the version 4 keeps the choice of the player.
 
 **When it is written.** A change goes at once to the options held in memory. The file is written, if its content changed:
 

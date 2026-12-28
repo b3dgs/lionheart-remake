@@ -114,7 +114,7 @@ final class FireflyFieldTest
     private AmbienceSetup setup(LevelMaps maps)
     {
         final TileMap map = maps.getLayers().getMaps().get(0);
-        return new AmbienceSetup(textures, WIDTH, HEIGHT, map, Floors.of(map), 2, 3, 8);
+        return new AmbienceSetup(textures, WIDTH, HEIGHT, map, Floors.of(map), 2, 3, 3, 8);
     }
 
     /**

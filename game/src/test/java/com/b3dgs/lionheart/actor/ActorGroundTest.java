@@ -22,6 +22,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.physics.Box;
+import com.b3dgs.lionengine.physics.SidedBox;
+import com.b3dgs.lionengine.physics.TileShapes;
+import com.b3dgs.lionengine.physics.TileSides;
+import com.b3dgs.lionengine.traits.CollisionSystem;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -100,6 +105,60 @@ final class ActorGroundTest
         assertEquals(2.0, ground.getHeight(), EPSILON);
         assertTrue(ground.find(X, 2.0, 1), "the top of the first cell is found");
         assertEquals(2.0, ground.getHeight(), EPSILON);
+    }
+
+    /**
+     * Test the ground value of a cell: a box, and a cell with a wall or a ceiling alone, which has no floor to stand
+     * on, fill their cell and not the ones around (objects-swamp-tower.md, "Type 19: shot", point 4).
+     */
+    @Test
+    void testFilled()
+    {
+        final ActorGround ground = play(2.0).getActors().getGround();
+        assertTrue(ground.isFilled(X, 2.0), "a line on a boundary is in the cell under it");
+        assertFalse(ground.isFilled(X, 2.0 + PIXEL));
+        assertTrue(ground.isFilled(X, 4.0 + PIXEL));
+        assertFalse(ground.isFilled(X, 5.0 + PIXEL));
+
+        for (final int side : new int[]
+        {
+            TileSides.LEFT, TileSides.RIGHT, TileSides.BOTTOM, TileSides.TOP
+        })
+        {
+            final CollisionSystem collision = play(2.0).getSimulation().getCollision();
+            collision.setTiles((TileShapes) new SidedCell(side));
+            final ActorGround sided = new ActorGround(collision);
+            assertTrue(sided.isFilled(6.0, 7.5), "side " + side);
+            assertTrue(sided.isFilled(6.9, 7.0 + PIXEL), "side " + side);
+            assertFalse(sided.isFilled(7.0, 7.5), "side " + side);
+            assertFalse(sided.isFilled(6.5, 7.0), "side " + side);
+        }
+    }
+
+    /**
+     * A map of one cell, from (6, 7) to (7, 8), that stops on one side.
+     * 
+     * @param side The side.
+     */
+    private record SidedCell(int side) implements TileShapes
+    {
+        @Override
+        public int query(Box area, Box[] results)
+        {
+            return 0;
+        }
+
+        @Override
+        public int querySides(Box area, SidedBox[] results)
+        {
+            final SidedBox cell = new SidedBox(6.5, 7.5, 1.0, 1.0, side);
+            if (!cell.overlaps(area))
+            {
+                return 0;
+            }
+            results[0].set(cell);
+            return 1;
+        }
     }
 
     /**

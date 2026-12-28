@@ -73,7 +73,8 @@ final class PlaytestViewsTest
      * window of the logic (commit 0102680); those of 1-3, 3-2, 3-3, 5-1 and 5-e again since the boxes of the actors
      * follow the offsets of their frames and the shots end on the ground of the ride, rules of the original for its mode
      * too; those of the hard levels, which the first code cannot start, with the code that recorded them, but 1-3 and 3-3
-     * with these two rules.
+     * with these two rules; those of 1-2, 5-e, 7-1 and of their hard levels again since a shot ends in a wall or a ceiling
+     * as on a ground, a rule of the original for its mode too.
      * 
      * @return The file and the hash of each playtest.
      */
@@ -81,7 +82,7 @@ final class PlaytestViewsTest
     {
         return Stream.of(Arguments.of("stage-1-1.json", "45cfa876bb6e7162"),
                          Arguments.of("stage-1-1-pickups.json", "8c6937da1121586e"),
-                         Arguments.of("stage-1-2.json", "a16e2a87c3e399eb"),
+                         Arguments.of("stage-1-2.json", "f5262325bd9e811a"),
                          Arguments.of("stage-1-3.json", "7d3d665489ba676f"),
                          Arguments.of("stage-1-e.json", "66c706943dee3e06"),
                          Arguments.of("stage-2-1.json", "4207a0dde049e8c8"),
@@ -91,10 +92,10 @@ final class PlaytestViewsTest
                          Arguments.of("stage-3-3.json", "5493dae5b9e34ebb"),
                          Arguments.of("stage-4-1.json", "32990d2dab8b339e"),
                          Arguments.of("stage-5-1.json", "1f1ed61518982ce7"),
-                         Arguments.of("stage-5-e.json", "caa9f1ed6359ec25"),
+                         Arguments.of("stage-5-e.json", "631d82fe00345365"),
                          Arguments.of("stage-6-1.json", "618c5216470603f1"),
                          Arguments.of("stage-6-e.json", "7748e4ee96f28ca7"),
-                         Arguments.of("stage-7-1.json", "d32163f8e7fd4e3e"),
+                         Arguments.of("stage-7-1.json", "6460618421713f4"),
                          Arguments.of("stage-7-2.json", "8a0f6de83ac4019f"),
                          Arguments.of("stage-8-1.json", "e71ba7d7a98641a1"),
                          Arguments.of("stage-d-1.json", "935f47b61dfc5ed9"),
@@ -107,7 +108,7 @@ final class PlaytestViewsTest
                          Arguments.of("stage-u-2.json", "cf1fe3ecf9381acd"),
                          Arguments.of("stage-u-e.json", "7d0dd190ecc8d11f"),
                          Arguments.of("stage-1-1-hard.json", "6ad904a7a52f2671"),
-                         Arguments.of("stage-1-2-hard.json", "47c44d09b17d6c47"),
+                         Arguments.of("stage-1-2-hard.json", "9c48f37b7dc1b24f"),
                          Arguments.of("stage-1-3-hard.json", "5b60788adf2b1e7"),
                          Arguments.of("stage-2-1-hard.json", "6bc88ae278870686"),
                          Arguments.of("stage-2-2-hard.json", "b46734d0e4ed7176"),
@@ -115,7 +116,7 @@ final class PlaytestViewsTest
                          Arguments.of("stage-3-2-hard.json", "5ca62a62bb6895f9"),
                          Arguments.of("stage-3-3-hard.json", "40cd7d4274ac73c4"),
                          Arguments.of("stage-4-1-hard.json", "dbe94a3abeb4625d"),
-                         Arguments.of("stage-7-1-hard.json", "23faa4e3d9ed01fa"),
+                         Arguments.of("stage-7-1-hard.json", "33c2dbc59052bcfe"),
                          Arguments.of("stage-7-2-hard.json", "b6541e8d71bf6458"),
                          Arguments.of("stage-8-1-hard.json", "c47bd569c38a8905"));
     }

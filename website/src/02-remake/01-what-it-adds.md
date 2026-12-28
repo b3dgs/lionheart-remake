@@ -76,7 +76,7 @@ without the option.
 
 ## The sword level in the panel
 
-An option of the launcher menu, off by default, shows the sword of your level, 1 to 4, between the crystals and the
+An option of the launcher menu, on by default, shows the sword of your level, 1 to 4, between the crystals and the
 amulet. It is drawn from a picture of the panel of the original that the game never showed. The option "Original game" and
 the original display never show it.
 

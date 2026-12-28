@@ -65,6 +65,23 @@ final class ActorTypeFileTest
     }
 
     /**
+     * Test the boxes of some pictures: theirs for their cells, the box of the actor for the others.
+     */
+    @Test
+    void testBoxes()
+    {
+        final ActorTypeFile actor = ActorTypeFile.read(DataExamples.change(EXAMPLE,
+                                                                           "\"hits\": 2,",
+                                                                           "\"boxes\": [{\"first\": 2, \"last\": 3, \"box\": {\"x\": 16, \"width\": 8, \"height\": 8}}],"));
+
+        assertEquals(actor.box(), actor.getBox(-1));
+        assertEquals(actor.box(), actor.getBox(1));
+        assertEquals(new ActorBox(1.0, -0.0, 0.5, 0.5), actor.getBox(2));
+        assertEquals(actor.getBox(2), actor.getBox(3));
+        assertEquals(actor.box(), actor.getBox(4));
+    }
+
+    /**
      * Test the refusals: another format, a newer version, each missing field, an unknown field, values out of range.
      */
     @Test

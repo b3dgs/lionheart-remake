@@ -50,8 +50,8 @@ import com.b3dgs.lionheart.core.Scale;
  * <li>it moves by {@value #SPEED} pixels up or down by the order, down first, and so do its parts.</li>
  * </ol>
  * The hero follows the saddle as on any platform: the x of the dragon follows him and does not carry him; its vertical
- * move does. Lines are pixels from the top of the map. The hover ({@code realSchweben}) and the stop of the hero at the
- * metal dragon ({@code speedX} = 0 above the line 170) are not done.
+ * move does. Lines are pixels from the top of the map. The hover ({@code realSchweben}) is of the drawing
+ * ({@code view.Hover}). The stop of the hero at the metal dragon ({@code speedX} = 0 above the line 170) is not done.
  */
 public final class Mount implements ActorBehaviour
 {

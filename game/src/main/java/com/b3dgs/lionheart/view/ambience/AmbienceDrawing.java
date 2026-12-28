@@ -39,6 +39,9 @@ public final class AmbienceDrawing implements AutoCloseable
     /** Longest time between a gust and a calm, seconds. */
     private static final double LONGEST = 11.0;
 
+    /** Part of the breaths of the wind that go by behind the tiles. */
+    private static final double WIND_BEHIND = 0.5;
+
     /** The ambience of the theme. */
     private final ThemeAmbience theme;
     /** The air of the view. */
@@ -72,7 +75,7 @@ public final class AmbienceDrawing implements AutoCloseable
             case RAIN -> new RainDrawing(theme, setup, random);
             case DROPS -> new DropDrawing(theme, setup, random);
             case WISPS, FIREFLIES, EMBERS -> createLights(theme, setup, random);
-            case WIND -> new WindDrawing(theme, theme.density(), setup.before(), setup, random);
+            case WIND -> new WindDrawing(theme, theme.density(), WIND_BEHIND, setup, random);
         };
         gusts = theme.gusts() > 0.0 ? new Swell(new RandomSource(SEED + 1L), SHORTEST, LONGEST) : null;
     }

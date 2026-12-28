@@ -259,7 +259,7 @@ public final class PassivePart implements ActorBehaviour
     /**
      * A step of a part of the flying dragon (objects-swamp-tower.md, "Type 25", "Flying dragon"): the vertical speed
      * given by the dragon; every third step its picture advances, and the saddle tells whether the hero stands on it,
-     * goes to its next picture of 13 and moves by its table, upwards; the hover ({@code realSchweben}) is not done.
+     * goes to its next picture of 13 and moves by its table, upwards; the hover ({@code realSchweben}) is only drawn.
      * 
      * @param actor The trait of the part.
      */

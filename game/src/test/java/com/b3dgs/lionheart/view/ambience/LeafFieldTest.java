@@ -107,7 +107,7 @@ final class LeafFieldTest
                                                 resources);
         loaded.add(maps);
         final TileMap map = maps.getLayers().getMaps().get(0);
-        return new AmbienceSetup(textures, WIDTH, HEIGHT, map, Foliage.of(map), 2, 3, 8);
+        return new AmbienceSetup(textures, WIDTH, HEIGHT, map, Foliage.of(map), 2, 3, 3, 8);
     }
 
     /**

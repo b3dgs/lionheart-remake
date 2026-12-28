@@ -470,6 +470,30 @@ public final class ActorGround
     }
 
     /**
+     * Tell if the cell of a point has any ground value: a ground, a slope, a wall or a ceiling (the ground byte of the
+     * original is not 0, as read by the shots: objects-swamp-tower.md, "Type 19: shot", point 4). The last search is
+     * kept.
+     * 
+     * @param x The column, m.
+     * @param y The line, m, y upwards: its cell is the first one of a search from there ({@link #getTop(double)}).
+     * @return {@code true} if the cell stops something from any side.
+     */
+    public boolean isFilled(double x, double y)
+    {
+        final double half = Scale.TILE_METERS / 2.0;
+        area.set(Math.floor(x) + half, getTop(y) - half, half, half);
+        final ShapeQuery shapes = collision.getTiles();
+        boolean filled = shapes != null && shapes.query(area, boxes) > 0;
+        if (!filled && shapes instanceof final TileShapes tiles)
+        {
+            filled = tiles.queryPlatforms(area, boxes) > 0
+                     || tiles.querySides(area, sides) > 0
+                     || tiles.querySlopes(area, slopes) > 0;
+        }
+        return filled;
+    }
+
+    /**
      * Get the height of the ground found by the last search.
      * 
      * @return The top of the floor, meters, y upwards; negative infinity if none.

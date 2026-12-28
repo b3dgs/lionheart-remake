@@ -182,7 +182,10 @@ final class ThrowerTest
         final double x = place.getX();
         final double y = place.getY();
         play.step(1);
-        assertEquals(2.0, Scale.toPixels(place.getX() - x), EPSILON, "freed and moved in the same step, after it");
+        assertEquals(x, place.getX(), EPSILON, "freed, still at its place while the arm rises");
+        assertEquals(y, place.getY(), EPSILON);
+        play.step(1);
+        assertEquals(2.0, Scale.toPixels(place.getX() - x), EPSILON, "moved a step later");
         assertEquals(3.0 - 0.125, Scale.toPixels(place.getY() - y), EPSILON, "upwards, less the gravity");
         assertTrue(play.behaviour(id, Catapult.class).isThrown());
         assertEquals(1, play.countEvents(EventKind.SOUND, 53));

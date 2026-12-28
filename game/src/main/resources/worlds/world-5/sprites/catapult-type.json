@@ -9,6 +9,18 @@
     "width": 12,
     "height": 17
   },
+  "boxes": [
+    {
+      "first": 3,
+      "last": 5,
+      "box": {
+        "x": 33,
+        "y": 8,
+        "width": 11,
+        "height": 18
+      }
+    }
+  ],
   "baseLine": 60,
   "values": {
     "stoneEnemy": 5,

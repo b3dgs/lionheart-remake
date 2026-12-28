@@ -29,7 +29,8 @@ import com.b3dgs.lionheart.actor.Placed;
  * Type 65: a head of the ship that opens its mouth and shoots (docs/reference/specs/objects-castle-flight.md, "65
  * ShipHead", the cycle of "63 StoneHead" with a counter of 10). It can be stood on and does not look at the strokes.
  * The mouth opens in its first step, the shot comes 11 steps later, the next opening the pause + 1 steps after: a
- * period of the pause + 12.
+ * period of the pause + 12. The animation of the opening goes on after the shot: the mouth closes by its half open
+ * picture, then stays closed until the next opening.
  *
  * <p>
  * Parameter 1: the pause. Values of the type file: {@code shotEnemy} the object of the set of a shot,
@@ -99,7 +100,6 @@ public final class TurretHead implements ActorBehaviour
             if (opened)
             {
                 counter = actor.getRecord().getParam(PARAM_PAUSE);
-                actor.getAnimation().start(Chunks.MOVE, CLOSED);
                 shoot(actors, id, actor);
             }
             else

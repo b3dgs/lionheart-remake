@@ -423,6 +423,8 @@ final class StrokeRoutines
         fighter.flags &= ~Fighter.FLAG_MOVE;
         if (counter < 0)
         {
+            // The original gives no picture here: one step of the pose without a sword between the sweep and the guard
+            hero.setPicture(PICTURE_KNEEL_GUARD);
             fighter.counter = GUARD;
             fighter.type = 0;
         }

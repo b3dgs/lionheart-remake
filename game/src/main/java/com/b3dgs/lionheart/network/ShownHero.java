@@ -34,6 +34,8 @@ public final class ShownHero
     public static final int HANGING = 1 << 3;
     /** Flag: behind what swallows him. */
     public static final int SWALLOWED = 1 << 4;
+    /** Flag: on his mount or his dragon. */
+    public static final int CARRIED = 1 << 5;
     /** Flag of the panel: the amulet. */
     public static final int AMULET = 1;
 
@@ -54,7 +56,7 @@ public final class ShownHero
     /** The player, from 0. */
     public static final ShownField PLAYER = LOOK.field(0, PLAYERS - 1);
     /** The flags. */
-    public static final ShownField FLAGS = LOOK.field(0, IN | RIGHT | HIDDEN | HANGING | SWALLOWED);
+    public static final ShownField FLAGS = LOOK.field(0, IN | RIGHT | HIDDEN | HANGING | SWALLOWED | CARRIED);
     /** Picture of the sheet, -1 for none. */
     public static final ShownField PICTURE = LOOK.field(-1, PICTURES);
     /** Picture of the trail of the sword, -1 for none. */

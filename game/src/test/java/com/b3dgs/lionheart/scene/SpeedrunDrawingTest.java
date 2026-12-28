@@ -104,8 +104,8 @@ final class SpeedrunDrawingTest
     }
 
     /**
-     * Test the clock in the three views and in the original display, where the view is a part of the frame; the place of
-     * the longest time that can be read stays clear of the panel.
+     * Test the clock in the three views, under the sword shown by default, and in the original display, where the view is
+     * a part of the frame; the place of the longest time that can be read stays clear of the panel.
      */
     @Test
     void testClockInEachView()
@@ -114,7 +114,7 @@ final class SpeedrunDrawingTest
         {
             final SpeedrunWalk walk = new SpeedrunWalk(size, false);
             walk.start(GameMode.SPEEDRUN, "lionheart", "1-1", "normal");
-            assertClock(walk, ClockView.TOP);
+            assertClock(walk, ClockView.TOP_UNDER_SWORD);
             walk.close();
         }
         final SpeedrunWalk original = new SpeedrunWalk(new ViewSize(320, 240), true);
@@ -140,7 +140,7 @@ final class SpeedrunDrawingTest
             for (final ViewSize size : views)
             {
                 final SpeedrunWalk walk = new SpeedrunWalk(size, false);
-                walk.showSword();
+                walk.showSword(true);
                 walk.start(mode, "lionheart", "1-1", "normal");
                 walk.step();
                 final PanelLayout layout = PanelLayout.of(Game.VIEW, size.width());
@@ -154,6 +154,7 @@ final class SpeedrunDrawingTest
                 walk.close();
             }
             final SpeedrunWalk off = new SpeedrunWalk(new ViewSize(426, 240), false);
+            off.showSword(false);
             off.start(mode, "lionheart", "1-1", "normal");
             off.step();
             final Viewport view = off.getPlay().getPlay().getView(0).getView().getViewport();
@@ -161,13 +162,13 @@ final class SpeedrunDrawingTest
             off.close();
         }
         final SpeedrunWalk original = new SpeedrunWalk(new ViewSize(320, 240), true);
-        original.showSword();
+        original.showSword(true);
         original.start(GameMode.SPEEDRUN, "lionheart", "1-1", "normal");
         assertClock(original, ClockView.TOP);
         original.close();
 
         final SpeedrunWalk versus = new SpeedrunWalk(new ViewSize(426, 240), false, 2);
-        versus.showSword();
+        versus.showSword(true);
         versus.start(GameMode.VERSUS, "lionheart", "1-1", "normal");
         versus.step();
         final Viewport view = versus.getPlay().getPlay().getView(0).getView().getViewport();

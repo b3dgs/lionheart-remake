@@ -143,6 +143,8 @@ public final class StagePicture implements AutoCloseable
     private final WaterSurface surface;
     /** The camera of the view. */
     private final StageCamera camera;
+    /** The lines the tiles are drawn higher than their place. */
+    private int lift;
     /** The slide to or from another theme, {@code null} for none. */
     private ThemeSlide slide;
     /** The releases of what the renderer was given for the other theme, until it is no more drawn. */
@@ -532,7 +534,7 @@ public final class StagePicture implements AutoCloseable
         {
             surface.renderHalfBackground(commands, sky, skyPalette, Math.clamp(wavesLine, 0, height));
         }
-        renderTiles(commands, left - view.getGuardLeft(), top);
+        renderTiles(commands, left - view.getGuardLeft(), top + lift);
         hook.draw(commands, frame, LAYER_OBJECTS);
         hook.draw(commands, frame, LAYER_HERO);
         renderWobble(commands, frameLine);
@@ -665,7 +667,7 @@ public final class StagePicture implements AutoCloseable
      * 
      * @param commands The buffer.
      * @param left The left of the drawing, the view and its guard columns, in pixels of the map.
-     * @param top The top of the view, in pixels of the map.
+     * @param top The top of the tiles in view, in pixels of the map.
      */
     private void renderTiles(CommandBuffer commands, int left, int top)
     {
@@ -724,6 +726,16 @@ public final class StagePicture implements AutoCloseable
     public boolean hasMount()
     {
         return scenery.getLayers().hasMount();
+    }
+
+    /**
+     * Set the lines the tiles are drawn higher than their place, from the next frame ({@link Hover#getLines()}).
+     * 
+     * @param lines The lines, 0 at rest.
+     */
+    public void setLift(int lines)
+    {
+        lift = lines;
     }
 
     /**

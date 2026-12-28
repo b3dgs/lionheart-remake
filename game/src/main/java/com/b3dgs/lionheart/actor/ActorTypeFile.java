@@ -16,6 +16,9 @@
  */
 package com.b3dgs.lionheart.actor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonValue;
 import com.b3dgs.lionengine.Parameter;
@@ -46,15 +49,25 @@ import com.b3dgs.lionheart.core.Scale;
  * @param sheet The key of the sprite sheet file.
  * @param hits The hit points, {@link Actor#CANNOT_BE_HIT} if the actor counts no hit.
  * @param box The box, {@code null} if the actor has none.
+ * @param boxes The boxes of the pictures whose box is not {@code box}, empty for none.
  * @param baseLine The distance from the position to the feet, meters, 0 if none.
  * @param values The values of the behaviour, {@code null} if none.
  */
-public record ActorTypeFile(int type, ResourceKey sheet, int hits, ActorBox box, double baseLine, JsonValue values)
+public record ActorTypeFile(int type,
+                            ResourceKey sheet,
+                            int hits,
+                            ActorBox box,
+                            List<CellBox> boxes,
+                            double baseLine,
+                            JsonValue values)
 {
     /** Name of the format. */
     public static final String FORMAT = DataFiles.PREFIX + "actor";
     /** Newest version of the format. */
     public static final int VERSION = 1;
+
+    /** Name of the member of a box. */
+    private static final String MEMBER_BOX = "box";
 
     /** Members of the box. */
     private static final Schema BOX_SCHEMA = new Schema();
@@ -76,6 +89,22 @@ public record ActorTypeFile(int type, ResourceKey sheet, int hits, ActorBox box,
                                                             .description("Height of the box, pixels.")
                                                             .min(Integer.valueOf(1))
                                                             .required();
+    /** Members of the box of some pictures. */
+    private static final Schema CELLS_SCHEMA = new Schema();
+    /** First cell. */
+    private static final Parameter<Integer> CELLS_FIRST = CELLS_SCHEMA.integer("first")
+                                                             .description("First cell of the sheet with this box.")
+                                                             .min(Integer.valueOf(0))
+                                                             .required();
+    /** Last cell. */
+    private static final Parameter<Integer> CELLS_LAST = CELLS_SCHEMA.integer("last")
+                                                            .description("Last cell of the sheet with this box.")
+                                                            .min(Integer.valueOf(0))
+                                                            .required();
+    /** Box of the cells. */
+    private static final Parameter<Configuration> CELLS_BOX = CELLS_SCHEMA.object(MEMBER_BOX, BOX_SCHEMA)
+                                                                 .description("Box of these cells.")
+                                                                 .required();
     /** Members of the root. */
     private static final Schema SCHEMA = new Schema();
     /** Type. */
@@ -94,9 +123,15 @@ public record ActorTypeFile(int type, ResourceKey sheet, int hits, ActorBox box,
                                                          .min(Integer.valueOf(Actor.CANNOT_BE_HIT))
                                                          .defaultValue(Integer.valueOf(Actor.CANNOT_BE_HIT));
     /** Box. */
-    private static final Parameter<Configuration> BOX_MEMBER = SCHEMA.object("box", BOX_SCHEMA)
+    private static final Parameter<Configuration> BOX_MEMBER = SCHEMA.object(MEMBER_BOX, BOX_SCHEMA)
                                                                     .description("Box of the actor.")
                                                                     .optional();
+    /** Boxes of some pictures. */
+    private static final Parameter<List<Configuration>> BOXES_MEMBER = SCHEMA.object("boxes", CELLS_SCHEMA)
+                                                                          .description("Boxes of the pictures whose "
+                                                                                       + "box is another one.")
+                                                                          .list()
+                                                                          .optional();
     /** Base line. */
     private static final Parameter<Integer> BASE_LINE = SCHEMA.integer("baseLine")
                                                               .description("Distance from the position to the feet, "
@@ -110,7 +145,32 @@ public record ActorTypeFile(int type, ResourceKey sheet, int hits, ActorBox box,
 
     static
     {
+        BOX_SCHEMA.close();
+        CELLS_SCHEMA.close();
         SCHEMA.close();
+    }
+
+    /**
+     * Create an actor type.
+     */
+    public ActorTypeFile
+    {
+        boxes = List.copyOf(boxes);
+    }
+
+    /**
+     * Create an actor type whose pictures have the same box.
+     * 
+     * @param type The type: the column {@code tactic} of {@code original/enemies.tsv}.
+     * @param sheet The key of the sprite sheet file.
+     * @param hits The hit points, {@link Actor#CANNOT_BE_HIT} if the actor counts no hit.
+     * @param box The box, {@code null} if the actor has none.
+     * @param baseLine The distance from the position to the feet, meters, 0 if none.
+     * @param values The values of the behaviour, {@code null} if none.
+     */
+    public ActorTypeFile(int type, ResourceKey sheet, int hits, ActorBox box, double baseLine, JsonValue values)
+    {
+        this(type, sheet, hits, box, List.of(), baseLine, values);
     }
 
     /**
@@ -153,19 +213,57 @@ public record ActorTypeFile(int type, ResourceKey sheet, int hits, ActorBox box,
         final ActorBox box;
         if (BOX_MEMBER.isPresent(configuration))
         {
-            final Configuration read = BOX_MEMBER.read(configuration);
-            box = new ActorBox(Scale.toMeters(BOX_X.readInt(read)),
-                               -Scale.toMeters(BOX_Y.readInt(read)),
-                               Scale.toMeters(BOX_WIDTH.readInt(read)),
-                               Scale.toMeters(BOX_HEIGHT.readInt(read)));
+            box = readBox(BOX_MEMBER.read(configuration));
         }
         else
         {
             box = null;
         }
+        final List<CellBox> boxes = new ArrayList<>();
+        if (BOXES_MEMBER.isPresent(configuration))
+        {
+            for (final Configuration read : BOXES_MEMBER.read(configuration))
+            {
+                boxes.add(new CellBox(CELLS_FIRST.readInt(read),
+                                      CELLS_LAST.readInt(read),
+                                      readBox(CELLS_BOX.read(read))));
+            }
+        }
         final double baseLine = Scale.toMeters(BASE_LINE.readInt(configuration));
         final JsonValue values = VALUES_MEMBER.isPresent(configuration) ? VALUES_MEMBER.read(configuration) : null;
         configuration.checkAllRead();
-        return new ActorTypeFile(type, sheet, hits, box, baseLine, values);
+        return new ActorTypeFile(type, sheet, hits, box, boxes, baseLine, values);
+    }
+
+    /**
+     * Read a box.
+     * 
+     * @param read The box, pixels, y downwards.
+     * @return The box, meters, y upwards.
+     */
+    private static ActorBox readBox(Configuration read)
+    {
+        return new ActorBox(Scale.toMeters(BOX_X.readInt(read)),
+                            -Scale.toMeters(BOX_Y.readInt(read)),
+                            Scale.toMeters(BOX_WIDTH.readInt(read)),
+                            Scale.toMeters(BOX_HEIGHT.readInt(read)));
+    }
+
+    /**
+     * Get the box of a picture.
+     * 
+     * @param cell The cell of the sheet, -1 for none.
+     * @return The one of {@link #boxes()} that has the cell, else {@link #box()}.
+     */
+    public ActorBox getBox(int cell)
+    {
+        for (int i = 0; i < boxes.size(); i++)
+        {
+            if (boxes.get(i).has(cell))
+            {
+                return boxes.get(i).box();
+            }
+        }
+        return box;
     }
 }

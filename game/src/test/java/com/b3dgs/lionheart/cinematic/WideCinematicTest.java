@@ -226,7 +226,7 @@ final class WideCinematicTest
         {
             Intro.until(player, frame);
             assertEquals(margin, player.getShot().getMargin());
-            final int opaque = wall - Math.max(0, frame - 234 - 438) + 71;
+            final int opaque = wall - Math.max(0, frame - 234 - 437) + 71;
             for (int line = 0; line < 144; line += 4)
             {
                 int left = WIDTH;

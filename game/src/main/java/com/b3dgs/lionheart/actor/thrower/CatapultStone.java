@@ -26,8 +26,9 @@ import com.b3dgs.lionheart.core.Scale;
 
 /**
  * Type 67: the stone of the catapult (docs/reference/specs/objects-castle-flight.md, "67 KataStone"). It can be stood
- * on and carries the hero; its contact does not hurt and it cannot be hit. It waits until its catapult frees it, then
- * flies up through everything and falls until the ground, where it explodes.
+ * on and carries the hero; its contact does not hurt and it cannot be hit. It waits until its catapult frees it, stays
+ * a step more behind the arm that rises (recording of 5_e of the owner, 209.5 s), then flies up through everything and
+ * falls until the ground, where it explodes.
  */
 public final class CatapultStone implements ActorBehaviour
 {
@@ -42,6 +43,8 @@ public final class CatapultStone implements ActorBehaviour
 
     /** {@code true} once freed. */
     private boolean free;
+    /** {@code true} in the step where its catapult frees it. */
+    private boolean held;
     /** Speed x, 16.16, to the right. */
     private int speedX;
     /** Speed y, 16.16, down. */
@@ -64,6 +67,7 @@ public final class CatapultStone implements ActorBehaviour
     void free(int speedX, int speedY)
     {
         free = true;
+        held = true;
         this.speedX = speedX;
         this.speedY = speedY;
     }
@@ -78,7 +82,11 @@ public final class CatapultStone implements ActorBehaviour
     @Override
     public void step(Actors actors, long id, Actor actor)
     {
-        if (free)
+        if (held)
+        {
+            held = false;
+        }
+        else if (free)
         {
             final Transformable transformable = actors.getTransformable(id);
             boolean lands = false;

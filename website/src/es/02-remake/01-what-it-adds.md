@@ -76,7 +76,7 @@ o sin la opción.
 
 ## El nivel de la espada en el panel
 
-Una opción del menú del launcher, desactivada por defecto, muestra la espada de su nivel, de 1 a 4, entre los cristales y
+Una opción del menú del launcher, activada por defecto, muestra la espada de su nivel, de 1 a 4, entre los cristales y
 el amuleto. Procede de una imagen del panel del original que el juego nunca mostró. La opción «Juego original» y la
 pantalla original nunca la muestran.
 

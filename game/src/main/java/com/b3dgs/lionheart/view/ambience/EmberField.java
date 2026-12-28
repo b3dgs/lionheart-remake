@@ -276,13 +276,13 @@ final class EmberField
     private double getPlace(Air air, double column)
     {
         final double half = air.getHeight() / 2.0;
-        final double farthest = air.getY() + half + FASTEST * LONGEST_LIFE;
+        final double bottom = air.getY() + half;
         double line = air.getSurface();
         if (Double.compare(line, Double.POSITIVE_INFINITY) == 0)
         {
-            line = AirGround.choose(air, random, column, air.getY() - half, farthest);
+            line = AirGround.choose(air, random, column, air.getY() - half, bottom + FASTEST * LONGEST_LIFE);
         }
-        else if (line < air.getY() - half || line > farthest || !isOpen(air, column, line))
+        else if (line < air.getY() - half || line > bottom || !isOpen(air, column, line))
         {
             line = Double.POSITIVE_INFINITY;
         }

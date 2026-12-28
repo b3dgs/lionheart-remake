@@ -41,6 +41,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.RenderCommand;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionheart.scene.Game;
@@ -71,6 +72,8 @@ final class AmbienceDrawingTest
     private static final int LONGEST = 10 * STEPS;
     /** Layer behind the tiles. */
     private static final int BEHIND = 2;
+    /** Layer of the tiles, under the actors. */
+    private static final int OVER = 3;
     /** Layer before the tiles. */
     private static final int BEFORE = 7;
     /** Layer over the scene. */
@@ -147,7 +150,7 @@ final class AmbienceDrawingTest
         {
             places = Places.of(new ThemeAmbience(kind, LEAVES, REGISTERS, 0.0), map());
         }
-        return new AmbienceSetup(textures, WIDTH, HEIGHT, map(), places, BEHIND, BEFORE, FRONT);
+        return new AmbienceSetup(textures, WIDTH, HEIGHT, map(), places, BEHIND, OVER, BEFORE, FRONT);
     }
 
     /**
@@ -349,12 +352,13 @@ final class AmbienceDrawingTest
     }
 
     /**
-     * Test the layers: every kind but the snow is behind the tiles or in the layer before them, the snow over all.
+     * Test the layers: every kind but the snow is behind the tiles or in the layer before them, the snow over
+     * all; the wind stays under the actors ({@link #testWindLayers()}).
      * 
      * @param kind The kind.
      */
     @ParameterizedTest
-    @EnumSource(value = Kind.class, names = {"SNOW"}, mode = Mode.EXCLUDE)
+    @EnumSource(value = Kind.class, names = {"SNOW", "WIND"}, mode = Mode.EXCLUDE)
     void testLayers(Kind kind)
     {
         try (AmbienceDrawing drawing = create(kind, -2.0, 0.5))
@@ -420,6 +424,34 @@ final class AmbienceDrawingTest
             zoomed.grow(WIDTH / 4, HEIGHT / 4);
             assertEquals(1.0, countPieces(drawing, zoomed) / wide, 0.1);
         }
+    }
+
+    /**
+     * Test the layers of the lines of the wind: some behind the tiles, some before them, none over the actors.
+     */
+    @Test
+    void testWindLayers()
+    {
+        final RecordingBackend backend = new RecordingBackend();
+        int behind = 0;
+        int over = 0;
+        try (AmbienceDrawing drawing = create(Kind.WIND, -2.0, 0.0))
+        {
+            for (int i = 0; i < STEPS; i++)
+            {
+                drawing.step(view, Double.NEGATIVE_INFINITY);
+                final CommandBuffer commands = new CommandBuffer(WIDTH, HEIGHT, 8192);
+                drawing.render(commands, view, 1.0, PALETTE);
+                backend.present(commands);
+                for (final RecordedCommand command : backend.getLastFrame())
+                {
+                    assertTrue(command.getLayer() == BEHIND || command.getLayer() == OVER, "under the actors");
+                    behind += command.getLayer() == BEHIND ? 1 : 0;
+                    over += command.getLayer() == OVER ? 1 : 0;
+                }
+            }
+        }
+        assertEquals(0.5, (double) behind / (behind + over), 0.2);
     }
 
     /**

@@ -155,11 +155,13 @@ final class SpeedrunWalk
     }
 
     /**
-     * Put the sword in the panel, the option of the remake (requirement S1).
+     * Set the sword of the panel, the option of the remake (requirement S1).
+     * 
+     * @param shown {@code true} to show it.
      */
-    void showSword()
+    void showSword(boolean shown)
     {
-        saves.setOptions(saves.getOptions().change().swordLevel(true).build());
+        saves.setOptions(saves.getOptions().change().swordLevel(shown).build());
     }
 
     /**

@@ -91,7 +91,7 @@ final class FogFieldTest
         group = new SheetGroup(new ImageCache(resources, textures));
         final ResourceKey level = new ResourceKey("worlds/world-2/levels/2-1/level.json");
         maps = LevelMaps.create(new LevelLoader(resources).load(level), group, resources);
-        setup = new AmbienceSetup(textures, WIDTH, HEIGHT, maps.getLayers().getMaps().get(0), Places.NONE, 2, 3, 8);
+        setup = new AmbienceSetup(textures, WIDTH, HEIGHT, maps.getLayers().getMaps().get(0), Places.NONE, 2, 3, 3, 8);
         for (int i = 0; i < pictures.length; i++)
         {
             pictures[i] = FogBanks.create(new RandomSource(i));

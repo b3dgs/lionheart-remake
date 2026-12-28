@@ -199,7 +199,7 @@ final class PhasedPrelude
         }
         else if (state == PhasedBoss.SHAPE && steps >= SHAPE_STEPS)
         {
-            boss.move(SHAPE_X, SHAPE_Y);
+            boss.jump(SHAPE_X, SHAPE_Y);
             boss.quicken();
             actor.setBits(Actor.CHECKING | Actor.DAMAGING | Actor.HITABLE);
             boss.standUp(actors, actor);

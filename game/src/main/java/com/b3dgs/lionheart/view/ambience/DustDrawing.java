@@ -123,7 +123,7 @@ final class DustDrawing implements AmbienceEffect
             final int count = (int) Math.ceil(theme.density() * area);
             grains[i] = new DustField(width, count, look, sand, puffs, random);
         }
-        wind = sand ? new WindDrawing(theme, LINES, setup.behind(), setup, random) : null;
+        wind = sand ? new WindDrawing(theme, LINES, 1.0, setup, random) : null;
     }
 
     /**

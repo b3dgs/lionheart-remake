@@ -76,7 +76,7 @@ donc là avec ou sans l'option.
 
 ## Le niveau de l'épée dans le panneau
 
-Une option du menu du launcher, désactivée par défaut, montre l'épée de votre niveau, de 1 à 4, entre les cristaux et
+Une option du menu du launcher, activée par défaut, montre l'épée de votre niveau, de 1 à 4, entre les cristaux et
 l'amulette. Elle vient d'une image du panneau de l'original que le jeu n'a jamais montrée. L'option « Jeu original » et
 l'affichage original ne la montrent jamais.
 

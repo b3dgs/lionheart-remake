@@ -75,13 +75,38 @@ final class IntroScenesTest
         assertEquals(2, player.getShot().getDraws().get(0).sx());
         assertEquals("title", player.getShot().getDraws().get(1).name());
         final Draw object = player.getShot().getDraws().get(2);
-        assertEquals(20 - 2, object.x());
+        assertEquals(20 - 3, object.x(), "the objects move from the pass of the first move of the landscape (B18)");
         assertEquals(144 - 33, object.y());
         assertEquals(Draw.PLANE_5, object.plane());
         Intro.until(player, 234 + 1630);
         assertEquals(0, landscape.getWord());
         assertTrue(player.getShot().getTexts().isEmpty());
         assertEquals(82, player.getShot().getSplit());
+    }
+
+    /**
+     * Test that the landscape and the objects in front of it start in the same pass, and that the gate ends at the
+     * place of the next scene (bug B18 of docs/requirements.md).
+     */
+    @Test
+    void testLandscapeScrollStart()
+    {
+        final CinematicPlayer player = Intro.player(1L);
+        for (int pass = 436; pass < 446; pass++)
+        {
+            Intro.until(player, 234 + pass);
+            final int moved = Math.max(0, pass - 437);
+            final List<Draw> draws = player.getShot().getDraws();
+            assertEquals((moved + 1) / 2, draws.get(0).sx(), "pass " + pass);
+            assertEquals(20 - moved, draws.get(2).x(), "pass " + pass);
+        }
+        for (int frame = 2470; frame <= 2472; frame++)
+        {
+            Intro.until(player, frame);
+            final Draw gate = player.getShot().getDraws().getLast();
+            assertEquals("foreground-5", gate.name());
+            assertEquals(frame < 2471 ? 49 : 48, gate.x(), "frame " + frame);
+        }
     }
 
     /**

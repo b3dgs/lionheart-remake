@@ -108,6 +108,10 @@ public final class ActorSprites implements AutoCloseable
     private final Actors actors;
     /** The actors to draw, grown when needed. */
     private long[] drawn = new long[0];
+    /** The kinds of the boss part that do not hover, empty until the switch. */
+    private Set<ActorKind> still = Set.of();
+    /** The lines the actors are drawn higher than their place. */
+    private int lift;
     /** The colours of the boss of this frame. */
     private final int[] bossColours = new int[BossBody.COLOURS];
     /** The kinds of the set of the boss part, empty until the switch. */
@@ -211,6 +215,17 @@ public final class ActorSprites implements AutoCloseable
     }
 
     /**
+     * Set the lines the actors are drawn higher than their place, from the next frame, those of the hover excepted
+     * ({@link Hover#getStill(ActorSet)}).
+     * 
+     * @param lines The lines, 0 at rest.
+     */
+    public void setLift(int lines)
+    {
+        lift = lines;
+    }
+
+    /**
      * Draw the actors seen in a view, with the colours of the registers of their lines.
      * 
      * @param commands The buffer of the view.
@@ -283,7 +298,8 @@ public final class ActorSprites implements AutoCloseable
         final int shownLayer = getLayer(actor.getKind(), layer);
         final Transformable place = actors.getTransformable(id);
         final double x = view.getScreenX(place, alpha) + view.getGuardLeft() + Scale.toPixels(actor.getOffsetX());
-        final double y = view.getScreenY(place, alpha) - Scale.toPixels(actor.getOffsetY());
+        final int lifted = still.contains(actor.getKind()) ? 0 : lift;
+        final double y = view.getScreenY(place, alpha) - Scale.toPixels(actor.getOffsetY()) - lifted;
         final long left = Math.round(x);
         final long top = Math.round(y);
         final double clip = actor.getClip();
@@ -295,7 +311,7 @@ public final class ActorSprites implements AutoCloseable
         }
         else
         {
-            final long line = Math.round(view.getScreenY(clip, alpha));
+            final long line = Math.round(view.getScreenY(clip, alpha)) - lifted;
             final SpriteSheet sheet = sheets.getSheet(key);
             final int rows = getShownRows(top, line, sheet.getCellHeight(cell));
             renderClipped(commands, shown, sheet, cell, shownLayer, left, top, rows);
@@ -422,6 +438,7 @@ public final class ActorSprites implements AutoCloseable
         {
             bossSet = set;
             bossKinds.clear();
+            still = set == null ? Set.of() : Hover.getStill(set);
             if (set != null)
             {
                 bossKinds.addAll(set.getEnemies().values());
