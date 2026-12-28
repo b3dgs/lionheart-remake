@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.chain;
 
 import java.util.Collections;
-import java.util.NavigableMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
@@ -38,18 +38,18 @@ public final class ChainRegistry implements ActorRegistry
     /** Type 37: the end piece of a chain (section "Types 35 and 37: links of a turning chain"). */
     public static final int CHAIN_END = 37;
     /** The factory of each type. */
-    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
+    private static final SortedMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        final SortedMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(ROTATING_CHAIN),
                       ActorFactory.of(RotatingChain::new, RotatingChain::getReach));
         factories.put(Integer.valueOf(CHAIN_BALL), ActorFactory.of(ChainLink::new));
         factories.put(Integer.valueOf(SWINGING_PLATFORM),
                       ActorFactory.of(SwingingPlatform::new, SwingingPlatform::getReach));
         factories.put(Integer.valueOf(CHAIN_END), ActorFactory.of(ChainLink::new));
-        FACTORIES = Collections.unmodifiableNavigableMap(factories);
+        FACTORIES = Collections.unmodifiableSortedMap(factories);
     }
 
     /**
@@ -61,7 +61,7 @@ public final class ChainRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, ActorFactory> getFactories()
+    public SortedMap<Integer, ActorFactory> getFactories()
     {
         return FACTORIES;
     }

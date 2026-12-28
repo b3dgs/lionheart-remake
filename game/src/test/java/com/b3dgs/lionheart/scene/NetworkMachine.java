@@ -121,6 +121,7 @@ final class NetworkMachine implements AutoCloseable
         {
             final NetworkStart start = new NetworkStart(menus, frame, players.get(0), access);
             final LauncherFlow flow = new LauncherFlow(menus, scenes::switchTo, frame, players, false);
+            flow.setFiles(new PackagedFiles(null));
             flow.setNetwork(start);
             lobby = start.getLobby();
             menus.setLauncher(flow::create);

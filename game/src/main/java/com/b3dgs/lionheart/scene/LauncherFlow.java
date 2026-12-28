@@ -24,7 +24,6 @@ import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.runtime.Scene;
-import com.b3dgs.lionheart.core.DataFolder;
 import com.b3dgs.lionheart.menu.LauncherModel;
 import com.b3dgs.lionheart.menu.LauncherScene;
 import com.b3dgs.lionheart.random.RandomStage;
@@ -70,8 +69,8 @@ final class LauncherFlow
     };
     /** {@code true} if the player chooses the vertical synchronization. */
     private boolean verticalSync;
-    /** The data folder of the player, read after the files of a level made from a seed, {@code null} for none. */
-    private DataFolder dataFolder;
+    /** The files of the game, read after those of a level made from a seed. */
+    private GameFiles files;
     /** The start of the network games, {@code null} without a network. */
     private NetworkStart network;
     /** The model of the panels, created with the first scene. */
@@ -117,13 +116,13 @@ final class LauncherFlow
     }
 
     /**
-     * Give the flow the data folder of the player, for the resources of a level made from a seed.
+     * Give the flow the files of the game, before a level is made from a seed.
      * 
-     * @param folder The data folder, {@code null} for none.
+     * @param game The files of the game.
      */
-    void setDataFolder(DataFolder folder)
+    void setFiles(GameFiles game)
     {
-        dataFolder = folder;
+        files = game;
     }
 
     /**
@@ -280,10 +279,9 @@ final class LauncherFlow
         {
             return services;
         }
-        return services.withResources(Game.createPlayerResources(dataFolder,
-                                                                 RandomStage.makeFiles(services.resources(),
-                                                                                       model.getStageFile(),
-                                                                                       model.getSeed().get())));
+        return services.withResources(files.createResources(RandomStage.makeFiles(services.resources(),
+                                                                           model.getStageFile(),
+                                                                           model.getSeed().get())));
     }
 
     /**

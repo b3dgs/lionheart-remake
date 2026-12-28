@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.scroller;
 
 import java.util.Collections;
-import java.util.NavigableMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
@@ -56,11 +56,11 @@ public final class ScrollerRegistry implements ActorRegistry
     /** Type 97: moves by the speed its caster gives (section "97 MagicFire"). */
     public static final int MAGIC_FIRE = 97;
     /** The factory of each type. */
-    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
+    private static final SortedMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        final SortedMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(MOUNT), ActorFactory.of(Mount::new));
         factories.put(Integer.valueOf(AIMING_FLYER), ActorFactory.of(AimingFlyer::new));
         factories.put(Integer.valueOf(CIRCLING_SHOOTER), ActorFactory.of(CirclingShooter::new));
@@ -70,7 +70,7 @@ public final class ScrollerRegistry implements ActorRegistry
         factories.put(Integer.valueOf(DELAYED_EXPLOSION),
                       ActorFactory.of(DelayedExplosion::new));
         factories.put(Integer.valueOf(MAGIC_FIRE), ActorFactory.of(MagicFire::new));
-        FACTORIES = Collections.unmodifiableNavigableMap(factories);
+        FACTORIES = Collections.unmodifiableSortedMap(factories);
     }
 
     /**
@@ -82,7 +82,7 @@ public final class ScrollerRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, ActorFactory> getFactories()
+    public SortedMap<Integer, ActorFactory> getFactories()
     {
         return FACTORIES;
     }

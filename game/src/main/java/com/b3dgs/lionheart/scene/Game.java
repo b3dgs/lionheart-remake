@@ -32,9 +32,9 @@ import com.b3dgs.lionengine.platform.WindowAppearance;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.render.ScalingPolicy;
-import com.b3dgs.lionengine.resources.ClassPathProvider;
 import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.resources.SaveStore;
 import com.b3dgs.lionengine.runtime.LoopConfig;
 import com.b3dgs.lionheart.core.DataFolder;
 import com.b3dgs.lionheart.core.Scale;
@@ -189,7 +189,20 @@ public final class Game
      */
     public static Options readOptions(ResourceProvider storage, Log log)
     {
-        return new Saves(storage, log).loadOptions();
+        return readOptions(new SaveStore(storage), log);
+    }
+
+    /**
+     * Read the saved options of the player, before the platform exists, as
+     * {@link #readOptions(ResourceProvider, Log)}.
+     * 
+     * @param store The store of the launcher.
+     * @param log The log of the game, told of options refused.
+     * @return The options, the defaults at a first start.
+     */
+    public static Options readOptions(SaveStore store, Log log)
+    {
+        return new Saves(store, log).loadOptions();
     }
 
     /**
@@ -265,14 +278,14 @@ public final class Game
     }
 
     /**
-     * Create the resources of the game, read from the class path under {@link #RESOURCES} on every platform, without
-     * any file of the player.
+     * Create the resources of the game, read from the class path under {@link #RESOURCES}, without any file of the
+     * player.
      * 
      * @return The resources.
      */
     public static Resources createResources()
     {
-        return new Resources(createPackaged());
+        return new PackagedFiles(null).createResources();
     }
 
     /**
@@ -283,7 +296,7 @@ public final class Game
      */
     public static Resources createResources(ResourceProvider first)
     {
-        return new Resources(first, createPackaged());
+        return new PackagedFiles(null).createResources(first);
     }
 
     /**
@@ -294,30 +307,7 @@ public final class Game
      */
     public static Resources createPlayerResources(DataFolder data)
     {
-        return data == null ? createResources() : new Resources(data, createPackaged());
-    }
-
-    /**
-     * Create the resources of the game behind other files, such as those of a level made before its play.
-     * 
-     * @param data The data folder of the player, {@code null} for none.
-     * @param first The files read first.
-     * @return The resources.
-     */
-    public static Resources createPlayerResources(DataFolder data, ResourceProvider first)
-    {
-        return data == null ? createResources(first)
-                            : new Resources(first, data.behind(first), createPackaged());
-    }
-
-    /**
-     * Create the provider of the files of the package.
-     * 
-     * @return The provider.
-     */
-    private static ResourceProvider createPackaged()
-    {
-        return new ClassPathProvider(Game.class.getClassLoader(), RESOURCES);
+        return new PackagedFiles(data).createResources();
     }
 
     /**
@@ -329,9 +319,9 @@ public final class Game
      */
     private static Runnable wire(FrontEnd frontEnd, GameSetup setup)
     {
-        final Saves saves = new Saves(setup.storage(), frontEnd.log());
+        final Saves saves = new Saves(setup.store(), frontEnd.log());
         final Options options = saves.loadOptions();
-        final StringTable strings = Strings.load(createPlayerResources(setup.dataFolder()),
+        final StringTable strings = Strings.load(setup.edition().files().createResources(),
                                                  options.getLanguage(Locale.getDefault().getLanguage()));
         final WindowAppearance window = frontEnd.platform().getCapability(WindowAppearance.class);
         if (window != null)

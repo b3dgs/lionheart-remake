@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.device;
 
 import java.util.Collections;
-import java.util.NavigableMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
@@ -42,17 +42,17 @@ public final class DeviceRegistry implements ActorRegistry
     /** Type 15: a destructible tile the sword breaks (section "Type 15: destroy part"). */
     public static final int BREAKABLE_PART = 15;
     /** The factory of each type. */
-    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
+    private static final SortedMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        final SortedMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(TARGET), ActorFactory.of(Target::new));
         factories.put(Integer.valueOf(CHECKPOINT), ActorFactory.of(Checkpoint::new));
         factories.put(Integer.valueOf(GENERATOR), ActorFactory.of(Generator::new));
         factories.put(Integer.valueOf(BREAKABLE_TILES), ActorFactory.of(BreakableTiles::new));
         factories.put(Integer.valueOf(BREAKABLE_PART), ActorFactory.of(BreakablePart::new));
-        FACTORIES = Collections.unmodifiableNavigableMap(factories);
+        FACTORIES = Collections.unmodifiableSortedMap(factories);
     }
 
     /**
@@ -64,7 +64,7 @@ public final class DeviceRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, ActorFactory> getFactories()
+    public SortedMap<Integer, ActorFactory> getFactories()
     {
         return FACTORIES;
     }

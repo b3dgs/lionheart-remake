@@ -257,9 +257,15 @@ final class LauncherPanelsTest
         model.changeMode(7);
         assertEquals("Network", row(home, "Game mode").getValue());
         assertFalse(row(home, "Start game").isEnabled());
-        assertEquals("Not with the original display", row(home, "Start game").getHint());
+        assertEquals("The network cannot be used", row(home, "Start game").getHint());
         row(home, "Start game").activate();
         assertTrue(fixture.asked.isEmpty());
+
+        final LauncherFixture plain = new LauncherFixture();
+        final LauncherModel fixed = plain.model(new LauncherModel.Features(filter -> false, false, false, false, "en"), true);
+        final LauncherPanel original = new LauncherPage(LauncherPanels.first(fixed)).getPanel();
+        fixed.changeMode(7);
+        assertEquals("Not with the original display", row(original, "Start game").getHint());
 
         final LauncherModel other = new LauncherFixture().model(model.getFeatures(), false);
         assertFalse(labels(LauncherPanels.home(other, page)).contains("Quit"), "a platform that cannot quit");

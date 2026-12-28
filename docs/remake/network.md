@@ -247,6 +247,7 @@ the settings"), and the next try asks again. No permission for the storage, the 
 ## Edge cases
 
 - The original display (`--original`) has no network game: the mode says so.
+- A web page has no socket, so no network game (`scene.Edition`): the mode is listed and says so.
 - Two hosts on one machine: the second one tells that the network cannot be used, the port being taken.
 - The guest leaves while the menu of the host fades: the host plays alone. The host leaves while the one of the guest fades: the menu again.
 - An address is IPv4.

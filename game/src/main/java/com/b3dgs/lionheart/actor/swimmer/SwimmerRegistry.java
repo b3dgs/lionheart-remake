@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.swimmer;
 
 import java.util.Collections;
-import java.util.NavigableMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
@@ -32,13 +32,13 @@ public final class SwimmerRegistry implements ActorRegistry
     /** Type 102: swims back and forth at the height of the water, and may hop out of it (section "Tide swimmer"). */
     public static final int TIDE_SWIMMER = 102;
     /** The factory of each type, of the package. */
-    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
+    private static final SortedMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        final SortedMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(TIDE_SWIMMER), ActorFactory.of(TideSwimmer::new));
-        FACTORIES = Collections.unmodifiableNavigableMap(factories);
+        FACTORIES = Collections.unmodifiableSortedMap(factories);
     }
 
     /**
@@ -50,7 +50,7 @@ public final class SwimmerRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, ActorFactory> getFactories()
+    public SortedMap<Integer, ActorFactory> getFactories()
     {
         return FACTORIES;
     }

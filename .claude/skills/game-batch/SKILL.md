@@ -47,6 +47,7 @@ Android are the steps of the CI runners, the others were measured with another b
 | Data files and assets (needs the editor JAR) | `python3 -I scripts/check-assets.py` | seconds |
 | Converted files equal to their converters | `java -jar convert/target/lionheart-remake-convert.jar all --check` | 8 s |
 | Android: compile, lint | `./android/gradlew -q -p android -PengineDir="$PWD/.engine" assembleDebug lintDebug` | 1.5 minutes, more at the first run |
+| Web: the page, then run in Chrome | `./web/gradlew -q -p web -PengineDir="$PWD/.engine" test webPage` then `python3 -I scripts/check-web.py` | 1.5 minutes |
 
 - With `-q` a successful run prints nothing. Send the output to a file of the scratchpad and read the failing lines
   only: `grep -E "ERROR|FAIL|Tests run:.*(Failures: [1-9]|Errors: [1-9])"`; checkstyle in
@@ -104,7 +105,8 @@ In this order; each step passes before the next. Push once, when all pass.
   step 5 is this one, with the analysis after it. Never run both on the same commit.
 - [ ] 2. A change of the desktop launcher or of what the first scene shows: the screen test. A change under
   `android/` or of the shared code the launcher calls: the Android build and lint, and
-  `python3 scripts/check-android.py` on the emulator when the launch or the first scene changed.
+  `python3 scripts/check-android.py` on the emulator when the launch or the first scene changed. A change
+  under `web/` or of `game`: the page and `python3 -I scripts/check-web.py`, TeaVM having only a part of the JDK.
 - [ ] 3. `python3 -I scripts/check-docs.py`, `python3 -I scripts/check-assets.py --require-editor`, and for a change
   of a script its test (`python3 -I scripts/test_<name>.py`); `java -jar convert/target/lionheart-remake-convert.jar all --check`
   when a converter or a converted file changed.

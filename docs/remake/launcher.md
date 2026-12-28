@@ -198,7 +198,7 @@ centred. "Link" is an action that opens a panel. The last actions of a panel, un
 | Quit | Action | `menu.quit` | | Absent when the platform cannot quit |
 
 The line under these rows, except the last two, says: "Not with the original display" (`launcher.hint.unavailable`) for the network
-there; else, for the speedrun, the best time of what is chosen, "Best time m:ss.hh" (`speedrun.best`) or
+there, "The network cannot be used" (`launcher.hint.end-unavailable`) on a platform without one, a web page; else, for the speedrun, the best time of what is chosen, "Best time m:ss.hh" (`speedrun.best`) or
 "No best time yet" (`speedrun.none`); for the battle, its best time or "Stay alive until the last wave"
 (`launcher.hint.battle`); for the versus and the co-op, `launcher.hint.versus` and `launcher.hint.coop`,
 or `launcher.hint.coop-split` with a split screen; for the network, how the last game ended, or `launcher.hint.network`; else nothing. Under Seed it says "The same number makes the same level"

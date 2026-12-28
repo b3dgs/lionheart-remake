@@ -9,7 +9,7 @@ description: Diagnose a failed GitHub Actions run of this game or change its wor
 
 | File | What it does |
 |---|---|
-| `.github/workflows/build.yml` | The build: job `plan` chooses the tier, `engine` installs the pinned engine once per system, `desktop` and `android` build and test, `generators` checks the asset generators when the game has some, `required` is the one check that tells the tier passed |
+| `.github/workflows/build.yml` | The build: job `plan` chooses the tier, `engine` installs the pinned engine once per system, `desktop`, `android` and `web` build and test, `generators` checks the asset generators when the game has some, `required` is the one check that tells the tier passed |
 | `.github/actions/setup-build/action.yml` | JDK, Maven cache (restored only; the `engine` job saves it), engine cache by `scripts/engine.env` and `scripts/install-engine.sh` |
 | `scripts/build-tier.py`, `.github/long-build-paths.txt`, `.github/no-build-paths.txt` | The tier of a list of changed paths: `none` (documents only), `short`, `long` |
 | `.github/workflows/docs-check.yml` | The check `docs`, on every pull request: `check-docs.py` and the rename test |
@@ -17,7 +17,7 @@ description: Diagnose a failed GitHub Actions run of this game or change its wor
 | `website.yml`, `benchmark.yml`, `mac-run.yml`, `claude-packet.yml`, `update-agent-branches.yml` | The site, and manual diagnostics |
 
 Tiers: **none** when every changed path is in `no-build-paths.txt`; **short** (Linux, JDK 21: checkstyle, headless
-tests, data checks, Android compilation, Sonar) for every other pull request and for main after a merge; **long**
+tests, data checks, Android compilation, web page run in Chrome, Sonar) for every other pull request and for main after a merge; **long**
 (adds JDK 25 on Linux, Windows, the screen test, Android lint, the emulator check and the packages) for a path of
 `long-build-paths.txt`, the label `full-build`, a tag, a start by hand, and once a day when main changed more than
 documents. macOS only by hand with the input `macos`.

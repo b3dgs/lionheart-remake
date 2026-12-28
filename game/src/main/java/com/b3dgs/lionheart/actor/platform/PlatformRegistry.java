@@ -17,7 +17,7 @@
 package com.b3dgs.lionheart.actor.platform;
 
 import java.util.Collections;
-import java.util.NavigableMap;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.b3dgs.lionheart.actor.ActorFactory;
@@ -37,15 +37,15 @@ public final class PlatformRegistry implements ActorRegistry
      */
     public static final int FREEZABLE_PLATFORM = 2;
     /** The factory of each type. */
-    private static final NavigableMap<Integer, ActorFactory> FACTORIES;
+    private static final SortedMap<Integer, ActorFactory> FACTORIES;
 
     static
     {
-        final NavigableMap<Integer, ActorFactory> factories = new TreeMap<>();
+        final SortedMap<Integer, ActorFactory> factories = new TreeMap<>();
         factories.put(Integer.valueOf(PATH_PLATFORM), ActorFactory.of(PathPlatform::new));
         factories.put(Integer.valueOf(FREEZABLE_PLATFORM),
                       ActorFactory.of(FreezablePlatform::new));
-        FACTORIES = Collections.unmodifiableNavigableMap(factories);
+        FACTORIES = Collections.unmodifiableSortedMap(factories);
     }
 
     /**
@@ -57,7 +57,7 @@ public final class PlatformRegistry implements ActorRegistry
     }
 
     @Override
-    public NavigableMap<Integer, ActorFactory> getFactories()
+    public SortedMap<Integer, ActorFactory> getFactories()
     {
         return FACTORIES;
     }

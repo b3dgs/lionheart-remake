@@ -16,8 +16,8 @@
  */
 package com.b3dgs.lionheart.scene;
 
+import java.util.ArrayDeque;
 import java.util.Queue;
-import java.util.concurrent.ConcurrentLinkedQueue;
 
 import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.InboxEvent;
@@ -28,8 +28,8 @@ import com.b3dgs.lionengine.InboxEvent;
  */
 final class PassageInbox implements Inbox
 {
-    /** The events posted. */
-    private final Queue<InboxEvent> events = new ConcurrentLinkedQueue<>();
+    /** The events posted, guarded by itself: the library of the web edition has no concurrent queue. */
+    private final Queue<InboxEvent> events = new ArrayDeque<>();
 
     /**
      * Create an empty inbox.
@@ -42,17 +42,33 @@ final class PassageInbox implements Inbox
     @Override
     public boolean post(InboxEvent event)
     {
-        return events.add(event);
+        synchronized (events)
+        {
+            return events.add(event);
+        }
+    }
+
+    /**
+     * Take the next event.
+     * 
+     * @return The event, {@code null} if none is left.
+     */
+    private InboxEvent poll()
+    {
+        synchronized (events)
+        {
+            return events.poll();
+        }
     }
 
     @Override
     public void deliverAll()
     {
-        InboxEvent event = events.poll();
+        InboxEvent event = poll();
         while (event != null)
         {
             event.deliver();
-            event = events.poll();
+            event = poll();
         }
     }
 

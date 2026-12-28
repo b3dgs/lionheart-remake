@@ -74,6 +74,7 @@ class RenameProjectTest(unittest.TestCase):
         self.assertFalse((self.root / "game/src/main/java/com/b3dgs").exists())
         self.assertIn('applicationId = "com.example.stellar"', (self.root / "android/build.gradle.kts").read_text())
         self.assertIn('android:label="Stellar Rush"', (self.root / "android/src/main/AndroidManifest.xml").read_text())
+        self.assertIn('"@title@", "Stellar Rush"', (self.root / "web/build.gradle.kts").read_text())
         self.assertIn("<finalName>stellar-rush</finalName>", (self.root / "desktop/pom.xml").read_text())
         self.assertIn('"game.title": "Stellar Rush"',
                       (self.root / "game/src/main/resources/strings/fr.json").read_text())
