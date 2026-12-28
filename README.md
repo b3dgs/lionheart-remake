@@ -167,13 +167,17 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
   request has the label `full-build`, by hand, for a tag, and daily when main
   changed more than documents since the last long build. macOS is on demand only: run the build
   workflow by hand with the `macos` input now and then, for example before a
-  release (its hosted runners are often unavailable). The `required` check passes when the
+  release (its hosted runners are often unavailable). Its application and disk image
+  come from the workflow [mac-run.yml](.github/workflows/mac-run.yml), by hand too. The `required` check passes when the
   planned build passed. Require the checks `required` and `docs` on main; the packaging of the
   applications and the APK is in the long build, not in separate workflows.
 
 ## Optional workflows
 
-The macOS capture and desktop startup benchmark are manual diagnostics.
+The macOS run and the desktop startup benchmark are manual diagnostics. The macOS run builds and tests the game on a Mac
+with Apple silicon and on an Intel one, makes its application and its disk image with their own Java 25 runtime, starts
+each launcher and saves a screenshot of it. A hosted Mac has no graphics card: OpenGL runs there on the software
+renderer of macOS, so the run says nothing about the speed or the drivers of a real Mac. Nothing is signed.
 The benchmark measures time until AWT reports a visible window, sampled at
 100 ms intervals. The documentation site workflow checks and builds [website](website) (VitePress)
 on a pull request that changes it, and deploys it to GitHub Pages from main (a push, a manual start, or a merge of an
