@@ -68,6 +68,27 @@ header unchanged.
    Report commands, actual results, skipped checks and remaining risks.
 5. For a new game, replace the sample identity and design, then adapt the
    tests with the initial scene. Keep a headless test for each game rule.
+6. A defect fix comes with the test that failed before it. A build that compiles is not a proof that it works.
+7. Never say that a check ran when it did not, never use a skip flag to make a change pass, and never choose silently a
+   value the documents leave open: report it.
+8. A document states the present, without a date, a batch name or an account of what was done: git keeps the history.
+   Documents that disagree, with each other or with a tested behavior, are a defect: fix it in the same pull request or
+   report it.
+
+## Commits and pull requests
+
+The convention of lionengine: commit messages and pull request titles follow
+[Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/), `<type>(<scope>): <description>`. A pull request
+is squash-merged, so its title becomes the commit message of main.
+
+- Type: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build` (Maven, Gradle, dependencies, scripts of the build),
+  `ci` (workflows), `chore` (anything else that changes no behavior) or `revert` (the body names the commit).
+- Scope, optional: the module (`game`, `desktop`, `editor`, `convert`, `android`) or the area (`agents`, `engine`); none for several.
+- Description: English, imperative, lower case first letter, no final period, 72 characters at most for the whole line.
+- A change that breaks a data file or a save takes `!` before the colon and a footer `BREAKING CHANGE: <what changes>`.
+- Identifiers of requirements or decisions go in a footer `Refs:`, next to the attribution lines of the session.
+- One commit, one type, signed: main refuses an unsigned commit. Never mix a functional change and a mass reformatting.
+- One branch from `origin/main` and one pull request into main, opened once, when every step is done and checked.
 
 ## Checks and merges
 
