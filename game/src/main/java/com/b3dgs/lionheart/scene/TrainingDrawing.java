@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.panel.HintView;
 import com.b3dgs.lionheart.stage.StageHint;
+import com.b3dgs.lionheart.view.PlayerView;
 
 /**
  * The drawing of the hints of a stage over the play: the text of the hint of each player ({@link TrainingHints}) in
@@ -70,9 +71,12 @@ final class TrainingDrawing implements AutoCloseable
             final StageHint hint = hints.get(player);
             if (hint != null)
             {
-                view.render(frame, texts.get(hint), play.getView(player).getView().getViewport());
+                final PlayerView shown = play.getView(player);
+                shown.openFront(frame);
+                view.render(frame, texts.get(hint), shown.getFront());
             }
         }
+        frame.resetViewport();
     }
 
     @Override

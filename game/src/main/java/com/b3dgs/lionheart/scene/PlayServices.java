@@ -27,6 +27,7 @@ import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.input.TouchLayout;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
+import com.b3dgs.lionheart.view.DenseTextures;
 import com.b3dgs.lionheart.view.PictureOptions;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -238,6 +239,52 @@ public record PlayServices(Resources resources,
                                 pointer,
                                 safeArea,
                                 null);
+    }
+
+    /**
+     * Get the services for a play whose frame may have several pixels for one of its picture
+     * ({@link #setDensity(int)}).
+     * 
+     * @return The services, their texture store a {@link DenseTextures}.
+     */
+    PlayServices withDensity()
+    {
+        return new PlayServices(resources,
+                                new DenseTextures(textures),
+                                strings,
+                                audio,
+                                quit,
+                                touch,
+                                developer,
+                                saves,
+                                menus,
+                                pointer,
+                                safeArea,
+                                workers);
+    }
+
+    /**
+     * Tell if the frame may have several pixels for one of the picture.
+     * 
+     * @return {@code true} for the services of {@link #withDensity()}.
+     */
+    boolean hasDensity()
+    {
+        return textures instanceof DenseTextures;
+    }
+
+    /**
+     * Set the pixels of the frame for one of the picture, for the colours of its lines. Nothing for services without
+     * density, whose frame has one pixel for one.
+     * 
+     * @param density The pixels, on each axis.
+     */
+    void setDensity(int density)
+    {
+        if (textures instanceof final DenseTextures dense)
+        {
+            dense.setDensity(density);
+        }
     }
 
     /**

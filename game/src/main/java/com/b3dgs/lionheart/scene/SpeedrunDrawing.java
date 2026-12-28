@@ -77,7 +77,8 @@ final class SpeedrunDrawing implements AutoCloseable
         {
             return;
         }
-        final Viewport view = play.getView(0).getView().getViewport();
+        play.getView(0).openFront(frame);
+        final Viewport view = play.getView(0).getFront();
         if (clock.hasTime())
         {
             if (clock.getSteps() != shown)
@@ -93,6 +94,7 @@ final class SpeedrunDrawing implements AutoCloseable
         {
             endView.renderMiddle(frame, run.getText(), view);
         }
+        frame.resetViewport();
     }
 
     @Override

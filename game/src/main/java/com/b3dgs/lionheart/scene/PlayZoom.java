@@ -22,6 +22,7 @@ import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.platform.PresentationGeometry;
 import com.b3dgs.lionengine.render.ScalingPolicy;
 import com.b3dgs.lionheart.input.Actions;
+import com.b3dgs.lionheart.view.DenseTextures;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.StageCamera;
 import com.b3dgs.lionheart.view.ViewMode;
@@ -30,10 +31,11 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * The zoom of the picture of the play by the wheel of the mouse (docs/remake/views.md, "Zoom"): the frame takes fewer
  * or more lines of the map, at the proportion of the view, and the window shows it as large as before, whatever its
- * scaling ({@link #present(ScalingPolicy, int, int)}). Every pixel of the map stays one pixel of the frame, so the
- * layers, the colours of the lines, the water and the effects are drawn as without zoom. It changes the size of the
- * view drawn only: neither the simulation, nor the camera of the logic, nor its window. Only the view of one player in
- * the base and the wide modes zooms. The notch is kept from a stage to the next.
+ * scaling ({@link #present(ScalingPolicy, int, int, int)}). Every pixel of the map stays a whole number of pixels of
+ * the frame, so the layers, the colours of the lines, the water and the effects are drawn as without zoom, and the
+ * panel keeps its own size ({@link #getDensity()}). It changes the size of the view drawn only: neither the simulation,
+ * nor the camera of the logic, nor its window. Only the view of one player in the base and the wide modes zooms. The
+ * notch is kept from a stage to the next.
  * 
  * <p>
  * The wheel is read in the step ({@link #step(StagePlay, ActionFrame)}), the view then has the size of its notch. The
@@ -83,6 +85,10 @@ final class PlayZoom
     private int surfaceWidth;
     /** The height of the window, pixels. */
     private int surfaceHeight;
+    /** The most pixels of the frame for one of the picture that the window and its filter allow. */
+    private int densest = 1;
+    /** The pixels of the frame for one of the picture, on each axis. */
+    private int density = 1;
     /** The size of the frame, the view and its borders. */
     private ViewSize frame;
 
@@ -140,13 +146,25 @@ final class PlayZoom
     }
 
     /**
-     * Get the size of the frame: the view, and the black borders around it while the frame covers the whole window.
+     * Get the size of the frame: the view, and the black borders around it while the frame covers the whole window, by
+     * the pixels of the frame for one of the picture ({@link #getDensity()}).
      * 
      * @return The size, pixels.
      */
     ViewSize getFrame()
     {
         return frame;
+    }
+
+    /**
+     * Get the pixels of the frame for one of the picture, on each axis: as many as the window has room for while the
+     * picture is zoomed, so what is drawn over the picture keeps its size with all its pixels.
+     * 
+     * @return The pixels, 1 to {@link DenseTextures#DENSEST}.
+     */
+    int getDensity()
+    {
+        return density;
     }
 
     /**
@@ -168,12 +186,16 @@ final class PlayZoom
      *            the frame then has no border of its own.
      * @param width The width of the window, pixels.
      * @param height The height of the window, pixels.
+     * @param most The most pixels of the frame for one of the picture: 1 with a filter, which reads the pixels of the
+     *            frame.
      */
-    void present(ScalingPolicy policy, int width, int height)
+    void present(ScalingPolicy policy, int width, int height, int most)
     {
-        if (policy != scaling || policy != null && (width != surfaceWidth || height != surfaceHeight))
+        final boolean resized = width != surfaceWidth || height != surfaceHeight || most != densest;
+        if (policy != scaling || policy != null && resized)
         {
             scaling = policy;
+            densest = most;
             surfaceWidth = width;
             surfaceHeight = height;
             setBorders();
@@ -199,8 +221,13 @@ final class PlayZoom
             top = Math.min(Math.toIntExact(Math.round(shown.y() * (double) size.height() / shown.height())),
                            size.height() / (2 * BORDER));
         }
-        frame = new ViewSize(size.width() + 2 * left, size.height() + 2 * top);
-        view.place(left, top);
+        final int width = size.width() + 2 * left;
+        final int height = size.height() + 2 * top;
+        density = scaling == null
+            ? 1
+            : Math.clamp(Math.min(surfaceWidth / width, surfaceHeight / height), 1, densest);
+        frame = new ViewSize(width * density, height * density);
+        view.place(left, top, density);
     }
 
     /**

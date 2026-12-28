@@ -436,7 +436,7 @@ final class PlayDrawing implements AutoCloseable
             {
                 if (water != null)
                 {
-                    water.update(frame.getViewport().y() + picture.getCopper().getWaterLine());
+                    water.update(view.getFrameLine() + picture.getCopper().getWaterLine());
                 }
                 for (int player = 0; player < play.getPlayerCount(); player++)
                 {
@@ -736,7 +736,7 @@ final class PlayDrawing implements AutoCloseable
         {
             return;
         }
-        frame.setGuard(GUARD);
+        frame.setGuard(GUARD * play.getViews().getDrawnView(0).getDensity());
         final int[] written = boss.getFlashColours();
         for (int player = 0; player < pictures.size(); player++)
         {
@@ -765,11 +765,13 @@ final class PlayDrawing implements AutoCloseable
         final Viewport viewport = view.getView().getViewport();
         if (view.getGuardLeft() > 0)
         {
-            renderMask(frame, viewport.x() - view.getGuardLeft(), viewport.y(), view.getGuardLeft(), viewport.height());
+            final int width = view.getGuardLeft() * view.getDensity();
+            renderMask(frame, viewport.x() - width, viewport.y(), width, viewport.height());
         }
         if (view.getGuardRight() > 0)
         {
-            renderMask(frame, viewport.x() + viewport.width(), viewport.y(), view.getGuardRight(), viewport.height());
+            final int width = view.getGuardRight() * view.getDensity();
+            renderMask(frame, viewport.x() + viewport.width(), viewport.y(), width, viewport.height());
         }
     }
 
