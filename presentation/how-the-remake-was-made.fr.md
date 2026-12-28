@@ -659,14 +659,15 @@ comme « à définir ». Je lis cette liste, et je décide.
 </div>
 </div>
 
-> Aucun agent ne merge. Je lance le merge moi-même.
+> Tout est vert : le changement d'un agent se merge seul. Tout autre m'attend.
 
 <!--
 [20:20 - 40 s]
 Chaque changement passe par la même porte. Un build court, sur un seul système : ça compile, le style est vérifié, tous les tests tournent, les fichiers convertis
 sont comparés, et une analyse regarde la qualité. Un build long ajoute Windows, une vraie fenêtre, un émulateur Android, et fabrique les paquets. Il tourne
 une fois par jour quand quelque chose a changé, ou quand un changement touche aux plateformes.
-Puis une personne lance le merge. Ce n'est jamais automatique.
+Puis, si tout est vert, le changement d'un agent se merge tout seul. Je n'appuie plus sur un bouton. Le changement de quelqu'un d'autre
+ne se merge jamais seul : il m'attend.
 -->
 
 ---
