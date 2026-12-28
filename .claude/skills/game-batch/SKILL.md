@@ -87,6 +87,9 @@ Each line was a defect a review found in a game of this engine. Check the ones y
 - **Android.** The activity declares `android:configChanges` for everything that would otherwise restart it (a
   gamepad plugged in, the night mode, the language, a keyboard): a restart loses the game. Keep
   `android:appCategory="game"`. A change of the launch is checked on the emulator, at launch and after Home.
+- **Browser.** In a page (TeaVM 0.17.1), a removal inside an `ArrayDeque` (`removeIf`, `Iterator.remove`) skips elements
+  or reads null, and no test on a JVM shows it: use an `ArrayList` there; adding and removing at the ends is not reported
+  as affected. Remove this line once the pinned engine has the corrected class.
 - **Texts.** Every text a player sees is a key of the six strings files, written in the same change, a value as a
   placeholder (`{0}`), never by concatenation. The test of the strings finds a missing key or placeholder.
 - **Engine first.** Before writing a helper, look in the pack: interpolation and wrap (`core`), colour mix
