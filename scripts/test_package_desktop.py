@@ -1,6 +1,7 @@
 """Unit tests of scripts/package-desktop.py: python3 -I scripts/test_package_desktop.py"""
 import importlib.util
 from pathlib import Path
+import re
 import tempfile
 import unittest
 import zipfile
@@ -74,6 +75,23 @@ class PackageDesktopTest(unittest.TestCase):
             command = PACKAGE.jpackage_command(folder, "Linux", "MyApp", native, "2.0.0", "input", "dist", options=options)
             self.assertEqual(len(options), command.count("--java-options"))
             self.assertEqual(options[0], value(command, "--java-options"))
+
+    def test_runtime_modules(self):
+        """The runtime holds the modules of the last line of jdeps and the locale data; other output is refused."""
+        modules = PACKAGE.runtime_modules("Warning: split package: a b\njava.base,java.desktop\r\n")
+        self.assertEqual("java.base,java.desktop,jdk.localedata", modules)
+        command = PACKAGE.jpackage_command(ROOT, "Linux", "MyApp", "my-app.jar", "2.0.0", "input", "dist", modules=modules)
+        self.assertEqual(modules, value(command, "--add-modules"))
+        self.assertEqual(PACKAGE.JLINK_OPTIONS, value(command, "--jlink-options"))
+        for text in ("", "Error: no such file"):
+            with self.assertRaises(ValueError):
+                PACKAGE.runtime_modules(text)
+
+    def test_languages(self):
+        """The runtime holds the locale data of the languages of the strings files."""
+        kept = PACKAGE.JLINK_OPTIONS.partition("--include-locales=")[2].split(",")
+        found = {path.stem for path in (ROOT / "game/src/main/resources").glob("**/strings/*.json")} - {"provenance"}
+        self.assertEqual(found, set(kept))
 
     def test_icons_of_the_project(self):
         """The project has the icon of every packaged system, or of none."""
