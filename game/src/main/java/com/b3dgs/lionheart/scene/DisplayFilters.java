@@ -25,6 +25,7 @@ import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.render.RenderBackend;
+import com.b3dgs.lionengine.render.hqx.HqxTable;
 import com.b3dgs.lionheart.save.Options;
 
 /**
@@ -44,7 +45,8 @@ record DisplayFilters(Platform platform, RenderBackend renderer, Log log)
     /**
      * Create the filters of a start, and try the ones the launcher asked for at the creation of the platform, saved by
      * the player. A filter can only be tried once the loop runs, so the platform starts without: the filters accepted
-     * are shown from the second frame, under the black of the first fade.
+     * are shown from the second frame, under the black of the first fade. The rules of {@code HQ2X} and {@code HQ3X},
+     * an optional module of the engine, are given to the renderer first: without them the menu offers neither.
      * 
      * @param platform The platform owning the display, not started.
      * @param renderer The renderer that draws the filters.
@@ -54,6 +56,7 @@ record DisplayFilters(Platform platform, RenderBackend renderer, Log log)
      */
     static DisplayFilters start(Platform platform, RenderBackend renderer, Log log, Inbox inbox)
     {
+        renderer.registerHqx(new HqxTable());
         final DisplayFilters display = new DisplayFilters(platform, renderer, log);
         final DisplayRequest asked = platform.getDisplayRequest();
         if (!asked.filters().isEmpty())

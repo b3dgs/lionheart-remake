@@ -117,6 +117,21 @@ final class DisplayFiltersTest
     }
 
     /**
+     * Test the filters whose rules are an optional module of the engine: the renderer gets them at the start, so one
+     * saved by the player is shown and the menu offers both.
+     */
+    @Test
+    void testHqx()
+    {
+        final Options options = Options.DEFAULT.change().filter(OutputFilter.HQ3X.id()).build();
+
+        final DisplayRequest shown = frames(start(options));
+
+        assertEquals(List.of(OutputFilter.HQ3X), shown.filters());
+        assertTrue(renderer.isSupported(OutputFilter.HQ2X));
+    }
+
+    /**
      * Test the filter saved by the player, refused at the start: the game starts without it, the rest of the request is
      * kept.
      */
