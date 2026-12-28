@@ -27,7 +27,7 @@ import com.b3dgs.lionheart.theme.ThemeAmbience;
 
 /**
  * Breaths of wind: thin lines that run with the wind along a slow wave, fading at both ends. They come by gusts: many,
- * then none. In a flight they are over the actors; over a desert, behind the tiles.
+ * then none. They are behind every actor; each one goes by behind the tiles or before them, at random.
  */
 final class WindDrawing implements AmbienceEffect
 {
@@ -66,8 +66,12 @@ final class WindDrawing implements AmbienceEffect
     private final RandomSource random;
     /** The picture: one pixel. */
     private final TilePictures pictures;
-    /** The layer. */
-    private final int layer;
+    /** The part of the lines that go by behind the tiles, 0 to 1. */
+    private final double part;
+    /** The layer behind the tiles. */
+    private final int behind;
+    /** The layer over the tiles, under the objects. */
+    private final int over;
     /** The columns of the heads in the air. */
     private final double[] x;
     /** The columns of the heads in the air at the start of the step. */
@@ -84,6 +88,8 @@ final class WindDrawing implements AmbienceEffect
     private final double[] turn;
     /** The largest opacity of the lines. */
     private final double[] opacity;
+    /** {@code true} for the lines behind the tiles. */
+    private final boolean[] deep;
     /** The steps since the lines came, negative before. */
     private final int[] age;
     /** The steps of the life of the lines. */
@@ -96,18 +102,20 @@ final class WindDrawing implements AmbienceEffect
      * 
      * @param theme The ambience of the theme.
      * @param density The lines by square meter in the strongest breath.
-     * @param layer The layer.
+     * @param part The part of the lines that go by behind the tiles, 0 to 1.
      * @param setup What the ambience is drawn from.
      * @param random The source of the ambience.
      */
-    WindDrawing(ThemeAmbience theme, double density, int layer, AmbienceSetup setup, RandomSource random)
+    WindDrawing(ThemeAmbience theme, double density, double part, AmbienceSetup setup, RandomSource random)
     {
         super();
 
         this.density = density;
         this.random = random;
         pictures = new TilePictures(setup.textures(), List.of(() -> TilePicture.dots(theme.getRegister(0, 1))));
-        this.layer = layer;
+        this.part = part;
+        behind = setup.behind();
+        over = setup.over();
         final int count = getCount(setup.width(), setup.height());
         x = new double[count];
         previousX = new double[count];
@@ -117,6 +125,7 @@ final class WindDrawing implements AmbienceEffect
         wave = new double[count];
         turn = new double[count];
         opacity = new double[count];
+        deep = new boolean[count];
         age = new int[count];
         life = new int[count];
         Arrays.setAll(age, index -> -(int) Scale.toSteps(random.nextDouble(0.0, WAIT)));
@@ -154,6 +163,7 @@ final class WindDrawing implements AmbienceEffect
         wave[index] = random.nextDouble(0.0, WAVE_HEIGHT);
         turn[index] = FULL_TURN / random.nextDouble(WAVE_SHORT, WAVE_LONG);
         opacity[index] = MOST_OPACITY * (1.0 - random.nextDouble(0.0, FAINT));
+        deep[index] = random.nextDouble() < part;
         final double middle = air.getX() + (random.nextDouble() - HALF) * air.getDrawnWidth();
         x[index] = middle - air.getWind() * speed[index] * life[index] / 2.0 + side * length[index] / 2.0;
         previousX[index] = x[index];
@@ -216,12 +226,12 @@ final class WindDrawing implements AmbienceEffect
             if (left > -PIECE && left < air.getDrawnWidth())
             {
                 final double rise = wave[index] * Math.sin((head - back) * turn[index]);
-                final double part = Math.sin(Math.PI * (i + HALF) / count);
+                final double shown = Math.sin(Math.PI * (i + HALF) / count);
                 pictures.add(commands, air, 0, 0, 0, 1, 1)
                         .position((float) left, (float) Math.round(air.getDrawnY(y[index] + rise, 1.0)))
                         .scale(PIECE, 1.0F)
-                        .alpha((float) (strength * part))
-                        .layer(layer);
+                        .alpha((float) (strength * shown))
+                        .layer(deep[index] ? behind : over);
             }
         }
     }

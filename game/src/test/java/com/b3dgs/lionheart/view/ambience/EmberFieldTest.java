@@ -116,7 +116,7 @@ final class EmberFieldTest
      */
     private AmbienceSetup setup(LevelMaps maps)
     {
-        return new AmbienceSetup(textures, WIDTH, HEIGHT, maps.getLayers().getMaps().get(0), Places.NONE, 2, 3, 8);
+        return new AmbienceSetup(textures, WIDTH, HEIGHT, maps.getLayers().getMaps().get(0), Places.NONE, 2, 3, 3, 8);
     }
 
     /**
@@ -250,9 +250,35 @@ final class EmberFieldTest
     }
 
     /**
+     * Test the lava that goes down under the view: no ember more leaves it, and none is left once those that were in
+     * the air are cold, until it is seen again.
+     */
+    @Test
+    void testHidden()
+    {
+        final PlacedView view = new PlacedView(0, 335, WIDTH, HEIGHT);
+        for (int step = 0; step < MINUTE; step++)
+        {
+            step(view, 100.0, 0.2);
+        }
+        for (int step = 0; step < MINUTE; step++)
+        {
+            final int seen = step(view, Math.max(0.0, 100.0 - 4.0 * step), 4.2);
+            assertTrue(born == 0 || step <= 25, "none more");
+            assertTrue(seen == 0 || step <= EmberField.LONGEST_LIFE + 25, "all cold");
+        }
+        int back = 0;
+        for (int step = 0; step < MINUTE; step++)
+        {
+            back = Math.max(back, step(view, 100.0, 0.2));
+        }
+        assertTrue(back > 0, "seen again");
+    }
+
+    /**
      * Test the embers of a view over an hour, the lava at rest but for its waves: more of them the nearer it is, their
      * number random, their lives in their bounds, a dark point that fades at their end, fewer and fewer upwards; the
-     * hall seldom without any, even when the lava is far under it.
+     * hall seldom without any.
      * 
      * @param top The top of the view, from the bottom of the level.
      * @param lava The middle of the lava.
@@ -262,8 +288,7 @@ final class EmberFieldTest
     @ParameterizedTest
     @CsvSource(
     {
-        "240, 30, 38.0, 54.0", "300, 100, 38.0, 54.0", "335, 100, 38.0, 54.0", "335, 40, 22.0, 35.0",
-        "385, 8, 6.0, 10.0"
+        "240, 30, 38.0, 54.0", "300, 100, 38.0, 54.0", "335, 100, 38.0, 54.0"
     })
     void testStill(int top, int lava, double fewest, double most)
     {

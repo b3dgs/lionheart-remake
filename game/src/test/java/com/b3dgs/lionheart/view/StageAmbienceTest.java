@@ -34,10 +34,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.RenderCommand;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionheart.actor.boss.phased.PhasedBoss;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.stage.ThemeChange;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 import com.b3dgs.lionheart.theme.ThemeParts;
+import com.b3dgs.lionheart.theme.ThemeWater;
 
 /**
  * Test the ambience in the picture of a stage (docs/remake/themes.md, "Ambience").
@@ -94,7 +96,62 @@ final class StageAmbienceTest
      */
     private static PictureRig load(String stage, PictureOptions options)
     {
-        return new PictureRig(stage, SIZE, options, Copper.HERO_LINE);
+        return load(stage, options, PictureHook.NONE);
+    }
+
+    /**
+     * Load a stage, the lava of the hall of Norka as high as in the fight.
+     * 
+     * @param stage The stage.
+     * @param options The options of the picture.
+     * @param hook The drawing of the objects and of the hero.
+     * @return The stage, to close.
+     */
+    private static PictureRig load(String stage, PictureOptions options, PictureHook hook)
+    {
+        return new PictureRig(stage,
+                              SIZE,
+                              options,
+                              Copper.HERO_LINE,
+                              HALL.equals(stage) ? StageAmbienceTest::rise : UnaryOperator.identity(),
+                              hook);
+    }
+
+    /**
+     * Raise the lava of a theme to its highest line in the fight (bosses.md, "Boss 7: the demon", state 0).
+     * 
+     * @param parts The theme.
+     * @return The theme with its lava higher.
+     */
+    private static ThemeParts rise(ThemeParts parts)
+    {
+        final ThemeWater water = parts.water();
+        return new ThemeParts(parts.sky(),
+                              parts.foreground(),
+                              parts.background(),
+                              parts.palette(),
+                              parts.layers(),
+                              parts.ground(),
+                              new ThemeWater(water.line() - PhasedBoss.LAVA_TOP,
+                                             water.shift(),
+                                             water.climb(),
+                                             water.color(),
+                                             water.fade(),
+                                             water.surface(),
+                                             water.steps(),
+                                             water.wobble(),
+                                             water.cover(),
+                                             water.margin(),
+                                             water.tide(),
+                                             water.waves(),
+                                             water.bubbles(),
+                                             water.period()),
+                              parts.light(),
+                              parts.flash(),
+                              parts.objects(),
+                              parts.groups(),
+                              parts.ambience(),
+                              parts.pulse());
     }
 
     /**
@@ -166,7 +223,7 @@ final class StageAmbienceTest
     }
 
     /**
-     * Test that the ambience of each world is over the actors and the hero (owner, 2026-12-27): it is still seen when
+     * Test that the ambience of each world but the wind of a flight is over the actors and the hero (owner, 2026-12-27): it is still seen when
      * they cover the whole picture.
      * 
      * @param stage The stage.
@@ -174,23 +231,13 @@ final class StageAmbienceTest
     @ParameterizedTest
     @ValueSource(strings =
     {
-        "1-1", "2-1", "3-1", "4-1", "5-1", "6-1", "7-1", HALL, "8-1", "d-1", "u-1"
+        "1-1", "2-1", "3-1", "4-1", "5-1", "7-1", HALL, "8-1", "d-1", "u-1"
     })
     void testOverActors(String stage)
     {
         final PictureHook hook = (commands, frame, layer) -> cover(commands, layer);
-        try (PictureRig rig = new PictureRig(stage,
-                                             SIZE,
-                                             PictureOptions.DEFAULT,
-                                             Copper.HERO_LINE,
-                                             UnaryOperator.identity(),
-                                             hook);
-             PictureRig plain = new PictureRig(stage,
-                                               SIZE,
-                                               ThemeVariant.PLAIN,
-                                               Copper.HERO_LINE,
-                                               UnaryOperator.identity(),
-                                               hook))
+        try (PictureRig rig = load(stage, PictureOptions.DEFAULT, hook);
+             PictureRig plain = load(stage, ThemeVariant.PLAIN, hook))
         {
             if (HALL.equals(stage))
             {
@@ -202,6 +249,30 @@ final class StageAmbienceTest
             {
                 assertTrue(i < LONGEST / MOVED, "seen over the actors");
                 seen = !Arrays.equals(draw(plain, MOVED), draw(rig, MOVED));
+            }
+        }
+    }
+
+    /**
+     * Test that the wind of a flight is behind every object (owner, 2026-12-28): nothing of it when they cover the
+     * whole picture, on the airship as around the dragonfly.
+     * 
+     * @param stage The stage.
+     */
+    @ParameterizedTest
+    @ValueSource(strings =
+    {
+        "5-e", "6-1", "6-e"
+    })
+    void testUnderActors(String stage)
+    {
+        final PictureHook hook = (commands, frame, layer) -> cover(commands, layer);
+        try (PictureRig rig = load(stage, PictureOptions.DEFAULT, hook);
+             PictureRig plain = load(stage, ThemeVariant.PLAIN, hook))
+        {
+            for (int i = 0; i < STEPS / MOVED; i++)
+            {
+                assertArrayEquals(draw(plain, MOVED), draw(rig, MOVED), "behind the actors");
             }
         }
     }
@@ -335,7 +406,7 @@ final class StageAmbienceTest
         try (PictureRig rig = new PictureRig(stage, SIZE, PictureOptions.DEFAULT, Copper.HERO_LINE, parts ->
         {
             registers.addAll(parts.ambience().registers());
-            return parts;
+            return HALL.equals(stage) ? rise(parts) : parts;
         }, PictureHook.NONE); PictureRig plain = load(stage, ThemeVariant.PLAIN))
         {
             rig.lookAt(x, y);

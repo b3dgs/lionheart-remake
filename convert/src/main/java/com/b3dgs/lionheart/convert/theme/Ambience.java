@@ -26,7 +26,7 @@ import com.b3dgs.lionheart.theme.ThemeAmbience.Kind;
 /**
  * The ambience of a stage as the member {@code ambience} of its theme (docs/remake/themes.md, "Ambience"), an addition
  * of the remake by world: leaves in the swamp, fog in the spider cave, rain on the ancient town, dust over the lava,
- * fireflies in the forest of the airship, breaths of wind around the dragonfly, drops of water in the citadel that
+ * fireflies in the forest, breaths of wind around the airship and the dragonfly, drops of water in the citadel that
  * floods, embers in the hall of Norka, wisps in the secret stage, sand over the desert, drops of water in Underworld.
  * Its colours are registers of the palette of the tiles.
  */
@@ -44,16 +44,18 @@ public final class Ambience
     private static final ThemeAmbience TOWN = new ThemeAmbience(Kind.RAIN, 0.6, List.of(2, 1), -4.0, 0.6);
     /** Puffs of dust over the lava: dark stone, the orange and the yellow of its light on the stones. */
     private static final ThemeAmbience LAVA = new ThemeAmbience(Kind.DUST, 1.5, List.of(6, 2, 1), 1.6, 0.5);
-    /** Fireflies of the forest at dusk, the same under the airship, in the sand of the stones and of the trunks. */
+    /** Fireflies of the forest at dusk, in the sand of the stones and of the trunks. */
     private static final ThemeAmbience FOREST = new ThemeAmbience(Kind.FIREFLIES, 0.011, List.of(2), 0.0);
-    /** Breaths against the flight. */
-    private static final ThemeAmbience DRAGONFLY = new ThemeAmbience(Kind.WIND, 0.033, List.of(1), -7.7, 0.7);
+    /** Breaths against the flight, of the dragonfly and of the airship. */
+    private static final ThemeAmbience FLIGHT = new ThemeAmbience(Kind.WIND, 0.033, List.of(1), -7.7, 0.7);
     /** Drops of water from the beams of the citadel, fewer than in a cave: its dark stones and their lights. */
     private static final ThemeAmbience CITADEL = new ThemeAmbience(Kind.DROPS, 0.0088, List.of(5, 4, 2, 1), 0.0);
     /** Embers of the lava of the last stage: a cooled stone, the orange of its tiles, their pale light. */
     private static final ThemeAmbience NORKA = new ThemeAmbience(Kind.EMBERS, 0.2, List.of(8, 14, 1), 0.0);
     /** The last stage, that has another ambience than its world. */
     private static final String LAST = "7_2";
+    /** The airship, that flies over the forest of its world. */
+    private static final String AIRSHIP = "5_e";
     /** Sand of the desert, a shadow and two lights of its stones, against the way of the stages. */
     private static final ThemeAmbience DESERT = new ThemeAmbience(Kind.SAND, 4.0, List.of(4, 2, 1), -4.0, 0.5);
     /** Drops of water from the ceilings of Underworld, no wind there. */
@@ -66,12 +68,13 @@ public final class Ambience
                                                               TOWN,
                                                               LAVA,
                                                               FOREST,
-                                                              DRAGONFLY,
+                                                              FLIGHT,
                                                               CITADEL,
                                                               SECRET);
 
     /**
-     * Write the ambience of a stage of the original: the one of its world, but for the last stage.
+     * Write the ambience of a stage of the original: the one of its world, but for the airship and the last
+     * stage.
      * 
      * @param writer The writer, in the root of the theme.
      * @param stage The stage.
@@ -81,6 +84,10 @@ public final class Ambience
         if (LAST.equals(stage.id()))
         {
             write(writer, NORKA);
+        }
+        else if (AIRSHIP.equals(stage.id()))
+        {
+            write(writer, FLIGHT);
         }
         else
         {
