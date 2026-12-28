@@ -16,39 +16,18 @@
  */
 package com.b3dgs.lionheart.scene;
 
-import com.b3dgs.lionengine.platform.Platform;
-import com.b3dgs.lionengine.runtime.GameLoop;
-import com.b3dgs.lionengine.runtime.SceneManager;
+import com.b3dgs.lionengine.composition.GameWiring;
 
 /**
- * A game wired on a platform ({@link Game#create}): the launcher starts it, then closes it once its loop has stopped,
- * which leaves the scenes and closes the audio backend and the devices the launcher opened. On the desktop
- * {@link #start()} returns when the loop stops; on Android it returns at once, and the activity closes the game in
- * {@code onDestroy}, once the platform has ended the loop.
+ * A game wired by its own launcher ({@link Game#create}): the launcher starts it, then closes it once its loop has
+ * stopped, which leaves the scenes and closes the audio backend and the devices the launcher opened. On Android
+ * {@link #start()} returns at once, and the activity closes the game in {@code onDestroy}, once the platform has ended
+ * the loop. A launcher of the engine starts and closes the game itself ({@link Game#createFactory}).
  */
 public final class GameRun implements AutoCloseable
 {
-    /**
-     * Create the game of a start, not started.
-     * 
-     * @param platform The platform owning the window.
-     * @param loop The loop of the game.
-     * @param scenes The scenes.
-     * @param sounds Ends what is kept between the scenes: the saves written, then the sounds of the menu released.
-     * @param backends Closes what the launcher opened, last: the audio backend and the devices.
-     * @return The game.
-     */
-    static GameRun of(Platform platform, GameLoop loop, SceneManager scenes, Runnable sounds, Runnable backends)
-    {
-        return new GameRun(platform, loop, scenes, sounds, backends);
-    }
-
-    /** The platform owning the window. */
-    private final Platform platform;
-    /** The loop of the game. */
-    private final GameLoop loop;
-    /** The scenes. */
-    private final SceneManager scenes;
+    /** The loop and the scenes of the game. */
+    private final GameWiring wiring;
     /** Ends what is kept between the scenes: writes the saves, releases the sounds of the menu and the statistics. */
     private final Runnable sounds;
     /** Closes what the launcher opened: the audio backend and the devices. */
@@ -59,19 +38,15 @@ public final class GameRun implements AutoCloseable
     /**
      * Create the game of a start, not started.
      * 
-     * @param platform The platform owning the window.
-     * @param loop The loop of the game.
-     * @param scenes The scenes.
+     * @param wiring The loop and the scenes of the game, the first scene given.
      * @param sounds Ends what is kept between the scenes: the saves written, then the sounds of the menu released.
      * @param backends Closes what the launcher opened, last: the audio backend and the devices.
      */
-    private GameRun(Platform platform, GameLoop loop, SceneManager scenes, Runnable sounds, Runnable backends)
+    GameRun(GameWiring wiring, Runnable sounds, Runnable backends)
     {
         super();
 
-        this.platform = platform;
-        this.loop = loop;
-        this.scenes = scenes;
+        this.wiring = wiring;
         this.sounds = sounds;
         this.backends = backends;
     }
@@ -82,7 +57,7 @@ public final class GameRun implements AutoCloseable
      */
     public void start()
     {
-        platform.start(loop, loop.getInbox());
+        wiring.start();
     }
 
     /**
@@ -99,7 +74,7 @@ public final class GameRun implements AutoCloseable
         closed = true;
         try
         {
-            scenes.clear();
+            wiring.close();
             sounds.run();
         }
         finally

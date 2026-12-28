@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -52,12 +53,17 @@ import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LoopDriver;
+import com.b3dgs.lionengine.composition.LaunchOptions;
 import com.b3dgs.lionengine.launcher.desktop.DesktopLauncher;
 import com.b3dgs.lionengine.platform.DisplayRequest;
+import com.b3dgs.lionengine.platform.LogicalSize;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.VerticalSync;
 import com.b3dgs.lionengine.platform.WindowSize;
+import com.b3dgs.lionengine.platform.awt.AwtPlatform;
+import com.b3dgs.lionengine.platform.lwjgl.LwjglPlatform;
+import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.scene.DeveloperMode;
@@ -167,7 +173,7 @@ final class DesktopTest
     @EnabledIfSystemProperty(named = "screenTest", matches = "true")
     void testFirstSceneWithOpenGl() throws Exception
     {
-        assumeTrue(Desktop.isOpenGl(Game.frameOriginal(), LOG), "No OpenGL here");
+        assumeTrue(DesktopLauncher.isOpenGl(createOptions()), "No OpenGL here");
         final Rectangle screen = GraphicsEnvironment.getLocalGraphicsEnvironment()
                                                     .getDefaultScreenDevice()
                                                     .getDefaultConfiguration()
@@ -198,12 +204,47 @@ final class DesktopTest
     }
 
     /**
+     * Create the options of the original display, without a data folder of the player.
+     * 
+     * @return The options.
+     */
+    private static LaunchOptions createOptions()
+    {
+        return Desktop.createOptions(Game.frameOriginal(), true, null, LOG);
+    }
+
+    /**
+     * Test the options given to the launcher of the engine: the logical frame, the loop at the rate of the game with
+     * its cap, room for the commands of the busiest frame, the shaders of the effects of the cinematics, the log, and
+     * no saves of the engine.
+     */
+    @Test
+    void testCreateOptions()
+    {
+        final LaunchOptions original = createOptions();
+        assertEquals(new LogicalSize(320, 240), original.size());
+        assertEquals(Game.loop(Scale.RATE, Scale.RATE), original.loop());
+        assertEquals(Game.COMMAND_CAPACITY, original.commandCapacity());
+        for (final EffectFilter filter : EffectFilter.lights())
+        {
+            assertTrue(original.shaders().exists(filter.getFragmentShader()), filter::toString);
+        }
+        assertSame(LOG, original.log());
+        assertTrue(original.gamepads());
+        assertNull(original.storage());
+
+        final LaunchOptions wide = Desktop.createOptions(new ViewSize(384, 240), false, null, LOG);
+        assertEquals(new LogicalSize(384, 240), wide.size());
+        assertEquals(Game.loop(Scale.RATE, LoopDriver.UNCAPPED), wide.loop());
+    }
+
+    /**
      * Test that the argument of the AWT window leaves OpenGL out.
      */
     @Test
     void testAwtArgument()
     {
-        assertFalse(Desktop.isOpenGl(Game.frameOriginal(), LOG, Desktop.DEBUG, DesktopLauncher.AWT_ARGUMENT));
+        assertFalse(DesktopLauncher.isOpenGl(createOptions(), Desktop.DEBUG, DesktopLauncher.AWT_ARGUMENT));
     }
 
     /**
@@ -229,13 +270,13 @@ final class DesktopTest
     void testVerticalSyncOfTheWindows()
     {
         final ViewSize frame = Game.frameOriginal();
-        final Platform awt = DesktopWindow.create(false, frame, Game.display(), null, LOG).platform();
+        final Platform awt = new AwtPlatform(frame.width(), frame.height(), Game.display(), LOG.getSink());
         assertFalse(awt.isVerticalSyncSupported(VerticalSync.ON));
         assertTrue(awt.isVerticalSyncSupported(VerticalSync.OFF));
         assertEquals(VerticalSync.OFF, awt.getEffectiveResult().effective().verticalSync());
 
-        assumeTrue(Desktop.isOpenGl(Game.frameOriginal(), LOG), "No OpenGL here");
-        final Platform openGl = DesktopWindow.create(true, frame, Game.display(), null, LOG).platform();
+        assumeTrue(DesktopLauncher.isOpenGl(createOptions()), "No OpenGL here");
+        final Platform openGl = new LwjglPlatform(frame.width(), frame.height(), Game.display(), LOG.getSink());
         assertTrue(openGl.isVerticalSyncSupported(VerticalSync.ON));
         assertTrue(openGl.isVerticalSyncSupported(VerticalSync.OFF));
         assertEquals(VerticalSync.ON, openGl.getEffectiveResult().effective().verticalSync());
@@ -402,18 +443,18 @@ final class DesktopTest
     void testScreenshots(@TempDir Path home) throws IOException
     {
         final String root = home.toString();
-        assertEquals(new File(new File("/pictures"), DesktopLaunch.SCREENSHOTS),
-                     DesktopLaunch.getScreenshots(Map.of(DesktopLaunch.XDG_PICTURES, "/pictures"), root, LOG));
-        assertEquals(new File(new File(root, DesktopLaunch.PICTURES), DesktopLaunch.SCREENSHOTS),
-                     DesktopLaunch.getScreenshots(Map.of(), root, LOG));
+        assertEquals(new File(new File("/pictures"), DesktopFolders.SCREENSHOTS),
+                     DesktopFolders.getScreenshots(Map.of(DesktopFolders.XDG_PICTURES, "/pictures"), root, LOG));
+        assertEquals(new File(new File(root, DesktopFolders.PICTURES), DesktopFolders.SCREENSHOTS),
+                     DesktopFolders.getScreenshots(Map.of(), root, LOG));
         final Path config = Files.createDirectories(home.resolve(".config"));
-        Files.writeString(config.resolve(DesktopLaunch.USER_DIRS),
+        Files.writeString(config.resolve(DesktopFolders.USER_DIRS),
                           "# comment\nXDG_DESKTOP_DIR=\"$HOME/Desktop\"\nXDG_PICTURES_DIR=\"$HOME/Images\"\n",
                           StandardCharsets.UTF_8);
-        assertEquals(new File(new File(root, "Images"), DesktopLaunch.SCREENSHOTS),
-                     DesktopLaunch.getScreenshots(Map.of(), root, LOG));
-        assertEquals(new File(new File(root, DesktopLaunch.PICTURES), DesktopLaunch.SCREENSHOTS),
-                     DesktopLaunch.getScreenshots(Map.of(DesktopLaunch.XDG_CONFIG, home.resolve("none").toString()),
+        assertEquals(new File(new File(root, "Images"), DesktopFolders.SCREENSHOTS),
+                     DesktopFolders.getScreenshots(Map.of(), root, LOG));
+        assertEquals(new File(new File(root, DesktopFolders.PICTURES), DesktopFolders.SCREENSHOTS),
+                     DesktopFolders.getScreenshots(Map.of(DesktopFolders.XDG_CONFIG, home.resolve("none").toString()),
                                                   root,
                                                   LOG));
     }

@@ -50,9 +50,10 @@ import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * Test the gamepads of the desktop launcher ({@link DesktopLaunch}), on the SDL of the package with a gamepad without
- * hardware ({@link VirtualGamepad}): read by the first player with the bindings of a first start, plugged in and out
- * while the game runs, and a start that goes on without SDL.
+ * Test the gamepads of the desktop, opened as the launcher of the engine does and given to the players by
+ * {@link DeviceSet}, on the SDL of the package with a gamepad without hardware ({@link VirtualGamepad}): read by the
+ * first player with the bindings of a first start, plugged in and out while the game runs, and a start that goes on
+ * without SDL.
  */
 final class DesktopGamepadTest
 {
@@ -105,13 +106,14 @@ final class DesktopGamepadTest
     }
 
     /**
-     * Open the devices of the launcher and give them to the players, as the start of the game does.
+     * Open the devices as the launcher of the engine does, and give them to the players as the start of the game does.
      * 
-     * @return The devices.
+     * @return The devices, SDL closed with them.
      */
     private DeviceSet open()
     {
-        final DeviceSet devices = DesktopLaunch.withGamepads(platform, loop.getInbox(), keyboard, log);
+        final SdlGamepads gamepads = SdlGamepads.openOrNone(platform, loop.getInbox(), log);
+        final DeviceSet devices = DeviceSet.of(keyboard, gamepads, gamepads::close);
         devices.assign(players);
         return devices;
     }

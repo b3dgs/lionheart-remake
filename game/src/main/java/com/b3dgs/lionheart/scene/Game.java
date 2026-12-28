@@ -23,6 +23,7 @@ import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LogLevel;
 import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.StringTable;
+import com.b3dgs.lionengine.composition.GameFactory;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.platform.ScreenMode;
@@ -47,11 +48,12 @@ import com.b3dgs.lionheart.view.ViewMode;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * The application, shared by the launchers: each launcher owns its window, its renderer, its devices and the storage
- * of the player, creates the platform at the size of {@link #frame(int, int)} and calls
- * {@link #start(Platform, RenderBackend, Launch)}. The game never names a platform: the launcher gives the storage
- * ({@code FileStorageProvider.forUserData(Saves.GAME_ID)} on the desktop,
- * {@code ApplicationStorage.forFilesFolder(context)} on Android) and tells a development build
+ * The application, shared by the launchers, whose window has the size of {@link #frame(int, int)}. On the desktop the
+ * engine launches it: its launcher owns the window, the renderer, the devices and the sound, and calls the factory of
+ * {@link #createFactory(GameSetup)}. On Android the launcher of the game owns them and calls
+ * {@link #start(Platform, RenderBackend, Launch)}. Both are wired by the same code ({@link Startup}). The game never
+ * names a platform: the launcher gives the storage ({@code FileStorageProvider.forUserData(Saves.GAME_ID)} on the
+ * desktop, {@code ApplicationStorage.forFilesFolder(context)} on Android) and tells a development build
  * (docs/decisions/0009-development-build.md).
  */
 public final class Game
@@ -72,7 +74,7 @@ public final class Game
 
     /**
      * Open the data folder of the player (requirement G7), once at the start: the launcher gives it to the game in its
-     * {@link Launch}, and to what else creates resources ({@link #createPlayerResources(DataFolder)}).
+     * {@link GameSetup}, and to what else creates resources ({@link #createPlayerResources(DataFolder)}).
      * 
      * @param folder The folder, {@code null} or missing for none.
      * @param log The log of the game, told of a folder used.
@@ -193,7 +195,7 @@ public final class Game
     /**
      * Get the logical frame of the original display, whatever the screen: the base view of 320 x 240, the screen of
      * the loading pictures, in which the play draws its picture of 280 x 208 ({@link OriginalScreen}); start the game
-     * with a {@link Launch} whose {@link Launch#original()} is {@code true}.
+     * with a {@link GameSetup} whose {@link GameSetup#original()} is {@code true}.
      * 
      * @return The size of {@link OriginalScreen#FRAME}.
      */
@@ -319,8 +321,48 @@ public final class Game
     }
 
     /**
-     * Create the game on the game thread of the calling platform: read the options, choose the language of the texts,
-     * then wire the scenes ({@link Startup}).
+     * Read the options, choose the language of the texts, name the window, then wire the scenes ({@link Startup}).
+     * 
+     * @param frontEnd What the game is wired on.
+     * @param setup What only the game knows of its start.
+     * @return The end of the game, to run once its scenes are left and before its sound is closed.
+     */
+    private static Runnable wire(FrontEnd frontEnd, GameSetup setup)
+    {
+        final Saves saves = new Saves(setup.storage(), frontEnd.log());
+        final Options options = saves.loadOptions();
+        final StringTable strings = Strings.load(createPlayerResources(setup.dataFolder()),
+                                                 options.getLanguage(Locale.getDefault().getLanguage()));
+        final WindowAppearance window = frontEnd.platform().getCapability(WindowAppearance.class);
+        if (window != null)
+        {
+            window.setTitle(strings.get(Strings.TITLE));
+        }
+        return Startup.create(frontEnd, setup, saves, strings);
+    }
+
+    /**
+     * Create the factory of the game for a launcher of the engine, whose options hold the loop
+     * ({@link #loop(int, int)}), the capacity of the frame ({@link #COMMAND_CAPACITY}) and the shaders of the effects
+     * ({@link #createPlayerResources(DataFolder)}). The launcher starts the game, then ends it once its loop has
+     * stopped: the scenes left, the saves written ({@code GameContext.onClose}), then the audio backend and the devices
+     * closed, which are the launcher's.
+     * 
+     * @param setup What only the game knows of its start.
+     * @return The factory, which gives the first scene to the scene manager itself and returns {@code null}.
+     */
+    public static GameFactory createFactory(GameSetup setup)
+    {
+        return context ->
+        {
+            context.onClose(wire(FrontEnd.of(context), setup));
+            return null;
+        };
+    }
+
+    /**
+     * Create the game on the game thread of the calling platform, for a launcher which opens its devices and its sound
+     * itself.
      * 
      * @param platform The platform owning the window.
      * @param renderer The renderer to attach and to present frames with.
@@ -329,16 +371,8 @@ public final class Game
      */
     public static GameRun create(Platform platform, RenderBackend renderer, Launch launch)
     {
-        final Saves saves = new Saves(launch.storage(), launch.log());
-        final Options options = saves.loadOptions();
-        final StringTable strings = Strings.load(createPlayerResources(launch.dataFolder()),
-                                                 options.getLanguage(Locale.getDefault().getLanguage()));
-        final WindowAppearance window = platform.getCapability(WindowAppearance.class);
-        if (window != null)
-        {
-            window.setTitle(strings.get(Strings.TITLE));
-        }
-        return Startup.create(platform, renderer, launch, saves, strings);
+        final FrontEnd frontEnd = FrontEnd.of(platform, renderer, launch);
+        return new GameRun(frontEnd.wiring(), wire(frontEnd, launch.setup()), frontEnd::close);
     }
 
     /**

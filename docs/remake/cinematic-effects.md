@@ -476,7 +476,7 @@ by more than 2 of 255 (`TOLERANCE`); up to 9 pixels of the 19200 may be far (`OU
 cases of the haze and the dust leave `side` and `wall` at their largest: they do not cover the sides of the hall. The
 test needs a display with OpenGL: `xvfb-run -a mvn -B -pl desktop -am verify -DshaderTest=true`. The builds skip it.
 
-**Shader files.** `GameActivity` and `DesktopWindow` give `GlRenderBackend` the resources of the game (`Game.createPlayerResources`), where the renderer reads
+**Shader files.** `GameActivity` gives `GlRenderBackend` the resources of the game (`Game.createPlayerResources`), and `Desktop` gives them to the launcher of the engine (`LaunchOptions.withShaders`), where the renderer reads
 the shaders by their path.
 
 ## Events

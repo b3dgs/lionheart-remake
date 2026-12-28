@@ -837,10 +837,9 @@ final class LauncherFlowTest
                                          new Log());
         LauncherStart.wire(menus,
                            new DisplayFilters(platform, renderer, launch.log()),
-                           launch,
-                           frame,
+                           FrontEnd.of(platform, renderer, launch),
+                           launch.setup(),
                            players,
-                           switched::add,
                            CinematicEffects.NONE);
         return ((LauncherScene) menus.start()).getModel();
     }

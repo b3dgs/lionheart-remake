@@ -19,9 +19,9 @@ package com.b3dgs.lionheart.scene;
 import java.util.List;
 import java.util.function.Consumer;
 
+import com.b3dgs.lionengine.composition.GameWiring;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Player;
-import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.network.NetworkAccess;
@@ -50,20 +50,21 @@ final class LauncherStart
      * 
      * @param menus The menu scenes.
      * @param display The display, whose platform owns the window.
-     * @param launch What the launcher gives.
-     * @param frame The frame to draw in.
+     * @param frontEnd What the game is wired on, with the scenes and the frame they draw in.
+     * @param setup What only the game knows of its start.
      * @param players The players, by index.
-     * @param switcher Switches to a scene at the next frame.
      * @param effects The dynamic effects of the cinematics.
      */
     static void wire(MenuScenes menus,
                      DisplayFilters display,
-                     Launch launch,
-                     CommandBuffer frame,
+                     FrontEnd frontEnd,
+                     GameSetup setup,
                      List<Player> players,
-                     Consumer<Scene> switcher,
                      CinematicEffects effects)
     {
+        final GameWiring wiring = frontEnd.wiring();
+        final CommandBuffer frame = wiring.getCommands();
+        final Consumer<Scene> switcher = wiring.getScenes()::switchTo;
         final InputState input = players.get(0).getState();
         final Consumer<ViewSize> cinematics = playSize ->
         {
@@ -73,16 +74,16 @@ final class LauncherStart
         };
         cinematics.accept(menus.getSize());
         final ViewSize fixed = Game.frameOriginal();
-        menus.setView(options -> launch.original() ? fixed : Game.frame(display.platform(), options), cinematics);
-        final LauncherFlow launcher = new LauncherFlow(menus, switcher, frame, players, launch.original());
+        menus.setView(options -> setup.original() ? fixed : Game.frame(display.platform(), options), cinematics);
+        final LauncherFlow launcher = new LauncherFlow(menus, switcher, frame, players, setup.original());
         launcher.setDisplay(display::apply, Game.isVerticalSyncOffered(display.platform()));
-        launcher.setDataFolder(launch.dataFolder());
-        if (!launch.original())
+        launcher.setDataFolder(setup.dataFolder());
+        if (!setup.original())
         {
             final NetworkAccess access = NetworkAccess.of(display.platform(),
-                                                          launch.clock(),
-                                                          launch.localNetwork(),
-                                                          launch.log());
+                                                          frontEnd.clock(),
+                                                          setup.localNetwork(),
+                                                          frontEnd.log());
             launcher.setNetwork(new NetworkStart(menus, frame, players.get(0), access));
         }
         menus.setLauncher(launcher::create);

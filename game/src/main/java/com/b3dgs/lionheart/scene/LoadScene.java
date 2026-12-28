@@ -19,7 +19,7 @@ package com.b3dgs.lionheart.scene;
 import com.b3dgs.lionengine.runtime.Scene;
 
 /**
- * A scene that loads stages: the time a load takes is not caught up by the loop ({@link LoadSteps}).
+ * A scene that loads stages: the time a load takes is not caught up by the loop ({@link FrameRender}).
  */
 interface LoadScene extends Scene
 {

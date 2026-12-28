@@ -440,7 +440,7 @@ Read once per step from the first player (`menu.MenuInput`). Nothing acts during
 These are the actions of the play: keys and buttons changed in their panel act on the menu at once. The step that follows such a
 change takes no press from a button still held, so that the button just given to Jump or to Quit does not act on the panel.
 
-**Gamepads.** On the desktop (`desktop.DesktopLaunch`, `SdlGamepads` of the engine) and on Android, up to four gamepads: the
+**Gamepads.** On the desktop (opened by the launcher of the engine, `SdlGamepads`) and on Android, up to four gamepads: the
 second one plugged in is the second player's in the modes with two players ([versus.md](versus.md), "Keys"), and does nothing elsewhere; the
 others are the first player's. The menus read those of the first player only, so a button of the second player is chosen with them too. A gamepad may be plugged in or out at any time: what it held
 is released, the play goes on without a pause, and it works again once it is back. When SDL cannot start on the desktop, the log
@@ -511,8 +511,8 @@ file. The filter is tried on the renderer in the first frame, drawn without it: 
 replaced by none, with a warning in the log (`scene.DisplayFilters`). The first scene is the launcher menu (`MenuScenes.start`).
 The sound is paused while the application is in the background, on the desktop a minimized window.
 
-**End of the game** (`scene.GameRun`). Once the loop has stopped, the scenes are left and the sound is closed: after the window on the
-desktop, in `onDestroy` on Android.
+**End of the game.** Once the loop has stopped, the scenes are left, the saves are written and the sound is closed: after the window on the
+desktop, by the launcher of the engine, which runs the end of the game (`Game.createFactory`, `GameContext.onClose`); in `onDestroy` on Android (`scene.GameRun`).
 
 **Start, any mode.** The options are written, the screen fades down in 15 steps. Then, the screen black
 (`LauncherFlow.start`, `MenuScenes.applyView`):
@@ -633,7 +633,7 @@ drawing.
   `options.json` written before it.
 - **Mouse on the desktop.** The system cursor is shown over the launcher menu, as over the main menu and the gallery
   (`scene.FrameRender.showCursor`).
-- **Flicker of the original game.** Shown when the refresh rate of the display is 50 Hz or a multiple of it (`scene.Launch`,
+- **Flicker of the original game.** Shown when the refresh rate of the display is 50 Hz or a multiple of it (`scene.GameSetup`,
   `refreshRate`: the mode of the screen on the desktop, the rate of the display on Android, 50 on the original display), read once
   at the start. With another rate, or a rate that is not known, the original game shows the mean of the alternating elements
   (`scene.MenuScenesTest#testFlicker`, `scene.OptionsPictureTest#testFlickerNotOffered`, `view.FlickerCoverageTest`).
@@ -693,7 +693,7 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `scene.LauncherFlowTest#testContinue`, `scene.WholeStoryTest#testContinue` | The stage of the save at once, without introduction nor main menu |
 | `scene.LauncherFlowTest#testStoryOriginal`, `scene.WholeStoryTest#testFromLauncherOriginal` | The main menu of the original in the original game, its quit back to the launcher menu |
 | `scene.LauncherFlowTest#testFirstScene`, `#testStory`, `#testView`, `#testDisplay` | First scene, way of the story, change of the view and of the display |
-| `scene.DisplayFiltersTest`, `scene.GameRunTest` | A filter refused by the driver at the start and after a change; the sound in the background, the end of the game, which writes the saves |
+| `scene.DisplayFiltersTest`, `scene.GameRunTest`, `scene.GameFactoryTest` | A filter refused by the driver at the start and after a change; the sound in the background, the end of the game, which writes the saves |
 | `scene.LauncherFlowTest#testStageMode`, `#testStageQuit`, `#testStageModeNeedsAStage` | Stage played alone, its time told then its best time in the menu, quit without time, story refused |
 | `scene.LauncherFlowTest#testTraining`, `menu.LauncherModelTest#testOwnStage` | The stage of the training, the game over, the exit without time; the choices of the other modes kept |
 | `scene.LauncherFlowTest#testRandom`, `#testRandomQuit` | The level of the seed, the same after a game over; the next seed after the exit, the same after a quit |

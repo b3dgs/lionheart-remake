@@ -34,12 +34,9 @@ import com.b3dgs.lionengine.audio.FakeAudioBackend;
 import com.b3dgs.lionengine.platform.DisplayMode;
 import com.b3dgs.lionengine.platform.PlatformEvent;
 import com.b3dgs.lionengine.resources.MemoryProvider;
-import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.runtime.Scene;
-import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
-import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.DeviceSet;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Progress;
@@ -201,7 +198,11 @@ final class GameRunTest
         final Saves saves = new Saves(storage, LOG);
         final Options options = saves.loadOptions();
         final StringTable strings = Strings.load(Game.createResources(), Strings.REFERENCE);
-        final GameRun run = Startup.create(platform, renderer, launch(), saves, strings);
+        final Launch launch = launch();
+        final FrontEnd frontEnd = FrontEnd.of(platform, renderer, launch);
+        final GameRun run = new GameRun(frontEnd.wiring(),
+                                        Startup.create(frontEnd, launch.setup(), saves, strings),
+                                        frontEnd::close);
         run.start();
         frames(3);
         saves.setProgress("lionheart", "normal", new Progress("2-1", 1, 4, 4, 2, 3, 7, 2, 0L, false));
@@ -221,19 +222,18 @@ final class GameRunTest
     void testCloseFailure()
     {
         final IllegalStateException failure = new IllegalStateException("exit");
-        final SceneManager scenes = new SceneManager();
-        final GameLoop loop = new GameLoop(Game.loop(Scale.RATE, LoopDriver.UNCAPPED), () -> nanos, LOG, scenes, scenes);
-        final FakeAudioBackend audio = new FakeAudioBackend(loop.getInbox());
-        scenes.switchTo(new Failing(failure));
-        final GameRun run = GameRun.of(platform, loop, scenes, () ->
+        final FrontEnd frontEnd = FrontEnd.of(platform, renderer, launch());
+        frontEnd.wiring().getScenes().switchTo(new Failing(failure));
+        final GameRun run = new GameRun(frontEnd.wiring(), () ->
         {
             // No sound of the menu
-        }, audio::close);
+        }, frontEnd::close);
         run.start();
         frames(2);
 
         assertSame(failure, assertThrows(IllegalStateException.class, run::close));
-        assertTrue(audio.isClosed());
+        assertTrue(opened.get(0).isClosed());
+        assertEquals(List.of("devices"), released);
     }
 
     /**

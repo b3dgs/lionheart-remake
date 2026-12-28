@@ -177,7 +177,7 @@ public record PlayServices(Resources resources,
     /**
      * Create the services of a start: what the launcher gives and what the game created for it.
      * 
-     * @param launch What the launcher gives: its touch layout and the build.
+     * @param setup What only the game knows of its start: its touch layout and the build.
      * @param resources The resources of the game.
      * @param textures The texture store of the renderer.
      * @param strings The texts of the player.
@@ -186,7 +186,7 @@ public record PlayServices(Resources resources,
      * @param saves The options and the saves of the user.
      * @return The services, without menus.
      */
-    static PlayServices of(Launch launch,
+    static PlayServices of(GameSetup setup,
                            Resources resources,
                            TextureStore textures,
                            StringTable strings,
@@ -199,8 +199,8 @@ public record PlayServices(Resources resources,
                                 strings,
                                 audio,
                                 quit,
-                                launch.touch(),
-                                launch.developer(),
+                                setup.touch(),
+                                setup.developer(),
                                 saves,
                                 null,
                                 null,

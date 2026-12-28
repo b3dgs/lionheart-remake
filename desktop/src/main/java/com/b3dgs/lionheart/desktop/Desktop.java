@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.desktop;
 
 import java.awt.DisplayMode;
 import java.awt.GraphicsEnvironment;
+import java.io.File;
 import java.net.URL;
 import java.security.CodeSource;
 import java.util.Arrays;
@@ -25,8 +26,11 @@ import java.util.List;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LoopDriver;
+import com.b3dgs.lionengine.composition.GameFactory;
 import com.b3dgs.lionengine.composition.LaunchOptions;
+import com.b3dgs.lionengine.launcher.awt.AwtLauncher;
 import com.b3dgs.lionengine.launcher.desktop.DesktopLauncher;
+import com.b3dgs.lionengine.launcher.lwjgl.LwjglLauncher;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
 import com.b3dgs.lionengine.platform.VerticalSync;
@@ -39,17 +43,17 @@ import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.scene.DeveloperMode;
 import com.b3dgs.lionheart.scene.Game;
-import com.b3dgs.lionheart.scene.GameRun;
-import com.b3dgs.lionheart.scene.Launch;
+import com.b3dgs.lionheart.scene.GameSetup;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * Borderless desktop launcher. Close with the system window shortcut: the scenes are left, then the sound line is
- * closed. The options and the saves go to the per-user data folder of the game, the screenshots of F12 to the pictures
- * folder of the user ({@link DesktopLaunch}); the folder {@code data} beside the application replaces and adds files
- * of the game. The window is drawn with OpenGL, its output filters and the effects of the cinematics on the graphics
- * card; it is an AWT window, drawn by the processor, where OpenGL is not available or with the argument
- * {@value DesktopLauncher#AWT_ARGUMENT} ({@link DesktopLauncher#isOpenGl}).
+ * Borderless desktop launcher, over the launcher of the engine, which owns the window, the keyboard and the mouse, the
+ * gamepads and the sound line ({@link LwjglLauncher}, {@link AwtLauncher}). Close with the system window shortcut: the
+ * scenes are left, then the sound line is closed. The options and the saves go to the per-user data folder of the
+ * game, the screenshots of F12 to the pictures folder of the user ({@link DesktopFolders}); the folder {@code data}
+ * beside the application replaces and adds files of the game. The window is drawn with OpenGL, its output filters and
+ * the effects of the cinematics on the graphics card; it is an AWT window, drawn by the processor, where OpenGL is not
+ * available or with the argument {@value DesktopLauncher#AWT_ARGUMENT} ({@link DesktopLauncher#isOpenGl}).
  * The argument {@value #DEBUG} adds the debug view to the game, the argument {@value #DEVELOPMENT} starts
  * a development build, on the gallery (docs/decisions/0009-development-build.md).
  */
@@ -88,44 +92,52 @@ public final class Desktop
         final Log log = new Log();
         final CodeSource code = Desktop.class.getProtectionDomain().getCodeSource();
         final URL location = code == null ? null : code.getLocation();
-        final DataFolder data = Game.openDataFolder(DesktopLaunch.getData(location, log), log);
+        final DataFolder data = Game.openDataFolder(DesktopFolders.getData(location, log), log);
         final Options options = Game.readOptions(storage, log);
         final ViewSize frame = original ? Game.frameOriginal()
                                         : Game.frame(mode.getWidth(), mode.getHeight(), options);
-        final boolean openGl = isOpenGl(frame, log, args);
+        final LaunchOptions launch = createOptions(frame, original, data, log);
+        final boolean openGl = DesktopLauncher.isOpenGl(launch, args);
         final DisplayRequest display = original ? displayOriginal(mode.getWidth(), mode.getHeight())
                                                 : Game.display(options);
-        final DesktopWindow window = DesktopWindow.create(openGl,
-                                                          frame,
-                                                          display.withVerticalSync(getVerticalSync(openGl, options)),
-                                                          data,
-                                                          log);
-        final Launch launch = DesktopLaunch.create(window,
-                                                   storage,
-                                                   getDeveloperMode(args),
-                                                   original,
-                                                   getRefreshRate(original, mode),
-                                                   log)
-                                           .withDataFolder(data);
-        try (GameRun game = Game.create(window.platform(), window.renderer(), launch))
+        final LaunchOptions shown = launch.withDisplay(display.withVerticalSync(getVerticalSync(openGl, options)));
+        final File screenshots = DesktopFolders.getScreenshots(System.getenv(), System.getProperty("user.home"), log);
+        final GameFactory game = Game.createFactory(new GameSetup(storage,
+                                                                  getDeveloperMode(args),
+                                                                  null,
+                                                                  original,
+                                                                  new FileStorageProvider(screenshots),
+                                                                  getRefreshRate(original, mode),
+                                                                  data,
+                                                                  null));
+        // Not DesktopLauncher.launch, which asks the machine again for OpenGL with a hidden window
+        if (openGl)
         {
-            game.start();
+            LwjglLauncher.launch(shown, game);
+        }
+        else
+        {
+            AwtLauncher.launch(shown, game);
         }
     }
 
     /**
-     * Check if the window is drawn with OpenGL: unless {@value DesktopLauncher#AWT_ARGUMENT} is given, when the system
-     * can, the reason logged otherwise.
+     * Create the options of the engine launcher, but the display request, which depends on the window chosen with them.
+     * The saves of the game are in its own storage, and its title is the localized one it gives the window.
      * 
      * @param frame The logical frame.
+     * @param original {@code true} for the original display.
+     * @param data The data folder of the player, whose shaders replace those of the game, {@code null} for none.
      * @param log The log of the game.
-     * @param args The arguments.
-     * @return <code>true</code> for OpenGL, <code>false</code> for AWT.
+     * @return The options.
      */
-    static boolean isOpenGl(ViewSize frame, Log log, String... args)
+    static LaunchOptions createOptions(ViewSize frame, boolean original, DataFolder data, Log log)
     {
-        return DesktopLauncher.isOpenGl(LaunchOptions.of(Saves.GAME_ID, frame.width(), frame.height()).withLog(log),
-                                        args);
+        return LaunchOptions.of(Saves.GAME_ID, frame.width(), frame.height())
+                            .withLoop(Game.loop(Scale.RATE, getMaxFrameRate(original)))
+                            .withCommandCapacity(Game.COMMAND_CAPACITY)
+                            .withShaders(Game.createPlayerResources(data))
+                            .withLog(log);
     }
 
     /**

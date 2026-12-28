@@ -7,7 +7,7 @@ How the code of the remake is organised. Every session reads this page; [game.md
 | Module | Holds | Shipped |
 |---|---|---|
 | `game` | All the logic and drawing, platform-free, and all the resources | In both launchers |
-| `desktop` | Desktop launcher: an OpenGL window (`LwjglPlatform`, `GlRenderBackend`), or an AWT one without OpenGL or with the argument `--awt`, as `DesktopLauncher.isOpenGl` of the engine chooses, keyboard and mouse, gamepads (`SdlGamepads` of the engine, its SDL natives in the jar; without them the game starts with the keyboard), `FileStorageProvider.forUserData("lionheart-remake")`. The launch itself is the game's (`DesktopLaunch`): it owns the drawing of the frame and the capacity of its commands, which `DesktopLauncher.launch` of the engine does not give (b3dgs/lionengine#1451) | Yes |
+| `desktop` | Desktop launcher, over the launchers of the engine: `LwjglLauncher` (an OpenGL window), or `AwtLauncher` without OpenGL or with the argument `--awt`, as `DesktopLauncher.isOpenGl` chooses. The engine opens and closes the window, the renderer, the keyboard and the mouse, the gamepads (SDL, its natives in the jar; without them the game starts with the keyboard) and the sound. `Desktop` gives it the options of the launch and the factory of the game (`Game.createFactory`); it keeps the choice of the window, asked once and before the display request, whose vertical synchronization depends on it, the storage `FileStorageProvider.forUserData("lionheart-remake")`, and the folders of the data and of the screenshots (`DesktopFolders`) | Yes |
 | `android` | Gradle build of the sources of `game` with its activity, `ApplicationStorage.forFilesFolder(context)` | Yes |
 | `editor` | Editor of the data of `game`, with the playtest hook | Never |
 | `convert` | Converters from `original/` to the resources of `game`, `java -jar convert/target/lionheart-remake-convert.jar <converter...\|all> [--check]` | Never |
@@ -74,6 +74,11 @@ mode, which the play scene reads through `StagePlay.getCheats()`, and `CheatFlig
 boss part with `BossPlace` (cage and camera), `BossMap` (a part with a map of its own) and `BossVictory` (its end). In `hero`, `HeroSteed` (`Hero.getSteed()`) holds the mount of
 the ride, the orders to the dragon and the cheat flight.
 
+A start is wired on the `GameWiring` of the engine, which holds the loop, the scenes and the command buffer of the frame. `scene.Startup` is the one wiring code, over a
+`scene.FrontEnd` that comes from a launcher of the engine (the desktop: `Game.createFactory`, over a `GameContext`) or from the launcher of the game
+(Android and the tests: `Game.create`, over a `scene.Launch`). What only the game knows of its start is in `scene.GameSetup`, the same for both. `scene.FrameRender` is the
+`LoopHook` of the wiring: the scaling of the window before the scene is drawn, black or the statistics over it, the screenshot and the cursor after it, and the time of a load dropped.
+
 ## How a play is built
 
 `scene.StagePlay` builds it in this order, since each part reads the ones before: `StageLevel` (the level, its collision, the placement
@@ -92,7 +97,7 @@ systems of the scene: the water at `WATER_SLOT`, before the heroes, the rules at
   `view.ThemeScenery` holds what one theme draws, `view.ThemeSlide` mixes two of them by `view.SlideSteps`; `scene.StageFade` is the black of a
   link `fade`.
 - **Sound.** `sound.AudioSetup` is made once at the start, over the backend of the launcher (silent without a sound line), paused in the
-  background and closed at the end with the scenes (`scene.GameRun`). `sound.Sounds` listens to the events of the play and steps after the simulation. The effects have one
+  background and closed at the end, after the scenes, by who opened it: the launcher of the engine, or `scene.GameRun` for the launcher of the game. `sound.Sounds` listens to the events of the play and steps after the simulation. The effects have one
   voice, and `scene.PlayPan` gives the side of each effect in the view ([sound](remake/sound.md)). The sounds of the ambience
   (`sound.AmbientSounds`, asked by the views through `scene.PlayAmbience`) take that voice only while no effect of the play sounds.
 
@@ -148,7 +153,7 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `cinematics/effects/` | Fragment shaders of the dynamic effects of the cinematics, read by a renderer on the GPU from the resources of the game | By hand, each with its CPU version in `cinematic.effect` |
 | `gallery/<converter>.json` | List of the files each converter wrote (`gallery.Contents`) | `convert`, each run |
 
-The launcher opens the data folder of the player (`Game.openDataFolder`, [modding.md](modding.md)) and gives it in `scene.Launch`:
+The launcher opens the data folder of the player (`Game.openDataFolder`, [modding.md](modding.md)) and gives it in `scene.GameSetup`:
 `Game.createPlayerResources` puts its files before the packaged ones, for every reader.
 
 Converted files are written again, never edited ([0008](decisions/0008-converted-files.md)): each converter writes its whole output, the same bytes

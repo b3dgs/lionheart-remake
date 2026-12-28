@@ -33,6 +33,7 @@ import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.audio.FakeAudioBackend;
+import com.b3dgs.lionengine.composition.GameWiring;
 import com.b3dgs.lionengine.composition.level.LevelProgress;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
@@ -41,12 +42,9 @@ import com.b3dgs.lionengine.level.LevelExit;
 import com.b3dgs.lionengine.level.LevelLayer;
 import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.platform.DisplayMode;
-import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
-import com.b3dgs.lionengine.runtime.GameLoop;
-import com.b3dgs.lionengine.runtime.RenderCallback;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
@@ -120,9 +118,7 @@ final class StoryWalk implements AutoCloseable
     private static final int MAX_SCRIPT = 1 << 20;
 
     /** The scenes. */
-    private final SceneManager scenes = new SceneManager();
-    /** The frame of the scenes. */
-    private final CommandBuffer frame = new CommandBuffer(PLAY.width(), PLAY.height(), Game.COMMAND_CAPACITY);
+    private final SceneManager scenes;
     /** The platform without window. */
     private final HeadlessPlatform platform = new HeadlessPlatform(PLAY.width(),
                                                                    PLAY.height(),
@@ -159,16 +155,6 @@ final class StoryWalk implements AutoCloseable
         {
             saves.setOptions(saves.getOptions().change().difficulty(difficulty).build());
         }
-        final RenderCallback render = (alpha, delta) ->
-        {
-            frame.clear();
-            scenes.render(alpha, delta);
-        };
-        final GameLoop loop = new GameLoop(Game.loop(Scale.RATE, LoopDriver.UNCAPPED),
-                                           () -> nanos,
-                                           new Log(),
-                                           scenes,
-                                           render);
         final Launch launch = new Launch(inbox -> DeviceSet.of(),
                                          FakeAudioBackend::new,
                                          storage,
@@ -181,18 +167,21 @@ final class StoryWalk implements AutoCloseable
                                          DisplayMode.UNKNOWN,
                                          new Log());
         final RecordingBackend renderer = new RecordingBackend();
-        final PlayServices services = PlayServices.of(launch,
+        // A whole story is thousands of frames: none is read
+        renderer.keepLastFrames(1);
+        final FrontEnd frontEnd = FrontEnd.of(platform, renderer, launch);
+        final GameWiring wiring = frontEnd.wiring();
+        scenes = wiring.getScenes();
+        final PlayServices services = PlayServices.of(launch.setup(),
                                                       RESOURCES,
                                                       renderer,
                                                       Strings.load(RESOURCES, Strings.REFERENCE),
-                                                      AudioSetup.create(launch.audio().apply(loop.getInbox()),
-                                                                        RESOURCES,
-                                                                        new Log()),
-                                                      loop::stop,
+                                                      AudioSetup.create(frontEnd.audio(), RESOURCES, new Log()),
+                                                      wiring::stop,
                                                       saves);
         menus = new MenuScenes(services,
                                scenes::switchTo,
-                               FrameSwitch.frame(platform, frame, PLAY),
+                               FrameSwitch.frame(platform, wiring.getCommands(), PLAY),
                                players,
                                false,
                                filter -> true,
@@ -200,12 +189,11 @@ final class StoryWalk implements AutoCloseable
         menus.setOverlay(scenes::push, scenes::pop);
         LauncherStart.wire(menus,
                            new DisplayFilters(platform, renderer, launch.log()),
-                           launch,
-                           frame,
+                           frontEnd,
+                           launch.setup(),
                            players,
-                           scenes::switchTo,
                            CinematicEffects.NONE);
-        platform.start(loop, loop.getInbox());
+        platform.start(wiring.getLoop(), wiring.getInbox());
         platform.resize(SCREEN_WIDTH, SCREEN_HEIGHT);
         frame();
     }

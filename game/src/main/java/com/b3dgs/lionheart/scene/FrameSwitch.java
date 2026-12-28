@@ -26,7 +26,7 @@ import com.b3dgs.lionheart.menu.FrameResize;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
- * The switch of the logical frame size of the platform, with the frame of the scenes that {@link Startup} creates:
+ * The switch of the logical frame size of the platform, with the frame of the scenes, that of the engine wiring:
  * the menu in high resolution asks for twice the frame of the play, the play and the cinematics get their own size
  * back (engine area 160, "Switch the logical frame size between two scenes"). The platform applies a size at once,
  * or refuses one larger than both the screen and the size of its creation and keeps the current one; the frame of the
