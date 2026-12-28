@@ -23,6 +23,7 @@ import java.net.URL;
 import java.security.CodeSource;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.IntFunction;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LoopDriver;
@@ -33,7 +34,6 @@ import com.b3dgs.lionengine.launcher.desktop.DesktopLauncher;
 import com.b3dgs.lionengine.launcher.lwjgl.LwjglLauncher;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.ScreenMode;
-import com.b3dgs.lionengine.platform.VerticalSync;
 import com.b3dgs.lionengine.platform.WindowSize;
 import com.b3dgs.lionengine.resources.FileStorageProvider;
 import com.b3dgs.lionengine.resources.ResourceProvider;
@@ -54,6 +54,7 @@ import com.b3dgs.lionheart.view.ViewSize;
  * beside the application replaces and adds files of the game. The window is drawn with OpenGL, its output filters and
  * the effects of the cinematics on the graphics card; it is an AWT window, drawn by the processor, where OpenGL is not
  * available or with the argument {@value DesktopLauncher#AWT_ARGUMENT} ({@link DesktopLauncher#isOpenGl}).
+ * The OpenGL start never calls AWT ({@link OpenGlStart}): on macOS the OpenGL window hangs once AWT has started.
  * The argument {@value #DEBUG} adds the debug view to the game, the argument {@value #DEVELOPMENT} starts
  * a development build, on the gallery (docs/decisions/0009-development-build.md).
  */
@@ -84,9 +85,6 @@ public final class Desktop
      */
     public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
-        final DisplayMode mode = GraphicsEnvironment.getLocalGraphicsEnvironment()
-                                                    .getDefaultScreenDevice()
-                                                    .getDisplayMode();
         final boolean original = Arrays.asList(args).contains(ORIGINAL);
         final ResourceProvider storage = FileStorageProvider.forUserData(Saves.GAME_ID);
         final Log log = new Log();
@@ -94,31 +92,56 @@ public final class Desktop
         final URL location = code == null ? null : code.getLocation();
         final DataFolder data = Game.openDataFolder(DesktopFolders.getData(location, log), log);
         final Options options = Game.readOptions(storage, log);
-        final ViewSize frame = original ? Game.frameOriginal()
-                                        : Game.frame(mode.getWidth(), mode.getHeight(), options);
-        final LaunchOptions launch = createOptions(frame, original, data, log);
-        final boolean openGl = DesktopLauncher.isOpenGl(launch, args);
-        final DisplayRequest display = original ? displayOriginal(mode.getWidth(), mode.getHeight())
-                                                : Game.display(options);
-        final LaunchOptions shown = launch.withDisplay(display.withVerticalSync(getVerticalSync(openGl, options)));
         final File screenshots = DesktopFolders.getScreenshots(System.getenv(), System.getProperty("user.home"), log);
-        final GameFactory game = Game.createFactory(new GameSetup(storage,
-                                                                  getDeveloperMode(args),
-                                                                  null,
-                                                                  original,
-                                                                  new FileStorageProvider(screenshots),
-                                                                  getRefreshRate(original, mode),
-                                                                  data,
-                                                                  null));
+        final ResourceProvider pictures = new FileStorageProvider(screenshots);
+        final DeveloperMode developer = getDeveloperMode(args);
+        final IntFunction<GameFactory> game =
+            rate -> Game.createFactory(new GameSetup(storage,
+                                                     developer,
+                                                     null,
+                                                     original,
+                                                     pictures,
+                                                     getRefreshRate(original, rate),
+                                                     data,
+                                                     null));
+        final ViewSize widest = OpenGlStart.getFrame(original, options);
+        final LaunchOptions launch = createOptions(widest, original, data, log);
         // Not DesktopLauncher.launch, which asks the machine again for OpenGL with a hidden window
-        if (openGl)
+        if (DesktopLauncher.isOpenGl(launch, args))
         {
-            LwjglLauncher.launch(shown, game);
+            LwjglLauncher.launch(launch.withDisplay(OpenGlStart.getDisplay(original, options)),
+                                 new OpenGlStart(original, options, game));
         }
         else
         {
-            AwtLauncher.launch(shown, game);
+            launchAwt(original, options, data, log, game);
         }
+    }
+
+    /**
+     * Run the game in an AWT window, its frame of the shape of the screen AWT tells.
+     * 
+     * @param original {@code true} for the original display.
+     * @param options The options of the player.
+     * @param data The data folder of the player, {@code null} for none.
+     * @param log The log of the game.
+     * @param game The factory of the game for the refresh rate of the screen, hertz.
+     */
+    private static void launchAwt(boolean original,
+                                  Options options,
+                                  DataFolder data,
+                                  Log log,
+                                  IntFunction<GameFactory> game)
+    {
+        final DisplayMode mode = GraphicsEnvironment.getLocalGraphicsEnvironment()
+                                                    .getDefaultScreenDevice()
+                                                    .getDisplayMode();
+        final ViewSize frame = original ? Game.frameOriginal()
+                                        : Game.frame(mode.getWidth(), mode.getHeight(), options);
+        final DisplayRequest display = original ? displayOriginal(mode.getWidth(), mode.getHeight())
+                                                : Game.display(options);
+        AwtLauncher.launch(createOptions(frame, original, data, log).withDisplay(display),
+                           game.apply(mode.getRefreshRate()));
     }
 
     /**
@@ -138,19 +161,6 @@ public final class Desktop
                             .withCommandCapacity(Game.COMMAND_CAPACITY)
                             .withShaders(Game.createPlayerResources(data))
                             .withLog(log);
-    }
-
-    /**
-     * Get the vertical synchronization of the window at the start: the one of the options with OpenGL (requirement
-     * V12), whose window turns it on and off; an AWT window has none, and keeps its own.
-     * 
-     * @param openGl <code>true</code> for OpenGL, <code>false</code> for AWT.
-     * @param options The options of the player.
-     * @return The synchronization, {@link VerticalSync#DEFAULT} for the one of the window.
-     */
-    static VerticalSync getVerticalSync(boolean openGl, Options options)
-    {
-        return openGl ? Game.getVerticalSync(options) : VerticalSync.DEFAULT;
     }
 
     /**
@@ -189,12 +199,12 @@ public final class Desktop
      * changes.
      * 
      * @param original {@code true} for the original display ({@value #ORIGINAL}).
-     * @param mode The mode of the screen.
+     * @param rate The rate of the mode of the screen, hertz.
      * @return The rate, hertz, {@link DisplayMode#REFRESH_RATE_UNKNOWN} (0) when the system does not tell it.
      */
-    static int getRefreshRate(boolean original, DisplayMode mode)
+    static int getRefreshRate(boolean original, int rate)
     {
-        return original ? Scale.RATE : mode.getRefreshRate();
+        return original ? Scale.RATE : rate;
     }
 
     /**
