@@ -84,6 +84,8 @@ public final class Hover
     private long clock;
     /** Lines the map is drawn higher. */
     private int lines;
+    /** {@code true} on a map that hovers. */
+    private boolean hovering;
 
     /**
      * Create the hover, at rest.
@@ -98,12 +100,21 @@ public final class Hover
     }
 
     /**
+     * Set if the map hovers from the next step on.
+     * 
+     * @param hovering {@code true} on the map of the airship or of the metal dragon, else it stays at its place.
+     */
+    public void setHovering(boolean hovering)
+    {
+        this.hovering = hovering;
+    }
+
+    /**
      * Move the map to a step of the play. Once it hovers its lines go to the height by one at most.
      * 
      * @param steps The steps of the play.
-     * @param hovers {@code true} on the map of the airship or of the metal dragon, else it stays at its place.
      */
-    public void step(long steps, boolean hovers)
+    public void step(long steps)
     {
         if (steps < clock)
         {
@@ -117,7 +128,7 @@ public final class Hover
             advance();
             clock++;
         }
-        lines += Integer.signum((hovers ? height / PARTS : 0) - lines);
+        lines += Integer.signum((hovering ? height / PARTS : 0) - lines);
     }
 
     /**
@@ -136,15 +147,15 @@ public final class Hover
     }
 
     /**
-     * Move a hero by one step to the height of the map, or to his place when he is carried, by a line at most, so that
-     * he leaves his mount and lands on it without a jolt.
+     * Move a hero by one step to a height, by a line at most, so that he leaves his mount and lands on it without a
+     * jolt.
      * 
      * @param player The player of the hero.
-     * @param carried {@code true} on his mount or his dragon.
+     * @param to The height of the map ({@link #getLines()}), 0 on his mount or his dragon.
      */
-    public void stepHero(int player, boolean carried)
+    public void stepHero(int player, int to)
     {
-        heroes[player] += Integer.signum((carried ? 0 : lines) - heroes[player]);
+        heroes[player] += Integer.signum(to - heroes[player]);
     }
 
     /**

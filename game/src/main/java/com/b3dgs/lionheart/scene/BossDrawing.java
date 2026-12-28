@@ -121,10 +121,11 @@ final class BossDrawing implements AutoCloseable
      */
     void stepHover(ActorSprites actors, List<StagePicture> pictures)
     {
-        hover.step(play.getActors().getSteps(), play.getStage().getVersion() > 0);
+        hover.setHovering(play.getStage().getVersion() > 0);
+        hover.step(play.getActors().getSteps());
         for (int player = 0; player < play.getPlayerCount(); player++)
         {
-            hover.stepHero(player, play.getLook(player).carried);
+            hover.stepHero(player, play.getLook(player).carried ? 0 : hover.getLines());
         }
         actors.setLift(hover.getLines());
         for (final StagePicture picture : pictures)

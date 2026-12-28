@@ -122,10 +122,10 @@ final class FrameOffsetsTest
                                                                        0,
                                                                        0,
                                                                        new int[1]));
-        final Placed record = type == GUARD
+        final Placed placed = type == GUARD
                               ? Placed.at(type, LEFT, TOP, placement.getFlags(), placement.getParam(1), placement.getParam(2))
                               : placement;
-        id = play.getActors().create(kind, record, LEFT, TOP, 0, false);
+        id = play.getActors().create(kind, placed, LEFT, TOP, 0, false);
         play.getSimulation().getWorld().flush();
     }
 

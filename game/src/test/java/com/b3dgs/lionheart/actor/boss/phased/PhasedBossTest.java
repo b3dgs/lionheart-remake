@@ -225,10 +225,8 @@ final class PhasedBossTest
         assertEquals(Chunks.MOVE, actor.getAnimation().getChunk(), "little in the back");
         play.step(62);
         assertEquals(BossFlyer.ARRIVE, flyer.getMode());
-        assertEquals(0, actor.getAnimation().getPart(), "comes facing right");
         play.step(1);
         assertEquals(BossFlyer.WAIT, flyer.getMode());
-        assertEquals(1, actor.getAnimation().getPart(), "waits facing left");
         assertEquals(Chunks.MOVE, actor.getAnimation().getChunk(), "little while it waits in the back");
         assertEquals(278.0, flyer.getY(), 1.0E-9);
         play.step(76);
@@ -308,6 +306,10 @@ final class PhasedBossTest
         final long id = play.place(PhasedPlay.FLYER, 208, 28);
         final BossFlyer flyer = play.getFixture().behaviour(id, BossFlyer.class);
         final Actor actor = play.getActors().get(id);
+        assertEquals(0, actor.getAnimation().getPart(), "comes facing right");
+        play.step(63);
+        assertEquals(BossFlyer.WAIT, flyer.getMode());
+        assertEquals(1, actor.getAnimation().getPart(), "waits facing left");
         final List<Integer> parts = new ArrayList<>();
         int before = flyer.getMode();
         for (int step = 0; step < 3000 && parts.size() < 8; step++)

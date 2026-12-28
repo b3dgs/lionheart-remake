@@ -36,12 +36,13 @@ final class HoverTest
     void testHeight()
     {
         final Hover hover = new Hover(1);
+        hover.setHovering(true);
         assertEquals(0, hover.getLines());
         int seen = 0;
         int before = 0;
         for (int step = 1; step <= STEPS; step++)
         {
-            hover.step(step, true);
+            hover.step(step);
             final int lines = hover.getLines();
             assertTrue(lines >= 0 && lines <= Hover.LINES_MAX);
             assertTrue(Math.abs(lines - before) <= 1);
@@ -58,23 +59,24 @@ final class HoverTest
     void testHero()
     {
         final Hover hover = new Hover(2);
+        hover.setHovering(true);
         int step = 0;
         while (hover.getLines() < 3)
         {
             step++;
-            hover.step(step, true);
-            hover.stepHero(0, true);
+            hover.step(step);
+            hover.stepHero(0, 0);
         }
         assertEquals(0, hover.getHeroLines(0));
         for (int line = 1; line <= 3; line++)
         {
-            hover.stepHero(0, false);
+            hover.stepHero(0, hover.getLines());
             assertEquals(line, hover.getHeroLines(0));
         }
-        hover.stepHero(0, false);
+        hover.stepHero(0, hover.getLines());
         assertEquals(3, hover.getHeroLines(0));
         assertEquals(0, hover.getHeroLines(1));
-        hover.stepHero(0, true);
+        hover.stepHero(0, 0);
         assertEquals(2, hover.getHeroLines(0));
     }
 
@@ -86,21 +88,24 @@ final class HoverTest
     void testSteps()
     {
         final Hover each = new Hover(1);
+        each.setHovering(true);
         for (int step = 1; step <= STEPS; step++)
         {
-            each.step(step, true);
+            each.step(step);
         }
         final Hover late = new Hover(1);
-        late.step(STEPS + STEPS, false);
+        late.step(STEPS + STEPS);
         assertEquals(0, late.getLines(), "at its place");
+        late.setHovering(true);
         for (int i = 0; i < Hover.LINES_MAX; i++)
         {
-            late.step(STEPS, true);
+            late.step(STEPS);
         }
         assertEquals(each.getLines(), late.getLines(), "the steps started again");
+        late.setHovering(false);
         for (int i = 0; i < Hover.LINES_MAX; i++)
         {
-            late.step(STEPS, false);
+            late.step(STEPS);
         }
         assertEquals(0, late.getLines());
     }

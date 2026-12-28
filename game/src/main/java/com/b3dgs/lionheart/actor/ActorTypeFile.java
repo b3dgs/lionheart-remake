@@ -67,7 +67,7 @@ public record ActorTypeFile(int type,
     public static final int VERSION = 1;
 
     /** Name of the member of a box. */
-    private static final String BOX = "box";
+    private static final String MEMBER_BOX = "box";
 
     /** Members of the box. */
     private static final Schema BOX_SCHEMA = new Schema();
@@ -102,7 +102,7 @@ public record ActorTypeFile(int type,
                                                             .min(Integer.valueOf(0))
                                                             .required();
     /** Box of the cells. */
-    private static final Parameter<Configuration> CELLS_BOX = CELLS_SCHEMA.object(BOX, BOX_SCHEMA)
+    private static final Parameter<Configuration> CELLS_BOX = CELLS_SCHEMA.object(MEMBER_BOX, BOX_SCHEMA)
                                                                  .description("Box of these cells.")
                                                                  .required();
     /** Members of the root. */
@@ -123,7 +123,7 @@ public record ActorTypeFile(int type,
                                                          .min(Integer.valueOf(Actor.CANNOT_BE_HIT))
                                                          .defaultValue(Integer.valueOf(Actor.CANNOT_BE_HIT));
     /** Box. */
-    private static final Parameter<Configuration> BOX_MEMBER = SCHEMA.object(BOX, BOX_SCHEMA)
+    private static final Parameter<Configuration> BOX_MEMBER = SCHEMA.object(MEMBER_BOX, BOX_SCHEMA)
                                                                     .description("Box of the actor.")
                                                                     .optional();
     /** Boxes of some pictures. */
