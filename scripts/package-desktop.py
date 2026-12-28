@@ -7,8 +7,9 @@ Windows and Linux only (macOS is not packaged). Writes <Name>-<system>.zip (Wind
 would lose the execution rights) in the current folder, and prints its size.
 The version is the one of pom.xml without -SNAPSHOT (jpackage wants numbers: 1.0.0). The icon is
 desktop/src/main/package/icon.ico (Windows) or icon.png (Linux) when the game has one, the one of jpackage otherwise.
-The Java runtime of the application is the one of the JDK that runs jpackage. When it is Java 24 or later and the JAR
-holds LWJGL, the application starts with the options the engine gives its own packages for such a runtime
+The Java runtime of the application is the one of the JDK of the PATH, 25 in the build workflow, linked by jlink with
+only the modules jdeps finds in the JAR, and the locale data of the languages of the game. When it is Java 24 or later
+and the JAR holds LWJGL, the application starts with the options the engine gives its own packages for such a runtime
 (scripts/package-showcase.sh of the engine): the JNI bindings of LWJGL as Java 21 reads them, and no warning of the JDK
 about JNI and sun.misc.Unsafe. A Java 21 runtime needs none, and would refuse the last one.
 """
@@ -28,6 +29,12 @@ LATER_JAVA = 24
 LWJGL = "org/lwjgl/"
 LWJGL_OPTIONS = ("-Djdk.util.jar.version=21", "--enable-native-access=ALL-UNNAMED",
                  "--sun-misc-unsafe-memory-access=allow")
+# The runtime: the class files read as Java 21 loads them, the module jdeps cannot find (locale data is a service), and
+# what jlink leaves out. The languages are those of the strings files of the game.
+JAR_RELEASE = "21"
+LOCALE_MODULE = "jdk.localedata"
+JLINK_OPTIONS = ("--strip-native-commands --strip-debug --no-man-pages --no-header-files "
+                 "--include-locales=en,fr,es,de,pt,it")
 PACKAGE = "desktop/src/main/package"
 POM = "{http://maven.apache.org/POM/4.0.0}"
 
@@ -59,12 +66,31 @@ def java_options(jar, feature):
     return list(LWJGL_OPTIONS)
 
 
-def jpackage_command(root, system, name, jar, version, input_folder, dest, vendor=None, options=()):
-    """Return the jpackage command for a system ("Windows" or "Linux")."""
+def runtime_modules(text):
+    """Return the modules of the runtime from the output of jdeps, whose last line lists them after its warnings."""
+    lines = text.strip().splitlines()
+    if not lines or not re.fullmatch(r"[a-z][\w.]*(,[a-z][\w.]*)*", lines[-1].strip()):
+        raise ValueError(f"No list of modules from jdeps: {text!r}")
+    return f"{lines[-1].strip()},{LOCALE_MODULE}"
+
+
+def jar_modules(jar):
+    """Return the modules of the runtime of a JAR."""
+    return runtime_modules(subprocess.run(
+        ["jdeps", "--multi-release", JAR_RELEASE, "--ignore-missing-deps", "--print-module-deps", str(jar)],
+        capture_output=True, text=True, check=True).stdout)
+
+
+def jpackage_command(root, system, name, jar, version, input_folder, dest, vendor=None, options=(),
+                     modules=None):
+    """Return the jpackage command for a system ("Windows" or "Linux"); modules are the ones of its Java runtime, all of
+    them by default."""
     if system not in ICONS:
         raise ValueError(f"Not packaged on {system}")
     command = ["jpackage", "--type", "app-image", "--input", str(input_folder), "--main-jar", Path(jar).name,
                "--name", name, "--app-version", version, "--description", name, "--dest", str(dest)]
+    if modules:
+        command += ["--add-modules", modules, "--jlink-options", JLINK_OPTIONS]
     icon = Path(root) / PACKAGE / ICONS[system]
     if icon.is_file():
         command += ["--icon", str(icon)]
@@ -106,7 +132,8 @@ def main(root, name, jar, dest, vendor=None):
     shutil.copy(jar, input_folder)
     feature = java_feature(subprocess.run(["jpackage", "--version"], capture_output=True, text=True, check=True).stdout)
     options = java_options(jar, feature)
-    subprocess.run(jpackage_command(root, system, name, jar, version, input_folder, dest, vendor, options), check=True)
+    subprocess.run(jpackage_command(root, system, name, jar, version, input_folder, dest, vendor, options,
+                                    jar_modules(jar)), check=True)
     path = archive(dest / name, name, system)
     print(f"{path}: {path.stat().st_size / (1024 * 1024):.1f} MiB, version {version}")
     return 0

@@ -7,7 +7,7 @@
 # - long, when a pull request changes a path of .github/long-build-paths.txt (platform and build files) or carries the
 #   label "full-build", by hand, for a tag, and once a day when main changed since the last long build: Linux with
 #   JDK 21 and JDK 25, Windows with JDK 21, the screen test, Android lint and emulator check, and the packages (Windows
-#   and Linux applications with their own Java runtime, Android APK and bundle, web page), made by the jobs that
+#   and Linux applications with their own Java 25 runtime, Android APK and bundle, web page), made by the jobs that
 #   built them.
 #   The build of main after a merge is short even then: the long build ran on the merge result of the pull request, and
 #   the daily build covers main.
@@ -216,7 +216,7 @@ jobs:
           key: ${{ steps.setup.outputs.maven-key }}
   desktop:
     # Short: Linux, JDK 21, headless tests. Long: Linux with JDK 21 and 25 and Windows with JDK 21, with the screen test
-    # on Linux, then the package of the application from the JAR just built (JDK 21, Windows and Linux). On Linux with
+    # on Linux, then the package of the application from the JAR just built (by JDK 21, with a Java 25 runtime, Windows and Linux). On Linux with
     # JDK 21, in both builds, the SonarCloud analysis when the token is available (not for pull requests from forks nor
     # for tags): the scanner of the profile "sonar" (b3dgs-parent) runs in the verify phase of the same build and reads
     # the JaCoCo reports, and a failed quality gate fails this job.
@@ -281,6 +281,14 @@ jobs:
         run: |
           python3 -I scripts/check-assets.py --require-editor
           java -jar convert/target/lionheart-remake-convert.jar all --check
+      # The JDK of the Java runtime of the packages, the latest long-term version: the build above stays on JDK 21, the
+      # minimum of the game. jpackage, jdeps and jlink come from the JDK of the PATH.
+      - if: needs.plan.outputs.tier == 'long' && matrix.java == 21 && runner.os != 'macOS'
+        name: JDK 25 of the packages
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25'
       # Long only, JDK 21, Windows and Linux (macOS is not packaged): the application with its own Java runtime
       # (jpackage app image), archived, from the JAR the step above built and tested.
       - if: needs.plan.outputs.tier == 'long' && matrix.java == 21 && runner.os != 'macOS'

@@ -158,7 +158,7 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
   pull requests from forks): a failed quality gate fails the build. The **long** build
   adds JDK 25 on Linux, Windows with JDK 21, the screen test, Android lint and the
   emulator check, and packages the Windows and Linux applications with their own
-  Java runtime ([package-desktop.py](scripts/package-desktop.py)) and the Android APK
+  minimal Java 25 runtime ([package-desktop.py](scripts/package-desktop.py)) and the Android APK
   and bundle (the debug APK is for testing only) and the web page, in the jobs that built them;
   [check-apk.py](scripts/check-apk.py) refuses a package that holds a file that is
   not shipped. It runs when a path of
