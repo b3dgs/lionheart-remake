@@ -664,14 +664,15 @@ it down as "to be defined". I read this list, and I decide.
 </div>
 </div>
 
-> No agent merges. I start the merge myself.
+> All green: an agent's change merges by itself. Any other waits for me.
 
 <!--
 [20:20 - 40 s]
 Each change goes through the same door. A short build, on one system: it compiles, the style is checked, all the tests run, the converted
 files are compared, and an analysis looks at the quality. A long build adds Windows, a real window, an Android emulator, and makes the packages. It runs
 once a day when something changed, or when a change touches the platforms.
-And then a person starts the merge. It is never automatic.
+And then, if everything is green, the change of an agent merges by itself. I do not press a button any more. A change from anyone else
+never merges alone: it waits for me.
 -->
 
 ---
