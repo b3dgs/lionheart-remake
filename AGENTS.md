@@ -35,6 +35,8 @@ At the start of a task, check the pin: compare `ENGINE_REF` of scripts/engine.en
 When the engine is ahead, move the pin first, in its own commit (scripts/engine.env, `bash scripts/install-engine.sh`,
 `python3 -I scripts/engine-pack.py`), build, and follow an API change of the engine before the task itself. Say in the
 report whether the pin moved, and report a move the task cannot absorb instead of staying behind silently.
+When several branches run in parallel, one of them owns the pin move and the others take it from `main`
+([docs/agent-workflow.md](docs/agent-workflow.md#landing-parallel-branches)).
 
 If the engine lacks a capability the game needs, open an issue in `b3dgs/lionengine`
 with its template "Engine change request": a reproducer, the engine revision, what the
@@ -80,6 +82,10 @@ when the workflow is started by hand with the `macos` input: do it now and then,
 repository admin is the approval of an agent pull request: its author cannot approve it. The merge then starts
 the build and the docs check of main itself, since a push of the workflow token starts no workflow. A merge which changes the site
 (website/ or its check) also starts [website.yml](.github/workflows/website.yml), which deploys it.
+
+When branches of several sessions target main at once, they land one at a time: a finished branch says it is ready and
+holds its pull request until the coordinator gives it the turn
+([docs/agent-workflow.md](docs/agent-workflow.md#landing-parallel-branches)).
 
 Before the first push of a pull request that changes more than documentation, commit, run `python3 -I scripts/check-sonar.py`,
 as lionengine does, and fix what it reports: the build of `mvn -B verify` (run the check instead of the plain

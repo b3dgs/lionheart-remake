@@ -27,5 +27,7 @@ description: Plan and deliver a change of the game that spans modules or needs s
 - [ ] 9. Final pass of the run template, then the pre-push sequence of [game-batch](../game-batch/SKILL.md) section 4:
   `mvn -B verify`, the display and Android checks, the scripts, Sonar. One pull request, ready for review, with a
   report per batch; say what was not run and what waits for the owner.
-- [ ] 10. Remove the worktrees and the batch branches (`git worktree remove`, `git branch -D`), and the run file in
+- [ ] 10. When other sessions have branches for `main`, open the pull request on its turn of
+  [the merge queue](../../../docs/agent-workflow.md#landing-parallel-branches).
+- [ ] 11. Remove the worktrees and the batch branches (`git worktree remove`, `git branch -D`), and the run file in
   the last commit, once what the next sessions need is in the documents.

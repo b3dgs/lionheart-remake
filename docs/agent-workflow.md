@@ -25,6 +25,20 @@ The documents say what is true now; git and the merged pull requests keep the hi
 - One git worktree per parallel subagent. A file outside the declared set is reported, not edited.
 - Check the run before starting: `python3 -I scripts/dispatch-check.py docs/batches/<run>.md` (exit 1 lists each overlapping pair).
 
+## Landing parallel branches
+
+Parallel branches tend to finish together, and each merge then makes the others stale. As soon as two or more branches of separate sessions target `main` of this repository, one coordinator (the owner, or the session that started them) gives the turns, and one pull request lands at a time.
+
+- **At the start.** Compare each new task with those in progress. Tasks that change the same code go in one branch, one after the other; the others run in parallel, each on its own branch, told which others run and what they touch. Reserve for each branch the numbers it may use for anything numbered (requirements, decisions).
+- **During the work.** Announce early an interface change that another branch depends on; the coordinator passes it on. Edit shared lists, indexes, the README and generated files last.
+- **Ready.** A finished branch says that it is ready, names the shared files and interfaces it touches, and holds its pull request (an open agent pull request may be merged at any time) until its turn.
+- **Order.** The branch closest to done first, a small documentation change early, then the branches others depend on; branches of the same module one after the other.
+- **On its turn.** Merge `main` in once, run the full checks once, open the pull request, see it merged, and say that it landed. The coordinator gives the next turn at once; while a small change lands, the next branch may already merge `main` and run its checks. Generated files are regenerated, never resolved by hand.
+- **A stuck job** (no runner) does not hold the queue: let another branch go first.
+- **The engine pin.** One branch owns the pin move, with the regenerated agent pack; the others take it from `main`. A pin move that follows an engine change lands after that change.
+
+The subagents of one run need no queue: they share one branch and one pull request (above).
+
 ## Reports and tokens
 
 - A report has at most 30 lines: per item done, partial or gap, the commands with their result, the commit. No diff, no file content.
