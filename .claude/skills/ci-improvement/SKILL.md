@@ -13,7 +13,7 @@ description: Diagnose a failed GitHub Actions run of this game or change its wor
 | `.github/actions/setup-build/action.yml` | JDK, Maven cache (restored only; the `engine` job saves it), engine cache by `scripts/engine.env` and `scripts/install-engine.sh` |
 | `scripts/build-tier.py`, `.github/long-build-paths.txt`, `.github/no-build-paths.txt` | The tier of a list of changed paths: `none` (documents only), `short`, `long` |
 | `.github/workflows/docs-check.yml` | The check `docs`, on every pull request: `check-docs.py` and the rename test |
-| `.github/workflows/merge-agent-pr.yml` | The merge of an agent pull request, started by an admin; it then starts the build and the docs check of main, and the website and the presentation when the pull request changed them |
+| `.github/workflows/merge-agent-pr.yml` | The merge of an agent pull request, by itself once `required` and `docs` pass, or started by an admin; it then starts the build and the docs check of main, and the website and the presentation when the pull request changed them |
 | `website.yml`, `benchmark.yml`, `mac-run.yml`, `claude-packet.yml`, `update-agent-branches.yml` | The site, and manual diagnostics |
 
 Tiers: **none** when every changed path is in `no-build-paths.txt`; **short** (Linux, JDK 21: checkstyle, headless

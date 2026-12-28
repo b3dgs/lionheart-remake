@@ -128,8 +128,9 @@ In this order; each step passes before the next. Push once, when all pass.
 - [ ] One branch from `origin/main`, one pull request against `main`, ready for review, with the headings of
   `PULL_REQUEST_TEMPLATE.md` (at the root): opened once, when everything above passes.
 - [ ] Its checks are `required` (the build of its tier) and `docs`. Fix a failure on the same branch.
-- [ ] The merge is the owner's: starting `merge-agent-pr.yml` as an admin approves and squash-merges it, then starts
-  the build of main. An agent never merges, and says in its report that the pull request waits for that.
+- [ ] The merge is automatic: once both checks pass, `merge-agent-pr.yml` squash-merges the pull request and starts the
+  build of main. So open it only when it may land; a draft is not merged, and one made ready merges on its next push or
+  when an admin starts the workflow. Watch it until it is merged, and fix a conflict or a failure on the same branch.
 - [ ] Where `gh pr` is not available (a cloud session), the same is done with `gh api` on the REST paths.
 
 ## 7. Token economy

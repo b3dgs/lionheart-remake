@@ -159,12 +159,12 @@ on a pull request that changes it, and deploys it to GitHub Pages from main (a p
 agent pull request). The agent decision packet workflow produces a review artifact without publishing a site or posting
 to an issue.
 
-Branch updates and merges are manual, restricted to same-repository
-`codex/`, `claude/` and `packet/` branches targeting main. Starting the merge
-workflow as a repository admin is the approval. The merge job checks that
-starter's permission, the build status (`required` and `docs`) and the exact head
-commit. It requires a repository that allows workflow writes and squash merges.
-No unattended merges are enabled.
+Once the checks `required` and `docs` pass, the merge workflow squash-merges a
+same-repository `codex/`, `claude/` or `packet/` branch targeting main, opened by
+an account of its list. A pull request of anyone else, of a fork or a draft is
+never merged by itself. A repository admin can also start the workflow by hand;
+branch updates are manual. The repository must allow workflow writes and squash
+merges.
 
 ## Credits
 
