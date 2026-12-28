@@ -209,6 +209,8 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     private int hits;
     /** The counter of the sway of the demon, 0 to 31. */
     private int swayCounter;
+    /** {@code true} if its place changes at once in this step. */
+    private boolean moved;
     /** The vertical offset and its gravity. */
     private final PhasedJump jump = new PhasedJump();
     /** The parts of the demon. */
@@ -253,6 +255,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
             if (state < UP)
             {
                 PhasedPrelude.step(this, actors, actor, state);
+                arrive(actors, id);
             }
             else if (!hit(actors, id, actor))
             {
@@ -746,6 +749,34 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
     {
         x += moveX;
         y += moveY;
+    }
+
+    /**
+     * Put it at its place if it changed at once in this step.
+     * 
+     * @param actors The actors of the play.
+     * @param id The object.
+     */
+    private void arrive(Actors actors, long id)
+    {
+        if (moved)
+        {
+            moved = false;
+            MapUnits.put(actors, id, x, y);
+        }
+    }
+
+    /**
+     * Change its place at once, with its picture: the next one is drawn from another corner, so nothing of the way is
+     * drawn between two steps.
+     * 
+     * @param moveX The move, pixels.
+     * @param moveY The move, pixels downwards.
+     */
+    void jump(double moveX, double moveY)
+    {
+        move(moveX, moveY);
+        moved = true;
     }
 
     /**
