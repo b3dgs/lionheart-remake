@@ -16,10 +16,10 @@
  */
 package com.b3dgs.lionheart.arena;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 
 import com.b3dgs.lionengine.ecs.GameSystem;
@@ -52,8 +52,11 @@ public final class Waves implements GameSystem
     private final WaveFile file;
     /** The actors. */
     private final Actors actors;
-    /** The enemies whose step is passed, in the order they come. */
-    private final Deque<Placed> waiting = new ArrayDeque<>();
+    /**
+     * The enemies whose step is passed, in the order they come: no ArrayDeque, its iterator goes wrong after a removal
+     * in a page (TeaVM).
+     */
+    private final List<Placed> waiting = new ArrayList<>();
     /** The live objects of each type in this step. */
     private final Map<Integer, Integer> alive = new HashMap<>();
     /** The steps counted. */
