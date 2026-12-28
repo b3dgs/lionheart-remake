@@ -1,0 +1,116 @@
+"""Install the desktop package of this system, start the game it installed, then uninstall it.
+
+Usage (after scripts/package-desktop.py --installer; under a display, xvfb-run on Linux):
+    python3 -I scripts/check-installer.py --name <Name> [--seconds 10] [--opengl-agent <file>]
+        [--screens <folder>]
+
+The game must still run after the given seconds. It changes the machine while it runs: use it on a build server or a
+machine made for it. Linux needs the rights of sudo; Windows installs for the current user. On macOS the application is
+copied from the disk image to a temporary folder instead of Applications, and its AWT launcher is the one started when
+it has two: a hosted Mac has no OpenGL graphics card, and the OpenGL launcher cannot fall back to AWT there (AWT hangs on
+the first thread). With --opengl-agent, the library made from scripts/mac-software-gl/software-gl.m of the engine, the
+OpenGL launcher is started too, drawn by the software renderer of macOS. With --screens, macOS saves a picture of the
+screen for each launcher, <launcher>.png.
+"""
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+
+def run(*command):
+    """Run a command that must succeed."""
+    subprocess.run([str(part) for part in command], check=True)
+
+
+def deb_package(name):
+    """Return the Debian package name jpackage makes from the name of the application."""
+    return re.sub(r"[^a-z0-9+.-]", "", re.sub(r"\s+", "-", name.lower()))
+
+
+def install(system, name, folder):
+    """Install the package of a system; return the launchers of the game, the one that needs no graphics card first, and
+    the call that uninstalls it."""
+    if system == "Windows":
+        package = Path(f"{name}-Windows.msi").resolve()
+        run("msiexec", "/i", package, "/qn", "/norestart")
+        launcher = Path(os.environ["LOCALAPPDATA"]) / name / f"{name}.exe"
+        return [launcher], lambda: run("msiexec", "/x", package, "/qn", "/norestart")
+    if system == "Linux":
+        package = deb_package(name)
+        # A server without desktop has no menu folder, and the installation of the menu entry fails without one.
+        run("sudo", "mkdir", "-p", "/usr/share/desktop-directories")
+        run("sudo", "apt-get", "install", "-y", Path(f"{name}-Linux.deb").resolve())
+        return [Path("/opt") / package / "bin" / name], lambda: run("sudo", "apt-get", "remove", "-y", package)
+    mount = Path(folder) / "mount"
+    run("hdiutil", "attach", f"{name}-macOS.dmg", "-nobrowse", "-readonly", "-mountpoint", mount)
+    try:
+        # ditto keeps the links, the rights and the signature of the bundle.
+        run("ditto", mount / f"{name}.app", Path(folder) / f"{name}.app")
+    finally:
+        run("hdiutil", "detach", mount, "-force")
+    launcher = Path(folder) / f"{name}.app" / "Contents" / "MacOS" / name
+    awt = launcher.with_name(f"{name}-AWT")
+    return [awt, launcher] if awt.is_file() else [launcher], lambda: None
+
+
+def stays_open(launcher, seconds, agent=None, screens=None):
+    """Start the game, with a JVM agent if any; tell whether it still runs after the given seconds, then stop it."""
+    environment = dict(os.environ)
+    if agent:
+        environment["JAVA_TOOL_OPTIONS"] = f"-agentpath:{Path(agent).resolve()}"
+    game = subprocess.Popen([str(launcher)], env=environment)
+    try:
+        time.sleep(seconds)
+        if game.poll() is not None:
+            print(f"{launcher} ended by itself with {game.returncode}")
+            return False
+        if screens and platform.system() == "Darwin":
+            Path(screens).mkdir(parents=True, exist_ok=True)
+            run("screencapture", "-x", Path(screens) / f"{launcher.name}.png")
+        return True
+    finally:
+        if game.poll() is None:
+            if platform.system() == "Windows":
+                # The launcher runs the game in a child process.
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(game.pid)], check=False)
+            else:
+                game.terminate()
+            game.wait(30)
+
+
+def main(name, seconds, agent=None, screens=None):
+    """Install, start and uninstall."""
+    folder = tempfile.mkdtemp()
+    try:
+        launchers, uninstall = install(platform.system(), name, folder)
+        try:
+            if not launchers[0].is_file():
+                print(f"The package installed no {launchers[0]}")
+                return 1
+            opened = stays_open(launchers[0], seconds, screens=screens)
+            if opened and agent and len(launchers) > 1:
+                opened = stays_open(launchers[1], seconds, agent, screens)
+        finally:
+            uninstall()
+        if platform.system() != "Darwin" and launchers[0].exists():
+            print(f"{launchers[0]} is still there after the uninstallation")
+            return 1
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+    if opened:
+        print(f"{name} was installed, ran {seconds} seconds and was uninstalled")
+    return 0 if opened else 1
+
+
+if __name__ == "__main__":
+    flags = dict(zip(sys.argv[1::2], sys.argv[2::2]))
+    if "--name" not in flags:
+        raise SystemExit("Missing --name")
+    sys.exit(main(flags["--name"], int(flags.get("--seconds", "10")), flags.get("--opengl-agent"),
+                  flags.get("--screens")))
