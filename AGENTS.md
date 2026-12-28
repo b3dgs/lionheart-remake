@@ -78,8 +78,8 @@ main after a merge. The long build (Linux with JDK 21 and 25, Windows with JDK 2
 check and packages) runs when a path of [long-build-paths.txt](.github/long-build-paths.txt) changes, when the pull request
 has the label `full-build`, by hand, for a tag, and daily when main changed more than documents. macOS runs only
 when the workflow is started by hand with the `macos` input: do it now and then, before a release. Require the checks
-`required` and `docs`. Starting [merge-agent-pr.yml](.github/workflows/merge-agent-pr.yml) as a
-repository admin is the approval of an agent pull request: its author cannot approve it. The merge then starts
+`required` and `docs`. Once both pass, [merge-agent-pr.yml](.github/workflows/merge-agent-pr.yml)
+squash-merges the pull request of an agent by itself (never one of someone else, of a fork or a draft). The merge then starts
 the build and the docs check of main itself, since a push of the workflow token starts no workflow. A merge which changes the site
 (website/ or its check) also starts [website.yml](.github/workflows/website.yml), which deploys it.
 

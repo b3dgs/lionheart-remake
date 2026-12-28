@@ -1,21 +1,99 @@
-name: Merge reviewed agent PR
+# Squash-merges the pull requests of the agents, in two ways:
+# - by itself: when a run of build.yml or docs-check.yml passes on a pull request, once both checks "required" and "docs"
+#   passed and nothing else fails or conflicts. Only for an agent branch (claude/*, codex/*, packet/*) of this repository
+#   opened by an account of the list in the job "ready": a pull request of anyone else, of a fork or a draft is never
+#   merged by itself. An agent that must hold its pull request opens it later or as a draft.
+# - by hand: a repository admin starts this workflow with the number of an agent pull request, whoever opened it (a draft
+#   made ready, or a merge that did not go through). The start is the approval.
+# It runs from main and runs no code of the pull request: it has no checkout. To stop the automatic merge, delete the
+# trigger workflow_run.
+name: Merge agent PR
 on:
+  workflow_run:
+    workflows: [build, docs-check]
+    types: [completed]
   workflow_dispatch:
     inputs:
       pr:
         description: Agent pull request number; starting this workflow as a repository admin approves it
         type: number
         required: true
-permissions:
-  actions: write
-  contents: write
-  pull-requests: write
-  checks: read
+permissions: {}
 jobs:
-  merge:
-    if: github.ref == 'refs/heads/main'
+  # The pull request to merge, or none: the first of the two checks to pass finds the other one missing and stops there.
+  ready:
+    if: >-
+      github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      checks: read
+      contents: read
+      pull-requests: read
+      statuses: read
+    outputs:
+      pr: ${{ steps.find.outputs.pr }}
+      sha: ${{ steps.find.outputs.sha }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ACTOR: ${{ github.actor }}
+      PR: ${{ inputs.pr }}
+      HEAD_REF: ${{ github.event.workflow_run.head_branch }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      # Whose agent pull requests merge by themselves, the same list as in the engine repository.
+      AUTHORS: '["claude[bot]", "DjThunder", "b3dgs"]'
+    steps:
+      - id: find
+        name: Find an agent pull request whose checks passed
+        run: |
+          # Not ready: an error for a merge started by hand, a notice for an automatic one, which stops there.
+          stop() {
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then echo "::error::$1"; exit 1; fi
+            echo "::notice::$1"
+            exit 0
+          }
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            permission=$(gh api "repos/$GH_REPO/collaborators/$ACTOR/permission" --jq .permission)
+            test "$permission" = admin || stop "$ACTOR has the $permission permission, an admin must start the merge"
+          else
+            PR=$(gh api -X GET "repos/$GH_REPO/pulls" -f state=open -f base=main -f head="${GH_REPO%%/*}:$HEAD_REF" |
+              jq -r --arg sha "$HEAD_SHA" --argjson authors "$AUTHORS" \
+                '[.[] | select(.head.sha == $sha and (.user.login | IN($authors[])))][0].number // empty')
+            test -n "$PR" || stop "No open pull request of an agent account has the head $HEAD_SHA"
+          fi
+          # GitHub computes the state of a merge late: "clean" is read again for a minute.
+          for attempt in 1 2 3 4 5 6 7; do
+            data=$(gh api "repos/$GH_REPO/pulls/$PR")
+            jq -e --arg repo "$GH_REPO" '.state == "open" and (.draft | not) and .base.ref == "main" and
+              .head.repo.full_name == $repo and (.head.ref | test("^(codex|claude|packet)/"))' <<< "$data" > /dev/null ||
+              stop "Pull request $PR is not an open agent pull request ready for review"
+            sha=$(jq -r .head.sha <<< "$data")
+            checks=$(gh pr checks "$PR" --json name,state || true)
+            jq -e 'any(.[]; .name == "required" and .state == "SUCCESS") and
+              any(.[]; .name == "docs" and .state == "SUCCESS")' <<< "${checks:-[]}" > /dev/null ||
+              stop "The checks required and docs of pull request $PR did not both pass yet"
+            state=$(jq -r .mergeable_state <<< "$data")
+            if [ "$state" = clean ]; then
+              echo "pr=$PR" >> "$GITHUB_OUTPUT"
+              echo "sha=$sha" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if [ "$state" = dirty ] || [ "$attempt" = 7 ]; then break; fi
+            sleep 10
+          done
+          stop "Pull request $PR cannot be merged, its state is $state: a conflict, or another check pending or failed"
+  merge:
+    needs: ready
+    if: needs.ready.outputs.pr != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
     # One merge at a time: each reads the head of main before it merges, to give the build of main its base.
     concurrency:
       group: merge-agent-pr
@@ -23,31 +101,30 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      PR: ${{ inputs.pr }}
+      PR: ${{ needs.ready.outputs.pr }}
+      SHA: ${{ needs.ready.outputs.sha }}
     steps:
-      - name: Require an admin starter, current checks and a matching commit
-        env:
-          ACTOR: ${{ github.actor }}
+      - id: merge
+        name: Merge the commit whose checks passed
         run: |
-          # The manual start of this workflow by a repository admin is the
-          # approval of the merge: the author of an agent pull request cannot approve it with the same account.
-          permission=$(gh api "repos/$GH_REPO/collaborators/$ACTOR/permission" --jq .permission)
-          test "$permission" = admin || { echo "::error::$ACTOR has the $permission permission, an admin must start the merge"; exit 1; }
-          data=$(gh pr view "$PR" --json headRefOid,headRefName,baseRefName,isCrossRepository,isDraft,mergeStateStatus)
-          jq -e '(.isCrossRepository | not) and (.isDraft | not) and .baseRefName == "main" and
-            (.headRefName | test("^(codex|claude|packet)/")) and
-            .mergeStateStatus == "CLEAN"' <<< "$data"
-          gh pr checks "$PR" --json name,state | jq -e 'any(.[]; .name == "required" and .state == "SUCCESS") and any(.[]; .name == "docs" and .state == "SUCCESS")'
+          # The two checks may end together, and each then starts a merge: the second one finds it done.
+          if [ "$(gh api "repos/$GH_REPO/pulls/$PR" --jq .state)" != open ]; then
+            echo "::notice::Pull request $PR is already merged or closed"
+            exit 0
+          fi
           before=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
-          gh pr merge "$PR" --squash --match-head-commit "$(jq -r .headRefOid <<< "$data")"
+          gh pr merge "$PR" --squash --match-head-commit "$SHA"
           echo "BEFORE=$before" >> "$GITHUB_ENV"
+          echo "merged=true" >> "$GITHUB_OUTPUT"
       - name: Start the builds of main
+        if: steps.merge.outputs.merged == 'true'
         run: |
           # A push made with the workflow token starts no workflow, so the merge starts the push workflows of main
           # itself; build.yml computes its tier from the commit main was at before the merge, as for a push.
           gh workflow run build.yml --ref main -f base="$BEFORE"
           gh workflow run docs-check.yml --ref main
       - name: Start the website deployment of main
+        if: steps.merge.outputs.merged == 'true'
         run: |
           # website.yml deploys on a push to main that changes the site: started here for a pull request that changes one
           # of the paths of that trigger, old path of a renamed file included.
@@ -58,6 +135,7 @@ jobs:
             echo "The pull request does not change the website: no deployment."
           fi
       - name: Start the presentation export of main
+        if: steps.merge.outputs.merged == 'true'
         run: |
           # presentation.yml exports the decks on a push to main that changes them: started here for the same reason.
           files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[] | .filename, .previous_filename // empty')
