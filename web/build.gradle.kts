@@ -47,8 +47,8 @@ dependencies {
     // The versions of the engine modules: each is named without one.
     implementation(platform("com.b3dgs.lionengine:lionengine-bom:$engineVersion"))
     // The engine modules of game/pom.xml.
-    for (module in listOf("core", "resources", "graphics", "render-api", "level", "physics", "tilemap", "runtime",
-                          "platform-api", "ecs", "traits", "camera", "composition", "scenery", "debug", "edit",
+    for (module in listOf("core", "resources", "graphics", "render-api", "render-hqx", "level", "physics", "tilemap",
+                          "runtime", "platform-api", "ecs", "traits", "camera", "composition", "scenery", "debug", "edit",
                           "network", "multiplayer", "dynamics", "input-api", "audio-api")) {
         implementation("com.b3dgs.lionengine:lionengine-$module")
     }

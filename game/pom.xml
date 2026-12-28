@@ -28,6 +28,11 @@
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-render-api</artifactId>
         </dependency>
+        <!-- The rules of the HQ2X and HQ3X display filters, an optional module of the engine. -->
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-render-hqx</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-level</artifactId>

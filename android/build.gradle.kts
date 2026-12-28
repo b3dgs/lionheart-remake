@@ -51,8 +51,8 @@ dependencies {
     // The versions of the engine modules, as in the root pom.xml.
     implementation(platform("com.b3dgs.lionengine:lionengine-bom:$engineVersion"))
     // The engine modules of game/pom.xml, then those of the Android frontends.
-    for (module in listOf("core", "resources", "graphics", "render-api", "level", "physics", "tilemap", "runtime",
-                          "platform-api", "ecs", "traits", "camera", "composition", "scenery", "debug", "edit",
+    for (module in listOf("core", "resources", "graphics", "render-api", "render-hqx", "level", "physics", "tilemap",
+                          "runtime", "platform-api", "ecs", "traits", "camera", "composition", "scenery", "debug", "edit",
                           "network", "multiplayer", "dynamics", "input-api", "audio-api", "render-opengl", "audio-mixer")) {
         implementation("com.b3dgs.lionengine:lionengine-$module")
     }
