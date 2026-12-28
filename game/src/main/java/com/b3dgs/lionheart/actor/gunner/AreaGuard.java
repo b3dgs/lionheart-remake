@@ -31,13 +31,15 @@ import com.b3dgs.lionheart.core.Scale;
  * Type 76: a guard of the ship that keeps its area, and the helmsman, the boss of the airship (docs/reference/specs/
  * objects-castle-flight.md, "76 Killer"). It follows the moves of the hero, without any random choice: it stands,
  * walks, attacks with a stroke of 20 steps, jumps over him in a somersault, and steps back when hurt. Its contact
- * hurts.
+ * hurts. Its pictures take the offset of their frame ({@code GetOffset}), its boxes are those of its pictures: the
+ * ones of the stroke are longer.
  *
  * <p>
  * Parameter 1: the hit points; 2: the width of its area from the x of its record. Bit 0 of the flags of its record:
- * the helmsman, who waits at the wheel until his first hit, keeps his damage over the deaths of the hero
- * ({@link BossPart#keep(int)}) and wins the airship at his death ({@link BossPart#win(int)}, 150 steps). Values of the
- * type file: {@code hitSound}, {@code attackSound}, {@code landSound} the effects of a hit, a stroke and a landing.
+ * the helmsman, who waits at the wheel, in a pose of his own ({@code warn}), until his first hit, keeps his damage
+ * over the deaths of the hero ({@link BossPart#keep(int)}) and wins the airship at his death
+ * ({@link BossPart#win(int)}, 150 steps). Values of the type file: {@code hitSound}, {@code attackSound},
+ * {@code landSound} the effects of a hit, a stroke and a landing.
  */
 public final class AreaGuard implements ActorBehaviour
 {
@@ -181,7 +183,15 @@ public final class AreaGuard implements ActorBehaviour
         {
             dir = -1;
         }
-        show(actor, Chunks.STAR);
+        if (helmsmanId)
+        {
+            actor.getAnimation().start(Chunks.WARN);
+        }
+        else
+        {
+            show(actor, Chunks.STAR);
+        }
+        actor.setFrameOffset(0.0);
     }
 
     @Override
@@ -195,6 +205,7 @@ public final class AreaGuard implements ActorBehaviour
                 act(actors, id, actor);
             }
             jump(actor);
+            actor.setFrameOffset(0.0);
         }
     }
 

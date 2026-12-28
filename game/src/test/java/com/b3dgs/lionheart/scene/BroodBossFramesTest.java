@@ -46,7 +46,8 @@ import com.b3dgs.lionheart.view.ViewSize;
 /**
  * The drawn frames of the boss of 1-e in the three views, played by its playtest: after a real stroke of the hero its
  * whole body turns to the flash palette every second step of the earthquake (docs/reference/specs/bosses.md, "Colours
- * of boss 1", "Boss 1", 1), and its knob, the object {@code brood-boss}, blinks one step out of two. A step is drawn
+ * of boss 1", "Boss 1", 1), and its knob, the object {@code brood-boss}, blinks one step out of two in flight and
+ * is steady on the ground. A step is drawn
  * the same at any part of it, and a display of 50 Hz or more shows a frame of every step, so each display shows both.
  * With the system property {@value StageFramesTest#FRAMES} naming a folder, the frames are written there as PNG.
  */
@@ -70,8 +71,6 @@ final class BroodBossFramesTest
     private static final int KNOB_HEIGHT = 10;
     /** Steps the boss lies before its knob is drawn. */
     private static final int LYING = 40;
-    /** Least pixels of the knob that differ from the body behind it. */
-    private static final int SEEN = 60;
 
     /**
      * Give the input of a step to a stage.
@@ -159,7 +158,7 @@ final class BroodBossFramesTest
 
     /**
      * Test the drawn frames of the boss: its flash after the first stroke of the hero, step by step and between two
-     * steps, then its knob while it lies.
+     * steps, then its knob, steady while it lies.
      * 
      * @param width The width of the view.
      * @param height The height of the view.
@@ -208,7 +207,7 @@ final class BroodBossFramesTest
     }
 
     /**
-     * Check that the knob is drawn every second step.
+     * Check that the knob is drawn the same at every step.
      * 
      * @param stage The stage, the boss lying.
      * @param trace The input.
@@ -226,11 +225,9 @@ final class BroodBossFramesTest
             stage.write(pixels, "1-e-knob-" + stage.getSize().width() + "-" + i + ".png");
             knobs.add(getKnob(stage, pixels));
         }
-        for (int i = 0; i + 2 < knobs.size(); i++)
+        for (int i = 1; i < knobs.size(); i++)
         {
-            assertEquals(0, countDifferent(knobs.get(i), knobs.get(i + 2)), "the same two steps later");
-            final int seen = countDifferent(knobs.get(i), knobs.get(i + 1));
-            assertTrue(seen > SEEN, () -> "pixels of the knob: " + seen);
+            assertEquals(0, countDifferent(knobs.get(0), knobs.get(i)), "no blink on the ground");
         }
     }
 }

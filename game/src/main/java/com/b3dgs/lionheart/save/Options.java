@@ -103,11 +103,11 @@ public record Options(ViewMode view,
     public static final List<ViewMode> VIEWS = List.of(ViewMode.BASE, ViewMode.WIDE);
     /** The view until the player chooses one: TO BE DEFINED by the owner (docs/game.md, "Open points"). */
     public static final ViewMode DEFAULT_VIEW = ViewMode.WIDE;
-    /** The options of a first start: every option of the original off, full volumes, the default bindings. */
+    /** The options of a first start: original game off, sword level shown, full volumes, the default bindings. */
     public static final Options DEFAULT = new Options(DEFAULT_VIEW,
                                                       false,
                                                       OutputFilter.NONE.id(),
-                                                      false,
+                                                      true,
                                                       false,
                                                       SYSTEM_LANGUAGE,
                                                       1.0,

@@ -30,6 +30,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorUnits;
 import com.b3dgs.lionheart.actor.Actors;
@@ -294,6 +295,38 @@ final class PhasedBossTest
     }
 
     /**
+     * Test the side the flyer faces while it waits in the back (recording of 7_2 of the owner, 7 to 33 s): to the
+     * middle at both sides, as it came in the middle, to the hero after a way back.
+     */
+    @Test
+    void testFlyerSides()
+    {
+        final PhasedPlay play = new PhasedPlay();
+        play.hero(208, 447);
+        final long id = play.place(PhasedPlay.FLYER, 208, 28);
+        final BossFlyer flyer = play.getFixture().behaviour(id, BossFlyer.class);
+        final Actor actor = play.getActors().get(id);
+        assertEquals(0, actor.getAnimation().getPart(), "comes facing right");
+        play.step(63);
+        assertEquals(BossFlyer.WAIT, flyer.getMode());
+        assertEquals(1, actor.getAnimation().getPart(), "waits facing left");
+        final List<Integer> parts = new ArrayList<>();
+        int before = flyer.getMode();
+        for (int step = 0; step < 3000 && parts.size() < 8; step++)
+        {
+            play.step(1);
+            final int mode = flyer.getMode();
+            if (before == BossFlyer.SLIDE && mode == BossFlyer.WAIT)
+            {
+                parts.add(Integer.valueOf(actor.getAnimation().getPart()));
+            }
+            before = mode;
+        }
+        // Places 118, 208, 118, 208, 298, 208 from an attack to the left of it, 298, 118; 0 is right
+        assertEquals(List.of(0, 0, 0, 0, 1, 0, 1, 0), parts);
+    }
+
+    /**
      * Test the sway of the flyer: 0, 1, 2, 1, 0, -1, -2, -1 pixels added to its drawn y, one value for 4 steps, 32 steps
      * in all, in every mode; its picture and its box move with it, its place does not.
      */
@@ -555,6 +588,9 @@ final class PhasedBossTest
         assertEquals(276, play.until(PhasedBoss.UP, 400));
         assertEquals(197.0, boss.getX(), 1.0E-9);
         assertEquals(368.0 + 29.0 - 72.0, boss.getY(), 1.0E-9);
+        final Transformable place = play.getActors().getTransformable(id);
+        assertEquals(place.getX(), place.getPreviousX(), 1.0E-9, "at once, as its picture");
+        assertEquals(place.getY(), place.getPreviousY(), 1.0E-9, "at once, as its picture");
         assertTrue(actor.has(Actor.HITABLE) && actor.has(Actor.DAMAGING));
         assertEquals(8, boss.getParts());
     }

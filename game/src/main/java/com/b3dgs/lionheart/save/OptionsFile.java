@@ -47,8 +47,8 @@ import com.b3dgs.lionheart.view.ViewMode;
  * {@link Actions#LIST}.
  * 
  * <pre>
- * {"format": "lionheart.options", "version": 3, "view": "wide", "originalGame": false,
- *  "filter": "lionengine:none", "swordLevel": false, "assistedJump": false, "language": "system",
+ * {"format": "lionheart.options", "version": 4, "view": "wide", "originalGame": false,
+ *  "filter": "lionengine:none", "swordLevel": true, "assistedJump": false, "language": "system",
  *  "musicVolume": 1.0, "effectsVolume": 1.0,
  *  "bindings": [{"format": "lionengine.bindings", "version": 1, "actions": {"left": ["KEY_LEFT"], ...}}]}
  * </pre>
@@ -57,8 +57,9 @@ import com.b3dgs.lionheart.view.ViewMode;
  * The version 1 had one member for the dynamic effects of the cinematics, off by default, and one for the ambience of
  * the play, on by default: the one of today is on if either was, a missing one counting with its default. The versions
  * 1 and 2 were written with the stroke and the control of the cheat mode on the two control keys, or on the left one:
- * their default keys are the ones of today when read ({@code splitControls}). A file of the version 3 is read as it
- * is, so that a player who gives the left control key back to the stroke keeps it.
+ * their default keys are the ones of today when read ({@code splitControls}). A file of the version 3 or newer keeps
+ * its keys, so that a player who gives the left control key back to the stroke keeps it. The versions 1 to 3 were
+ * written with the sword level off by default: their value is dropped, so that it takes the default of today, on.
  * </p>
  */
 public final class OptionsFile
@@ -66,10 +67,11 @@ public final class OptionsFile
     /** Name of the format. */
     public static final String FORMAT = DataFiles.PREFIX + "options";
     /** Newest version of the format. */
-    public static final int VERSION = 3;
+    public static final int VERSION = 4;
     /** The steps from each older version to the next ({@link Migrations}). */
     public static final List<UnaryOperator<JsonObject>> MIGRATIONS = List.of(OptionsFile::mergeEffects,
-                                                                          UnaryOperator.identity());
+                                                                          UnaryOperator.identity(),
+                                                                          OptionsFile::dropSwordLevel);
     /** The first version whose stroke is on the right control key and the cheat control on the left one. */
     private static final int SPLIT_CONTROLS_VERSION = 3;
     /** The member of the version 1 for the effects of the cinematics, off by default. */
@@ -95,7 +97,7 @@ public final class OptionsFile
     /** Sword level. */
     private static final Parameter<Boolean> SWORD_LEVEL = SCHEMA.bool("swordLevel")
                                                                 .description("Sword level in the panel (S1).")
-                                                                .defaultValue(Boolean.FALSE);
+                                                                .defaultValue(Boolean.TRUE);
     /** Assisted jump. */
     private static final Parameter<Boolean> ASSISTED_JUMP = SCHEMA.bool("assistedJump")
                                                                   .description("Assisted jump (P4).")
@@ -294,6 +296,34 @@ public final class OptionsFile
         final boolean cinematics = root.has(FIRST_CINEMATIC_EFFECTS) && root.get(FIRST_CINEMATIC_EFFECTS).asBoolean();
         final boolean ambience = !root.has(FIRST_AMBIENCE) || root.get(FIRST_AMBIENCE).asBoolean();
         writer.name(DYNAMIC_EFFECTS.getName()).value(cinematics || ambience);
+        writer.endObject();
+        return new JsonReader().read(writer.toBytes(), root.getSource()).asObject();
+    }
+
+    /**
+     * Bring the members of the version 3 to the version 4: the sword level, written off by default until then, is
+     * dropped and takes its default of today. A member of an object is not removed: the object is written again
+     * without it.
+     * 
+     * @param root The root of a document of the version 3.
+     * @return The root with the members of the version 4.
+     */
+    private static JsonObject dropSwordLevel(JsonObject root)
+    {
+        if (!root.has(SWORD_LEVEL.getName()))
+        {
+            return root;
+        }
+        final JsonWriter writer = new JsonWriter();
+        writer.beginObject();
+        for (int i = 0; i < root.size(); i++)
+        {
+            final String name = root.getKey(i);
+            if (!SWORD_LEVEL.getName().equals(name))
+            {
+                writer.name(name).value(root.getValue(i));
+            }
+        }
         writer.endObject();
         return new JsonReader().read(writer.toBytes(), root.getSource()).asObject();
     }

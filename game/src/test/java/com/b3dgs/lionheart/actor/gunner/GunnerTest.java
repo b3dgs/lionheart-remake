@@ -110,7 +110,7 @@ final class GunnerTest
     {
         final String[] animations =
         {
-            "star 1 1 loop", "star-2 1 1 loop", "move 1 1 loop", "move-2 1 1 loop", "salt 1 1 loop", "salt-2 1 1 loop",
+            "warn 1 1 loop", "star 1 1 loop", "star-2 1 1 loop", "move 1 1 loop", "move-2 1 1 loop", "salt 1 1 loop", "salt-2 1 1 loop",
             "atck 1 1 loop", "atck-2 1 1 loop", "gehi 1 1 loop", "gehi-2 1 1 loop", "turn 1 1 loop", "turn-2 1 1 loop"
         };
         return ActorFixture.kind(GunnerRegistry.AREA_GUARD,
@@ -145,7 +145,8 @@ final class GunnerTest
                                                  0,
                                                  "{\"shotEnemy\": 1, \"shotSound\": 51}",
                                                  "move 1 1 loop",
-                                                 "move-2 1 1 loop");
+                                                 "move-2 4 6 once",
+                                                 "move-2-loop 1 1 loop");
         final ActorKind shot = ActorFixture.kind(19, null, "move 1 1 loop");
         final ActorFixture play = play(Integer.valueOf(GunnerRegistry.TURRET_HEAD),
                                        head,
@@ -165,7 +166,15 @@ final class GunnerTest
         assertEquals(1, behaviour.getShots(), "11 steps after the opening");
         assertFalse(behaviour.isOpen());
         assertEquals(1, play.countEvents(EventKind.SOUND, 51));
-        play.step(41);
+        assertEquals("move-2", actor.getAnimation().getName(), "the mouth closes by the end of its animation");
+        play.step(12);
+        assertEquals("move-2", actor.getAnimation().getName());
+        play.step(1);
+        assertEquals("move-2-loop", actor.getAnimation().getName(), "then it stays closed");
+        play.step(17);
+        assertEquals("move-2-loop", actor.getAnimation().getName());
+        play.step(11);
+        assertEquals("move-2", actor.getAnimation().getName(), "the next opening");
         assertEquals(1, behaviour.getShots());
         play.step(1);
         assertEquals(2, behaviour.getShots(), "period p1 + 12");
@@ -518,6 +527,7 @@ final class GunnerTest
         assertEquals(id, boss.getBoss());
         play.step(200);
         assertEquals(AreaGuard.WHEEL, helmsman.getMode(), "at the wheel until hit");
+        assertEquals("warn", actor.getAnimation().getName(), "in the pose of the wheel");
         assertEquals(5.0, place.getX(), EPSILON);
         assertEquals(Actor.CHECKING | Actor.HITABLE | Actor.DAMAGING, actor.getBits(), "contact hurts");
         hero(play, 400);

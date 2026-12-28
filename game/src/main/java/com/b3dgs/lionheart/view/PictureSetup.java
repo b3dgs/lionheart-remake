@@ -148,7 +148,7 @@ public record PictureSetup(ThemeParts parts, String folder, TileMap map, int[] t
                               part.flash(),
                               part.objects(),
                               parts.groups(),
-                              parts.ambience(),
+                              part.ambience(),
                               part.pulse());
     }
 

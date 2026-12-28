@@ -292,7 +292,7 @@ final class LauncherPanelsTest
     }
 
     /**
-     * Test the level of the sword in the options: off at a first start, switched by its row, off and set by the option
+     * Test the level of the sword in the options: on at a first start, switched by its row, off and set by the option
      * "Original game", then back with the choice of the player.
      */
     @Test
@@ -301,8 +301,11 @@ final class LauncherPanelsTest
         final LauncherPanel panel = LauncherPanels.options(model, new LauncherPage(LauncherPanels.first(model)));
         final LauncherRow sword = row(panel, "Sword level");
 
-        assertEquals("Off", sword.getValue());
+        assertEquals("On", sword.getValue());
         assertEquals("The sword and its level in the panel", sword.getHint());
+        sword.change(1);
+        assertFalse(fixture.options().swordLevel());
+        assertEquals("Off", sword.getValue());
         sword.change(1);
         assertTrue(fixture.options().swordLevel());
         assertEquals("On", sword.getValue());

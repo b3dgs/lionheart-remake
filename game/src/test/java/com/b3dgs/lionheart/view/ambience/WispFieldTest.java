@@ -102,7 +102,7 @@ final class WispFieldTest
                                 group,
                                 resources);
         final TileMap map = maps.getLayers().getMaps().get(0);
-        setup = new AmbienceSetup(textures, WIDTH, HEIGHT, map, Places.NONE, 2, 3, 8);
+        setup = new AmbienceSetup(textures, WIDTH, HEIGHT, map, Places.NONE, 2, 3, 3, 8);
         field = new WispField(setup, DENSITY, new RandomSource(5L));
         air = new Air(setup);
         final int count = field.getCount();

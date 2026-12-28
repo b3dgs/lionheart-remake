@@ -76,7 +76,7 @@ senza l'opzione.
 
 ## Il livello della spada nel pannello
 
-Un'opzione del menu del launcher, disattivata in modo predefinito, mostra la spada del tuo livello, da 1 a 4, tra i
+Un'opzione del menu del launcher, attivata in modo predefinito, mostra la spada del tuo livello, da 1 a 4, tra i
 cristalli e l'amuleto. Viene da un'immagine del pannello dell'originale che il gioco non ha mai mostrato. L'opzione "Gioco
 originale" e la visualizzazione originale non la mostrano mai.
 

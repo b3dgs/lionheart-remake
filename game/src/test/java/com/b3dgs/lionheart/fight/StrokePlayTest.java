@@ -192,7 +192,13 @@ final class StrokePlayTest
         assertEquals(expected(Strokes.SWEEP, StrokeRoutines.PICTURE_KNEEL_GUARD), play(stage));
         assertFalse(stage.hero().isRight());
         assertEquals(10, stage.fighter().getStrength());
-        stage.hold(Actions.LEFT, false).step(2).hold(Actions.UP, true).step(1);
+        stage.hold(Actions.LEFT, false);
+        for (int i = 0; i < 2; i++)
+        {
+            stage.step(1);
+            assertEquals(StrokeRoutines.PICTURE_KNEEL_GUARD, stage.hero().getPicture(), "guard at once (B20)");
+        }
+        stage.hold(Actions.UP, true).step(1);
         assertFalse(stage.hero().isKneeling());
         assertEquals(StrokeRoutines.PICTURE_GUARD, stage.hero().getPicture());
         stage.close();

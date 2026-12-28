@@ -193,7 +193,7 @@ final class DropFieldTest
     void testFlood()
     {
         final TileMap map = load(CITADEL);
-        final AmbienceSetup setup = new AmbienceSetup(textures, WIDTH, HEIGHT, map, Ceilings.of(map), 2, 3, 8);
+        final AmbienceSetup setup = new AmbienceSetup(textures, WIDTH, HEIGHT, map, Ceilings.of(map), 2, 3, 3, 8);
         final Air air = new Air(setup);
         final DropField field = new DropField(setup, DENSITY, new RandomSource(5L));
         final PlacedView view = new PlacedView(130, 700, WIDTH, HEIGHT);
@@ -242,7 +242,7 @@ final class DropFieldTest
     {
         final TileMap map = load(stage);
         final Places ceilings = Ceilings.of(map);
-        final AmbienceSetup setup = new AmbienceSetup(textures, WIDTH, HEIGHT, map, ceilings, 2, 3, 8);
+        final AmbienceSetup setup = new AmbienceSetup(textures, WIDTH, HEIGHT, map, ceilings, 2, 3, 3, 8);
         final PlacedView view = new PlacedView(left, top, WIDTH, HEIGHT);
         final Air air = new Air(setup);
         final DropField field = new DropField(setup, DENSITY, new RandomSource(5L));
@@ -328,7 +328,7 @@ final class DropFieldTest
     void testRandom()
     {
         final TileMap map = load("u-1");
-        final AmbienceSetup setup = new AmbienceSetup(textures, WIDTH, HEIGHT, map, Ceilings.of(map), 2, 3, 8);
+        final AmbienceSetup setup = new AmbienceSetup(textures, WIDTH, HEIGHT, map, Ceilings.of(map), 2, 3, 3, 8);
         final Air air = new Air(setup);
         final DropField field = new DropField(setup, DENSITY, new RandomSource(7L));
         final PlacedView view = new PlacedView(0, 600, WIDTH, HEIGHT);
@@ -378,7 +378,7 @@ final class DropFieldTest
     void testTold()
     {
         final TileMap map = load("u-2");
-        final AmbienceSetup setup = new AmbienceSetup(textures, WIDTH, HEIGHT, map, Ceilings.of(map), 2, 3, 8);
+        final AmbienceSetup setup = new AmbienceSetup(textures, WIDTH, HEIGHT, map, Ceilings.of(map), 2, 3, 3, 8);
         final ThemeAmbience theme = new ThemeAmbience(ThemeAmbience.Kind.DROPS, DENSITY, List.of(5, 28, 30, 22), 0.0);
         final DropField field = new DropField(setup, DENSITY, new RandomSource(AmbienceDrawing.SEED));
         final Air air = new Air(setup);
@@ -444,8 +444,8 @@ final class DropFieldTest
     void testEnter()
     {
         final TileMap map = load("u-2");
-        final Air air = new Air(new AmbienceSetup(textures, WIDTH, HEIGHT, map, Ceilings.of(map), 2, 3, 8));
-        final AmbienceSetup bare = new AmbienceSetup(textures, WIDTH, HEIGHT, map, Places.NONE, 2, 3, 8);
+        final Air air = new Air(new AmbienceSetup(textures, WIDTH, HEIGHT, map, Ceilings.of(map), 2, 3, 3, 8));
+        final AmbienceSetup bare = new AmbienceSetup(textures, WIDTH, HEIGHT, map, Places.NONE, 2, 3, 3, 8);
         final DropField field = new DropField(bare, DENSITY, new RandomSource(7L));
         final PlacedView view = new PlacedView(400, 240, WIDTH, HEIGHT);
         for (int step = 0; step < MINUTE; step++)

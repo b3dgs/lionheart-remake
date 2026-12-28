@@ -165,7 +165,7 @@ public final class BossFlyer implements ActorBehaviour
         mode = ARRIVE;
         steps = 0;
         flashSteps = 0;
-        right = false;
+        right = true;
         swayCounter = 0;
         start(actor, BACK_PICTURE);
         MapUnits.moveTo(actors, id, actor, x, y);
@@ -187,14 +187,14 @@ public final class BossFlyer implements ActorBehaviour
         steps++;
         switch (mode)
         {
-            case ARRIVE -> arrive();
+            case ARRIVE -> arrive(actor);
             case SLIDE -> slide(actor);
             case WAIT -> waitBack(actor);
             case COME -> come(actor);
             case STAND -> stand(actors, id, actor);
             case ATTACK -> attack();
-            case BACK -> back(actor);
-            default -> hurt(actor);
+            case BACK -> back(actors, id, actor);
+            default -> hurt(actors, id, actor);
         }
         swayCounter = (swayCounter + 1) % MapUnits.SWAY_STEPS;
         MapUnits.moveTo(actors, id, actor, x, y);
@@ -234,16 +234,19 @@ public final class BossFlyer implements ActorBehaviour
     }
 
     /**
-     * Mode 0: down 4 pixels per step to the line of the back, then 2 slides to do.
+     * Mode 0: down 4 pixels per step to the line of the back, then 2 slides to do. It comes facing right and
+     * waits facing left (7_2 recording of the owner, 7.4 and 7.6 s).
+     *
+     * @param actor Its trait.
      */
-    private void arrive()
+    private void arrive(Actor actor)
     {
         y = Math.min(BACK_LINE, y + FLY_SPEED);
         if (y >= BACK_LINE)
         {
             slidesLeft = FIRST_SLIDES;
-            mode = WAIT;
-            steps = 0;
+            right = false;
+            enter(actor, WAIT, BACK_PICTURE);
         }
     }
 
@@ -274,7 +277,8 @@ public final class BossFlyer implements ActorBehaviour
     }
 
     /**
-     * Mode 1: 6 pixels per step to its place, then exactly on it, and waits.
+     * Mode 1: 6 pixels per step to its place, then exactly on it, and waits: at the sides it turns to the middle,
+     * in the middle it keeps its way (7_2 recording of the owner, 9 to 32 s).
      *
      * @param actor Its trait.
      */
@@ -283,6 +287,7 @@ public final class BossFlyer implements ActorBehaviour
         if (Math.abs(destination - x) <= SLIDE_SPEED)
         {
             x = destination;
+            right = destination < MIDDLE || destination == MIDDLE && right;
             enter(actor, WAIT, BACK_PICTURE);
         }
         else
@@ -352,9 +357,11 @@ public final class BossFlyer implements ActorBehaviour
      * Mode 6: waits where it is, still hurting, then goes up to the line of the back without hurting; once there with
      * its animation ended, 3 slides to do.
      *
+     * @param actors The actors of the play.
+     * @param id The object.
      * @param actor Its trait.
      */
-    private void back(Actor actor)
+    private void back(Actors actors, long id, Actor actor)
     {
         if (delay > 0)
         {
@@ -362,7 +369,7 @@ public final class BossFlyer implements ActorBehaviour
             if (delay == 0)
             {
                 actor.setBits(0);
-                actor.getAnimation().start(Chunks.JUMP, GO_BACK);
+                leave(actors, id, actor);
             }
             return;
         }
@@ -377,9 +384,11 @@ public final class BossFlyer implements ActorBehaviour
     /**
      * Mode 7: down 0.5 pixel per step for 50 steps without hurting, then the way back without the wait.
      *
+     * @param actors The actors of the play.
+     * @param id The object.
      * @param actor Its trait.
      */
-    private void hurt(Actor actor)
+    private void hurt(Actors actors, long id, Actor actor)
     {
         y += HURT_SPEED;
         if (steps >= HURT_STEPS)
@@ -387,8 +396,21 @@ public final class BossFlyer implements ActorBehaviour
             delay = 0;
             mode = BACK;
             steps = 0;
-            actor.getAnimation().start(Chunks.JUMP, GO_BACK);
+            leave(actors, id, actor);
         }
+    }
+
+    /**
+     * Start the way back, turned to the hero once it is in the back (7_2 recording of the owner, 15 and 25 s).
+     *
+     * @param actors The actors of the play.
+     * @param id The object.
+     * @param actor Its trait.
+     */
+    private void leave(Actors actors, long id, Actor actor)
+    {
+        look(actors, id);
+        actor.getAnimation().start(Chunks.JUMP, GO_BACK);
     }
 
     /**

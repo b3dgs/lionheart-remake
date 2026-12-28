@@ -77,7 +77,7 @@ sem a opção.
 
 ## O nível da espada no painel
 
-Uma opção do menu do launcher, desligada por predefinição, mostra a espada do seu nível, de 1 a 4, entre os cristais e o
+Uma opção do menu do launcher, ligada por predefinição, mostra a espada do seu nível, de 1 a 4, entre os cristais e o
 amuleto. Vem de uma imagem do painel do original que o jogo nunca mostrou. A opção "Jogo original" e a apresentação
 original nunca a mostram.
 

@@ -32,6 +32,7 @@ import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
+import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.ShotField;
@@ -41,6 +42,7 @@ import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.Copper;
 import com.b3dgs.lionheart.view.StageCamera;
+import com.b3dgs.lionheart.view.StagePicture;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -64,6 +66,8 @@ final class World5AirshipTest
     private static final int WIDTH = 224 * 16;
     /** Capacity of the commands of a frame. */
     private static final int CAPACITY = 8192;
+    /** Steps of the airship watched for its hover. */
+    private static final int HOVER_STEPS = 300;
     /** Height of the map of the airship, pixels. */
     private static final int HEIGHT = 103 * 16;
 
@@ -246,5 +250,80 @@ final class World5AirshipTest
             drawing.render(commands, 0.0);
             assertEquals(WIDTH, drawing.getPicture(0).getCopper().getMapWidth());
         }
+    }
+
+    /**
+     * Test the hover of the airship (camera-display.md, "What is shown"): nothing before the switch, then the tiles are
+     * drawn 0 to 7 lines higher, a line per step at most; the hero on his mount stays at his place.
+     */
+    @Test
+    void testHover()
+    {
+        final RecordingBackend backend = new RecordingBackend();
+        final ImageCache cache = new ImageCache(RESOURCES, backend);
+        final ViewSize size = new ViewSize(320, 240);
+        try (StagePlay play = new StagePlay(RESOURCES,
+                                            new SheetGroup(cache),
+                                            StageStart.of(AIRSHIP),
+                                            Actions.createPlayers(1),
+                                            PlayTouch.split(size, 1),
+                                            Strings.load(RESOURCES, Strings.REFERENCE));
+             PlayDrawing drawing = new PlayDrawing(play, RESOURCES, cache, new SheetGroup(cache), backend, size.height()))
+        {
+            final CommandBuffer commands = new CommandBuffer(size.width(), size.height(), CAPACITY);
+            final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
+            int before = 0;
+            int highest = 0;
+            for (int step = 0; step < SWITCH_STEPS + HOVER_STEPS; step++)
+            {
+                play.step(inputs);
+                drawing.step();
+                commands.clear();
+                drawing.render(commands, 1.0);
+                backend.present(commands);
+                final int lift = getLift(backend, play);
+                if (play.getBossSwitch().isSwitched())
+                {
+                    assertTrue(play.getLook(0).carried);
+                    assertTrue(lift >= 0 && Math.abs(lift - before) <= 1, "a line per step");
+                    before = lift;
+                    highest = Math.max(highest, lift);
+                }
+                else
+                {
+                    assertEquals(0, Math.max(0, lift), "the ride does not hover");
+                }
+            }
+            assertTrue(highest >= 3 && highest <= 7, "highest " + highest);
+        }
+    }
+
+    /**
+     * Get the lines the tiles drawn are higher than their place: those of most squares of the layer.
+     *
+     * @param backend The recorded frame.
+     * @param play The play.
+     * @return The lines, -1 if no tile is drawn.
+     */
+    private static int getLift(RecordingBackend backend, StagePlay play)
+    {
+        final int top = play.getStage().getHeightPixels() - play.getView(0).getPixelTop(1.0);
+        final int[] lifts = new int[16];
+        int most = -1;
+        for (final RecordedCommand command : backend.getLastFrame())
+        {
+            if (command.getLayer() == StagePicture.LAYER_TILES
+                && command.getSourceWidth() == lifts.length
+                && command.getSourceHeight() == lifts.length)
+            {
+                final int lift = Math.floorMod(-top - Math.round(command.getY()), lifts.length);
+                lifts[lift]++;
+                if (most < 0 || lifts[lift] > lifts[most])
+                {
+                    most = lift;
+                }
+            }
+        }
+        return most;
     }
 }

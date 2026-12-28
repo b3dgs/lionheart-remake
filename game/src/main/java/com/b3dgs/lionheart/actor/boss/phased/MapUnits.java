@@ -109,6 +109,19 @@ final class MapUnits
     }
 
     /**
+     * Put an object at a place at once, with no way drawn between both: its picture changes in the same step.
+     *
+     * @param actors The actors of the play.
+     * @param id The object.
+     * @param x The left, pixels.
+     * @param y The top, pixels from the top of the map.
+     */
+    static void put(Actors actors, long id, double x, double y)
+    {
+        actors.getTransformable(id).place(Scale.toMeters(x), toMetersY(actors, y));
+    }
+
+    /**
      * Get {@code heroX} of the hero an object looks at: his middle less 16 pixels.
      *
      * @param actors The actors of the play.
