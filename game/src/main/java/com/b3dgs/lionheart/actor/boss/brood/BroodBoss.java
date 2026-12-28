@@ -30,10 +30,10 @@ import com.b3dgs.lionheart.core.Scale;
  * of boss 1", "Objects of boss 1", "Death of boss 1"). Its body is a picture of tiles ({@link BossBody}); the object
  * carries the hit box of 16 x 10 at its place, the knob under the horn that the hero strikes, and shows it blinking
  * (owner: it flickers in the original): the first part of its animation, the picture of object 2 of the set, every
- * second step in the flying pose and every step in the lying one (owner, 2026-12-28), and the second part, object 3,
- * an empty picture, in the steps between and in the whole trunk pose, where the hole between the left arms stays open
- * (owner's recording of 1_e: open in the front pose, frames 180 and 210; the knob in flight and in the death, frames
- * 616, 1424, 1480, 2470, all even). It runs three attacks in a loop, each a list of steps:
+ * second step in the flying pose, and the second part, object 3, an empty picture, in the steps between and in the
+ * whole lying and trunk poses: it is never seen without its flicker (owner, 2026-12-28), and the hole between the left
+ * arms stays open (owner's recording of 1_e: open in the front pose, frames 180 and 210; the knob at frames 616, 1424,
+ * 1480 and 2470, all even). It runs three attacks in a loop, each a list of steps:
  * <ol>
  * <li>{@link #TRUNK}: it rises to y 920, puts out a trunk of five segments that hurt, then flies up to 760;</li>
  * <li>{@link #EGGS}: right of the hero at y 940, it dives to the left in 90 steps laying four eggs, then comes back to
@@ -272,15 +272,14 @@ public final class BroodBoss implements ActorBehaviour, BossBody
     }
 
     /**
-     * Show the knob every second step in the flying pose, always in the lying one, never in the trunk pose.
+     * Show the knob every second step in the flying pose, never in the others.
      * 
      * @param actor The actor of the boss.
      */
     private void blink(Actor actor)
     {
         knob = !knob;
-        final int shown = pose.getShown();
-        final boolean drawn = shown == POSE_LYING || knob && shown == POSE_FLYING;
+        final boolean drawn = knob && pose.getShown() == POSE_FLYING;
         actor.getAnimation().start(Chunks.MOVE, drawn ? BODY_PIECE : NO_PIECE);
     }
 

@@ -78,7 +78,9 @@ final class HeroLook
         carried = hero.isRiding() || hero.isFlying();
         standing = play.isCarried(player);
         picture = hero.getPicture();
-        trail = fighter.isTrailShown() ? fighter.getTrailPicture() : HeroSprites.NO_TRAIL;
+        // A stroke cut by his death leaves its trail on: his death has none
+        final boolean striking = fighter.isTrailShown() && !hero.isDying() && !hero.isEaten();
+        trail = striking ? fighter.getTrailPicture() : HeroSprites.NO_TRAIL;
         sword = fighter.getSword();
         sink = hero.getSink();
         mount = hero.getSteed().getMount();

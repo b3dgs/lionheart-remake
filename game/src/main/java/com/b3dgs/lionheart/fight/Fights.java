@@ -231,6 +231,7 @@ public final class Fights
         final Stock stock = fighters[player].stock;
         stock.setHitPoints(stock.getHearts());
         fighters[player].lifeLost = false;
+        fighters[player].trail = false;
         final Hero hero = getHero(player);
         if (hero != null)
         {
