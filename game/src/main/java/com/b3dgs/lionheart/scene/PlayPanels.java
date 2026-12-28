@@ -31,8 +31,9 @@ import com.b3dgs.lionheart.view.PlayerView;
 
 /**
  * The drawing of the panel of each player at the top of his view, its right group at the right border of the view, or
- * at his side of the view that the players share, or at the left of one of several views side by side: it follows the
- * border while the zoom of the picture changes the size of the view. With them, the pennant of each player who waits
+ * at his side of the view that the players share, or at the left of one of several views side by side: it keeps its
+ * size while the picture is zoomed, or follows the border where the window has no room for that
+ * ({@link PlayerView#getFront()}). With them, the pennant of each player who waits
  * for others, in his panel and over his head.
  */
 final class PlayPanels implements AutoCloseable
@@ -77,7 +78,7 @@ final class PlayPanels implements AutoCloseable
         {
             final PlayerView view = play.getViews().getPanelView(player);
             layouts.add(getLayout(view, player));
-            widths[player] = view.getWidth();
+            widths[player] = view.getFront().width();
         }
     }
 
@@ -100,7 +101,7 @@ final class PlayPanels implements AutoCloseable
                 : PanelLayout.ofShared(view.getWidth(), place);
         }
         final int base = view.getBase().width();
-        return PanelLayout.of(Game.VIEW, base).widen(view.getWidth() - base);
+        return PanelLayout.of(Game.VIEW, base).widen(view.getFront().width() - base);
     }
 
     /**
@@ -113,15 +114,17 @@ final class PlayPanels implements AutoCloseable
         for (int player = 0; player < widths.length; player++)
         {
             final PlayerView view = play.getViews().getPanelView(player);
-            if (widths[player] != view.getWidth())
+            final Viewport viewport = view.getFront();
+            if (widths[player] != viewport.width())
             {
                 layouts.set(player, getLayout(view, player));
-                widths[player] = view.getWidth();
+                widths[player] = viewport.width();
             }
-            final Viewport viewport = view.getView().getViewport();
+            view.openFront(frame);
             panel.render(frame, play.getPanel(player), layouts.get(player), viewport.x(), viewport.y());
             ready.renderPanel(frame, player, layouts.get(player), viewport);
         }
+        frame.resetViewport();
     }
 
     /**

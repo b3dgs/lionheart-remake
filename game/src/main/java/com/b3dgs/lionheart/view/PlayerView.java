@@ -20,6 +20,7 @@ import com.b3dgs.lionengine.Values;
 import com.b3dgs.lionengine.camera.Camera;
 import com.b3dgs.lionengine.camera.CameraView;
 import com.b3dgs.lionengine.composition.view.View;
+import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Scale;
@@ -63,6 +64,12 @@ public final class PlayerView implements AmbienceView
     private ViewSize farthest;
     /** The most lines of the frame around the view. */
     private int frameLines;
+    /** Pixels of the frame for one of the view, on each axis: 1 but in a play zoomed. */
+    private int density = 1;
+    /** The panel of the view in its own pixels, {@code null} while they are those of the frame. */
+    private Viewport front;
+    /** The part of the frame the panel is drawn in, {@code null} while it is drawn in the whole frame. */
+    private Viewport frontView;
     /** The view of the engine: the camera and its part of the frame. */
     private final View view;
     /** The reader of the camera at a part of the last step, sampled at each read ({@link #at(double)}). */
@@ -139,7 +146,7 @@ public final class PlayerView implements AmbienceView
 
     /**
      * Get the largest frame around the view: the columns of its largest size, and the lines of the frame with the black
-     * borders over and under it ({@link #place(int, int)}).
+     * borders over and under it ({@link #place(int, int, int)}).
      * 
      * @return The size, pixels.
      */
@@ -149,17 +156,90 @@ public final class PlayerView implements AmbienceView
     }
 
     /**
-     * Put the view at a place of the frame, inside its black borders. Nothing changes at the same place.
+     * Put the view at a place of the frame, inside its black borders, in a frame of several pixels for one of the view
+     * (docs/remake/views.md, "Zoom"). What is drawn over the picture then keeps the size it has without zoom
+     * ({@link #getFront()}).
      * 
-     * @param left The columns of the frame left of the view.
-     * @param top The lines of the frame over the view.
+     * @param left The columns left of the view, in its pixels.
+     * @param top The lines over the view, in its pixels.
+     * @param pixels The pixels of the frame for one of the view, on each axis.
      */
-    public void place(int left, int top)
+    public void place(int left, int top, int pixels)
     {
-        final Viewport viewport = view.getViewport();
-        if (viewport.x() != left || viewport.y() != top)
+        density = pixels;
+        final int columns = getWidth();
+        final int lines = getHeight();
+        final int x = left * pixels;
+        final int y = top * pixels;
+        final int width = columns * pixels;
+        final int height = lines * pixels;
+        final Viewport placed = new Viewport(x, y, width, height, (float) pixels);
+        if (!placed.equals(view.getViewport()))
         {
-            view.setViewport(new Viewport(left, top, viewport.width(), viewport.height(), viewport.zoom()));
+            view.setViewport(placed);
+            // The view of the engine gives the camera the size of the viewport, in pixels of the frame
+            camera.setFrameSize(columns, lines);
+        }
+        if (pixels == 1)
+        {
+            front = null;
+            frontView = null;
+        }
+        else
+        {
+            front = new Viewport(0, 0, base.width(), base.height());
+            frontView = new Viewport(x, y, width, height, (float) (height / (double) base.height()));
+        }
+    }
+
+    /**
+     * Get the pixels of the frame for one of the view, on each axis.
+     * 
+     * @return The pixels, 1 but in a play zoomed.
+     */
+    public int getDensity()
+    {
+        return density;
+    }
+
+    /**
+     * Get the line of the first line of the view in the frame, in pixels of the view: the colours of the lines are
+     * written by line of the frame seen in these pixels ({@link DenseTextures}).
+     * 
+     * @return The line.
+     */
+    public int getFrameLine()
+    {
+        return view.getViewport().y() / density;
+    }
+
+    /**
+     * Get the rectangle of the view for what is drawn over its picture, the panel, the clock and the hints, between
+     * {@link #openFront(CommandBuffer)} and the end of their drawing: the view in the frame, or its own size without
+     * zoom in a frame of several pixels for one of the view.
+     * 
+     * @return The rectangle, in the pixels of what is drawn.
+     */
+    public Viewport getFront()
+    {
+        return front == null ? view.getViewport() : front;
+    }
+
+    /**
+     * Draw from now on over the picture of the view, in the pixels of {@link #getFront()}, until the viewport of the
+     * frame is reset.
+     * 
+     * @param commands The buffer of the frame.
+     */
+    public void openFront(CommandBuffer commands)
+    {
+        if (frontView == null)
+        {
+            commands.resetViewport();
+        }
+        else
+        {
+            commands.setViewport(frontView);
         }
     }
 
@@ -172,10 +252,9 @@ public final class PlayerView implements AmbienceView
      */
     public void resize(ViewSize size)
     {
-        final Viewport viewport = view.getViewport();
         camera.setFrameSize(size.width(), size.height());
         camera.setViewWidth(Scale.toMeters(size.width()));
-        view.setViewport(new Viewport(viewport.x(), viewport.y(), size.width(), size.height(), viewport.zoom()));
+        place(view.getViewport().x() / density, view.getViewport().y() / density, density);
     }
 
     /**
@@ -548,8 +627,11 @@ public final class PlayerView implements AmbienceView
             }
             else
             {
-                final int width = viewport.width() + guardLeft + guardRight;
-                drawn = new Viewport(viewport.x() - guardLeft, viewport.y(), width, viewport.height(), viewport.zoom());
+                drawn = new Viewport(viewport.x() - guardLeft * density,
+                                     viewport.y(),
+                                     getDrawnWidth() * density,
+                                     viewport.height(),
+                                     viewport.zoom());
             }
         }
         return drawn;

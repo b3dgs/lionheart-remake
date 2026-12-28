@@ -172,9 +172,9 @@ final class WaterWobbleTest
         final int frameLine = 10;
         final int first = 50;
         final int height = 200;
-        assertTrue(wobble.fill(frameLine, first, height));
+        assertTrue(wobble.fill(frameLine, first, height, 1));
         final LineScroll scroll = wobble.getScroll();
-        assertEquals(FRAME, scroll.getLineCount());
+        assertEquals(FRAME * DenseTextures.DENSEST, scroll.getLineCount());
         for (int line = 0; line < frameLine + first; line++)
         {
             assertEquals(0, scroll.getOffset(line), "Line " + line);
@@ -191,7 +191,18 @@ final class WaterWobbleTest
         }
         assertEquals(0, wobble.getShift(first - 1, first));
 
-        assertFalse(wobble.fill(frameLine, height, height));
+        for (int density = 2; density <= DenseTextures.DENSEST; density++)
+        {
+            assertTrue(wobble.fill(frameLine, first, height, density));
+            for (int line = 0; line < FRAME * density; line++)
+            {
+                final int own = line / density - frameLine;
+                final int shift = own < height ? wobble.getShift(own, first) * density : 0;
+                assertEquals(shift, scroll.getOffset(line), density + ", line " + line);
+            }
+        }
+
+        assertFalse(wobble.fill(frameLine, height, height, 1));
         for (int line = 0; line < FRAME; line++)
         {
             assertEquals(0, scroll.getOffset(line), "Line " + line);

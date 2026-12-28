@@ -17,7 +17,6 @@
 package com.b3dgs.lionheart.debug;
 
 import com.b3dgs.lionengine.render.CommandBuffer;
-import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.Actors;
@@ -67,7 +66,7 @@ final class HitPointsDrawing
         {
             drawn = new long[actors.getCount() * 2];
         }
-        final Viewport viewport = view.getView().getViewport();
+        frame.setViewport(view.getView().getViewport());
         final int count = actors.copyDrawn(drawn);
         for (int i = 0; i < count; i++)
         {
@@ -76,12 +75,13 @@ final class HitPointsDrawing
             {
                 final Transformable place = actors.getTransformable(drawn[i]);
                 text.start().append(actor.getHitPoints());
-                final double right = (double) viewport.x() + viewport.width() - text.getWidth();
-                final double x = Math.clamp(viewport.x() + view.getScreenX(place, alpha), viewport.x(), right);
-                final double bottom = (double) viewport.y() + viewport.height() - text.getLineHeight();
-                final double y = Math.clamp(viewport.y() + view.getScreenY(place, alpha) - ABOVE, viewport.y(), bottom);
+                final double right = (double) view.getWidth() - text.getWidth();
+                final double x = Math.clamp(view.getScreenX(place, alpha), 0.0, right);
+                final double bottom = (double) view.getHeight() - text.getLineHeight();
+                final double y = Math.clamp(view.getScreenY(place, alpha) - ABOVE, 0.0, bottom);
                 text.draw(frame, x, y, COLOR);
             }
         }
+        frame.resetViewport();
     }
 }

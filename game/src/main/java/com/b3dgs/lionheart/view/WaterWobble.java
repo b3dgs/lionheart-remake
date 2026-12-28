@@ -37,7 +37,7 @@ import com.b3dgs.lionengine.scenery.LineScroll;
  * </p>
  * 
  * <p>
- * Each frame of a view: {@link #fill(int, int, int)} writes the shift of each line of the frame in a line scroll,
+ * Each frame of a view: {@link #fill(int, int, int, int)} writes the shift of each line of the frame in a line scroll,
  * {@link #render(CommandBuffer, int)} adds it to the frame after the layer of the hero.
  * </p>
  */
@@ -90,14 +90,14 @@ public final class WaterWobble
      * @param random The random source of the drawing.
      * @param lines The lines of the view under the surface at most: the queue covers them, at least {@value #QUEUE}
      *            groups as the original.
-     * @param frameLines The height of the logical frame.
+     * @param frameLines The height of the logical frame, in pixels of the view.
      */
     public WaterWobble(RandomSource random, int lines, int frameLines)
     {
         super();
 
         this.random = random;
-        scroll = new LineScroll(frameLines);
+        scroll = new LineScroll(frameLines * DenseTextures.DENSEST);
         values = new int[getGroups(lines)];
         Arrays.fill(values, CENTER);
         target = drawTarget();
@@ -190,12 +190,13 @@ public final class WaterWobble
     /**
      * Write the shift of each line of the frame: 0 out of the water of the view, the value of its group under it.
      * 
-     * @param frameLine The line of the frame of the first line of the view.
+     * @param frameLine The line of the frame of the first line of the view, in pixels of the view.
      * @param first The first line of the view under the surface.
      * @param height The height of the view.
+     * @param density The pixels of the frame for one of the view, on each axis.
      * @return {@code true} if a line of the view is under the surface.
      */
-    public boolean fill(int frameLine, int first, int height)
+    public boolean fill(int frameLine, int first, int height, int density)
     {
         scroll.clear();
         if (first >= height)
@@ -203,10 +204,10 @@ public final class WaterWobble
             return false;
         }
         final int start = Math.max(0, frameLine + Math.max(0, first));
-        final int end = Math.min(scroll.getLineCount(), frameLine + height);
-        for (int line = start; line < end; line++)
+        final int end = Math.min(scroll.getLineCount(), (frameLine + height) * density);
+        for (int line = start * density; line < end; line++)
         {
-            scroll.set(line, getShift(line - frameLine, first));
+            scroll.set(line, getShift(line / density - frameLine, first) * density);
         }
         return true;
     }
@@ -223,7 +224,7 @@ public final class WaterWobble
     }
 
     /**
-     * Get the shift of each line of the frame, as written by the last {@link #fill(int, int, int)}.
+     * Get the shift of each line of the frame, as written by the last {@link #fill(int, int, int, int)}.
      * 
      * @return The line scroll.
      */

@@ -35,12 +35,14 @@ import com.b3dgs.lionengine.platform.LogicalSize;
 import com.b3dgs.lionengine.platform.awt.AwtSurface;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.FrameSource;
+import com.b3dgs.lionengine.render.ScalingPolicy;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.DenseTextures;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.ViewSize;
 
@@ -59,6 +61,8 @@ final class DrawnStage implements AutoCloseable
     private final PlayZoom zoom;
     /** The renderer. */
     private final AwtRenderBackend backend;
+    /** The services of the play. */
+    private final PlayServices services;
     /** The stage. */
     private final PlayStage stage;
     /** The actions of each player, none pressed. */
@@ -108,20 +112,22 @@ final class DrawnStage implements AutoCloseable
         final List<PlayerView> views = PlayTouch.split(size, count);
         zoom = new PlayZoom(views, size, players == 1);
         final ViewSize largest = count == 1 ? views.get(0).getLargest() : size;
-        platform = new HeadlessPlatform(largest.width(), largest.height(), Game.display(), new Log().getSink());
+        platform = new HeadlessPlatform(largest.width() * DenseTextures.DENSEST,
+                                        largest.height() * DenseTextures.DENSEST,
+                                        Game.display(), new Log().getSink());
         platform.setLogicalSize(new LogicalSize(size.width(), size.height()));
         final Canvas canvas = new Canvas();
         platform.setCapability(AwtSurface.class, () -> canvas);
         backend = new AwtRenderBackend(platform);
         platform.attach(backend);
-        final PlayServices services = new PlayServices(Game.createResources(),
+        services = change.apply(new PlayServices(Game.createResources(),
                                                        backend.getTextureStore(),
                                                        Strings.load(Game.createResources(), Strings.REFERENCE),
                                                        AudioSetup.createSilent(Game.createResources()),
                                                        null,
                                                        null,
-                                                       false);
-        stage = new PlayStage(change.apply(services),
+                                                       false));
+        stage = new PlayStage(services,
                               new StageStart(key, StageStart.NORMAL, 1.0, LevelProgress.NO_ORDER, false),
                               Actions.createPlayers(players),
                               views,
@@ -203,11 +209,42 @@ final class DrawnStage implements AutoCloseable
             zoom.step(getPlay(), input);
         }
         zoom.fit(getPlay());
-        platform.setLogicalSize(new LogicalSize(zoom.getSize().width(), zoom.getSize().height()));
+        resize();
     }
 
     /**
-     * Get the size of the frame.
+     * Give the platform and the colours of the lines the size of the frame.
+     */
+    private void resize()
+    {
+        platform.setLogicalSize(new LogicalSize(getFrame().width(), getFrame().height()));
+        services.setDensity(zoom.getDensity());
+    }
+
+    /**
+     * Stretch the frame over a window, with as many pixels for one of the picture as it has room for.
+     * 
+     * @param width The width of the window, pixels.
+     * @param height The height of the window, pixels.
+     */
+    void present(int width, int height)
+    {
+        zoom.present(ScalingPolicy.STRETCH, width, height, DenseTextures.DENSEST);
+        resize();
+    }
+
+    /**
+     * Get the size of the frame, the view by the pixels for one of the picture.
+     * 
+     * @return The size, pixels.
+     */
+    ViewSize getFrame()
+    {
+        return zoom.getFrame();
+    }
+
+    /**
+     * Get the size of the view.
      * 
      * @return The size, pixels.
      */
@@ -224,7 +261,7 @@ final class DrawnStage implements AutoCloseable
      */
     int[] draw(double alpha)
     {
-        final CommandBuffer commands = new CommandBuffer(getSize().width(), getSize().height(), CAPACITY);
+        final CommandBuffer commands = new CommandBuffer(getFrame().width(), getFrame().height(), CAPACITY);
         stage.render(commands, alpha);
         return capture(commands);
     }
@@ -250,7 +287,7 @@ final class DrawnStage implements AutoCloseable
      */
     int[] drawWithoutHints(double alpha)
     {
-        final CommandBuffer commands = new CommandBuffer(getSize().width(), getSize().height(), CAPACITY);
+        final CommandBuffer commands = new CommandBuffer(getFrame().width(), getFrame().height(), CAPACITY);
         stage.getDrawing().render(commands, alpha);
         return capture(commands);
     }
@@ -264,7 +301,7 @@ final class DrawnStage implements AutoCloseable
     private int[] capture(CommandBuffer commands)
     {
         backend.present(commands);
-        final int[] pixels = new int[getSize().width() * getSize().height()];
+        final int[] pixels = new int[getFrame().width() * getFrame().height()];
         backend.capture(FrameSource.LOGICAL, pixels);
         return pixels;
     }
@@ -281,7 +318,7 @@ final class DrawnStage implements AutoCloseable
         final String folder = System.getProperty(StageFramesTest.FRAMES);
         if (folder != null)
         {
-            final PixelBuffer buffer = new PixelBuffer(getSize().width(), getSize().height());
+            final PixelBuffer buffer = new PixelBuffer(getFrame().width(), getFrame().height());
             buffer.setPixels(pixels);
             Files.createDirectories(Path.of(folder));
             try (OutputStream output = Files.newOutputStream(Path.of(folder, name)))

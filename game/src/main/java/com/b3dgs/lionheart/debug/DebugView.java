@@ -108,14 +108,15 @@ public final class DebugView implements AutoCloseable
      */
     public void render(CommandBuffer frame, PlayerView view, Copper copper, double alpha)
     {
-        final Viewport viewport = view.getView().getViewport();
-        frame.setViewport(viewport);
+        frame.setViewport(view.getView().getViewport());
         map.render(frame, view, copper, layers, switches, alpha);
         frame.resetViewport();
         if (switches.isShown(DebugFamily.HIT_POINTS))
         {
             hitPoints.render(frame, view, alpha);
         }
+        final Viewport viewport = view.getFront();
+        view.openFront(frame);
         final int x = viewport.x() + LEFT;
         final int width = viewport.width() - LEFT * 2;
         int y = viewport.y() + TOP;
@@ -127,6 +128,7 @@ public final class DebugView implements AutoCloseable
         {
             layers.renderCounts(frame, view, x, y, width);
         }
+        frame.resetViewport();
     }
 
     @Override

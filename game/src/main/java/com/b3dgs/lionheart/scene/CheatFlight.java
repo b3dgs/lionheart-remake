@@ -233,11 +233,13 @@ final class CheatFlight
         }
         if (holder && pointer.isHeld())
         {
-            setMotion(player, pointer.takeX(), pointer.takeY());
+            final int density = play.getView(player).getDensity();
+            setMotion(player, pointer.takeX() / density, pointer.takeY() / density);
         }
         else if (player == 0)
         {
-            setPointer(player, state.getPointerX(0), state.getPointerY(0));
+            final double density = play.getView(player).getDensity();
+            setPointer(player, state.getPointerX(0) / density, state.getPointerY(0) / density);
         }
     }
 

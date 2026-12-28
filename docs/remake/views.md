@@ -142,9 +142,10 @@ Owner, 2026-12-26: "zoom in and out with mousewheel (reasonable range)". The whe
 the camera of the logic and its window are the same at every size (`PlayZoomTest.testLogic`). Class `scene.PlayZoom`.
 
 **The zoom is the size of the frame.** The play is drawn in a view of more or fewer lines, at the proportion of its own size, that the
-engine scales to the window. A pixel of the map stays one pixel of the frame, so the layers, the colours of the lines, the water,
-the light, the darkness and the effects are drawn as without zoom, and nothing is resampled in the frame. A zoom of the viewport
-was not taken: at one pixel for one, a part of the columns is doubled and they crawl while the view scrolls.
+engine scales to the window. A pixel of the map is a whole number of pixels of the frame, the same for all, so the layers, the
+colours of the lines, the water, the light, the darkness and the effects are drawn as without zoom, and nothing is resampled in
+the frame. A viewport zoomed in a frame of its own size was not taken: a part of the columns is doubled and they crawl while the
+view scrolls.
 
 | Notch | Lines | Wide 16:9 | Base | What is seen |
 |---|---|---|---|---|
@@ -181,9 +182,15 @@ was not taken: at one pixel for one, a part of the columns is doubled and they c
 - **Back to the own size**: the wheel, or a press of the wheel. The notch is kept in a pause, where the wheel works, after a death
   and from a stage to the next. It is not an option saved.
 - **Not zoomed**: the view of the original mode, the original display and the views of two players, the menus and the cinematics.
-- **Panel.** The panel, the prompts, the clock, the hints and the touch controls keep their pixels and their corners
-  (`scene.PlayPanels`, `PanelLayout.widen`), but the frame is scaled whole, so on the screen they grow and shrink with the
-  picture. A panel of a constant size over a zoomed play needs two frames of different sizes, which the engine does not have.
+- **The panel is not zoomed** (owner, 2026-12-28: "HUD must not be affected, only game scene"). The panel, the clock, the
+  hints, the prompts and the texts of the debug view keep on the screen the size and the corners they have without zoom. While
+  the play is zoomed the frame has up to 3 pixels for one of the picture on each axis, as many as the window has room for
+  (`PlayZoom.getDensity`): the picture is drawn by whole pixels, and what is over it in a viewport of its own scale
+  (`PlayerView.openFront`), 2 pixels of the frame for one at the nearest notch, so none of its pixels is lost. The colours by
+  line of the frame and the wobble of the water are repeated as many times (`view.DenseTextures`, `WaterWobble.fill`).
+  Tests: `PlayZoomTest.testDense`, `testPanel`. **It still follows the picture**, the frame having one pixel for one, in a
+  window smaller than two frames, with a filter of the display, which reads the pixels of the frame, and with the touch
+  controls, which are in the pixels of the frame as the fingers.
 - The flight by the mouse of the cheat mode follows the pointer at every size.
 
 ## Decisions

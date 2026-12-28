@@ -512,7 +512,7 @@ public final class StagePicture implements AutoCloseable
         final int left = view.getPixelLeft(frame.getAlpha());
         final int top = mapHeight - view.getPixelTop(frame.getAlpha());
         scenery.compute(left, top, camera, water);
-        final int frameLine = frame.getViewport().y();
+        final int frameLine = view.getFrameLine();
         scenery.fill(frameLine);
         if (slide != null)
         {
@@ -634,7 +634,11 @@ public final class StagePicture implements AutoCloseable
      */
     private void renderWobble(CommandBuffer commands, int frameLine)
     {
-        if (hasWobble() && water.getWobble().fill(frameLine, copper.getWaterLine(), view.getHeight()))
+        if (hasWobble()
+            && water.getWobble().fill(frameLine,
+                                                    copper.getWaterLine(),
+                                                    view.getHeight(),
+                                                    view.getDensity()))
         {
             water.getWobble().render(commands, LAYER_HERO);
         }

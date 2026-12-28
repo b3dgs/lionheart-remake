@@ -158,7 +158,7 @@ final class BroodBossFramesTest
 
     /**
      * Test the drawn frames of the boss: its flash after the first stroke of the hero, step by step and between two
-     * steps, then its knob, steady while it lies.
+     * steps, then the place of its knob, where nothing blinks while it lies.
      * 
      * @param width The width of the view.
      * @param height The height of the view.
@@ -207,7 +207,7 @@ final class BroodBossFramesTest
     }
 
     /**
-     * Check that the knob is drawn the same at every step.
+     * Check that the place of the knob is drawn the same at every step.
      * 
      * @param stage The stage, the boss lying.
      * @param trace The input.

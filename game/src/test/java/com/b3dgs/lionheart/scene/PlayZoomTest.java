@@ -33,16 +33,20 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LoopDriver;
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.LogicalSize;
 import com.b3dgs.lionengine.platform.PresentationGeometry;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.OutputFilter;
 import com.b3dgs.lionengine.render.ScalingPolicy;
 import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.runtime.GameLoop;
 import com.b3dgs.lionengine.testsupport.HeadlessPlatform;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionengine.traits.Transformable;
@@ -53,6 +57,7 @@ import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.strings.Strings;
+import com.b3dgs.lionheart.view.DenseTextures;
 import com.b3dgs.lionheart.view.EdgeFade;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -324,6 +329,73 @@ final class PlayZoomTest
     }
 
     /**
+     * Tell if a pixel is one of a full heart of the panel.
+     * 
+     * @param argb The colour.
+     * @return {@code true} for its red.
+     */
+    private static boolean isHeart(int argb)
+    {
+        return (argb >> 16 & 0xFF) > 0xC0 && (argb >> 8 & 0xFF) < 0x40 && (argb & 0xFF) < 0x40;
+    }
+
+    /**
+     * Test a frame of several pixels for one of the picture: every pixel of the picture under the panel is the one of
+     * the frame of one pixel for one, as many times, the colours of the lines and the wobble of the water included; and
+     * the panel over it has the size it has without zoom.
+     * 
+     * @param id The stage.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"1-1", "2-1"})
+    void testDense(String id)
+    {
+        try (DrawnStage plain = new DrawnStage(id, WIDE, UnaryOperator.identity());
+             DrawnStage dense = new DrawnStage(id, WIDE, PlayServices::withDensity))
+        {
+            plain.step(TURN);
+            dense.step(TURN);
+            final int[] own = plain.drawWithoutHints(1.0);
+            // The nearest notch, 160 lines: a frame of 480, twice the lines without zoom
+            for (int i = 0; i < 3; i++)
+            {
+                plain.zoom(Actions.ZOOM_IN);
+                dense.zoom(Actions.ZOOM_IN);
+            }
+            dense.present(WIDE.width() * 2, WIDE.height() * 2);
+            assertEquals(new ViewSize(WIDE.width() * 2, WIDE.height() * 2), dense.getFrame());
+            final int[] near = plain.drawWithoutHints(1.0);
+            final int[] pixels = dense.drawWithoutHints(1.0);
+            final int width = dense.getFrame().width();
+            final int density = DenseTextures.DENSEST;
+            int far = 0;
+            for (int line = PANEL * density; line < dense.getFrame().height(); line++)
+            {
+                for (int column = 0; column < width; column++)
+                {
+                    final int from = line / density * plain.getSize().width() + column / density;
+                    far += pixels[line * width + column] == near[from] ? 0 : 1;
+                }
+            }
+            assertEquals(0, far, "pixels of the picture that differ");
+            int hearts = 0;
+            for (int line = 0; line < PANEL; line++)
+            {
+                for (int column = 0; column < PANEL * 2; column++)
+                {
+                    final int drawn = own[line * WIDE.width() + column];
+                    if (isHeart(drawn))
+                    {
+                        assertEquals(drawn, pixels[line * 2 * width + column * 2], column + ", " + line);
+                        hearts++;
+                    }
+                }
+            }
+            assertTrue(hearts > PANEL, "the hearts of the panel: " + hearts);
+        }
+    }
+
+    /**
      * Test the slide of the picture to a notch, by the time of the frames whatever their rate: by a little at each
      * frame, two notches being the fastest, never back nor past the notch, slow at both ends, and going on when the wheel turns again.
      * 
@@ -445,7 +517,7 @@ final class PlayZoomTest
                 final PlayerView view = play.getView(0);
                 final PlayZoom zoom = new PlayZoom(List.of(view), size, true);
                 assertEquals(size, zoom.getFrame(), "no border until the frame is stretched");
-                zoom.present(policy, width, height);
+                zoom.present(policy, width, height, 1);
                 final PresentationGeometry own = PresentationGeometry.of(policy,
                                                                          size.width(),
                                                                          size.height(),
@@ -512,6 +584,62 @@ final class PlayZoomTest
         run(scene, Actions.ZOOM_RESET);
         window.follow(scene);
         assertEquals(ScalingPolicy.FIT, platform.getDisplayRequest().scalingPolicy());
+        scene.exit();
+    }
+
+    /**
+     * Test the pixels of the frame for one of the picture: as many as the window has room for while the play is zoomed,
+     * the panel then of its own size; one with a filter, in a play at its own size, and in a small window.
+     * 
+     * @param scale The size of the window, in frames of the play without zoom.
+     * @param filter The filter of the display.
+     * @param density The pixels expected.
+     */
+    @ParameterizedTest
+    @CsvSource({ "1, none, 1", "2, none, 2", "3, none, 3", "5, none, 3", "3, crt, 1" })
+    void testPanel(int scale, String filter, int density)
+    {
+        final DisplayRequest display = Game.display().withScalingPolicy(ScalingPolicy.FIT);
+        final HeadlessPlatform platform = new HeadlessPlatform(BASE.width() * scale,
+                                                               BASE.height() * scale,
+                                                               "crt".equals(filter)
+                                                                   ? display.withFilters(List.of(OutputFilter.CRT))
+                                                                   : display,
+                                                               new Log().getSink());
+        platform.setLogicalSize(new LogicalSize(BASE.width(), BASE.height()));
+        final GameLoop loop = new GameLoop(Game.loop(Scale.RATE, LoopDriver.UNCAPPED), () -> 0L, new Log(), step ->
+        {
+            // The scene is stepped by the test
+        }, (alpha, seconds) ->
+        {
+            // And drawn by it
+        });
+        platform.start(loop, loop.getInbox());
+        platform.resize(BASE.width() * scale, BASE.height() * scale);
+        platform.iterate();
+        final CommandBuffer frame = new CommandBuffer(BASE.width(), BASE.height(), Game.COMMAND_CAPACITY);
+        final FrameSwitch window = new FrameSwitch(platform, frame);
+        final PlayScene scene = createScene(frame, BASE.height() * scale);
+        final PlayerView view = scene.getPlay().getView(0);
+        run(scene, Actions.ZOOM_IN);
+        window.follow(scene);
+        // The platform applies the scaling between two frames
+        platform.iterate();
+        window.follow(scene);
+        scene.render(1.0, 1.0 / Scale.RATE);
+        assertEquals(density, view.getDensity());
+        assertEquals(new ViewSize(288, 216), new ViewSize(view.getWidth(), view.getHeight()));
+        assertEquals(288 * density, frame.getLogicalWidth());
+        assertEquals(216 * density, frame.getLogicalHeight());
+        final ViewSize front = density == 1 ? new ViewSize(288, 216) : BASE;
+        assertEquals(front, new ViewSize(view.getFront().width(), view.getFront().height()));
+        run(scene, Actions.ZOOM_RESET);
+        window.follow(scene);
+        platform.iterate();
+        window.follow(scene);
+        scene.render(1.0, 1.0 / Scale.RATE);
+        assertEquals(1, view.getDensity());
+        assertEquals(BASE.height(), frame.getLogicalHeight());
         scene.exit();
     }
 

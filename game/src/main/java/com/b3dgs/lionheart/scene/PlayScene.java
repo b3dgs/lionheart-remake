@@ -158,11 +158,13 @@ public final class PlayScene implements LoadScene
         this.frame = frame;
         this.size = size;
         this.players = List.copyOf(players);
-        this.services = services;
-        debug = PlayDebug.create(services);
-        current = new CurrentStage(services, this.players, size, original, plan, debug, clock);
-        flow = new PlayFlow(this.players, services, setup, current, clock);
-        zoom = new PlayZoom(current.getViews(), size, services.menus() != null && !original && players.size() == 1);
+        final boolean zooms = services.menus() != null && !original && players.size() == 1;
+        // The touch controls are in the pixels of the frame, as the fingers.
+        this.services = zooms && services.touch() == null ? services.withDensity() : services;
+        debug = PlayDebug.create(this.services);
+        current = new CurrentStage(this.services, this.players, size, original, plan, debug, clock);
+        flow = new PlayFlow(this.players, this.services, setup, current, clock);
+        zoom = new PlayZoom(current.getViews(), size, zooms);
         for (int player = 0; player < players.size(); player++)
         {
             inputs.add(new ActionFrame(Actions.LIST));
@@ -435,6 +437,7 @@ public final class PlayScene implements LoadScene
             zoom.refuse(current.getPlay());
             resizeFrame(zoom.getFrame());
         }
+        services.setDensity(zoom.getDensity());
         if (touch != null)
         {
             touch.getControls().resize(zoom.getFrame().width(), zoom.getFrame().height());
@@ -463,15 +466,16 @@ public final class PlayScene implements LoadScene
 
     /**
      * Set how the window shows the picture without zoom, before a frame is drawn
-     * ({@link PlayZoom#present(ScalingPolicy, int, int)}).
+     * ({@link PlayZoom#present(ScalingPolicy, int, int, int)}).
      * 
      * @param policy The scaling of the picture without zoom, {@code null} if the window does not stretch the frame.
      * @param width The width of the window, pixels.
      * @param height The height of the window, pixels.
+     * @param most The most pixels of the frame for one of the picture.
      */
-    void present(ScalingPolicy policy, int width, int height)
+    void present(ScalingPolicy policy, int width, int height, int most)
     {
-        zoom.present(policy, width, height);
+        zoom.present(policy, width, height, services.hasDensity() ? most : 1);
     }
 
     @Override
@@ -559,6 +563,7 @@ public final class PlayScene implements LoadScene
         if (current.isLoading())
         {
             resizeFrame(MenuScenes.getSceneSize(size));
+            services.setDensity(1);
             current.renderLoading(frame);
         }
         else if (!flow.isCovered())

@@ -23,6 +23,7 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.ScalingPolicy;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionheart.menu.FrameResize;
+import com.b3dgs.lionheart.view.DenseTextures;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -109,9 +110,23 @@ final class FrameSwitch implements FrameResize
         }
         if (play != null)
         {
-            play.present(stretched ? scaling : null, platform.getSurfaceWidth(), platform.getSurfaceHeight());
+            play.present(stretched ? scaling : null,
+                         platform.getSurfaceWidth(),
+                         platform.getSurfaceHeight(),
+                         getDensest());
         }
         return !left || !stretched;
+    }
+
+    /**
+     * Get the most pixels of the frame for one of the picture: a filter draws from the pixels of the frame, so those of
+     * the picture stay one for one with it.
+     * 
+     * @return The pixels, 1 with a filter.
+     */
+    private int getDensest()
+    {
+        return platform.getDisplayRequest().filters().isEmpty() ? DenseTextures.DENSEST : 1;
     }
 
     /**
