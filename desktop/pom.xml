@@ -30,28 +30,26 @@
         </dependency>
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
-            <artifactId>lionengine-platform-awt</artifactId>
+            <artifactId>lionengine-composition</artifactId>
+        </dependency>
+        <!-- The launchers of the engine: the choice of the window, then the window, its renderer, its keyboard and its
+             mouse, the gamepads and the sound. They bring the natives of every system, as sc68 below: they are
+             packaged. -->
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-launcher-desktop</artifactId>
         </dependency>
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
-            <artifactId>lionengine-render-awt</artifactId>
+            <artifactId>lionengine-launcher-lwjgl</artifactId>
         </dependency>
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
-            <artifactId>lionengine-input-awt</artifactId>
-        </dependency>
-        <!-- The gamepads, read by SDL. It brings its natives of every system, as sc68 below: they are packaged. -->
-        <dependency>
-            <groupId>com.b3dgs.lionengine</groupId>
-            <artifactId>lionengine-input-sdl</artifactId>
+            <artifactId>lionengine-launcher-awt</artifactId>
         </dependency>
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-resources</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.b3dgs.lionengine</groupId>
-            <artifactId>lionengine-audio-javasound</artifactId>
         </dependency>
         <dependency>
             <groupId>com.b3dgs</groupId>
@@ -93,8 +91,8 @@
             <artifactId>sc68</artifactId>
             <classifier>natives-windows-x86</classifier>
         </dependency>
-        <!-- Imported by the tests alone, but part of the launcher through the game: a test scope here would take them
-             out of the package. -->
+        <!-- Imported by the tests alone, but part of the launcher through the game or the engine: a test scope here
+             would take them out of the package. -->
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-runtime</artifactId>
@@ -111,6 +109,22 @@
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-audio-codec-sc68</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-platform-awt</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-platform-lwjgl</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-render-opengl</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.b3dgs.lionengine</groupId>
+            <artifactId>lionengine-input-sdl</artifactId>
+        </dependency>
         <!-- Tests only: a gamepad without hardware, and the platform without window it is played on. -->
         <dependency>
             <groupId>com.b3dgs.lionengine</groupId>
@@ -122,24 +136,6 @@
             <groupId>com.b3dgs.lionengine</groupId>
             <artifactId>lionengine-test-support</artifactId>
             <scope>test</scope>
-        </dependency>
-        <!-- The choice of the window: OpenGL, or AWT. -->
-        <dependency>
-            <groupId>com.b3dgs.lionengine</groupId>
-            <artifactId>lionengine-launcher-desktop</artifactId>
-        </dependency>
-        <!-- The OpenGL window, with its natives, and the renderer drawing on the GPU: AWT is the fallback. -->
-        <dependency>
-            <groupId>com.b3dgs.lionengine</groupId>
-            <artifactId>lionengine-platform-lwjgl</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.b3dgs.lionengine</groupId>
-            <artifactId>lionengine-render-opengl</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.b3dgs.lionengine</groupId>
-            <artifactId>lionengine-input-glfw</artifactId>
         </dependency>
     </dependencies>
     <build>

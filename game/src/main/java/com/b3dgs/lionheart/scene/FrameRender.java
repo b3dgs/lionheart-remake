@@ -20,14 +20,15 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Locale;
 
-import com.b3dgs.lionengine.Log;
+import com.b3dgs.lionengine.LoopControl;
+import com.b3dgs.lionengine.composition.GameWiring;
+import com.b3dgs.lionengine.composition.LoopHook;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.platform.Platform;
 import com.b3dgs.lionengine.platform.SystemCursor;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.RenderBackend;
 import com.b3dgs.lionengine.resources.ResourceProvider;
-import com.b3dgs.lionengine.runtime.RenderCallback;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.runtime.SceneManager;
 import com.b3dgs.lionengine.traits.Transformable;
@@ -40,13 +41,22 @@ import com.b3dgs.lionheart.menu.LauncherScene;
 import com.b3dgs.lionheart.menu.MenuScene;
 
 /**
- * The drawing of a frame of the window: the scene drawn in the cleared frame and presented, then the screenshot asked
- * by the key F12 of the first player ({@link Screenshots}, owner 2026-12-21) and the system cursor shown over the
- * menus, which take the clicks of the mouse, and the gallery, hidden over the play, the cinematics and the loading
- * pictures (owner, 2026-12-21). With the debug view, the statistics of the frames are drawn over every scene
- * ({@link DebugStatistics}).
+ * What a start does around the steps and the frames of its scenes ({@link GameWiring}): the scaling of the window
+ * given before the scene is drawn, black instead of a scene that must not be seen in it
+ * ({@link FrameSwitch#follow(Scene)}), then once the frame is presented the screenshot asked by the key F12 of the
+ * first player ({@link Screenshots}, owner 2026-12-21) and the system cursor shown over the menus, which take the
+ * clicks of the mouse, and the gallery, hidden over the play, the cinematics and the loading pictures (owner,
+ * 2026-12-21). With the debug view, the statistics of the frames are drawn over every scene ({@link DebugStatistics}).
+ * 
+ * <p>
+ * The time a load of a stage took is not caught up: after a step or a frame that loaded a stage (a scene of the play
+ * entered or a stage changed, {@link LoadScene}), the time elapsed is dropped at the next frame of the loop
+ * ({@link LoopControl#dropLag()}). Without it, the steps of the loading picture that the load delayed run all at once,
+ * up to the lag cap of a quarter second (12 steps of the 30 of its fade in, hud-text.md "FadePictureIn"), and the
+ * picture seems to fade in too fast. The original loads without counting the time either.
+ * </p>
  */
-final class FrameRender implements RenderCallback, AutoCloseable
+final class FrameRender implements LoopHook, AutoCloseable
 {
     /** The platform, with the logical size of the frame. */
     private final Platform platform;
@@ -56,6 +66,8 @@ final class FrameRender implements RenderCallback, AutoCloseable
     private final FrameSwitch window;
     /** The scenes. */
     private final SceneManager scenes;
+    /** The loop that steps and draws the scenes. */
+    private final LoopControl loop;
     /** The renderer. */
     private final RenderBackend renderer;
     /** The screenshots. */
@@ -68,57 +80,30 @@ final class FrameRender implements RenderCallback, AutoCloseable
     private DebugStatistics statistics;
     /** {@code true} when the key was pressed in a step since the last frame drawn. */
     private boolean tapped;
+    /** {@code true} when the scene is seen in the frame drawn, {@code false} for black. */
+    private boolean seen = true;
 
     /**
-     * Create the drawing.
+     * Create the drawing of the frames of a start, to set as the hook of its wiring.
      * 
-     * @param platform The platform, with the logical size of the frame.
-     * @param frame The frame.
-     * @param scenes The scenes.
-     * @param renderer The renderer.
-     * @param screenshots The screenshots.
+     * @param frontEnd What the start is wired on.
+     * @param folder The writable folder of the screenshots, {@code null} for none.
      * @param input The input of the first player, advanced by the scenes.
      */
-    FrameRender(Platform platform,
-                CommandBuffer frame,
-                SceneManager scenes,
-                RenderBackend renderer,
-                Screenshots screenshots,
-                InputState input)
+    FrameRender(FrontEnd frontEnd, ResourceProvider folder, InputState input)
     {
         super();
 
-        this.platform = platform;
+        final GameWiring wiring = frontEnd.wiring();
+        platform = frontEnd.platform();
         cursor = platform.getCapability(SystemCursor.class);
-        this.frame = frame;
+        frame = wiring.getCommands();
         window = new FrameSwitch(platform, frame);
-        this.scenes = scenes;
-        this.renderer = renderer;
-        this.screenshots = screenshots;
+        scenes = wiring.getScenes();
+        loop = wiring.getLoop();
+        renderer = frontEnd.renderer();
+        screenshots = new Screenshots(renderer, folder, frontEnd.log());
         this.input = input;
-    }
-
-    /**
-     * Create the drawing of the frames of a platform.
-     * 
-     * @param platform The platform, with its logical size and its cursor.
-     * @param renderer The renderer.
-     * @param folder The writable folder of the screenshots, {@code null} for none.
-     * @param frame The frame, of the logical size.
-     * @param scenes The scenes.
-     * @param log The log.
-     * @param input The input of the first player, advanced by the scenes.
-     * @return The drawing.
-     */
-    static FrameRender create(Platform platform,
-                              RenderBackend renderer,
-                              ResourceProvider folder,
-                              CommandBuffer frame,
-                              SceneManager scenes,
-                              Log log,
-                              InputState input)
-    {
-        return new FrameRender(platform, frame, scenes, renderer, new Screenshots(renderer, folder, log), input);
     }
 
     /**
@@ -181,28 +166,43 @@ final class FrameRender implements RenderCallback, AutoCloseable
     }
 
     /**
-     * Keep the press of the key seen by the step just run, called after each update step: the edge of a step is seen by
-     * that step only, so a tap shorter than a frame, or a frame of several steps, would be missed at the render. The
-     * statistics count the step.
+     * Drop the time elapsed at the next frame if the scene of the play loaded a stage.
      */
-    void step()
+    private void dropLoad()
+    {
+        if (scenes.getActive() instanceof final LoadScene play && play.takeLoaded())
+        {
+            loop.dropLag();
+        }
+    }
+
+    /**
+     * Keep the press of the key seen by the step just run: the edge of a step is seen by that step only, so a tap
+     * shorter than a frame, or a frame of several steps, would be missed at the render. The statistics count the step.
+     */
+    @Override
+    public void afterStep()
     {
         tapped |= input.wasPressed(Actions.SCREENSHOT);
         if (statistics != null)
         {
             statistics.step(input);
         }
+        dropLoad();
     }
 
     @Override
-    public void render(double alpha, double unscaledDeltaSeconds)
+    public void beforeRender()
     {
         final boolean pressed = tapped || input.isDown(Actions.SCREENSHOT);
         tapped = false;
         screenshots.follow(pressed, () -> describe(scenes.getActive()));
-        frame.clear();
-        final boolean seen = window.follow(scenes.getActive());
-        scenes.render(alpha, unscaledDeltaSeconds);
+        seen = window.follow(scenes.getActive());
+    }
+
+    @Override
+    public void beforePresent(double alpha, double unscaledDeltaSeconds)
+    {
         if (!seen)
         {
             frame.clear();
@@ -211,7 +211,11 @@ final class FrameRender implements RenderCallback, AutoCloseable
         {
             statistics.render(frame, renderer, unscaledDeltaSeconds);
         }
-        renderer.present(frame);
+    }
+
+    @Override
+    public void afterRender()
+    {
         if (screenshots.isRequested())
         {
             screenshots.take(LocalDateTime.now(ZoneId.systemDefault()),
@@ -219,6 +223,7 @@ final class FrameRender implements RenderCallback, AutoCloseable
                              platform.getLogicalHeight());
         }
         showCursor(cursor, scenes.getActive());
+        dropLoad();
     }
 
     @Override

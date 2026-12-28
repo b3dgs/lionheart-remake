@@ -58,6 +58,21 @@ public record DeviceSet(List<InputDevice> devices, Runnable closer)
     }
 
     /**
+     * Create the set of a device and of every slot of the gamepads, released by the one who opened them.
+     * 
+     * @param device The device of the platform: the keyboard and the mouse, or the touch screen.
+     * @param gamepads The slots of the gamepads.
+     * @return The set, the device first.
+     */
+    public static DeviceSet of(InputDevice device, Gamepads gamepads)
+    {
+        return of(device, gamepads, () ->
+        {
+            // Nothing to release
+        });
+    }
+
+    /**
      * Create the set of a device and of every slot of the gamepads.
      * 
      * @param device The device of the platform: the keyboard and the mouse, or the touch screen.

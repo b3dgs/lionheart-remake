@@ -27,26 +27,15 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
-import com.b3dgs.lionengine.Inbox;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LogLevel;
-import com.b3dgs.lionengine.audio.javasound.JavaSoundBackend;
-import com.b3dgs.lionengine.input.InputDevice;
-import com.b3dgs.lionengine.input.sdl.SdlGamepads;
-import com.b3dgs.lionengine.platform.Platform;
-import com.b3dgs.lionengine.resources.FileStorageProvider;
-import com.b3dgs.lionengine.resources.ResourceProvider;
 import com.b3dgs.lionheart.core.DataFolder;
-import com.b3dgs.lionheart.input.DeviceSet;
-import com.b3dgs.lionheart.scene.DeveloperMode;
-import com.b3dgs.lionheart.scene.Launch;
 
 /**
- * What the desktop launcher gives the game: the keyboard and the mouse of the window, the gamepads, the sound line, the
- * storage of the player, the clock of the system, and the folder of the screenshots of the key F12 in the pictures
- * folder of the user (owner, 2026-12-21).
+ * The folders of the desktop launcher: the data folder of the player beside the application, and the folder of the
+ * screenshots of the key F12 in the pictures folder of the user (owner, 2026-12-21).
  */
-final class DesktopLaunch
+final class DesktopFolders
 {
     /** Folder of the screenshots in the pictures folder of the user. */
     static final String SCREENSHOTS = "Lionheart Remake";
@@ -121,69 +110,6 @@ final class DesktopLaunch
     }
 
     /**
-     * Create the start of the desktop launcher.
-     * 
-     * @param window The window.
-     * @param storage The storage of the options and the saves of the player.
-     * @param developer What is added for a developer.
-     * @param original {@code true} for the original display.
-     * @param refreshRate The refresh rate of the display, hertz, 0 when it is not known.
-     * @param log The log of the game; it gets a warning when there is no sound line, the game then plays unheard, and
-     *            when the gamepads cannot start, the game then goes on with the keyboard.
-     * @return The start.
-     */
-    static Launch create(DesktopWindow window,
-                         ResourceProvider storage,
-                         DeveloperMode developer,
-                         boolean original,
-                         int refreshRate,
-                         Log log)
-    {
-        return new Launch(inbox -> createDevices(window, inbox, log),
-                          inbox -> JavaSoundBackend.openOrSilent(inbox, log),
-                          storage,
-                          developer,
-                          null,
-                          System::nanoTime,
-                          Desktop.getMaxFrameRate(original),
-                          original,
-                          new FileStorageProvider(getScreenshots(System.getenv(),
-                                                                 System.getProperty("user.home"),
-                                                                 log)),
-                          refreshRate,
-                          log);
-    }
-
-    /**
-     * Create the input devices: the keyboard and the mouse of the window, then the slots of the gamepads, which SDL
-     * reads; they are plugged in and out while the game runs.
-     * 
-     * @param window The window.
-     * @param inbox The inbox of the loop.
-     * @param log The log, told when SDL cannot start: there is then no slot, and the game goes on with the keyboard.
-     * @return The devices, SDL closed with them.
-     */
-    static DeviceSet createDevices(DesktopWindow window, Inbox inbox, Log log)
-    {
-        return withGamepads(window.platform(), inbox, window.input().apply(inbox), log);
-    }
-
-    /**
-     * Add the slots of the gamepads to a device.
-     * 
-     * @param platform The platform, whose focus the gamepads follow.
-     * @param inbox The inbox of the loop.
-     * @param device The device of the window.
-     * @param log The log, told when SDL cannot start.
-     * @return The devices, SDL closed with them.
-     */
-    static DeviceSet withGamepads(Platform platform, Inbox inbox, InputDevice device, Log log)
-    {
-        final SdlGamepads gamepads = SdlGamepads.openOrNone(platform, inbox, log);
-        return DeviceSet.of(device, gamepads, gamepads::close);
-    }
-
-    /**
      * Get the folder of the screenshots of the key F12: the folder {@value #SCREENSHOTS} in the pictures folder of the
      * user, {@code XDG_PICTURES_DIR} when set (in the environment, else in {@code user-dirs.dirs} of the XDG
      * configuration), else {@code Pictures} in the home folder, as on Windows and macOS. The folder is created by the
@@ -255,7 +181,7 @@ final class DesktopLaunch
     /**
      * Private constructor.
      */
-    private DesktopLaunch()
+    private DesktopFolders()
     {
         throw new UnsupportedOperationException();
     }

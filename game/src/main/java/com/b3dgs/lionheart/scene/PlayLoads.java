@@ -18,7 +18,7 @@ package com.b3dgs.lionheart.scene;
 
 /**
  * The loads of a stage of a play scene: their count, and whether one took time since it was last asked, so that the
- * loop does not catch that time up ({@link LoadSteps}). A stage passed to without interruption is none.
+ * loop does not catch that time up ({@link FrameRender}). A stage passed to without interruption is none.
  */
 final class PlayLoads
 {

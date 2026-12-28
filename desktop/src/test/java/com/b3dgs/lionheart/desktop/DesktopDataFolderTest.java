@@ -32,7 +32,7 @@ import org.junit.jupiter.api.io.TempDir;
 import com.b3dgs.lionengine.Log;
 
 /**
- * Test the data folder found by {@link DesktopLaunch} from the location of the code.
+ * Test the data folder found by {@link DesktopFolders} from the location of the code.
  */
 final class DesktopDataFolderTest
 {
@@ -60,7 +60,7 @@ final class DesktopDataFolderTest
     {
         final URL jar = create(temporary.resolve("my games/game.jar"));
 
-        assertEquals(new File(temporary.toFile(), "my games/data"), DesktopLaunch.getData(jar, new Log()));
+        assertEquals(new File(temporary.toFile(), "my games/data"), DesktopFolders.getData(jar, new Log()));
     }
 
     /**
@@ -74,7 +74,7 @@ final class DesktopDataFolderTest
     {
         final URL jar = create(temporary.resolve("app/game.jar"));
 
-        assertEquals(temporary.resolve("app/data").toFile(), DesktopLaunch.getData(jar, new Log()));
+        assertEquals(temporary.resolve("app/data").toFile(), DesktopFolders.getData(jar, new Log()));
     }
 
     /**
@@ -89,7 +89,7 @@ final class DesktopDataFolderTest
         create(temporary.resolve("Game/app/Game.cfg"));
         final URL jar = create(temporary.resolve("Game/app/game.jar"));
 
-        assertEquals(temporary.resolve("Game/data").toFile(), DesktopLaunch.getData(jar, new Log()));
+        assertEquals(temporary.resolve("Game/data").toFile(), DesktopFolders.getData(jar, new Log()));
     }
 
     /**
@@ -105,7 +105,7 @@ final class DesktopDataFolderTest
         create(temporary.resolve("Game/lib/app/Game.cfg"));
         final URL jar = create(temporary.resolve("Game/lib/app/game.jar"));
 
-        assertEquals(temporary.resolve("Game/data").toFile(), DesktopLaunch.getData(jar, new Log()));
+        assertEquals(temporary.resolve("Game/data").toFile(), DesktopFolders.getData(jar, new Log()));
     }
 
     /**
@@ -117,9 +117,9 @@ final class DesktopDataFolderTest
     @Test
     void testNone(@TempDir Path temporary) throws IOException
     {
-        assertNull(DesktopLaunch.getData(null, new Log()));
-        assertNull(DesktopLaunch.getData(temporary.toUri().toURL(), new Log()));
-        assertNull(DesktopLaunch.getData(URI.create("http://localhost/game.jar").toURL(), new Log()));
-        assertNull(DesktopLaunch.getData(Desktop.class.getProtectionDomain().getCodeSource().getLocation(), new Log()));
+        assertNull(DesktopFolders.getData(null, new Log()));
+        assertNull(DesktopFolders.getData(temporary.toUri().toURL(), new Log()));
+        assertNull(DesktopFolders.getData(URI.create("http://localhost/game.jar").toURL(), new Log()));
+        assertNull(DesktopFolders.getData(Desktop.class.getProtectionDomain().getCodeSource().getLocation(), new Log()));
     }
 }

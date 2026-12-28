@@ -208,7 +208,7 @@ was not taken: at one pixel for one, a part of the columns is doubled and they c
   `originalGame` of `options.json` (no code for older option files). On, the remake is the original game in every aspect: it
   plays the view of the original (play of 280 x 208, the other scenes at 320 x 240), so every rule keyed on the original mode
   applies (the logic, the waits, the fades, the camera), plus the flicker of the original on a display of 50 Hz or a multiple of
-  it (requirement V4, `scene.Launch.refreshRate`; else averaged) over every element that alternates in every world (the sky of
+  it (requirement V4, `scene.GameSetup.refreshRate`; else averaged) over every element that alternates in every world (the sky of
   two colours and its light, the waves of the water and of the lava in front of the scene, the second playfield off under them;
   the key I keeps starting and stopping the sky), the flight of 6_1 and 6_e at 25 pictures a second (V5) and no dynamic effect in
   the cinematics. Off, the view is Base or Wide: the view row lists only those two, and shows Original, disabled, "Set by
