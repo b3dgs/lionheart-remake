@@ -31,7 +31,7 @@ import com.b3dgs.lionheart.core.DataFiles;
 
 /**
  * The pictures of a folder of {@code cinematics/}, format {@value #FORMAT}, written by the converter
- * {@code cinematic}: for each picture its file, the size of a frame, its frames side by side from the left and the
+ * {@code cinematic}: for each picture its file, the size of a frame, its frames row by row from the top left, and the
  * colours of its palette, 12 bits each. The red byte of each colour of a picture holds bits 0 to 3 of its index in
  * its low half, the green byte bit 4 ({@link #indexOf(int)}).
  * 
@@ -77,12 +77,12 @@ public final class PictureTable
                                                            .required();
     /** Height. */
     private static final Parameter<Integer> HEIGHT = PICTURE.integer("height")
-                                                            .description("Height, pixels.")
+                                                            .description("Height of a frame, pixels.")
                                                             .min(Integer.valueOf(1))
                                                             .required();
     /** Frames. */
     private static final Parameter<Integer> FRAMES = PICTURE.integer("frames")
-                                                            .description("Frames, side by side from the left.")
+                                                            .description("Frames, row by row from the top left.")
                                                             .min(Integer.valueOf(1))
                                                             .required();
     /** Palette. */

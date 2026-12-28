@@ -28,13 +28,15 @@ import com.b3dgs.lionheart.convert.picture.HeroFrames.Trail;
 import com.b3dgs.lionheart.core.Rgb12;
 
 /**
- * The data files of the hero: the two sheets ({@code lionengine.sheet}), the table of the pictures
+ * The data files of the hero: the sheets ({@code lionengine.sheet}), the table of the pictures
  * ({@code lionheart.hero-frames}) and the strokes ({@code lionheart.hero-strokes}).
  */
 final class HeroData
 {
     /** Duration of a step of the original in seconds is 1 / this. */
     private static final double STEPS = 50.0;
+    /** Version of the table of the pictures. */
+    private static final int FRAMES_VERSION = 2;
     /** Duration of a picture of a pose, in steps. */
     private static final int POSE_STEPS = 4;
     /** Width of a picture of two columns, taken away to get the shift of the mirror. */
@@ -101,14 +103,14 @@ final class HeroData
      * Write a sheet of the hero.
      * 
      * @param image The key of the image.
-     * @param cell The cell.
+     * @param sheet The sheet.
      * @param palette The palette of the pictures.
-     * @param rows The number of rows of the sheet.
      * @param frames The pictures, or {@code null} for a sheet without animations.
      * @return The bytes.
      */
-    static byte[] sheet(String image, HeroPictures.Cell cell, int[] palette, int rows, Map<Integer, Frame> frames)
+    static byte[] sheet(String image, HeroPictures.Sheet sheet, int[] palette, Map<Integer, Frame> frames)
     {
+        final HeroPictures.Cell cell = sheet.cell();
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
         writer.name(FORMAT).value("lionengine.sheet");
@@ -116,17 +118,18 @@ final class HeroData
         writer.name("image").value(image);
         writer.name("cellWidth").value(cell.width());
         writer.name("cellHeight").value(cell.height());
-        writer.name(COLUMNS).value(HeroPictures.COLUMNS);
-        writer.name("rows").value(rows);
+        writer.name(COLUMNS).value(sheet.grid().columns());
+        writer.name("rows").value(sheet.grid().rows());
         writer.name(PIVOT_X).value(cell.pivotX());
         writer.name(PIVOT_Y).value(cell.pivotY());
         if (frames != null)
         {
             writer.name("animations").beginObject();
-            poses(writer, frames);
+            poses(writer, sheet, frames);
             for (final Strokes.Stroke stroke : Strokes.all())
             {
                 animation(writer,
+                          sheet,
                           STROKE + stroke.name(),
                           stroke.runs().stream().map(Strokes.Run::picture).toList(),
                           stroke.runs().stream().map(Strokes.Run::steps).toList(),
@@ -138,8 +141,8 @@ final class HeroData
         templates(writer, palette);
         writer.endObject();
         writer.name(COMMENT)
-              .value("Cell = number of the picture in the table of the original. Pivot: line of heroY, 18 pixels"
-                     + " right of heroX. Converted from original/hero, never edited");
+              .value("Cells: the pictures of the table of the original, their numbers in frames.json. Pivot: line"
+                     + " of heroY, 18 pixels right of heroX. Converted from original/hero, never edited");
         writer.endObject();
         return writer.toBytes();
     }
@@ -148,9 +151,10 @@ final class HeroData
      * Write the animation of each pose.
      * 
      * @param writer The writer.
+     * @param sheet The sheet, that has the animations of its pictures.
      * @param frames The pictures.
      */
-    private static void poses(JsonWriter writer, Map<Integer, Frame> frames)
+    private static void poses(JsonWriter writer, HeroPictures.Sheet sheet, Map<Integer, Frame> frames)
     {
         for (final String pose : POSES)
         {
@@ -163,22 +167,42 @@ final class HeroData
                     stages.add(frame.stage());
                 }
             }
-            animation(writer, fields[POSE_NAME], stages, stages.stream().map(s -> POSE_STEPS).toList(),
+            animation(writer,
+                      sheet,
+                      fields[POSE_NAME],
+                      stages,
+                      stages.stream().map(s -> POSE_STEPS).toList(),
                       fields[POSE_LOOP]);
         }
     }
 
     /**
-     * Write an animation.
+     * Write an animation, nothing when the sheet has none of its pictures.
      * 
      * @param writer The writer.
+     * @param sheet The sheet.
      * @param name The name.
-     * @param cells The cells.
+     * @param pictures The numbers of the pictures in the table.
      * @param steps The duration of each cell in steps of 1/50 second.
      * @param loop {@code loop} or {@code once}.
+     * @throws IllegalStateException If the sheet has only some of the pictures.
      */
-    private static void animation(JsonWriter writer, String name, List<Integer> cells, List<Integer> steps, String loop)
+    private static void animation(JsonWriter writer,
+                                  HeroPictures.Sheet sheet,
+                                  String name,
+                                  List<Integer> pictures,
+                                  List<Integer> steps,
+                                  String loop)
     {
+        final List<Integer> cells = pictures.stream().map(sheet::getCell).filter(cell -> cell >= 0).toList();
+        if (cells.isEmpty())
+        {
+            return;
+        }
+        if (cells.size() != pictures.size())
+        {
+            throw new IllegalStateException("Animation " + name + ": pictures in two sheets");
+        }
         writer.name(name).beginObject();
         writer.name(FRAMES).beginArray();
         for (final int cell : cells)
@@ -259,31 +283,28 @@ final class HeroData
      * Write the table of the pictures.
      * 
      * @param frames The pictures.
-     * @param cell The cell.
+     * @param bodies The sheets of the bodies.
+     * @param trail The sheet of the trails.
      * @return The bytes.
      */
-    static byte[] frames(Map<Integer, Frame> frames, HeroPictures.Cell cell)
+    static byte[] frames(Map<Integer, Frame> frames, List<HeroPictures.Sheet> bodies, HeroPictures.Sheet trail)
     {
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
         writer.name(FORMAT).value("lionheart.hero-frames");
-        writer.name(VERSION).value(1);
-        writer.name("cell").beginObject();
-        writer.name("width").value(cell.width());
-        writer.name(HEIGHT).value(cell.height());
-        writer.name(PIVOT_X).value(cell.pivotX());
-        writer.name(PIVOT_Y).value(cell.pivotY());
+        writer.name(VERSION).value(FRAMES_VERSION);
         writer.name("heroToPivot").value(HERO_TO_AXIS);
-        writer.endObject();
         writer.name(COMMENT)
-              .value("Pixels, y down. x and y are the offsets of the table of the original: the box of a picture is"
+              .value("sheet and cell: where the body of the picture is. trailCell: the cell of hero-trail.json with its"
+                     + " trail, for a picture that has one. Pixels, y down. x and y are the offsets"
+                     + " of the table of the original: the box of a picture is"
                      + " 16 x columns wide, its bottom is heroY + y, its left is heroX + 2 + x. They are already in"
                      + " the pixels of the cell; mirror is the shift to the right to apply to the mirrored picture"
                      + " to be where the original puts it looking left");
         writer.name(FRAMES).beginArray();
         for (final Frame frame : frames.values())
         {
-            frame(writer, frame);
+            frame(writer, frame, bodies, trail);
         }
         writer.endArray();
         writer.endObject();
@@ -295,11 +316,28 @@ final class HeroData
      * 
      * @param writer The writer.
      * @param frame The picture.
+     * @param bodies The sheets of the bodies.
+     * @param trail The sheet of the trails.
      */
-    private static void frame(JsonWriter writer, Frame frame)
+    private static void frame(JsonWriter writer,
+                              Frame frame,
+                              List<HeroPictures.Sheet> bodies,
+                              HeroPictures.Sheet trail)
     {
         writer.beginObject();
         writer.name(PICTURE).value(frame.stage());
+        for (final HeroPictures.Sheet sheet : bodies)
+        {
+            if (sheet.getCell(frame.stage()) >= 0)
+            {
+                writer.name("sheet").value(sheet.name());
+                writer.name("cell").value(sheet.getCell(frame.stage()));
+            }
+        }
+        if (trail.getCell(frame.stage()) >= 0)
+        {
+            writer.name("trailCell").value(trail.getCell(frame.stage()));
+        }
         writer.name("file").value(frame.file());
         writer.name(COLUMNS).value(frame.columns());
         writer.name(HEIGHT).value(frame.height());
@@ -310,15 +348,15 @@ final class HeroData
         writer.name(Y).value((long) frame.y() - HeroFrames.NO_OFFSET);
         writer.name("mirror").value((long) frame.left() + frame.right() + frame.boxWidth() - MIRROR_WIDTH);
         writer.name("trails").beginArray();
-        for (final Trail trail : frame.trails())
+        for (final Trail box : frame.trails())
         {
             writer.beginObject();
             writer.name(X).beginObject();
-            writer.name(LEFT).value(trail.left());
-            writer.name(RIGHT).value(trail.right());
+            writer.name(LEFT).value(box.left());
+            writer.name(RIGHT).value(box.right());
             writer.endObject();
-            writer.name(Y).value(trail.y());
-            writer.name(HEIGHT).value(trail.height());
+            writer.name(Y).value(box.y());
+            writer.name(HEIGHT).value(box.height());
             writer.endObject();
         }
         writer.endArray();
@@ -338,7 +376,7 @@ final class HeroData
         writer.name(FORMAT).value("lionheart.hero-strokes");
         writer.name(VERSION).value(1);
         writer.name(COMMENT)
-              .value("Steps of 1/50 second. runs: the picture of the sheet shown for a number of steps, and whether"
+              .value("Steps of 1/50 second. runs: the picture of frames.json shown for a number of steps, and whether"
                      + " the sword trail of that picture is drawn (false for a picture without one, or for a stroke"
                      + " that is coming back)");
         writer.name("strokes").beginArray();

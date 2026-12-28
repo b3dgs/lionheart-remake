@@ -4,8 +4,8 @@
   "image": "worlds/world-5/sprites/circling-shooter.png",
   "cellWidth": 16,
   "cellHeight": 37,
-  "columns": 6,
-  "rows": 5,
+  "columns": 7,
+  "rows": 4,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

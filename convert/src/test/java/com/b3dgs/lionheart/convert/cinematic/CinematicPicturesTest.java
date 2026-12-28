@@ -66,7 +66,7 @@ final class CinematicPicturesTest
     }
 
     /**
-     * Test the pictures of the intro: sizes, frames side by side, mask and the index of each pixel.
+     * Test the pictures of the intro: sizes, frames row by row, mask and the index of each pixel.
      * 
      * @param folder The resources written.
      * @throws IOException If a file cannot be read or written.
@@ -83,9 +83,17 @@ final class CinematicPicturesTest
         assertEquals(16, landscape.getTransparent());
         final IndexedPicture source = IndexedPicture.read(ORIGINAL.resolve("programs/x_1_int/landscape.png"));
         assertEquals(source.get(500, 100), landscape.get(500, 100));
-        assertEquals(6 * 112, read(folder, "gate").getWidth());
-        assertEquals(19 * 144, read(folder, "ride").getWidth());
-        assertEquals(512, read(folder, "dragon-wing").getWidth());
+        assertEquals(3 * 112, read(folder, "gate").getWidth());
+        final IndexedPicture ride = read(folder, "ride");
+        assertEquals(4 * 144, ride.getWidth());
+        assertEquals(5 * 140, ride.getHeight());
+        final IndexedPicture last = IndexedPicture.read(ORIGINAL.resolve("programs/x_3_int/ride_1_08.png"));
+        for (int x = 0; x < 144; x++)
+        {
+            final int expected = Math.min(last.get(x, 100), ride.getTransparent());
+            assertEquals(expected, ride.get(18 % 4 * 144 + x, 18 / 4 * 140 + 100), "the frame 18");
+        }
+        assertEquals(2 * 128, read(folder, "dragon-wing").getWidth());
         final IndexedPicture roar = read(folder, "roar");
         assertEquals(32, roar.getTransparent());
         assertEquals(CinematicPictures.encode(0, 17), roar.getPalette()[17] & 0xFFFFFF);

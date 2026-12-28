@@ -4,7 +4,7 @@
   "image": "panel/digits.png",
   "cellWidth": 8,
   "cellHeight": 16,
-  "columns": 10,
-  "rows": 1,
+  "columns": 5,
+  "rows": 2,
   "comment": "Converted from original/sprites, never edited"
 }

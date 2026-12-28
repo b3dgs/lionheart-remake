@@ -4,8 +4,8 @@
   "image": "worlds/world-2/sprites/hunting-climber.png",
   "cellWidth": 80,
   "cellHeight": 74,
-  "columns": 4,
-  "rows": 4,
+  "columns": 3,
+  "rows": 5,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

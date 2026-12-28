@@ -295,6 +295,7 @@ final class OptionsPictureTest
                                 .noneMatch(piece -> piece.kind() == PieceKind.SWORD));
             }
             final int[] none = plain.draw(1.0);
+            final int columns = cells.getWidth() / PanelLayout.SWORD_SIZE;
             for (int level = 1; level <= Panel.SWORDS; level++)
             {
                 shown.getPlay().getSimulation().getStock(0).setSword(level);
@@ -307,7 +308,10 @@ final class OptionsPictureTest
                     final int y = i / SIZE.width() - PanelLayout.SWORD_Y;
                     final boolean inside = x >= 0 && x < PanelLayout.SWORD_SIZE
                                            && y >= 0 && y < PanelLayout.SWORD_SIZE;
-                    final int argb = inside ? cells.getRGB((level - 1) * PanelLayout.SWORD_SIZE + x, y) : 0;
+                    final int argb = inside
+                        ? cells.getRGB((level - 1) % columns * PanelLayout.SWORD_SIZE + x,
+                                       (level - 1) / columns * PanelLayout.SWORD_SIZE + y)
+                        : 0;
                     if (argb >>> 24 == 0)
                     {
                         assertEquals(none[i], pixels[i], "nothing else changes " + i);

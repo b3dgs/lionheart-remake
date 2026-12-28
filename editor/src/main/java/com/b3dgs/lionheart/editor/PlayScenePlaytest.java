@@ -20,7 +20,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.b3dgs.lionengine.DefinitionException;
-import com.b3dgs.lionengine.JsonObject;
 import com.b3dgs.lionengine.editor.PlaytestContext;
 import com.b3dgs.lionengine.editor.PlaytestGame;
 import com.b3dgs.lionengine.editor.PlaytestProbe;
@@ -29,7 +28,6 @@ import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionengine.runtime.Scene;
-import com.b3dgs.lionheart.core.DataFiles;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.PoseNames;
 import com.b3dgs.lionheart.input.Actions;
@@ -128,14 +126,9 @@ final class PlayScenePlaytest implements PlaytestGame
         {
             probes.add(PlaytestProbe.event(SFX + effect, "Sound effect " + effect + " asked in the step."));
         }
-        final JsonObject animations = DataFiles.read(Game.createResources(), PoseNames.SHEET)
-                                               .asObject()
-                                               .get("animations")
-                                               .asObject();
-        for (int i = 0; i < animations.size(); i++)
+        for (final String pose : PoseNames.load(Game.createResources()).getPoses())
         {
-            probes.add(PlaytestProbe.event(poseProbe(animations.getKey(i)),
-                                           "The hero changes to the pose " + animations.getKey(i) + "."));
+            probes.add(PlaytestProbe.event(poseProbe(pose), "The hero changes to the pose " + pose + "."));
         }
         return List.copyOf(probes);
     }

@@ -592,7 +592,7 @@ A playtest checks what happens on the way, not only how far it goes. The editor 
 |---|---|---|
 | `steps`, `time`, `x`, `feet`, `hitPoints`, `restarts`, `pose` | number or text | where the hero is and how he is |
 | `sfxN` (N = 0 to 72) | event | the effect N of the audio table asked in the step (the events the sound service reads): 0 pickup, 1 hurt, 2 landing, 6 sword stroke, 7 hit, 12 explosion, 13 death or water, 15 platform warning |
-| `becameX` (`becameJump`, `becameStrokeForward`, `becameTotter`...) | event | the hero changes to the pose X of `hero/hero.json` (camel case of its name) in the step |
+| `becameX` (`becameJump`, `becameStrokeForward`, `becameTotter`...) | event | the hero changes to the pose X, an animation of `hero/hero.json` or `hero/hero-hang.json` (camel case of its name) in the step |
 | `pickups` | number | crystals and pickups taken since the start |
 | `carried` | bool | the hero stands on a walkable actor |
 

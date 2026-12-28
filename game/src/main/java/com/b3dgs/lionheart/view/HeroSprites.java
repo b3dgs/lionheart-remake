@@ -17,6 +17,7 @@
 package com.b3dgs.lionheart.view;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -37,10 +38,12 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
- * Draws the hero and his sword trail from {@code hero/hero.json} and {@code hero/hero-trail.json}: the picture the
+ * Draws the hero and his sword trail from {@code hero/hero.json}, {@code hero/hero-hang.json} and
+ * {@code hero/hero-trail.json}: the picture the
  * moves chose ({@code Hero.getPicture()}), in the colours of the sword level (the templates {@code sword-1} to {@code
- * sword-4} of both sheets, hero-fight.md "Sword levels"), and of the clothes of his player ({@link HeroColors}),
- * mirrored when he looks left, moved by the shift of {@code hero/frames.json}. It changes nothing of the play; call
+ * sword-4} of the sheets, hero-fight.md "Sword levels"), and of the clothes of his player ({@link HeroColors}),
+ * mirrored when he looks left. {@code hero/frames.json} gives the sheet and
+ * the cells of each picture and the shift of a mirrored one. It changes nothing of the play; call
  * {@link #close()} at the end of the scene.
  * 
  * <p>
@@ -53,22 +56,30 @@ public final class HeroSprites implements AutoCloseable
 {
     /** Key of the sheet of the hero. */
     public static final ResourceKey SHEET = new ResourceKey("hero/hero.json");
+    /** Key of the sheet of the hero where he hangs or climbs. */
+    public static final ResourceKey HANG = new ResourceKey("hero/hero-hang.json");
     /** Key of the sheet of the sword trail. */
     public static final ResourceKey TRAIL = new ResourceKey("hero/hero-trail.json");
     /** Prefix of the templates of the sword levels. */
     public static final String SWORD = "sword-";
     /** Number of sword levels, each a template (hero-fight.md, "Sword levels"). */
     public static final int SWORDS = 4;
+    /** The sheets, in the order of the sprites of a look. */
+    private static final List<ResourceKey> SHEETS = List.of(SHEET, HANG, TRAIL);
+    /** Index of the body on the ground in the sprites of a look. */
+    private static final int GROUND_SPRITE = 0;
+    /** Index of the body that hangs. */
+    private static final int HANG_SPRITE = 1;
+    /** Index of the trail. */
+    private static final int TRAIL_SPRITE = 2;
     /** No trail. */
     public static final int NO_TRAIL = -1;
 
     /** The table of the pictures. */
     private final HeroFrames frames;
-    /** The body, by player, then by sword level from 1. */
-    private final Sprite[] bodies;
-    /** The trail, by player, then by sword level from 1. */
-    private final Sprite[] trails;
-    /** The images baked, those of the bodies, then those of the trails, released at the end. */
+    /** The sprites of each look, a player then a sword level from 1: one per sheet of {@link #SHEETS}. */
+    private final Sprite[] sprites;
+    /** The images baked, one per sprite, released at the end. */
     private final Image[] baked;
     /** The colours of every picture, all different, {@code 0xRRGGBB}. */
     private final int[] colors;
@@ -102,24 +113,25 @@ public final class HeroSprites implements AutoCloseable
         super();
 
         final int looks = SWORDS * players;
-        bodies = new Sprite[looks];
-        trails = new Sprite[looks];
-        baked = new Image[looks * 2];
-        indexMaps = new IndexMap[looks * 2];
+        sprites = new Sprite[looks * SHEETS.size()];
+        baked = new Image[sprites.length];
+        indexMaps = new IndexMap[baked.length];
         final HeroColors clothes = HeroColors.load(resources);
 
         frames = HeroFrames.load(resources);
         final SheetLoader loader = new SheetLoader(resources);
-        final SpriteSheet body = group.has(SHEET) ? group.get(SHEET) : loader.load(group, SHEET);
-        final SpriteSheet trail = group.has(TRAIL) ? group.get(TRAIL) : loader.load(group, TRAIL);
-        for (int i = 0; i < looks; i++)
+        final List<SpriteSheet> sheets = SHEETS.stream()
+                                               .map(key -> group.has(key) ? group.get(key) : loader.load(group, key))
+                                               .toList();
+        for (int i = 0; i < baked.length; i++)
         {
-            final String template = SWORD + (i % SWORDS + 1);
-            final ColorMapping player = clothes.getClothes(i / SWORDS);
-            baked[i] = bake(cache, body.getImage(), body.getTemplate(template), player);
-            baked[looks + i] = bake(cache, trail.getImage(), trail.getTemplate(template), player);
-            bodies[i] = new Sprite(body, baked[i]);
-            trails[i] = new Sprite(trail, baked[looks + i]);
+            final SpriteSheet sheet = sheets.get(i % SHEETS.size());
+            final int look = i / SHEETS.size();
+            baked[i] = bake(cache,
+                            sheet.getImage(),
+                            sheet.getTemplate(SWORD + (look % SWORDS + 1)),
+                            clothes.getClothes(look / SWORDS));
+            sprites[i] = new Sprite(sheet, baked[i]);
         }
         colors = getColors(baked);
         final RasterPalette sources = SpriteWater.getPalette(colors, 0);
@@ -200,7 +212,7 @@ public final class HeroSprites implements AutoCloseable
      * @param commands The buffer of the view.
      * @param pivotX The place of the pivot of the picture in the view: two pixels right of the middle of his body.
      * @param feetY The line of his feet in the view, plus the sinking.
-     * @param picture The picture, a cell of the sheet.
+     * @param picture The number of the picture ({@link HeroFrames}).
      * @param right {@code true} looking right, {@code false} mirrored.
      * @param sword The sword level, 1 to {@value #SWORDS}.
      * @param trail The picture of the trail, {@link #NO_TRAIL} for none.
@@ -225,7 +237,7 @@ public final class HeroSprites implements AutoCloseable
      * @param player The index of the player, whose clothes he has.
      * @param pivotX The place of the pivot of the picture in the view: two pixels right of the middle of his body.
      * @param feetY The line of his feet in the view, plus the sinking.
-     * @param picture The picture, a cell of the sheet.
+     * @param picture The number of the picture ({@link HeroFrames}).
      * @param right {@code true} looking right, {@code false} mirrored.
      * @param sword The sword level, 1 to {@value #SWORDS}.
      * @param trail The picture of the trail, {@link #NO_TRAIL} for none.
@@ -244,16 +256,19 @@ public final class HeroSprites implements AutoCloseable
                        int layer,
                        SpriteWater water)
     {
-        final int level = player * SWORDS + Math.clamp(sword, 1, SWORDS) - 1;
+        final int look = (player * SWORDS + Math.clamp(sword, 1, SWORDS) - 1) * SHEETS.size();
         final LinePalette palette = water == null ? null : water.getPalette();
-        bodies[level].setRaster(palette == null ? null : indexMaps[level], palette);
-        trails[level].setRaster(palette == null ? null : indexMaps[bodies.length + level], palette);
-        final double x = (double) Math.round(right ? pivotX : pivotX + frames.getMirror(picture));
+        final HeroFrames.Picture shown = frames.get(picture);
+        final double x = (double) Math.round(right ? pivotX : pivotX + shown.mirror());
         final double y = (double) Math.round(feetY);
-        draw(commands, bodies[level], picture, right, x, y, layer);
+        final int body = look + (shown.hanging() ? HANG_SPRITE : GROUND_SPRITE);
+        sprites[body].setRaster(palette == null ? null : indexMaps[body], palette);
+        draw(commands, sprites[body], shown.cell(), right, x, y, layer);
         if (trail != NO_TRAIL)
         {
-            draw(commands, trails[level], trail, right, x, y, layer);
+            final int stroke = look + TRAIL_SPRITE;
+            sprites[stroke].setRaster(palette == null ? null : indexMaps[stroke], palette);
+            draw(commands, sprites[stroke], frames.get(trail).trailCell(), right, x, y, layer);
         }
     }
 
@@ -262,7 +277,7 @@ public final class HeroSprites implements AutoCloseable
      * 
      * @param commands The buffer.
      * @param sprite The sprite of the sheet.
-     * @param cell The cell.
+     * @param cell The cell, nothing drawn for {@link HeroFrames#NO_CELL}.
      * @param right {@code true} looking right.
      * @param x The pivot, horizontal.
      * @param y The pivot, vertical.

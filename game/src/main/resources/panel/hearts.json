@@ -4,7 +4,7 @@
   "image": "panel/hearts.png",
   "cellWidth": 8,
   "cellHeight": 8,
-  "columns": 4,
-  "rows": 1,
+  "columns": 2,
+  "rows": 2,
   "comment": "Converted from original/sprites, never edited"
 }

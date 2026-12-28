@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.Output;
@@ -39,6 +40,8 @@ public final class PanelPictures
 {
     /** Folder of the files. */
     public static final String FOLDER = "panel";
+    /** The waves of the water, one under the other: the view reads the picture itself, as that of a theme. */
+    private static final String WAVES = "waves";
     /**
      * Pictures: file of the original, name written, width of a cell, height of a cell, or 0 for a single picture,
      * colour register of the index 0 of a sprite of the panel, or -1 to keep the palette of the file, number of
@@ -106,18 +109,20 @@ public final class PanelPictures
                                                  Integer.parseInt(fields[REGISTER]),
                                                  Integer.parseInt(fields[COLORS]));
             final String file = fields[NAME] + PNG;
-            output.write(FOLDER + SLASH + file, source.toPng());
-            names.add(file);
             final int width = Integer.parseInt(fields[WIDTH]);
             final int height = Integer.parseInt(fields[HEIGHT]);
+            final IndexedPicture written = width == 0 || WAVES.equals(fields[NAME])
+                ? source : arrange(source, width, height);
+            output.write(FOLDER + SLASH + file, written.toPng());
+            names.add(file);
             if (width > 0)
             {
                 final String sheet = fields[NAME] + JSON;
-                output.write(FOLDER + SLASH + sheet, sheet(file, source, width, height, SPRITES));
+                output.write(FOLDER + SLASH + sheet, sheet(file, written, width, height, SPRITES));
                 names.add(sheet);
             }
         }
-        final IndexedPicture sword = SwordPicture.create(original);
+        final IndexedPicture sword = arrange(SwordPicture.create(original), SwordPicture.WIDTH, SwordPicture.HEIGHT);
         output.write(FOLDER + SLASH + SwordPicture.NAME + PNG, sword.toPng());
         names.add(SwordPicture.NAME + PNG);
         output.write(FOLDER + SLASH + SwordPicture.NAME + JSON,
@@ -128,6 +133,21 @@ public final class PanelPictures
                            SwordPicture.SOURCE));
         names.add(SwordPicture.NAME + JSON);
         output.write(FOLDER + SLASH + "provenance.json", Provenance.bytes(names, Provenance.Origin.ORIGINAL));
+    }
+
+    /**
+     * Arrange the cells of a picture by {@link SheetGrid}.
+     * 
+     * @param source The picture, every cell with a picture.
+     * @param width The width of a cell.
+     * @param height The height of a cell.
+     * @return The picture of the sheet.
+     */
+    private static IndexedPicture arrange(IndexedPicture source, int width, int height)
+    {
+        final int count = source.getWidth() / width * (source.getHeight() / height);
+        return SheetGrid.of(count, width, height)
+                        .arrange(source, width, height, IntStream.range(0, count).toArray());
     }
 
     /**

@@ -89,7 +89,7 @@ public final class Heroes
     }
 
     /**
-     * Register the heroes in a play with the files of the game, {@link MovesFile#FILE} and {@link PoseNames#SHEET}.
+     * Register the heroes in a play with the files of the game, {@link MovesFile#FILE} and {@link PoseNames#PICTURES}.
      * 
      * @param simulation The play.
      * @param resources The resources of the game.
@@ -149,7 +149,7 @@ public final class Heroes
     }
 
     /**
-     * Get the name of the pose shown by a hero, the animation of {@code hero/hero.json} of his picture.
+     * Get the name of the pose shown by a hero, the animation of his picture.
      * 
      * @param hero The hero.
      * @return The name of the pose.

@@ -4,8 +4,8 @@
   "image": "worlds/desert/sprites/striker.png",
   "cellWidth": 96,
   "cellHeight": 64,
-  "columns": 8,
-  "rows": 4,
+  "columns": 4,
+  "rows": 7,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {
@@ -59,12 +59,12 @@
     },
     "atck": {
       "frames": [
+        22,
+        23,
         24,
         25,
         26,
-        27,
-        28,
-        29
+        27
       ],
       "frameDuration": 0.12,
       "frameDurations": [

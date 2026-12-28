@@ -4,8 +4,8 @@
   "image": "worlds/world-6/sprites/rising-explosion.png",
   "cellWidth": 32,
   "cellHeight": 32,
-  "columns": 5,
-  "rows": 5,
+  "columns": 6,
+  "rows": 4,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

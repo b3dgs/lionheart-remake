@@ -18,10 +18,12 @@ package com.b3dgs.lionheart.convert.picture;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.b3dgs.lionheart.convert.Output;
 import com.b3dgs.lionheart.convert.Provenance;
@@ -31,18 +33,25 @@ import com.b3dgs.lionheart.convert.picture.HeroFrames.Frame;
  * The pictures of the hero: {@code original/hero} and its table {@code frames.tsv} to the folder {@code hero/}.
  * 
  * <ul>
- * <li>{@code hero.png} and {@code hero.json} ({@code lionengine.sheet}): the body of each picture, in the cell of its
- * number in the table of the pictures, the same cell size and pivot for all, so that the offsets
- * of the table are in the place of the pixels. The pivot is the line of {@code heroY} and 18 pixels right of
- * {@code heroX} (the axis of the mirror). The animations: one per pose, and one per stroke with the duration of each
- * picture;</li>
- * <li>{@code hero-trail.png} and {@code hero-trail.json}: the sword trail of each picture, in the same cells, in the
- * first three colours of the palette: drawn over the body of the same number where the stroke shows its trail. The
+ * <li>{@code hero.png} and {@code hero.json} ({@code lionengine.sheet}): the body of each picture of the hero on the
+ * ground, in the air or on a mount; {@code hero-hang.png} and {@code hero-hang.json}: the body of each picture where he
+ * hangs or climbs ({@link #HANGING}), much lower than the others under the line of {@code heroY}. A sheet of both would
+ * be over {@value SheetGrid#MAX_SIZE} pixels high. The animations of each: one per pose, and one per stroke with the
+ * duration of each picture;</li>
+ * <li>{@code hero-trail.png} and {@code hero-trail.json}: the sword trail of each picture that has one, in the
+ * first three colours of the palette: drawn over the body of the same picture where the stroke shows its trail. The
  * templates {@code sword-1} to {@code sword-4} give them the colours of each level of the sword;</li>
- * <li>{@code frames.json} ({@code lionheart.hero-frames}): the table of the pictures as it is in the original, and the
- * shift of the mirror to apply looking left;</li>
+ * <li>{@code frames.json} ({@code lionheart.hero-frames}): the table of the pictures as it is in the original, the
+ * shift of the mirror to apply looking left, and the sheet and the cell of each body and of each trail;</li>
  * <li>{@code strokes.json} ({@code lionheart.hero-strokes}): the strokes with their steps and trail.</li>
  * </ul>
+ * 
+ * <p>
+ * The cell of a sheet is as small as its pictures allow, and holds the same place of the original for all of them, its
+ * pivot being the line of {@code heroY} and 18 pixels right of {@code heroX} (the axis of the mirror): the offsets of
+ * the table are in the place of the pixels. The cells are in the order of the table, without any for its numbers that
+ * have no picture, arranged by {@link SheetGrid}.
+ * </p>
  * 
  * <p>
  * The picture files of the original hold the body and its trail drawn together: the pixels of the first three colours
@@ -54,22 +63,24 @@ public final class HeroPictures
 {
     /** Folder of the files. */
     public static final String FOLDER = "hero";
-    /** Number of columns of the sheets. */
-    static final int COLUMNS = 13;
     /** Separator of a path. */
     private static final String SLASH = "/";
     /** Extension of a picture. */
     private static final String PNG = ".png";
-    /** Number of cells of the table of the pictures. */
-    private static final int STAGES = 125;
-    /** Name of the file of the sheet of the body. */
-    private static final String BODY_PNG = FOLDER + PNG;
-    /** Name of the file of the sheet of the trail. */
-    private static final String TRAIL_PNG = "hero-trail" + PNG;
-    /** Name of the file of the sheet of the body. */
-    private static final String BODY_JSON = "hero.json";
-    /** Name of the file of the sheet of the trail. */
-    private static final String TRAIL_JSON = "hero-trail.json";
+    /** Extension of a sheet. */
+    private static final String JSON = ".json";
+    /** Name of the sheet of the bodies. */
+    private static final String BODY = FOLDER;
+    /** Name of the sheet of the bodies that hang. */
+    private static final String HANG = "hero-hang";
+    /** Name of the sheet of the trails. */
+    private static final String TRAIL = "hero-trail";
+    /** Files of the original whose pictures hang under the line of {@code heroY}. */
+    private static final Set<String> HANGING = Set.of("handling",
+                                                       "swinging",
+                                                       "klettern",
+                                                       "attack_hangen",
+                                                       "attack_edge");
     /** Name of the file of the table of the pictures. */
     private static final String FRAMES_JSON = "frames.json";
     /** Name of the file of the strokes. */
@@ -84,33 +95,29 @@ public final class HeroPictures
     }
 
     /**
-     * Get the size of the cell that holds every picture, the axis of the mirror in the middle.
+     * Get the smallest cell that holds some pictures.
      * 
-     * @param parts The body and the trail of each picture.
+     * @param pictures The pictures, each in a cell of the original.
      * @return The cell.
      */
-    static Cell cell(Iterable<IndexedPicture[]> parts)
+    static Cell cell(Iterable<IndexedPicture> pictures)
     {
         int minX = HeroFrames.CELL;
         int maxX = 0;
         int minY = HeroFrames.CELL;
         int maxY = 0;
-        for (final IndexedPicture[] part : parts)
+        for (final IndexedPicture picture : pictures)
         {
-            for (final IndexedPicture picture : part)
+            final IndexedPicture.Bounds bounds = picture.bounds();
+            if (bounds != null)
             {
-                final IndexedPicture.Bounds bounds = picture.bounds();
-                if (bounds != null)
-                {
-                    minX = Math.min(minX, bounds.minX());
-                    maxX = Math.max(maxX, bounds.maxX());
-                    minY = Math.min(minY, bounds.minY());
-                    maxY = Math.max(maxY, bounds.maxY());
-                }
+                minX = Math.min(minX, bounds.minX());
+                maxX = Math.max(maxX, bounds.maxX());
+                minY = Math.min(minY, bounds.minY());
+                maxY = Math.max(maxY, bounds.maxY());
             }
         }
-        final int half = Math.max(HeroFrames.AXIS_X - minX, maxX + 1 - HeroFrames.AXIS_X);
-        return new Cell(half * 2, maxY + 1 - minY, HeroFrames.AXIS_X - half, minY);
+        return new Cell(maxX + 1 - minX, maxY + 1 - minY, minX, minY);
     }
 
     /**
@@ -124,40 +131,62 @@ public final class HeroPictures
     {
         final Map<Integer, Frame> frames = HeroFrames.read(original);
         final Map<String, IndexedPicture> files = new LinkedHashMap<>();
-        final Map<Integer, IndexedPicture[]> parts = new LinkedHashMap<>();
+        final Map<Integer, IndexedPicture> grounds = new LinkedHashMap<>();
+        final Map<Integer, IndexedPicture> hangs = new LinkedHashMap<>();
+        final Map<Integer, IndexedPicture> trails = new LinkedHashMap<>();
         for (final Frame frame : frames.values())
         {
             if (!files.containsKey(frame.file()))
             {
                 files.put(frame.file(), IndexedPicture.read(original.resolve(FOLDER + SLASH + frame.file() + PNG)));
             }
-            parts.put(frame.stage(), HeroFrames.split(frame, files.get(frame.file())));
+            final IndexedPicture[] parts = HeroFrames.split(frame, files.get(frame.file()));
+            (HANGING.contains(frame.file()) ? hangs : grounds).put(frame.stage(), parts[0]);
+            if (parts[1].bounds() != null)
+            {
+                trails.put(frame.stage(), parts[1]);
+            }
         }
-        final Cell cell = cell(parts.values());
         final IndexedPicture first = files.values().iterator().next();
         for (final Map.Entry<String, IndexedPicture> file : files.entrySet())
         {
             requireSamePalette(first, file.getValue(), file.getKey());
         }
-        final int rows = (STAGES + COLUMNS - 1) / COLUMNS;
-        final IndexedPicture body = compose(parts, 0, cell, rows, first);
-        write(output, BODY_PNG, body.toPng());
-        write(output, TRAIL_PNG, compose(parts, 1, cell, rows, first).toPng());
-        write(output,
-              BODY_JSON,
-              HeroData.sheet(SheetImages.key(FOLDER, BODY_PNG), cell, first.getPalette(), rows, frames));
-        write(output,
-              TRAIL_JSON,
-              HeroData.sheet(SheetImages.key(FOLDER, TRAIL_PNG), cell, first.getPalette(), rows, null));
-        write(output, FRAMES_JSON, HeroData.frames(frames, cell));
+        final List<Sheet> bodies = List.of(Sheet.of(BODY, grounds), Sheet.of(HANG, hangs));
+        final Sheet trail = Sheet.of(TRAIL, trails);
+        final List<String> names = new ArrayList<>();
+        for (final Sheet sheet : bodies)
+        {
+            write(output, sheet, frames, names);
+        }
+        write(output, trail, null, names);
+        write(output, FRAMES_JSON, HeroData.frames(frames, bodies, trail));
         write(output, STROKES_JSON, HeroData.strokes(frames));
-        write(output, "provenance.json",
-                     Provenance.bytes(List.of(BODY_PNG,
-                                              TRAIL_PNG,
-                                              BODY_JSON,
-                                              TRAIL_JSON,
-                                              FRAMES_JSON,
-                                              STROKES_JSON), Provenance.Origin.ORIGINAL));
+        names.add(FRAMES_JSON);
+        names.add(STROKES_JSON);
+        write(output, "provenance.json", Provenance.bytes(names, Provenance.Origin.ORIGINAL));
+    }
+
+    /**
+     * Write a sheet: its picture and its data file.
+     * 
+     * @param output The output.
+     * @param sheet The sheet.
+     * @param frames The table of the pictures, {@code null} for a sheet without animations.
+     * @param names The names of the files, filled.
+     * @throws IOException If a file cannot be written.
+     */
+    private static void write(Output output, Sheet sheet, Map<Integer, Frame> frames, List<String> names)
+            throws IOException
+    {
+        final IndexedPicture picture = sheet.draw();
+        final String image = sheet.name() + PNG;
+        write(output, image, picture.toPng());
+        names.add(image);
+        write(output,
+              sheet.name() + JSON,
+              HeroData.sheet(SheetImages.key(FOLDER, image), sheet, picture.getPalette(), frames));
+        names.add(sheet.name() + JSON);
     }
 
     /**
@@ -179,35 +208,6 @@ public final class HeroPictures
     }
 
     /**
-     * Put the body or the trail of each picture in its cell of a sheet.
-     * 
-     * @param parts The body and the trail of each picture, by number.
-     * @param kind 0 for the bodies, 1 for the trails.
-     * @param cell The cell.
-     * @param rows The number of rows of the sheet.
-     * @param palette The picture that gives the palette.
-     * @return The sheet.
-     */
-    private static IndexedPicture compose(Map<Integer, IndexedPicture[]> parts,
-                                          int kind,
-                                          Cell cell,
-                                          int rows,
-                                          IndexedPicture palette)
-    {
-        final IndexedPicture sheet = new IndexedPicture(COLUMNS * cell.width(),
-                                                        rows * cell.height(),
-                                                        palette.getPalette(),
-                                                        palette.getTransparent());
-        for (final Map.Entry<Integer, IndexedPicture[]> part : parts.entrySet())
-        {
-            final int dx = part.getKey() % COLUMNS * cell.width();
-            final int dy = part.getKey() / COLUMNS * cell.height();
-            sheet.copy(part.getValue()[kind], cell.shiftX(), cell.shiftY(), cell.width(), cell.height(), dx, dy);
-        }
-        return sheet;
-    }
-
-    /**
      * Write a file of the folder.
      * 
      * @param output The output.
@@ -218,6 +218,68 @@ public final class HeroPictures
     private static void write(Output output, String name, byte[] bytes) throws IOException
     {
         output.write(FOLDER + SLASH + name, bytes);
+    }
+
+    /**
+     * A sheet of the hero.
+     * 
+     * @param name The name of its files, without extension.
+     * @param pictures The picture of each cell, in a cell of the original, by number in the table, in cell order.
+     * @param cell The cell.
+     * @param grid The grid of the cells.
+     */
+    record Sheet(String name, Map<Integer, IndexedPicture> pictures, Cell cell, SheetGrid grid)
+    {
+        /**
+         * Create a sheet with the smallest cell and grid.
+         * 
+         * @param name The name of its files, without extension.
+         * @param pictures The pictures, by number in the table, in cell order.
+         * @return The sheet.
+         */
+        static Sheet of(String name, Map<Integer, IndexedPicture> pictures)
+        {
+            final Cell cell = HeroPictures.cell(pictures.values());
+            return new Sheet(name, pictures, cell, SheetGrid.of(pictures.size(), cell.width(), cell.height()));
+        }
+
+        /**
+         * Get the cell of a picture.
+         * 
+         * @param picture The number of the picture in the table.
+         * @return The number of the cell, -1 if the sheet does not have the picture.
+         */
+        int getCell(int picture)
+        {
+            return List.copyOf(pictures.keySet()).indexOf(Integer.valueOf(picture));
+        }
+
+        /**
+         * Put each picture in its cell.
+         * 
+         * @return The picture of the sheet.
+         */
+        private IndexedPicture draw()
+        {
+            final IndexedPicture first = pictures.values().iterator().next();
+            final IndexedPicture sheet = new IndexedPicture(grid.columns() * cell.width(),
+                                                            grid.rows() * cell.height(),
+                                                            first.getPalette(),
+                                                            first.getTransparent());
+            int i = 0;
+            for (final IndexedPicture picture : pictures.values())
+            {
+                sheet.copy(picture,
+                           cell.shiftX(),
+                           cell.shiftY(),
+                           cell.width(),
+                           cell.height(),
+                           i % grid.columns() * cell.width(),
+                           i / grid.columns() * cell.height());
+                i++;
+            }
+            return sheet;
+        }
     }
 
     /**

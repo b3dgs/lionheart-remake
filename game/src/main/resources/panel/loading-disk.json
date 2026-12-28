@@ -4,7 +4,7 @@
   "image": "panel/loading-disk.png",
   "cellWidth": 16,
   "cellHeight": 16,
-  "columns": 8,
-  "rows": 1,
+  "columns": 4,
+  "rows": 2,
   "comment": "Converted from original/sprites, never edited"
 }

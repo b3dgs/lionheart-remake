@@ -48,6 +48,7 @@ final class KindTest
         assertEquals(Kind.PICTURE, of("worlds/world-1/theme/loading.png"));
         assertEquals(Kind.SPRITE, of("worlds/world-1/sprites/block-crawler.json"));
         assertEquals(Kind.SPRITE, of("hero/hero.json"));
+        assertEquals(Kind.SPRITE, of("hero/hero-hang.json"));
         assertEquals(Kind.SPRITE, of("panel/hearts.json"));
         assertEquals(Kind.LEVEL, of("worlds/world-1/levels/1-1/level.json"));
         assertEquals(Kind.LEVEL, of("worlds/world-1/levels/1-1/hard/level.json"));

@@ -4,8 +4,8 @@
   "image": "worlds/world-6/sprites/turning-fire-spitter.png",
   "cellWidth": 32,
   "cellHeight": 62,
-  "columns": 5,
-  "rows": 4,
+  "columns": 6,
+  "rows": 3,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

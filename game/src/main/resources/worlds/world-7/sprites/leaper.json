@@ -4,8 +4,8 @@
   "image": "worlds/world-7/sprites/leaper.png",
   "cellWidth": 32,
   "cellHeight": 64,
-  "columns": 4,
-  "rows": 3,
+  "columns": 6,
+  "rows": 2,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

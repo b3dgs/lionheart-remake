@@ -11,6 +11,24 @@
       ],
       "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
     },
+    "hero-hang.json": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
+    "hero-hang.png": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "lionheart-remake-convert"
+      ],
+      "comment": "Converted from original/. All rights reserved by their holders, published by decision of the repository owner"
+    },
     "hero-trail.json": {
       "author": "Thalion Software GmbH, 1993",
       "source": "generated",

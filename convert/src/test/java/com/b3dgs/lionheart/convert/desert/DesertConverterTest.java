@@ -587,6 +587,23 @@ final class DesertConverterTest
     }
 
     /**
+     * Get a pixel of a cell of a sheet.
+     * 
+     * @param sheet The picture of the sheet.
+     * @param width The width of a cell.
+     * @param height The height of a cell.
+     * @param cell The number of the cell.
+     * @param x The column in the cell.
+     * @param y The row in the cell.
+     * @return The index of the pixel.
+     */
+    private static int getPixel(IndexedPicture sheet, int width, int height, int cell, int x, int y)
+    {
+        final int columns = sheet.getWidth() / width;
+        return sheet.get(cell % columns * width + x, cell / columns * height + y);
+    }
+
+    /**
      * Test the sheets of the monsters: each strip looking left, then the same pictures turned to the right, in the
      * colours of the tiles; the explosions of world 1 with their colour numbers, from the original game.
      * 
@@ -600,23 +617,23 @@ final class DesertConverterTest
         Files.write(png, files.get(WORLD + "sprites/striker.png"));
         final IndexedPicture sheet = IndexedPicture.read(png);
         final IndexedPicture strike = IndexedPicture.read(SOURCE.resolve("monsters/scorpion-strike.png"));
-        assertEquals(8 * 96, sheet.getWidth());
-        assertEquals(4 * 64, sheet.getHeight());
+        assertEquals(4 * 96, sheet.getWidth());
+        assertEquals(7 * 64, sheet.getHeight(), "28 pictures, no empty cell");
         for (int y = 0; y < 64; y++)
         {
             for (int x = 0; x < strike.getWidth(); x++)
             {
-                assertEquals(strike.get(x, y), sheet.get(x, 2 * 64 + y));
-                assertEquals(strike.get(x, y), sheet.get(x / 96 * 96 + 95 - x % 96, 3 * 64 + y));
+                assertEquals(strike.get(x, y), getPixel(sheet, 96, 64, 2 * 8 + x / 96, x % 96, y));
+                assertEquals(strike.get(x, y), getPixel(sheet, 96, 64, 2 * 8 + 6 + x / 96, 95 - x % 96, y));
             }
         }
         final JsonObject animations = read("sprites/striker.json").get("animations").asObject();
-        assertEquals(3 * 8, animations.get("atck").asObject().get("frames").asArray().get(0).asInt());
+        assertEquals(2 * 8 + 6, animations.get("atck").asObject().get("frames").asArray().get(0).asInt());
         assertEquals(2 * 8, animations.get("atck-2").asObject().get("frames").asArray().get(0).asInt());
         final JsonArray sink = read("sprites/lurker.json").get("animations").asObject().get("sink").asObject()
                                                                        .get("frames").asArray();
-        assertEquals(8 + 5, sink.get(0).asInt());
-        assertEquals(8, sink.get(5).asInt());
+        assertEquals(6 + 5, sink.get(0).asInt());
+        assertEquals(6, sink.get(5).asInt());
         final Path explosion = folder.resolve("explosion.png");
         Files.write(explosion, files.get(WORLD + "sprites/explosion.png"));
         final IndexedPicture big = IndexedPicture.read(explosion);
@@ -708,13 +725,14 @@ final class DesertConverterTest
         Files.write(png, files.get(WORLD + "sprites/boss-hand.png"));
         final IndexedPicture sheet = IndexedPicture.read(png);
         final IndexedPicture hand = IndexedPicture.read(SOURCE.resolve("boss/hand.png"));
-        assertEquals(2 * 48, sheet.getHeight());
+        assertEquals(8 * 48, sheet.getWidth());
+        assertEquals(4 * 48, sheet.getHeight());
         for (int y = 0; y < 48; y++)
         {
             for (int x = 0; x < hand.getWidth(); x++)
             {
-                assertEquals(hand.get(x, y), sheet.get(x, y));
-                assertEquals(hand.get(x, y), sheet.get(x / 48 * 48 + 47 - x % 48, 48 + y));
+                assertEquals(hand.get(x, y), getPixel(sheet, 48, 48, x / 48, x % 48, y));
+                assertEquals(hand.get(x, y), getPixel(sheet, 48, 48, 16 + x / 48, 47 - x % 48, y));
             }
         }
         final BossFiles.Part part = new BossFiles.Part("hand", 48, 48, 16, 24, 24, hand);

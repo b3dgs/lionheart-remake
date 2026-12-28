@@ -4,8 +4,8 @@
   "image": "worlds/underworld/sprites/dropping-climber.png",
   "cellWidth": 16,
   "cellHeight": 16,
-  "columns": 7,
-  "rows": 8,
+  "columns": 8,
+  "rows": 7,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

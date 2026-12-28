@@ -4,8 +4,8 @@
   "image": "worlds/world-1/sprites/path-platform-3.png",
   "cellWidth": 32,
   "cellHeight": 32,
-  "columns": 3,
-  "rows": 3,
+  "columns": 4,
+  "rows": 2,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

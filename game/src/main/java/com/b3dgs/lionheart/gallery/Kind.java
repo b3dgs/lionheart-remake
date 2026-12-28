@@ -49,7 +49,9 @@ public enum Kind
     /** Name of the provenance files. */
     private static final String PROVENANCE = "provenance.json";
     /** The sheets of the hero. */
-    private static final Set<String> HERO = Set.of("hero/hero.json", "hero/hero-trail.json");
+    private static final Set<String> HERO = Set.of("hero/hero.json",
+                                                    "hero/hero-hang.json",
+                                                    "hero/hero-trail.json");
 
     /**
      * Get what the gallery shows of a file.

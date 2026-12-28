@@ -1,7 +1,7 @@
 {
   "format": "lionheart.hero-strokes",
   "version": 1,
-  "comment": "Steps of 1/50 second. runs: the picture of the sheet shown for a number of steps, and whether the sword trail of that picture is drawn (false for a picture without one, or for a stroke that is coming back)",
+  "comment": "Steps of 1/50 second. runs: the picture of frames.json shown for a number of steps, and whether the sword trail of that picture is drawn (false for a picture without one, or for a stroke that is coming back)",
   "strokes": [
     {
       "number": 1,

@@ -2,12 +2,12 @@
   "format": "lionengine.sheet",
   "version": 1,
   "image": "hero/hero-trail.png",
-  "cellWidth": 74,
-  "cellHeight": 138,
-  "columns": 13,
-  "rows": 10,
+  "cellWidth": 70,
+  "cellHeight": 121,
+  "columns": 11,
+  "rows": 3,
   "pivotX": 37,
-  "pivotY": 73,
+  "pivotY": 72,
   "templates": {
     "sword-1": {
       "#88BB88": "#99AA99",
@@ -30,5 +30,5 @@
       "#667766": "#FF3300"
     }
   },
-  "comment": "Cell = number of the picture in the table of the original. Pivot: line of heroY, 18 pixels right of heroX. Converted from original/hero, never edited"
+  "comment": "Cells: the pictures of the table of the original, their numbers in frames.json. Pivot: line of heroY, 18 pixels right of heroX. Converted from original/hero, never edited"
 }

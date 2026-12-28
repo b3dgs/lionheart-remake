@@ -16,8 +16,9 @@
  */
 package com.b3dgs.lionheart.view;
 
-import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.b3dgs.lionengine.Configuration;
 import com.b3dgs.lionengine.JsonValue;
@@ -29,25 +30,31 @@ import com.b3dgs.lionheart.core.DataFiles;
 
 /**
  * The table of the pictures of the hero, {@code hero/frames.json} ({@code lionheart.hero-frames}), written by the
- * converter from the original: the view keeps the shift of each mirrored picture, the rest is checked.
+ * converter from the original: the view keeps the cells and the shift of each picture, the rest is checked.
  * 
  * <pre>
- * {"format": "lionheart.hero-frames", "version": 1,
- *  "cell": {"width": 74, "height": 138, "pivotX": 37, "pivotY": 73, "heroToPivot": 18},
- *  "frames": [{"picture": 56, "file": "attack_vorne", "columns": 3, "height": 57, "x": {"left": -3, "right": -13},
- *              "y": 0, "mirror": 0, "trails": [{"x": {"left": 26, "right": 6}, "y": -4, "height": 14}]}]}
+ * {"format": "lionheart.hero-frames", "version": 2, "heroToPivot": 18,
+ *  "frames": [{"picture": 56, "sheet": "hero", "cell": 28, "trailCell": 0, "file": "attack_vorne", "columns": 3,
+ *              "height": 57, "x": {"left": -3, "right": -13}, "y": 0, "mirror": 0,
+ *              "trails": [{"x": {"left": 26, "right": 6}, "y": -4, "height": 14}]}]}
  * </pre>
  * 
- * @param mirrors The shift to the right of each mirrored picture, pixels, by number of the picture.
+ * @param pictures The pictures, by number.
  */
-public record HeroFrames(int[] mirrors)
+public record HeroFrames(Map<Integer, Picture> pictures)
 {
     /** Name of the format. */
     public static final String FORMAT = DataFiles.PREFIX + "hero-frames";
     /** Newest version of the format. */
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
     /** Key of the file. */
     public static final ResourceKey FILE = new ResourceKey("hero/frames.json");
+    /** Name of the sheet of the pictures on the ground, in the air or on a mount. */
+    public static final String GROUND = "hero";
+    /** Name of the sheet of the pictures where he hangs or climbs. */
+    public static final String HANG = "hero-hang";
+    /** No cell. */
+    public static final int NO_CELL = -1;
     /** Description of a member in pixels. */
     private static final String PIXELS = "Pixels.";
     /** Member of a horizontal place. */
@@ -84,9 +91,23 @@ public record HeroFrames(int[] mirrors)
     private static final Schema FRAME = new Schema();
     /** Number of the picture. */
     private static final Parameter<Integer> PICTURE = FRAME.integer("picture")
-                                                           .description("Number of the picture, a cell of the sheet.")
+                                                           .description("Number of the picture.")
                                                            .min(Integer.valueOf(0))
                                                            .required();
+    /** Sheet of the body. */
+    private static final Parameter<String> SHEET = FRAME.choice("sheet", GROUND, HANG)
+                                                        .description("Sheet of the body, a file of hero/.")
+                                                        .required();
+    /** Cell of the body. */
+    private static final Parameter<Integer> BODY_CELL = FRAME.integer("cell")
+                                                             .description("Cell of the body in its sheet.")
+                                                             .min(Integer.valueOf(0))
+                                                             .required();
+    /** Cell of the trail. */
+    private static final Parameter<Integer> TRAIL_CELL = FRAME.integer("trailCell")
+                                                              .description("Cell of the trail in hero-trail.json.")
+                                                              .min(Integer.valueOf(0))
+                                                              .optional();
     /** File of the original. */
     private static final Parameter<String> SOURCE = FRAME.text("file")
                                                          .description("File of the original.")
@@ -116,32 +137,12 @@ public record HeroFrames(int[] mirrors)
                                                                       .description("Sword trails of the picture.")
                                                                       .list()
                                                                       .required();
-    /** Schema of the cell. */
-    private static final Schema CELL = new Schema();
-    /** Members of the cell. */
-    private static final List<Parameter<Integer>> CELL_NUMBERS = List.of(CELL.integer("width")
-                                                                             .description(PIXELS)
-                                                                             .min(Integer.valueOf(1))
-                                                                             .required(),
-                                                                         CELL.integer(HEIGHT)
-                                                                             .description(PIXELS)
-                                                                             .min(Integer.valueOf(1))
-                                                                             .required(),
-                                                                         CELL.integer("pivotX")
-                                                                             .description(PIXELS)
-                                                                             .required(),
-                                                                         CELL.integer("pivotY")
-                                                                             .description(PIXELS)
-                                                                             .required(),
-                                                                         CELL.integer("heroToPivot")
-                                                                             .description(PIXELS)
-                                                                             .required());
     /** Schema of the file. */
     private static final Schema SCHEMA = new Schema();
-    /** The cell. */
-    private static final Parameter<Configuration> CELL_MEMBER = SCHEMA.object("cell", CELL)
-                                                                      .description("Cell of the sheets.")
-                                                                      .required();
+    /** Pixels between the hero and the pivot of the sheets. */
+    private static final Parameter<Integer> HERO_TO_PIVOT = SCHEMA.integer("heroToPivot")
+                                                                  .description("Pixels from the hero to the pivot.")
+                                                                  .required();
     /** A comment. */
     private static final Parameter<String> COMMENT = SCHEMA.text("comment").description("Comment.").optional();
     /** The pictures. */
@@ -155,18 +156,17 @@ public record HeroFrames(int[] mirrors)
         SIDES.close();
         TRAIL.close();
         FRAME.close();
-        CELL.close();
         SCHEMA.close();
     }
 
     /**
      * Create the table.
      * 
-     * @param mirrors The shift to the right of each mirrored picture, pixels, by number of the picture.
+     * @param pictures The pictures, by number.
      */
     public HeroFrames
     {
-        mirrors = mirrors.clone();
+        pictures = Map.copyOf(pictures);
     }
 
     /**
@@ -206,10 +206,9 @@ public record HeroFrames(int[] mirrors)
         {
             COMMENT.read(configuration);
         }
-        readNumbers(CELL_MEMBER.read(configuration), CELL_NUMBERS);
+        HERO_TO_PIVOT.readInt(configuration);
         final List<Configuration> frames = FRAMES.read(configuration);
-        final int last = frames.stream().mapToInt(PICTURE::readInt).max().orElse(0);
-        final int[] mirrors = new int[last + 1];
+        final Map<Integer, Picture> pictures = new HashMap<>();
         for (final Configuration frame : frames)
         {
             SOURCE.read(frame);
@@ -220,10 +219,14 @@ public record HeroFrames(int[] mirrors)
                 readNumbers(trail, TRAIL_NUMBERS);
                 readNumbers(TRAIL_X.read(trail), SIDE);
             }
-            mirrors[PICTURE.readInt(frame)] = MIRROR.readInt(frame);
+            pictures.put(PICTURE.read(frame),
+                         new Picture(HANG.equals(SHEET.read(frame)),
+                                     BODY_CELL.readInt(frame),
+                                     TRAIL_CELL.isPresent(frame) ? TRAIL_CELL.readInt(frame) : NO_CELL,
+                                     MIRROR.readInt(frame)));
         }
         configuration.checkAllRead();
-        return new HeroFrames(mirrors);
+        return new HeroFrames(pictures);
     }
 
     /**
@@ -241,31 +244,28 @@ public record HeroFrames(int[] mirrors)
     }
 
     /**
-     * Get the shift of a mirrored picture.
+     * Get a picture.
      * 
      * @param picture The number of the picture.
-     * @return The shift to the right, pixels, 0 for a picture not in the table.
+     * @return The picture, {@link Picture#NONE} for a number not in the table.
      */
-    public int getMirror(int picture)
+    public Picture get(int picture)
     {
-        return picture >= 0 && picture < mirrors.length ? mirrors[picture] : 0;
+        return pictures.getOrDefault(Integer.valueOf(picture), Picture.NONE);
     }
 
-    @Override
-    public boolean equals(Object object)
+    /**
+     * A picture of the hero.
+     * 
+     * @param hanging {@code true} if its body is in the sheet {@value HeroFrames#HANG}, {@code false} if it is in
+     *            {@value HeroFrames#GROUND}.
+     * @param cell The cell of its body, {@link HeroFrames#NO_CELL} for none.
+     * @param trailCell The cell of its trail in {@code hero-trail.json}, {@link HeroFrames#NO_CELL} for none.
+     * @param mirror The shift to the right when it is mirrored, pixels.
+     */
+    public record Picture(boolean hanging, int cell, int trailCell, int mirror)
     {
-        return object instanceof final HeroFrames other && Arrays.equals(mirrors, other.mirrors);
-    }
-
-    @Override
-    public int hashCode()
-    {
-        return Arrays.hashCode(mirrors);
-    }
-
-    @Override
-    public String toString()
-    {
-        return "HeroFrames[mirrors=" + Arrays.toString(mirrors) + "]";
+        /** A number without picture: nothing drawn. */
+        public static final Picture NONE = new Picture(false, NO_CELL, NO_CELL, 0);
     }
 }

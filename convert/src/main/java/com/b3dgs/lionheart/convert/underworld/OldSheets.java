@@ -16,8 +16,11 @@
  */
 package com.b3dgs.lionheart.convert.underworld;
 
+import java.util.stream.IntStream;
+
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.picture.IndexedPicture;
+import com.b3dgs.lionheart.convert.picture.SheetGrid;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -36,7 +39,7 @@ final class OldSheets
     static final int LOADING_HEIGHT = 169;
 
     /**
-     * Get the picture of the sheet of an actor: its cells, then the cells turned to the other side under them.
+     * Get the picture of the sheet of an actor: its cells, then the cells turned to the other side.
      * 
      * @param actor The actor.
      * @param source The picture of the old remake.
@@ -62,7 +65,23 @@ final class OldSheets
                 }
             }
         }
-        return sheet;
+        final int cellWidth = width / actor.columns();
+        final int cellHeight = height / actor.rows();
+        final int count = getCount(actor);
+        return SheetGrid.of(count, cellWidth, cellHeight)
+                        .arrange(sheet, cellWidth, cellHeight, IntStream.range(0, count).toArray());
+    }
+
+    /**
+     * Get the number of cells of the sheet of an actor.
+     * 
+     * @param actor The actor.
+     * @return The number, with the cells turned to the other side.
+     */
+    private static int getCount(OldActor actor)
+    {
+        final int count = actor.columns() * actor.rows();
+        return actor.turned() ? 2 * count : count;
     }
 
     // CHECKSTYLE OFF: ExecutableStatementCount
@@ -70,22 +89,24 @@ final class OldSheets
      * Write the sheet file of an actor.
      * 
      * @param actor The actor.
-     * @param sheet Its picture.
-     * @param image The key of the picture.
+     * @param source The picture of the old remake.
+     * @param image The key of the picture of the sheet.
      * @return The bytes, of the format {@code lionengine.sheet}.
      */
-    static byte[] write(OldActor actor, IndexedPicture sheet, String image)
+    static byte[] write(OldActor actor, IndexedPicture source, String image)
     {
-        final int rows = actor.turned() ? 2 * actor.rows() : actor.rows();
+        final int cellWidth = source.getWidth() / actor.columns();
+        final int cellHeight = source.getHeight() / actor.rows();
+        final SheetGrid grid = SheetGrid.of(getCount(actor), cellWidth, cellHeight);
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
         writer.name("format").value("lionengine.sheet");
         writer.name("version").value(1);
         writer.name("image").value(image);
-        writer.name("cellWidth").value(sheet.getWidth() / actor.columns());
-        writer.name("cellHeight").value(sheet.getHeight() / rows);
-        writer.name("columns").value(actor.columns());
-        writer.name("rows").value(rows);
+        writer.name("cellWidth").value(cellWidth);
+        writer.name("cellHeight").value(cellHeight);
+        writer.name("columns").value(grid.columns());
+        writer.name("rows").value(grid.rows());
         writer.name("pivotX").value(0);
         writer.name("pivotY").value(0);
         writer.name("animations").beginObject();

@@ -17,8 +17,9 @@
 package com.b3dgs.lionheart.view;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -43,6 +44,10 @@ final class HeroSpritesTest
     private static final int SHIFTED = 12;
     /** Its shift. */
     private static final int SHIFT = 2;
+    /** A picture where he hangs, in the other sheet. */
+    private static final int HANGING = 23;
+    /** A picture with a sword trail. */
+    private static final int TRAILED = 56;
     /** Size of the frame. */
     private static final int SIZE = 320;
     /** Capacity of the buffer. */
@@ -56,12 +61,14 @@ final class HeroSpritesTest
     {
         final HeroFrames frames = HeroFrames.load(Game.createResources());
 
-        assertEquals(SHIFT, frames.getMirror(SHIFTED));
-        assertEquals(0, frames.getMirror(-1));
-        assertEquals(0, frames.getMirror(Integer.MAX_VALUE));
-        assertEquals(frames, new HeroFrames(frames.mirrors()));
-        assertEquals(frames.hashCode(), new HeroFrames(frames.mirrors()).hashCode());
-        assertNotEquals(frames, new HeroFrames(new int[1]));
+        assertEquals(SHIFT, frames.get(SHIFTED).mirror());
+        assertEquals(HeroFrames.NO_CELL, frames.get(SHIFTED).trailCell());
+        assertTrue(frames.get(HANGING).hanging());
+        assertTrue(frames.get(TRAILED).trailCell() >= 0);
+        assertFalse(frames.get(TRAILED).hanging());
+        assertEquals(HeroFrames.Picture.NONE, frames.get(-1));
+        assertEquals(HeroFrames.Picture.NONE, frames.get(0));
+        assertEquals(HeroFrames.Picture.NONE, frames.get(Integer.MAX_VALUE));
         assertEquals("lionheart.hero-frames", HeroFrames.FORMAT);
     }
 
@@ -72,12 +79,12 @@ final class HeroSpritesTest
     void testFramesRefused()
     {
         final String text = """
-            {"format": "lionheart.hero-frames", "version": 1,
-             "cell": {"width": 74, "height": 138, "pivotX": 37, "pivotY": 73, "heroToPivot": 18},
-             "frames": [{"picture": 1, "file": "f", "columns": 2, "height": 59, "x": {"left": 0, "right": 0},
+            {"format": "lionheart.hero-frames", "version": 2, "heroToPivot": 18,
+             "frames": [{"picture": 1, "sheet": "hero-hang", "cell": 4, "file": "f", "columns": 2, "height": 59, "x": {"left": 0, "right": 0},
                          "y": 0, "mirror": 3, "trails": []%s}]}
             """;
-        assertEquals(3, HeroFrames.read(new JsonReader().read(text.formatted(""), "frames")).getMirror(1));
+        assertEquals(new HeroFrames.Picture(true, 4, HeroFrames.NO_CELL, 3),
+                     HeroFrames.read(new JsonReader().read(text.formatted(""), "frames")).get(1));
         final JsonValue other = new JsonReader().read(text.formatted(", \"other\": 1"), "frames");
         assertThrows(DefinitionException.class, () -> HeroFrames.read(other));
     }
@@ -100,9 +107,13 @@ final class HeroSpritesTest
             assertEquals(1.0F, FrameEntries.drawn(commands).get(0).getScaleX());
 
             commands.clear();
-            sprites.render(commands, 100.0, 120.0, SHIFTED, false, 4, SHIFTED, StagePicture.LAYER_HERO);
+            sprites.render(commands, 100.0, 120.0, SHIFTED, false, 4, TRAILED, StagePicture.LAYER_HERO);
             assertEquals(2, commands.size());
             assertEquals(-1.0F, FrameEntries.drawn(commands).get(0).getScaleX());
+
+            commands.clear();
+            sprites.render(commands, 100.0, 120.0, HANGING, true, 1, SHIFTED, StagePicture.LAYER_HERO);
+            assertEquals(1, commands.size(), "a picture without trail");
 
             commands.clear();
             sprites.render(commands, 100.0, 120.0, -1, true, 1, HeroSprites.NO_TRAIL, StagePicture.LAYER_HERO);

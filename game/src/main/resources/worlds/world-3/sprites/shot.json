@@ -4,8 +4,8 @@
   "image": "worlds/world-3/sprites/shot.png",
   "cellWidth": 16,
   "cellHeight": 8,
-  "columns": 2,
-  "rows": 1,
+  "columns": 1,
+  "rows": 2,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

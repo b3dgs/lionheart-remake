@@ -79,10 +79,12 @@ final class PanelPictureTest
     private static final int RGB = 0xFFFFFF;
     /** Colour 16 of the panel palette, {@code $444}, the colour of the index 0 of the hearts, never shown. */
     private static final int REGISTER_16 = 0x444444;
-    /** Column of the empty slot in the sheet of the hearts (hud-text.md, "The hearts", type 2). */
+    /** Cell of the empty slot in the sheet of the hearts (hud-text.md, "The hearts", type 2). */
     private static final int EMPTY_HEART = 2;
     /** Column of the frame that the panel does not cover, between the crystals and the face. */
     private static final int FREE_X = 150;
+    /** Height of a digit. */
+    private static final int DIGIT_HEIGHT = 16;
     /** The texts. */
     private static final StringTable STRINGS = new StringTableBuilder("en").put(Panel.PAUSE, "PAUSE")
                                                                           .put(Panel.OK_TO, "OK TO")
@@ -102,6 +104,45 @@ final class PanelPictureTest
         {
             return new PngDecoder().decode(input);
         }
+    }
+
+    /**
+     * Read a cell of a sheet, whose cells go from left to right then from top to bottom.
+     * 
+     * @param file The file.
+     * @param cell The cell.
+     * @param width The width of a cell.
+     * @param height The height of a cell.
+     * @return The pixels of the cell.
+     * @throws IOException If the file cannot be read.
+     */
+    private static PixelBuffer readCell(Path file, int cell, int width, int height) throws IOException
+    {
+        final PixelBuffer sheet = read(file);
+        final int columns = sheet.getWidth() / width;
+        final int left = cell % columns * width;
+        final int top = cell / columns * height;
+        final PixelBuffer picture = new PixelBuffer(width, height);
+        for (int j = 0; j < height; j++)
+        {
+            for (int i = 0; i < width; i++)
+            {
+                picture.setPixel(i, j, sheet.getPixel(left + i, top + j));
+            }
+        }
+        return picture;
+    }
+
+    /**
+     * Read a digit of the panel.
+     * 
+     * @param digit The digit.
+     * @return The pixels of the digit.
+     * @throws IOException If the file cannot be read.
+     */
+    private static PixelBuffer readDigit(int digit) throws IOException
+    {
+        return readCell(PANEL.resolve("digits.png"), digit, PanelLayout.DIGIT_WIDTH, DIGIT_HEIGHT);
     }
 
     /**
@@ -135,20 +176,18 @@ final class PanelPictureTest
      * 
      * @param pixels The frame.
      * @param picture The picture.
-     * @param left The column of the picture in the picture.
-     * @param width The width of the part of the picture.
-     * @param x The column of the part in the frame.
-     * @param y The line of the part in the frame.
+     * @param x The column of the picture in the frame.
+     * @param y The line of the picture in the frame.
      * @return The number of pixels that differ.
      */
-    private static int missing(int[] pixels, PixelBuffer picture, int left, int width, int x, int y)
+    private static int missing(int[] pixels, PixelBuffer picture, int x, int y)
     {
         int missing = 0;
         for (int j = 0; j < picture.getHeight(); j++)
         {
-            for (int i = 0; i < width; i++)
+            for (int i = 0; i < picture.getWidth(); i++)
             {
-                final int pixel = picture.getPixel(left + i, j);
+                final int pixel = picture.getPixel(i, j);
                 if (pixel >>> ALPHA != 0 && pixels[(y + j) * WIDTH + x + i] != pixel)
                 {
                     missing++;
@@ -174,20 +213,11 @@ final class PanelPictureTest
 
         final int[] pixels = draw(layout);
         final PixelBuffer face = read(PANEL.resolve("face.png"));
-        final PixelBuffer digits = read(PANEL.resolve("digits.png"));
-        assertEquals(0, missing(pixels, face, 0, face.getWidth(), PanelLayout.FACE_X, PanelLayout.TOP));
+        assertEquals(0, missing(pixels, face, PanelLayout.FACE_X, PanelLayout.TOP));
+        assertEquals(0, missing(pixels, readDigit(0), PanelLayout.LIVES_TENS_X, PanelLayout.TOP));
         assertEquals(0,
                      missing(pixels,
-                             digits,
-                             0,
-                             PanelLayout.DIGIT_WIDTH,
-                             PanelLayout.LIVES_TENS_X,
-                             PanelLayout.TOP));
-        assertEquals(0,
-                     missing(pixels,
-                             digits,
-                             Stock.LIVES_NEW_GAME * PanelLayout.DIGIT_WIDTH,
-                             PanelLayout.DIGIT_WIDTH,
+                             readDigit(Stock.LIVES_NEW_GAME),
                              PanelLayout.LIVES_TENS_X + PanelLayout.DIGIT_WIDTH,
                              PanelLayout.TOP));
     }
@@ -239,18 +269,18 @@ final class PanelPictureTest
     {
         final PanelLayout layout = PanelLayout.of(ViewMode.ORIGINAL, WIDTH);
         final int[] pixels = draw(layout);
-        final PixelBuffer digits = read(PANEL.resolve("digits.png"));
+        final PixelBuffer digit = readDigit(0);
         final PixelBuffer screenshot = read(SCREENSHOT);
         final int background = pixels[PanelLayout.TOP * WIDTH + FREE_X];
         int opaque = 0;
-        for (int j = 0; j < digits.getHeight(); j++)
+        for (int j = 0; j < DIGIT_HEIGHT; j++)
         {
             for (int i = 0; i < PanelLayout.DIGIT_WIDTH; i++)
             {
                 final int x = layout.getLivesX() + i;
                 final int y = PanelLayout.TOP + j;
                 final int drawn = pixels[y * WIDTH + x] & RGB;
-                if (digits.getPixel(i, j) >>> ALPHA != 0)
+                if (digit.getPixel(i, j) >>> ALPHA != 0)
                 {
                     final int original = screenshot.getPixel(2 * (SCREENSHOT_X + x), 2 * (SCREENSHOT_Y + y)) & RGB;
                     assertEquals(original, drawn, "Digit pixel " + i + ", " + j);
@@ -277,7 +307,10 @@ final class PanelPictureTest
     void testEmptyHeartAsOriginal() throws IOException
     {
         final int[] pixels = draw(PanelLayout.of(ViewMode.ORIGINAL, WIDTH));
-        final PixelBuffer hearts = read(PANEL.resolve("hearts.png"));
+        final PixelBuffer heart = readCell(PANEL.resolve("hearts.png"),
+                                           EMPTY_HEART,
+                                           PanelLayout.HEART_SIZE,
+                                           PanelLayout.HEART_SIZE);
         final PixelBuffer screenshot = read(SCREENSHOT);
         final int background = pixels[PanelLayout.TOP * WIDTH + FREE_X] & RGB;
         int transparent = 0;
@@ -289,7 +322,7 @@ final class PanelPictureTest
                 final int y = PanelLayout.TOP + PanelLayout.HEART_SIZE + j;
                 final int drawn = pixels[y * WIDTH + x] & RGB;
                 final int original = screenshot.getPixel(2 * (SCREENSHOT_X + x), 2 * (SCREENSHOT_Y + y)) & RGB;
-                if (hearts.getPixel(EMPTY_HEART * PanelLayout.HEART_SIZE + i, j) >>> ALPHA != 0)
+                if (heart.getPixel(i, j) >>> ALPHA != 0)
                 {
                     assertEquals(original, drawn, "Outline pixel " + i + ", " + j);
                 }

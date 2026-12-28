@@ -22,16 +22,18 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.Tables;
 import com.b3dgs.lionheart.convert.picture.IndexedPicture;
+import com.b3dgs.lionheart.convert.picture.SheetGrid;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
  * The sheets of the boss of the Desert (docs/remake/desert.md, "Boss"), from {@code original/desert/boss}: one sheet
- * for each of the 14 parts of {@code parts.tsv}, its pictures looking left in the first row and the same turned to the
- * right in the second, with an animation of each move of {@code animations.tsv} and the place of the corner of its
+ * for each of the 14 parts of {@code parts.tsv}, its pictures looking left then the same turned to the
+ * right, with an animation of each move of {@code animations.tsv} and the place of the corner of its
  * picture at each frame in its offsets file, from the middle of the feet on the ground line; three sheets of boxes
  * without picture that follow the parts, the head (the box of the skull) and the two claws (the box at the tip of each
  * hand); and the thrown bone.
@@ -274,7 +276,9 @@ final class BossFiles
     private static void writePart(Part part, Map<String, int[][]> moves, Map<String, byte[]> files)
         throws IOException
     {
-        final IndexedPicture sheet = turn(part);
+        final int cells = 2 * part.pictures();
+        final SheetGrid grid = SheetGrid.of(cells, part.width(), part.height());
+        final IndexedPicture sheet = grid.arrange(turn(part), part.width(), part.height(), getAll(cells));
         final String name = PREFIX + part.name();
         final String image = MonsterFiles.SPRITES + name + PNG;
         files.put(image, sheet.toPng());
@@ -309,13 +313,24 @@ final class BossFiles
                   writeSheet(image,
                              new int[]
                              {
-                                 part.width(), part.height(), part.pictures(), 2
+                                 part.width(), part.height(), grid.columns(), grid.rows()
                              },
                              frames,
                              "Cells: original/desert/boss/" + part.name() + ".png looking left, then the same turned"
                                      + " to the right. Animations: a move of animations.tsv, part 0 looking right,"
                                      + " part 1 looking left." + CONVERTED));
         files.put(MonsterFiles.SPRITES + name + OFFSETS + JSON, writeOffsets(offsets));
+    }
+
+    /**
+     * Get every cell of a sheet.
+     *
+     * @param count The number of cells.
+     * @return The numbers, from 0.
+     */
+    private static int[] getAll(int count)
+    {
+        return IntStream.range(0, count).toArray();
     }
 
     /**
@@ -410,7 +425,7 @@ final class BossFiles
     }
 
     /**
-     * Write the sheet of the thrown bone: its pictures in a row, one every {@value #SHOT_STEPS} steps, again and again.
+     * Write the sheet of the thrown bone: its pictures, one every {@value #SHOT_STEPS} steps, again and again.
      *
      * @param bone The picture {@code bone.png}.
      * @param files The files written, by path.
@@ -419,19 +434,17 @@ final class BossFiles
     private static void writeShot(IndexedPicture bone, Map<String, byte[]> files) throws IOException
     {
         final String image = MonsterFiles.SPRITES + SHOT + PNG;
-        files.put(image, bone.toPng());
-        final int[] frames = new int[SHOT_PICTURES];
-        for (int i = 0; i < frames.length; i++)
-        {
-            frames[i] = i;
-        }
+        final int width = bone.getWidth() / SHOT_PICTURES;
+        final SheetGrid grid = SheetGrid.of(SHOT_PICTURES, width, bone.getHeight());
+        final int[] frames = getAll(SHOT_PICTURES);
+        files.put(image, grid.arrange(bone, width, bone.getHeight(), frames).toPng());
         final Map<String, int[]> animations = new LinkedHashMap<>();
         animations.put(MOVE, frames);
         files.put(MonsterFiles.SPRITES + SHOT + JSON,
                   writeSheet(image,
                              new int[]
                              {
-                                 bone.getWidth() / SHOT_PICTURES, bone.getHeight(), SHOT_PICTURES, 1
+                                 width, bone.getHeight(), grid.columns(), grid.rows()
                              },
                              animations,
                              "Cells: original/desert/boss/bone.png." + CONVERTED));

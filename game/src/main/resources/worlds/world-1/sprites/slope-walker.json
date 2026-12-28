@@ -4,8 +4,8 @@
   "image": "worlds/world-1/sprites/slope-walker.png",
   "cellWidth": 48,
   "cellHeight": 61,
-  "columns": 6,
-  "rows": 5,
+  "columns": 7,
+  "rows": 4,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

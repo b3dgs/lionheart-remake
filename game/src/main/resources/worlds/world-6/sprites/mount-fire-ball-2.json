@@ -4,8 +4,8 @@
   "image": "worlds/world-6/sprites/mount-fire-ball-2.png",
   "cellWidth": 32,
   "cellHeight": 16,
-  "columns": 5,
-  "rows": 4,
+  "columns": 3,
+  "rows": 6,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

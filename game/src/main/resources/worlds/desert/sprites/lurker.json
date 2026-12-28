@@ -4,19 +4,19 @@
   "image": "worlds/desert/sprites/lurker.png",
   "cellWidth": 80,
   "cellHeight": 80,
-  "columns": 8,
+  "columns": 7,
   "rows": 4,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {
     "rise": {
       "frames": [
+        6,
+        7,
         8,
         9,
         10,
-        11,
-        12,
-        13
+        11
       ],
       "frameDuration": 0.16,
       "frameDurations": [
@@ -51,14 +51,14 @@
     },
     "move": {
       "frames": [
+        20,
+        21,
+        22,
+        23,
         24,
         25,
         26,
-        27,
-        28,
-        29,
-        30,
-        31
+        27
       ],
       "frameDuration": 0.16,
       "frameDurations": [
@@ -75,14 +75,14 @@
     },
     "move-2": {
       "frames": [
+        12,
+        13,
+        14,
+        15,
         16,
         17,
         18,
-        19,
-        20,
-        21,
-        22,
-        23
+        19
       ],
       "frameDuration": 0.16,
       "frameDurations": [
@@ -99,12 +99,12 @@
     },
     "sink": {
       "frames": [
-        13,
-        12,
         11,
         10,
         9,
-        8
+        8,
+        7,
+        6
       ],
       "frameDuration": 0.16,
       "frameDurations": [

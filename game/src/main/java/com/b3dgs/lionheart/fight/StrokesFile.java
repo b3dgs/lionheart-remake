@@ -57,7 +57,7 @@ public record StrokesFile(List<Stroke> strokes)
     private static final Schema RUN = new Schema();
     /** Picture of a run. */
     private static final Parameter<Integer> PICTURE = RUN.integer("picture")
-                                                         .description("Picture of the hero, a cell of hero/hero.json.")
+                                                         .description("Number of the picture in hero/frames.json.")
                                                          .min(Integer.valueOf(0))
                                                          .required();
     /** Steps of a run. */
@@ -82,7 +82,7 @@ public record StrokesFile(List<Stroke> strokes)
     private static final Parameter<String> NAME = STROKE.text("name").description("Name.").required();
     /** Animation of a stroke. */
     private static final Parameter<String> ANIMATION = STROKE.text("animation")
-                                                             .description("Animation of hero/hero.json.")
+                                                             .description("Animation of the sheet of its pictures.")
                                                              .required();
     /** Strength of a stroke. */
     private static final Parameter<Integer> STRENGTH = STROKE.integer("strength")
@@ -236,7 +236,7 @@ public record StrokesFile(List<Stroke> strokes)
      * 
      * @param number The number, {@code fightType} / 4, 1 to 11.
      * @param name The name.
-     * @param animation The animation of {@code hero/hero.json} with the same pictures.
+     * @param animation The animation of the sheet of the hero with the same pictures.
      * @param strength The hit points taken with sword 1.
      * @param length The index at which it is over: it is drawn for the indices 1 to length - 1.
      * @param hitFrom The first hitting index.
@@ -259,7 +259,7 @@ public record StrokesFile(List<Stroke> strokes)
          * 
          * @param number The number, {@code fightType} / 4, 1 to 11.
          * @param name The name.
-         * @param animation The animation of {@code hero/hero.json} with the same pictures.
+         * @param animation The animation of the sheet of the hero with the same pictures.
          * @param strength The hit points taken with sword 1.
          * @param length The index at which it is over.
          * @param hitFrom The first hitting index.

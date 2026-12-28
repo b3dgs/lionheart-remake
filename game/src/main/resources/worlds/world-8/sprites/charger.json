@@ -4,8 +4,8 @@
   "image": "worlds/world-8/sprites/charger.png",
   "cellWidth": 32,
   "cellHeight": 29,
-  "columns": 4,
-  "rows": 4,
+  "columns": 3,
+  "rows": 5,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {
