@@ -185,8 +185,8 @@ final class BroodTest
 
     /**
      * Test the picture of the object of the boss: object 3 of the set, empty, in the trunk pose, so the hole between
-     * the left arms stays open; object 2, the knob under the horn, every second step of every other pose, the death
-     * included (owner: it flickers in the original), drawn with the body behind the tiles (owner's recording of 1_e:
+     * the left arms stays open; object 2, the knob under the horn, every second step of the flying pose (owner: it
+     * flickers in the original) and every step of the lying one, drawn with the body behind the tiles (owner's recording of 1_e:
      * hole open at frames 180 and 210, knob at frames 616, 1424, 1480 and 2470).
      */
     @Test
@@ -208,11 +208,15 @@ final class BroodTest
             {
                 assertEquals(BroodBoss.NO_PIECE, expected, "step " + step);
             }
+            else if (boss.getShownPose() == BroodBoss.POSE_LYING)
+            {
+                assertEquals(BroodBoss.BODY_PIECE, expected, "step " + step);
+            }
             else if (free)
             {
                 assertNotEquals(before, expected, "step " + step);
             }
-            free = boss.getShownPose() != BroodBoss.POSE_TRUNK;
+            free = boss.getShownPose() == BroodBoss.POSE_FLYING;
             before = expected;
             parts.add(Integer.valueOf(expected));
             attacks.add(Integer.valueOf(boss.getAttack()));

@@ -22,7 +22,7 @@ the decision of the owner, after playing the whole game ([game.md](game.md), "Wa
   (wind). The thunder and the drops are heard, made from the music as the other effects, and the rain, that swells with the showers.
 - An option "Vsync", on by default on the desktop with OpenGL, shows each picture whole; off, a picture may tear. Android always has
   it and the AWT window never, so neither shows the option.
-- An option, off by default, shows the sword level in the panel, with the swords of a picture of the panel of the original
+- An option, on by default, shows the sword level in the panel, with the swords of a picture of the panel of the original
   that the game never showed.
 - Four difficulties: Normal, Hard and Lionhard as the original, with their own levels, and Beginner (one more heart and one more
   try than Normal, strokes twice as strong) with a shorter story, one stage by world, on the levels of the previous remake.

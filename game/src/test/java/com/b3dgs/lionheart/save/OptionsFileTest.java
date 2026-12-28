@@ -200,6 +200,27 @@ final class OptionsFileTest
     }
 
     /**
+     * Test the sword level: on at a first start and in a file written while it was off by default, whatever its value,
+     * then written and read again once off.
+     */
+    @Test
+    void testSwordLevel()
+    {
+        assertTrue(Options.DEFAULT.swordLevel());
+        assertTrue(read("{\"format\": \"lionheart.options\", \"version\": 4}").swordLevel());
+        for (int version = 1; version < OptionsFile.VERSION; version++)
+        {
+            final Options older = read("{\"format\": \"lionheart.options\", \"version\": " + version
+                                       + ", \"swordLevel\": false, \"assistedJump\": true}");
+            assertTrue(older.swordLevel(), "version " + version);
+            assertTrue(older.assistedJump(), "the other members are kept");
+        }
+
+        final Options options = Options.DEFAULT.change().swordLevel(false).build();
+        assertFalse(OptionsFile.decode(KEY, OptionsFile.write(options)).swordLevel());
+    }
+
+    /**
      * Test that the vertical synchronization is on by default, also in a file written before it, of each version, and is
      * written and read again.
      */
@@ -501,7 +522,7 @@ final class OptionsFileTest
     void testRefusals()
     {
         assertThrows(DefinitionException.class, () -> read("{\"format\": \"lionheart.save\", \"version\": 1}"));
-        assertThrows(DefinitionException.class, () -> read("{\"format\": \"lionheart.options\", \"version\": 4}"));
+        assertThrows(DefinitionException.class, () -> read("{\"format\": \"lionheart.options\", \"version\": 5}"));
         assertThrows(DefinitionException.class,
                      () -> read("{\"format\": \"lionheart.options\", \"version\": 1, \"musicVolume\": 2.0}"));
         assertThrows(DefinitionException.class,
@@ -511,6 +532,6 @@ final class OptionsFileTest
         assertThrows(DefinitionException.class,
                      () -> read("{\"format\": \"lionheart.options\", \"version\": 1, \"bindings\": [{}]}"));
         assertThrows(DefinitionException.class, () -> read("not json"));
-        assertEquals(2, OptionsFile.MIGRATIONS.size(), "One step per older version");
+        assertEquals(3, OptionsFile.MIGRATIONS.size(), "One step per older version");
     }
 }

@@ -77,7 +77,7 @@ ohne die Option da.
 
 ## Die Schwertstufe in der Anzeigeleiste
 
-Eine Option des Launcher-Menüs, standardmäßig aus, zeigt das Schwert Ihrer Stufe, 1 bis 4, zwischen den Kristallen und dem
+Eine Option des Launcher-Menüs, standardmäßig an, zeigt das Schwert Ihrer Stufe, 1 bis 4, zwischen den Kristallen und dem
 Amulett. Es stammt aus einem Bild der Anzeigeleiste des Originals, das das Spiel nie gezeigt hat. Die Option
 „Originalspiel“ und die Originalanzeige zeigen es nie.
 

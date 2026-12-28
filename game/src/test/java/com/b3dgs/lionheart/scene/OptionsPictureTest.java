@@ -101,7 +101,7 @@ final class OptionsPictureTest
         final MemoryProvider storage = new MemoryProvider();
         try (OutputStream output = storage.openWrite(Saves.OPTIONS_KEY))
         {
-            output.write(("{\"format\": \"lionheart.options\", \"version\": 2, " + option + "}")
+            output.write(("{\"format\": \"lionheart.options\", \"version\": 4, " + option + "}")
                                                                                                .getBytes(StandardCharsets.UTF_8));
         }
         catch (final IOException exception)
@@ -143,7 +143,7 @@ final class OptionsPictureTest
      */
     private static int[] sky(boolean flicker, int refreshRate)
     {
-        try (DrawnStage stage = load("1-1", "\"originalGame\": " + flicker, refreshRate))
+        try (DrawnStage stage = load("1-1", "\"swordLevel\": false, \"originalGame\": " + flicker, refreshRate))
         {
             stage.step(STEPS);
             assertTrue(stage.getDrawing().getPicture(0).getAlternation().isAlternating());
@@ -191,7 +191,7 @@ final class OptionsPictureTest
     void testHalfRate()
     {
         try (DrawnStage half = load("6-1", "\"originalGame\": true", 60);
-             DrawnStage full = load("6-1", "\"originalGame\": false", 60))
+             DrawnStage full = load("6-1", "\"swordLevel\": false, \"originalGame\": false", 60))
         {
             assertTrue(half.getPlay().getView(0).getPictureOptions().halfRate());
             assertFalse(full.getPlay().getView(0).getPictureOptions().halfRate());

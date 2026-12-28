@@ -23,12 +23,12 @@ package com.b3dgs.lionheart.cinematic;
  * <p>
  * Pictures: the landscape, the title, then the ten objects in the order they are drawn. Tables: {@code pass} (frame
  * of pass 0, first pass of the scroll), {@code places} (world x of each object), {@code wall} (number of the wall,
- * width of the strip it clears), {@code title} (x, y), {@code text} (x, first row, rows between lines),
- * {@code indents} (of each line of the pages, 3 per page, -1 for an empty line), {@code random} (line of the
- * name, its other text, mask of the random number that chooses it), {@code split} (first line of the colours of the
- * gate), {@code script} (pass, draw word, target, by three; draw word {@value #KEEP} keeps it, target -1 none),
- * {@code fade} (passes between two steps of the script colours, steps after a command). Targets: the palettes of the
- * script.
+ * width of the strip it clears), {@code gate} (x of the gate on the screen where it stops), {@code title} (x, y),
+ * {@code text} (x, first row, rows between lines), {@code indents} (of each line of the pages, 3 per page, -1 for an
+ * empty line), {@code random} (line of the name, its other text, mask of the random number that chooses it),
+ * {@code split} (first line of the colours of the gate), {@code script} (pass, draw word, target, by three; draw word
+ * {@value #KEEP} keeps it, target -1 none), {@code fade} (passes between two steps of the script colours, steps after
+ * a command). Targets: the palettes of the script.
  * </p>
  * 
  * <p>
@@ -89,6 +89,8 @@ final class LandscapeScript implements Script
     private static final String WALL = "wall";
     /** Table places. */
     private static final String PLACES = "places";
+    /** Table gate. */
+    private static final String GATE_END = "gate";
     /** Table title. */
     private static final String TITLE_PLACE = "title";
     /** Table text. */
@@ -198,13 +200,15 @@ final class LandscapeScript implements Script
     }
 
     /**
-     * Get the scroll of the objects.
+     * Get the scroll of the objects: one pixel a pass from the first pass of the scroll, as the landscape. The original
+     * starts them one pass after it (bug B18 of the requirements, fixed), so the last pass keeps the gate where the
+     * next scene draws it.
      * 
      * @return The pixels the objects moved left.
      */
     private int getScroll()
     {
-        return Math.max(0, current - value(PASS, 1));
+        return Math.clamp((long) current - value(PASS, 1) + 1, 0, value(PLACES, GATE - OBJECTS) - value(GATE_END, 0));
     }
 
     @Override
