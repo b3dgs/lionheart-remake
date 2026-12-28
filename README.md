@@ -12,6 +12,8 @@
 [![Coverage](https://img.shields.io/sonar/coverage/b3dgs_lionheart-remake?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_lionheart-remake&metric=coverage)
 [![Tests](https://img.shields.io/sonar/tests/b3dgs_lionheart-remake?server=https%3A%2F%2Fsonarcloud.io&logo=sonarqubecloud)](https://sonarcloud.io/component_measures?id=b3dgs_lionheart-remake&metric=tests)
 
+**[Play in your browser](https://b3dgs.github.io/lionheart-remake/play/)**: nothing to install ([what to know](https://b3dgs.github.io/lionheart-remake/05-play/)).
+
 **Website: [b3dgs.github.io/lionheart-remake](https://b3dgs.github.io/lionheart-remake/)** (the game, downloads, how the
 remake works, how to mod and how the original works, in the six languages of the game).
 
@@ -132,7 +134,8 @@ The folder `web/build/web` is the whole game: any static server gives it, a file
 The browser keeps the options and the saves, for its address. The sound starts at the first key or press, and the full screen is
 the one of the browser. The game has no network play in a page, and its songs are rendered by the build, which needs the program `ffmpeg`
 with libvorbis: the player of the original modules is a native library. `?build=js` or `?build=wasm` chooses the build. The page is checked in Chrome
-only: Safari, a phone and a gamepad are not tried. Nothing publishes it.
+only: Safari, a phone and a gamepad are not tried. The website holds the game of main, at [b3dgs.github.io/lionheart-remake/play/](https://b3dgs.github.io/lionheart-remake/play/)
+([website.yml](.github/workflows/website.yml)).
 
 ## Verify the initial scene
 

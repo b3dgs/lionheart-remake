@@ -11,6 +11,9 @@ hero:
     alt: Le début du premier niveau, reconstruit à partir des données de l'original
   actions:
     - theme: brand
+      text: Jouer dans le navigateur
+      link: /fr/05-play/
+    - theme: alt
       text: Téléchargements
       link: /fr/01-download/
     - theme: alt

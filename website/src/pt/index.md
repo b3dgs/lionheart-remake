@@ -11,6 +11,9 @@ hero:
     alt: O início da primeira fase, reconstruído a partir dos dados do original
   actions:
     - theme: brand
+      text: Jogar no navegador
+      link: /pt/05-play/
+    - theme: alt
       text: Downloads
       link: /pt/01-download/
     - theme: alt

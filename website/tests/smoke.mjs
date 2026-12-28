@@ -2,6 +2,7 @@
 // fails on a console error, a page error or a failed request, or a picture that did not load. On one page with a
 // picture it checks that a click opens the viewer. For each translation (src/<lang>/ with locales/<lang>.json) it opens
 // the home page and one inner page, and checks the language of the document and that the language menu lists them all.
+// When the site holds the game (dist/play, put there by website.yml), it follows the link to it: the game must start.
 // Run after `npm run build`: `npm run test:smoke`. Set PW_CHROMIUM_PATH to use an installed Chromium instead of the
 // one that `npx playwright install chromium` downloads.
 import { createServer } from 'node:http'
@@ -16,6 +17,11 @@ const BASE = process.env.SITE_BASE ?? '/lionheart-remake/'
 const VIEWER_PAGE = '04-original/02-colours'
 /** The inner page opened in each translation. */
 const INNER_PAGE = '01-download/'
+/** The page that links the game, and the game: a local build of the site has none. */
+const PLAY_PAGE = '05-play/'
+const GAME = join(DIST, 'play')
+/** Longest load of the game, in milliseconds. */
+const GAME_TIMEOUT = 60_000
 const SRC = fileURLToPath(new URL('../src', import.meta.url))
 const LOCALES = fileURLToPath(new URL('../.vitepress/locales', import.meta.url))
 const TYPES = {
@@ -26,6 +32,7 @@ const TYPES = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.woff2': 'font/woff2',
+  '.wasm': 'application/wasm',
   '.txt': 'text/plain; charset=utf-8'
 }
 
@@ -35,7 +42,7 @@ function pages(directory = DIST) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name)
     if (entry.isDirectory()) {
-      if (entry.name !== 'assets') {
+      if (entry.name !== 'assets' && path !== GAME) {
         found.push(...pages(path))
       }
     } else if (entry.name.endsWith('.html') && entry.name !== '404.html') {
@@ -149,6 +156,15 @@ try {
   await page.click('.vp-doc img[src*="/shots/"]')
   await page.waitForSelector('dialog.shot-viewer[open] img')
   await page.keyboard.press('Escape')
+  if (existsSync(GAME)) {
+    where = 'the game'
+    await page.goto(`${origin}${BASE}${PLAY_PAGE}`, { waitUntil: 'networkidle' })
+    await page.click('.play-game')
+    // The launcher of the engine takes the progress bar away when the game starts.
+    await page.waitForFunction(
+      () => document.getElementById('game') && !document.getElementById('progress'), null, { timeout: GAME_TIMEOUT })
+    await page.waitForTimeout(1000)
+  }
 } finally {
   await browser.close()
   server.close()
@@ -161,4 +177,4 @@ if (problems.length > 0) {
   }
   process.exit(1)
 }
-console.log(`OK: ${list.length} page(s) visited, pictures loaded, the viewer opens, translations: ${translations.join(', ') || 'none'}.`)
+console.log(`OK: ${list.length} page(s) visited, pictures loaded, the viewer opens, game ${existsSync(GAME) ? 'started' : 'not in the site'}, translations: ${translations.join(', ') || 'none'}.`)

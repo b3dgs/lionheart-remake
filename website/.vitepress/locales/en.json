@@ -3,6 +3,7 @@
   "lang": "en-US",
   "description": "A remake of the Amiga game Lionheart (Thalion, 1993), and how the original works.",
   "nav": [
+    { "text": "Play", "link": "/05-play/" },
     { "text": "The game", "link": "/" },
     { "text": "Downloads", "link": "/01-download/" },
     { "text": "How to mod", "link": "/03-modding/" },

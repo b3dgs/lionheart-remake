@@ -75,7 +75,8 @@ licence, tools) in `src/public/shots/provenance.json`.
 
 ## External addresses
 
-Only the repository of the game and the repository of LionEngine. The site offers no file.
+Only the repository of the game and the repository of LionEngine. The site offers no file to download. The game itself
+is at `/play/`, put there by the workflow: link it with `withBase('/play/')` and `target="_self"`.
 
 ## Before committing
 
