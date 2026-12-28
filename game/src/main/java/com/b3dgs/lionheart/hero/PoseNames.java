@@ -16,7 +16,12 @@
  */
 package com.b3dgs.lionheart.hero;
 
-import java.util.Arrays;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
 
 import com.b3dgs.lionengine.JsonArray;
 import com.b3dgs.lionengine.JsonObject;
@@ -26,82 +31,110 @@ import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.core.DataFiles;
 
 /**
- * The names of the poses of the hero: for each picture, the first animation of the sheet {@code hero/hero.json} that
- * shows it ("run", "stand", "jump", ...). The moves choose the picture of each step themselves, so the durations of
- * the frames of the sheet do not count for them.
+ * The names of the poses of the hero: for each picture of the table {@code hero/frames.json}, the first animation of
+ * its sheet, {@code hero/hero.json} or {@code hero/hero-hang.json}, that shows it ("run", "stand", "jump", ...). The
+ * moves choose the picture of each step themselves, so the durations of the frames of the sheets do not count for them.
  */
 public final class PoseNames
 {
-    /** Key of the sheet of the hero. */
-    public static final ResourceKey SHEET = new ResourceKey("hero/hero.json");
+    /** Key of the table of the pictures. */
+    public static final ResourceKey PICTURES = new ResourceKey("hero/frames.json");
     /** Name of a picture that no animation shows. */
     public static final String NONE = "";
 
     /** Member of the animations of a sheet. */
     private static final String ANIMATIONS = "animations";
-    /** Member of the frames of an animation. */
+    /** Member of the frames of an animation and of the pictures of the table. */
     private static final String FRAMES = "frames";
+    /** Folder of the sheets of the hero. */
+    private static final String FOLDER = "hero/";
+    /** Extension of a sheet. */
+    private static final String EXTENSION = ".json";
 
-    /** Name of each picture. */
-    private final String[] names;
+    /** Name of the pose of each picture. */
+    private final Map<Integer, String> names = new HashMap<>();
+    /** Every name, in the order of the sheets. */
+    private final Set<String> poses = new LinkedHashSet<>();
 
     /**
-     * Read the names from the animations of a sheet of the engine.
+     * Read the names from the table of the pictures and the animations of their sheets.
      * 
-     * @param sheet The root of the sheet file.
-     * @throws com.b3dgs.lionengine.DefinitionException If the sheet has no animations.
+     * @param table The root of the table of the pictures.
+     * @param sheets Gives the root of a sheet from its name in the table.
+     * @throws com.b3dgs.lionengine.DefinitionException If a sheet has no animations.
      */
-    public PoseNames(JsonValue sheet)
+    public PoseNames(JsonValue table, Function<String, JsonValue> sheets)
     {
         super();
 
-        final JsonObject animations = sheet.asObject().get(ANIMATIONS).asObject();
-        int last = 0;
-        for (int i = 0; i < animations.size(); i++)
+        final JsonArray pictures = table.asObject().get(FRAMES).asArray();
+        final Map<String, Map<Integer, String>> cells = new HashMap<>();
+        for (int i = 0; i < pictures.size(); i++)
         {
-            final JsonArray frames = animations.getValue(i).asObject().get(FRAMES).asArray();
-            for (int j = 0; j < frames.size(); j++)
+            final JsonObject picture = pictures.get(i).asObject();
+            final String name = cells.computeIfAbsent(picture.get("sheet").asString(),
+                                                      sheet -> readCells(sheets.apply(sheet)))
+                                     .get(Integer.valueOf(picture.get("cell").asInt()));
+            if (name != null)
             {
-                last = Math.max(last, frames.get(j).asInt());
-            }
-        }
-        names = new String[last + 1];
-        Arrays.fill(names, NONE);
-        for (int i = 0; i < animations.size(); i++)
-        {
-            final JsonArray frames = animations.getValue(i).asObject().get(FRAMES).asArray();
-            for (int j = 0; j < frames.size(); j++)
-            {
-                final int picture = frames.get(j).asInt();
-                names[picture] = NONE.equals(names[picture]) ? animations.getKey(i) : names[picture];
+                names.put(Integer.valueOf(picture.get("picture").asInt()), name);
             }
         }
     }
 
     /**
-     * Read the names of the sheet of the game, or of its override.
+     * Read the name of each cell of a sheet: the first animation that shows it.
+     * 
+     * @param sheet The root of the sheet.
+     * @return The names, by cell.
+     */
+    private Map<Integer, String> readCells(JsonValue sheet)
+    {
+        final Map<Integer, String> cells = new HashMap<>();
+        final JsonObject animations = sheet.asObject().get(ANIMATIONS).asObject();
+        for (int i = 0; i < animations.size(); i++)
+        {
+            poses.add(animations.getKey(i));
+            final JsonArray frames = animations.getValue(i).asObject().get(FRAMES).asArray();
+            for (int j = 0; j < frames.size(); j++)
+            {
+                cells.putIfAbsent(Integer.valueOf(frames.get(j).asInt()), animations.getKey(i));
+            }
+        }
+        return cells;
+    }
+
+    /**
+     * Read the names of the sheets of the game, or of their overrides.
      * 
      * @param resources The resources of the game.
      * @return The names.
-     * @throws com.b3dgs.lionengine.resources.ResourceException If the sheet cannot be read.
+     * @throws com.b3dgs.lionengine.resources.ResourceException If a file cannot be read.
      */
     public static PoseNames load(Resources resources)
     {
-        return new PoseNames(DataFiles.read(resources, SHEET));
+        return new PoseNames(DataFiles.read(resources, PICTURES),
+                             sheet -> DataFiles.read(resources, new ResourceKey(FOLDER + sheet + EXTENSION)));
+    }
+
+    /**
+     * Get every pose, the animations of the sheets.
+     * 
+     * @return The names, in the order of the files.
+     */
+    public List<String> getPoses()
+    {
+        return List.copyOf(poses);
     }
 
     /**
      * Get the name of the pose of a picture.
      * 
-     * @param picture The picture, the cell of the sheet.
+     * @param picture The number of the picture in the table.
      * @return The name of the first animation that shows it, {@link #NONE} for none.
      */
     public String getPose(int picture)
     {
-        if (picture < 0 || picture >= names.length)
-        {
-            return NONE;
-        }
-        return names[picture];
+        return names.getOrDefault(Integer.valueOf(picture), NONE);
     }
 }

@@ -4,8 +4,8 @@
   "image": "worlds/desert/sprites/wave-diver.png",
   "cellWidth": 96,
   "cellHeight": 80,
-  "columns": 8,
-  "rows": 2,
+  "columns": 4,
+  "rows": 4,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

@@ -4,8 +4,8 @@
   "image": "worlds/world-6/sprites/passive-part.png",
   "cellWidth": 32,
   "cellHeight": 16,
-  "columns": 4,
-  "rows": 4,
+  "columns": 2,
+  "rows": 7,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

@@ -145,7 +145,7 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `worlds/arena/` | The arena of the battle, its waves (`waves.json`), the egg and the hatchling with its ground; the pictures are those of world 1. The versus in the same arena, with its `supply.json` | `convert.arena`; `levels/versus/` by hand |
 | `worlds/test/` | Test stages of the hero | By hand |
 | `coop/` | Pennant of a hero who waits for the other one | By hand |
-| `hero/`, `panel/` | Hero (sheet, trail, `moves.json`, `strokes.json`, `frames.json`, `colors.json`), panel and its fonts | `convert.picture`; `moves.json` and `colors.json` by hand |
+| `hero/`, `panel/` | Hero (sheets of the body and of the trail, `moves.json`, `strokes.json`, `frames.json`, `colors.json`), panel and its fonts | `convert.picture`; `moves.json` and `colors.json` by hand |
 | `sounds/<module>/`, `music/` | Effects of each module as samples, listed in `sounds.json`; the Sonic Arranger modules `<name>.sa`, played by the original replay program `replay.bin` (`SonicArrangerDecoder`), listed in `music.json`, where a module without effects of its own names the module of sounds of its stages ([remake/sound.md](remake/sound.md), "Effects of a stage") | `convert.sound`; the sound of the menu by `convert.menu` |
 | `stories/<story>/story.json`, `difficulties/<difficulty>.json` | Story and difficulty files (`stage`); a story may have another chain of stages for a version of the levels ([beginner.md](remake/beginner.md)) | By hand |
 | `stories/stories.json` | The story sets the launcher menu offers, in its order: a new story set is a folder of `stories/` and a line here | By hand |
@@ -181,7 +181,7 @@ Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `
 | `worlds/<world>/sprites/<sheet>-offsets.json` | `lionheart.offsets` 1 | `actor.ActorSheet` | Beside the sheets of `game/src/main/resources/worlds/` |
 | `hero/moves.json` | `lionheart.hero-moves` 1 | `hero.MovesFile` | `data/hero-moves.json` |
 | `hero/strokes.json` | `lionheart.hero-strokes` 1 | `fight.StrokesFile` | The file itself |
-| `hero/frames.json` | `lionheart.hero-frames` 1 | `view.HeroFrames` | The file itself |
+| `hero/frames.json` | `lionheart.hero-frames` 2 | `view.HeroFrames` | The file itself |
 | `hero/colors.json` | `lionheart.hero-colors` 1 | `view.HeroColors` | The file itself |
 | `sounds/sounds.json` | `lionheart.sounds` 1 | `sound.SoundBank` | The file itself |
 | `music/music.json` | `lionheart.music` 1 | `sound.MusicTable` | The file itself |

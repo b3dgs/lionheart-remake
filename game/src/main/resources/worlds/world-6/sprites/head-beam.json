@@ -4,8 +4,8 @@
   "image": "worlds/world-6/sprites/head-beam.png",
   "cellWidth": 288,
   "cellHeight": 11,
-  "columns": 4,
-  "rows": 4,
+  "columns": 1,
+  "rows": 16,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

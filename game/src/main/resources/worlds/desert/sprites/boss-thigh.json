@@ -4,8 +4,8 @@
   "image": "worlds/desert/sprites/boss-thigh.png",
   "cellWidth": 32,
   "cellHeight": 32,
-  "columns": 9,
-  "rows": 2,
+  "columns": 6,
+  "rows": 3,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

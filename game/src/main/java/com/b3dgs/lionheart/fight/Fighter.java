@@ -166,8 +166,8 @@ public final class Fighter
     }
 
     /**
-     * Tell whether the view draws the sword trail of this step (hero-fight.md, "Sword trail"): the cell
-     * {@link #getTrailPicture()} of {@code hero/hero-trail.json}, with the colours {@link #getTrailTemplate()}.
+     * Tell whether the view draws the sword trail of this step (hero-fight.md, "Sword trail"): that of the
+     * picture {@link #getTrailPicture()} in {@code hero/hero-trail.json}, with the colours {@link #getTrailTemplate()}.
      * 
      * @return {@code true} if drawn.
      */
@@ -177,7 +177,7 @@ public final class Fighter
     }
 
     /**
-     * Get the picture of the trail: the cell of {@code hero/hero-trail.json}, the number of the picture of the hero.
+     * Get the picture of the trail: the number of the picture of the hero that it is drawn with.
      * 
      * @return The picture of the stroke.
      */
@@ -187,7 +187,7 @@ public final class Fighter
     }
 
     /**
-     * Get the template of the colours of the sword level, in {@code hero/hero-trail.json} and {@code hero/hero.json}
+     * Get the template of the colours of the sword level, in the sheets of the hero
      * (hero-fight.md, "Sword levels": the first four colours of the hero).
      * 
      * @return The template, {@code sword-1} to {@code sword-4}.

@@ -113,9 +113,9 @@ public final class UnderworldConverter implements Converter
                   groups.write(TILESET + PNG, OldSheets.TILE_COLUMNS, sheet.getHeight() / OldMap.TILE));
         for (final OldActor actor : OldActor.getWithBoss())
         {
-            final IndexedPicture picture = OldSheets.draw(actor, readPicture(source, actor.picture()));
+            final IndexedPicture picture = readPicture(source, actor.picture());
             final String image = SPRITES + actor.name() + PNG;
-            files.put(image, picture.toPng());
+            files.put(image, OldSheets.draw(actor, picture).toPng());
             files.put(SPRITES + actor.name() + JSON, OldSheets.write(actor, picture, image));
         }
         files.put(THEME + "loading" + PNG, OldSheets.drawLoading(readPicture(source, "pic7")).toPng());

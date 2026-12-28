@@ -27,8 +27,8 @@ import com.b3dgs.lionengine.resources.ResourceKey;
  * @param name The name.
  * @param file The file.
  * @param width The width of a frame, pixels.
- * @param height The height, pixels.
- * @param frames The number of frames, side by side from the left.
+ * @param height The height of a frame, pixels.
+ * @param frames The number of frames, row by row from the top left.
  * @param palette The colours, 12 bits each.
  * @param lines The colours of each line, as many per line as the palette, empty when the colours are those of the
  *            screen.
@@ -47,8 +47,8 @@ public record Picture(String name,
      * @param name The name.
      * @param file The file.
      * @param width The width of a frame, pixels.
-     * @param height The height, pixels.
-     * @param frames The number of frames, side by side from the left.
+     * @param height The height of a frame, pixels.
+     * @param frames The number of frames, row by row from the top left.
      * @param palette The colours, 12 bits each.
      * @param lines The colours of each line, as many per line as the palette, empty when the colours are those
      *            of the screen.

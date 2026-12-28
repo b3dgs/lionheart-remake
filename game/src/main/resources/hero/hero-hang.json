@@ -1,0 +1,164 @@
+{
+  "format": "lionengine.sheet",
+  "version": 1,
+  "image": "hero/hero-hang.png",
+  "cellWidth": 65,
+  "cellHeight": 112,
+  "columns": 13,
+  "rows": 3,
+  "pivotX": 28,
+  "pivotY": 47,
+  "animations": {
+    "hang": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "once"
+    },
+    "swing": {
+      "frames": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "climb": {
+      "frames": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "frameDuration": 0.08,
+      "frameDurations": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "loop": "loop"
+    },
+    "stroke-edge": {
+      "frames": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        36,
+        35,
+        34,
+        33,
+        32,
+        16
+      ],
+      "frameDuration": 0.02,
+      "frameDurations": [
+        0.06,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.08,
+        0.02
+      ],
+      "loop": "once"
+    },
+    "stroke-rope": {
+      "frames": [
+        27,
+        28,
+        29,
+        30,
+        31,
+        12
+      ],
+      "frameDuration": 0.04,
+      "frameDurations": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "loop": "once"
+    }
+  },
+  "templates": {
+    "sword-1": {
+      "#88BB88": "#99AA99",
+      "#779977": "#778877",
+      "#667766": "#666666"
+    },
+    "sword-2": {
+      "#88BB88": "#44BB66",
+      "#779977": "#229900",
+      "#667766": "#006600"
+    },
+    "sword-3": {
+      "#88BB88": "#DDCC00",
+      "#779977": "#998800",
+      "#667766": "#776600"
+    },
+    "sword-4": {
+      "#88BB88": "#FFDD00",
+      "#779977": "#FF6600",
+      "#667766": "#FF3300"
+    }
+  },
+  "comment": "Cells: the pictures of the table of the original, their numbers in frames.json. Pivot: line of heroY, 18 pixels right of heroX. Converted from original/hero, never edited"
+}

@@ -4,8 +4,8 @@
   "image": "worlds/world-7/sprites/phased-boss.png",
   "cellWidth": 64,
   "cellHeight": 68,
-  "columns": 8,
-  "rows": 7,
+  "columns": 10,
+  "rows": 5,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

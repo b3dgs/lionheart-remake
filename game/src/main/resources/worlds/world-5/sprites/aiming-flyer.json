@@ -4,8 +4,8 @@
   "image": "worlds/world-5/sprites/aiming-flyer.png",
   "cellWidth": 32,
   "cellHeight": 72,
-  "columns": 4,
-  "rows": 4,
+  "columns": 7,
+  "rows": 2,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

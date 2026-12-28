@@ -4,8 +4,8 @@
   "image": "worlds/underworld/sprites/pit-boss.png",
   "cellWidth": 32,
   "cellHeight": 80,
-  "columns": 5,
-  "rows": 4,
+  "columns": 10,
+  "rows": 2,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

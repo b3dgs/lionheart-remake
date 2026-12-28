@@ -298,7 +298,7 @@ stage whose actors have a boss with `wholeFight` is its fight:
 | 14 | `Bubble` | 104 `boss.deep.AimedBubble` | `aimed-bubble` | 4, 3, 8, 8; 16 |
 
 - **Pictures.** A sheet has the cells of its old picture; the first three and the boss have them again, turned to the other side,
-  under the others: the picture of the boss looks to the left, the others to the right. A speed of `old` in pictures per step
+  after the others: the picture of the boss looks to the left, the others to the right. A speed of `old` in pictures per step
   becomes the nearest whole number of steps per picture.
 - **Records** (`OldObjects`). The top right corner of the picture is the top right corner of the tile `tx`, `ty`; a record is as
   large as the picture. No record for the checkpoints: the level file has them.

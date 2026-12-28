@@ -32,6 +32,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.function.IntBinaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -39,6 +40,9 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.b3dgs.lionengine.JsonArray;
+import com.b3dgs.lionengine.JsonObject;
+import com.b3dgs.lionengine.JsonReader;
 import com.b3dgs.lionheart.convert.Output;
 import com.b3dgs.lionheart.convert.picture.HeroFrames.Frame;
 
@@ -114,33 +118,75 @@ final class PictureConverterTest
     {
         new PictureConverter().convert(ORIGINAL, new Output(folder));
 
-        final String sheet = Files.readString(folder.resolve("hero/hero.json"), StandardCharsets.UTF_8);
-        final int width = number(sheet, "cellWidth");
-        final int height = number(sheet, "cellHeight");
-        final int columns = number(sheet, "columns");
-        final int shiftX = AXIS - number(sheet, "pivotX");
-        final int shiftY = BASE - number(sheet, "pivotY");
-        final IndexedPicture body = IndexedPicture.read(folder.resolve("hero/hero.png"));
-        final IndexedPicture trail = IndexedPicture.read(folder.resolve("hero/hero-trail.png"));
+        final Path hero = folder.resolve("hero");
+        final Part trail = Part.read(hero, "hero-trail");
+        final Map<String, Part> bodies = Map.of("hero",
+                                                Part.read(hero, "hero"),
+                                                "hero-hang",
+                                                Part.read(hero, "hero-hang"));
+        final JsonArray table = readJson(hero.resolve("frames.json")).get("frames").asArray();
         final Map<Integer, Frame> frames = HeroFrames.read(ORIGINAL);
         assertEquals(121, frames.size(), "125 entries, 4 without a picture");
-        for (final Frame frame : frames.values())
+        assertEquals(frames.size(), table.size());
+        for (int i = 0; i < table.size(); i++)
         {
+            final JsonObject entry = table.get(i).asObject();
+            final Frame frame = frames.get(Integer.valueOf(entry.get("picture").asInt()));
+            final Part body = bodies.get(entry.get("sheet").asString());
             final IndexedPicture source = IndexedPicture.read(ORIGINAL.resolve("hero/" + frame.file() + ".png"));
             final int perRow = source.getWidth() / HeroFrames.CELL;
             final int sx = frame.index() % perRow * HeroFrames.CELL;
             final int sy = frame.index() / perRow * HeroFrames.CELL;
-            final int dx = frame.stage() % columns * width;
-            final int dy = frame.stage() / columns * height;
-            assertArrayEquals(source.getPalette(), body.getPalette());
-            assertArrayEquals(source.getPalette(), trail.getPalette());
+            assertArrayEquals(source.getPalette(), body.picture().getPalette());
+            assertArrayEquals(source.getPalette(), trail.picture().getPalette());
+            final int bodyCell = entry.get("cell").asInt();
+            final int trailCell = entry.has("trailCell") ? entry.get("trailCell").asInt() : -1;
             assertEquals(0,
-                         difference(source, sx, sy, body, trail, new int[]
+                         difference(source, sx, sy, (x, y) ->
                          {
-                             dx, dy, shiftX, shiftY, width, height
+                             final int over = trail.get(trailCell, x, y);
+                             return over == source.getTransparent() ? body.get(bodyCell, x, y) : over;
                          }),
                          "picture " + frame.stage());
         }
+    }
+
+    /**
+     * Test the sheets of the hero: no side over the longest one, every cell of the grid but the last ones holds a
+     * picture.
+     * 
+     * @param folder The output folder.
+     * @throws IOException If a file cannot be read or written.
+     */
+    @Test
+    void testHeroSheets(@TempDir Path folder) throws IOException
+    {
+        new PictureConverter().convert(ORIGINAL, new Output(folder));
+
+        int cells = 0;
+        for (final String name : new String[]
+        {
+            "hero", "hero-hang"
+        })
+        {
+            final Part part = Part.read(folder.resolve("hero"), name);
+            assertTrue(part.picture().getWidth() <= SheetGrid.MAX_SIZE, name);
+            assertTrue(part.picture().getHeight() <= SheetGrid.MAX_SIZE, name);
+            cells += part.picture().getWidth() / part.width() * (part.picture().getHeight() / part.height());
+        }
+        assertTrue(cells < 125, "121 pictures in " + cells + " cells");
+    }
+
+    /**
+     * Read a JSON file.
+     * 
+     * @param file The file.
+     * @return Its root.
+     * @throws IOException If it cannot be read.
+     */
+    private static JsonObject readJson(Path file) throws IOException
+    {
+        return new JsonReader().read(Files.readString(file, StandardCharsets.UTF_8), file.toString()).asObject();
     }
 
     /**
@@ -149,63 +195,23 @@ final class PictureConverterTest
      * @param source The file of the original.
      * @param sx The column of the cell in the file.
      * @param sy The row of the cell in the file.
-     * @param body The sheet of the bodies.
-     * @param trail The sheet of the trails.
-     * @param cell The column and the row of the cell of the sheets, the shift of the cell of the file in it, and the
-     *            width and the height of the cell.
-     * @return The number of pixels that differ, those outside the cell of the sheets that are not transparent included.
+     * @param drawn Gives the index drawn at a column and a row of the cell of the file.
+     * @return The number of pixels that differ.
      */
-    private static int difference(IndexedPicture source,
-                                  int sx,
-                                  int sy,
-                                  IndexedPicture body,
-                                  IndexedPicture trail,
-                                  int[] cell)
+    private static int difference(IndexedPicture source, int sx, int sy, IntBinaryOperator drawn)
     {
-        final int ox = cell[0] - cell[2];
-        final int oy = cell[1] - cell[3];
         int different = 0;
         for (int y = 0; y < HeroFrames.CELL; y++)
         {
             for (int x = 0; x < HeroFrames.CELL; x++)
             {
-                final int expected = source.get(sx + x, sy + y);
-                final boolean inside = x + ox >= cell[0] && x + ox < cell[0] + cell[4] && y + oy >= cell[1] && y + oy < cell[1] + cell[5];
-                int actual = source.getTransparent();
-                if (inside)
-                {
-                    actual = drawn(body, trail, x + ox, y + oy, source.getTransparent());
-                }
-                if (expected != actual)
+                if (source.get(sx + x, sy + y) != drawn.applyAsInt(x, y))
                 {
                     different++;
                 }
             }
         }
         return different;
-    }
-
-    /**
-     * Get the pixel of the body drawn with its trail over it.
-     * 
-     * @param body The sheet of the bodies.
-     * @param trail The sheet of the trails.
-     * @param x The column.
-     * @param y The row.
-     * @param none The transparent index.
-     * @return The index of the pixel of the trail if it has one, else that of the body.
-     */
-    private static int drawn(IndexedPicture body, IndexedPicture trail, int x, int y, int none)
-    {
-        if (!trail.isTransparent(x, y))
-        {
-            return trail.get(x, y);
-        }
-        if (!body.isTransparent(x, y))
-        {
-            return body.get(x, y);
-        }
-        return none;
     }
 
     /**
@@ -438,11 +444,21 @@ final class PictureConverterTest
                               Arrays.copyOf(copy.getPalette(), entry.getValue().length),
                               names[0]);
             assertEquals(0, copy.getTransparent(), names[0]);
+            final int width = switch (names[1])
+            {
+                case "hearts", "digits" -> 8;
+                default -> source.getWidth();
+            };
             for (int y = 0; y < source.getHeight(); y++)
             {
                 for (int x = 0; x < source.getWidth(); x++)
                 {
-                    assertEquals(source.get(x, y), copy.get(x, y), names[0]);
+                    final int columns = copy.getWidth() / width;
+                    final int cell = x / width;
+                    assertEquals(source.get(x, y),
+                                 copy.get(cell % columns * width + x % width,
+                                          cell / columns * source.getHeight() + y),
+                                 names[0]);
                 }
             }
         }
@@ -457,13 +473,12 @@ final class PictureConverterTest
             assertArrayEquals(source.toPng(), copy.toPng(), name[0]);
         }
         final String digits = Files.readString(folder.resolve("panel/digits.json"), StandardCharsets.UTF_8);
-        assertEquals(10, number(digits, "columns"));
+        assertEquals(5, number(digits, "columns"));
         assertEquals(8, number(digits, "cellWidth"));
     }
 
     /**
-     * Test the sword of the panel: the four cells of 16 x 16 pixels of the picture of the panel of the original, side by
-     * side, their ground transparent, its colours spread to 8 bits, the same bytes at each run, and the entry of the
+     * Test the sword of the panel: the four cells of 16 x 16 pixels of the picture of the panel of the original, their ground transparent, its colours spread to 8 bits, the same bytes at each run, and the entry of the
      * provenance of the picture.
      * 
      * @param folder The output folder.
@@ -478,8 +493,8 @@ final class PictureConverterTest
 
         final IndexedPicture source = IndexedPicture.read(ORIGINAL.resolve("unused/score.bmp"));
         final IndexedPicture sword = IndexedPicture.read(folder.resolve("panel/sword.png"));
-        assertEquals(64, sword.getWidth());
-        assertEquals(16, sword.getHeight());
+        assertEquals(32, sword.getWidth());
+        assertEquals(32, sword.getHeight());
         assertEquals(0, sword.getTransparent());
         assertEquals(0x444444, sword.getPalette()[0]);
         assertEquals(0xBBBBBB, sword.getPalette()[7]);
@@ -496,7 +511,7 @@ final class PictureConverterTest
                 for (int x = 0; x < 16; x++)
                 {
                     final int color = source.get(155 + x, tops[level] + y);
-                    assertEquals(color, sword.get(level * 16 + x, y), level + " " + x + " " + y);
+                    assertEquals(color, sword.get(level % 2 * 16 + x, level / 2 * 16 + y), level + " " + x + " " + y);
                     drawn += color == 0 ? 0 : 1;
                 }
             }
@@ -505,7 +520,7 @@ final class PictureConverterTest
         assertArrayEquals(Files.readAllBytes(folder.resolve("panel/sword.png")),
                           Files.readAllBytes(again.resolve("panel/sword.png")));
         final String sheet = Files.readString(folder.resolve("panel/sword.json"), StandardCharsets.UTF_8);
-        assertEquals(4, number(sheet, "columns"));
+        assertEquals(2, number(sheet, "columns"));
         assertEquals(16, number(sheet, "cellWidth"));
         assertEquals(16, number(sheet, "cellHeight"));
         final String provenance = Files.readString(ORIGINAL.resolve("provenance.json"), StandardCharsets.UTF_8);
@@ -535,6 +550,56 @@ final class PictureConverterTest
         {
             assertArrayEquals(Files.readAllBytes(file), Files.readAllBytes(second.resolve(first.relativize(file))),
                               file.toString());
+        }
+    }
+
+    /**
+     * A sheet of the hero as written.
+     * 
+     * @param picture The picture.
+     * @param width The width of a cell.
+     * @param height The height of a cell.
+     * @param shiftX The column of the cell of the original that is the first one of the cell.
+     * @param shiftY The row of the cell of the original that is the first one of the cell.
+     */
+    private record Part(IndexedPicture picture, int width, int height, int shiftX, int shiftY)
+    {
+        /**
+         * Read a sheet.
+         * 
+         * @param folder The folder of the hero.
+         * @param name The name of the sheet.
+         * @return The sheet.
+         * @throws IOException If a file cannot be read.
+         */
+        static Part read(Path folder, String name) throws IOException
+        {
+            final JsonObject sheet = readJson(folder.resolve(name + ".json"));
+            return new Part(IndexedPicture.read(folder.resolve(name + ".png")),
+                            sheet.get("cellWidth").asInt(),
+                            sheet.get("cellHeight").asInt(),
+                            AXIS - sheet.get("pivotX").asInt(),
+                            BASE - sheet.get("pivotY").asInt());
+        }
+
+        /**
+         * Get a pixel of a cell.
+         * 
+         * @param cell The cell, negative for none.
+         * @param x The column in the cell of the original.
+         * @param y The row in the cell of the original.
+         * @return The index, transparent out of the cell.
+         */
+        int get(int cell, int x, int y)
+        {
+            final int px = x - shiftX;
+            final int py = y - shiftY;
+            if (cell < 0 || px < 0 || px >= width || py < 0 || py >= height)
+            {
+                return picture.getTransparent();
+            }
+            final int columns = picture.getWidth() / width;
+            return picture.get(cell % columns * width + px, cell / columns * height + py);
         }
     }
 }

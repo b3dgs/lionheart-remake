@@ -4,8 +4,8 @@
   "image": "worlds/world-6/sprites/mount.png",
   "cellWidth": 32,
   "cellHeight": 35,
-  "columns": 4,
-  "rows": 4,
+  "columns": 5,
+  "rows": 3,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

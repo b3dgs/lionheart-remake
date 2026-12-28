@@ -4,8 +4,8 @@
   "image": "worlds/world-1/sprites/brood-boss.png",
   "cellWidth": 16,
   "cellHeight": 10,
-  "columns": 2,
-  "rows": 1,
+  "columns": 1,
+  "rows": 2,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

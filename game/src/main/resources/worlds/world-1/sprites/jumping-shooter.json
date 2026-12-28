@@ -4,8 +4,8 @@
   "image": "worlds/world-1/sprites/jumping-shooter.png",
   "cellWidth": 64,
   "cellHeight": 59,
-  "columns": 5,
-  "rows": 4,
+  "columns": 3,
+  "rows": 6,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

@@ -4,8 +4,8 @@
   "image": "worlds/world-4/sprites/burning-platform.png",
   "cellWidth": 16,
   "cellHeight": 16,
-  "columns": 5,
-  "rows": 4,
+  "columns": 6,
+  "rows": 3,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

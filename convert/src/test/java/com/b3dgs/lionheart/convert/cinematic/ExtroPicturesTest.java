@@ -105,8 +105,8 @@ final class ExtroPicturesTest
         assertEquals(640, plain.getWidth());
         assertEquals(234, plain.getHeight());
         assertEquals(8, plain.getTransparent());
-        assertEquals(13 * 128, IndexedPicture.read(extro.resolve("dragon.png")).getWidth());
-        assertEquals(40 * 48, IndexedPicture.read(extro.resolve("magic.png")).getWidth());
+        assertEquals(3 * 128, IndexedPicture.read(extro.resolve("dragon.png")).getWidth());
+        assertEquals(10 * 48, IndexedPicture.read(extro.resolve("magic.png")).getWidth());
         final IndexedPicture hall = IndexedPicture.read(extro.resolve("hall.png"));
         final IndexedPicture dark = IndexedPicture.read(extro.resolve("hall-dark.png"));
         assertEquals(hall.getWidth(), dark.getWidth());

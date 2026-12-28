@@ -4,8 +4,8 @@
   "image": "worlds/world-5/sprites/turret-head.png",
   "cellWidth": 48,
   "cellHeight": 54,
-  "columns": 2,
-  "rows": 2,
+  "columns": 3,
+  "rows": 1,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

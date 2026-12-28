@@ -51,7 +51,7 @@ final class SpriteWaterTest
     /** Capacity of the buffer. */
     private static final int CAPACITY = 64;
     /** A picture of the hero. */
-    private static final int PICTURE = 11;
+    private static final int PICTURE = 56;
 
     /**
      * Test the palette of the hero: his colours above the water line, the same faded from it down, on every line.

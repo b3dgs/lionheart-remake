@@ -4,8 +4,8 @@
   "image": "worlds/world-4/sprites/fountain.png",
   "cellWidth": 48,
   "cellHeight": 32,
-  "columns": 3,
-  "rows": 3,
+  "columns": 2,
+  "rows": 4,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

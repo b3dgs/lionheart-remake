@@ -4,8 +4,8 @@
   "image": "worlds/world-5/sprites/diving-flyer.png",
   "cellWidth": 16,
   "cellHeight": 32,
-  "columns": 4,
-  "rows": 3,
+  "columns": 6,
+  "rows": 2,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

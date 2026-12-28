@@ -4,8 +4,8 @@
   "image": "worlds/world-7/sprites/hole-jumper.png",
   "cellWidth": 48,
   "cellHeight": 46,
-  "columns": 6,
-  "rows": 5,
+  "columns": 3,
+  "rows": 9,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

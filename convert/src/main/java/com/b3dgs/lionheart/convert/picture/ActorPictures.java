@@ -40,8 +40,8 @@ import com.b3dgs.lionheart.convert.Provenance;
  * 
  * <ul>
  * <li>a cell is a picture of an object, in the order of the object then of the frame; only the pictures that an
- * animation of the actor shows are in. The cell is as large as the largest of them, the picture in its top left
- * corner, as it is in the original, and the pivot is that corner;</li>
+ * animation of the actor shows are in, arranged by {@link SheetGrid}. The cell is as large as the largest of
+ * them, the picture in its top left corner, as it is in the original, and the pivot is that corner;</li>
  * <li>the pixels keep the indexes of the original. The palette is that of the stage whose colours the picture of the
  * original has ({@code object-colors.tsv}: 5_e for the enemies of the airship, 2_2 for most of the objects of 2_x),
  * so that the sheet looks as the file of the original, and the colours of the other stages that use the same set are
@@ -82,8 +82,8 @@ public final class ActorPictures
     private static final int OBJECT_WIDTH = 3;
     /** Column of the height in {@code objects.tsv}. */
     private static final int OBJECT_HEIGHT = 4;
-    /** Width in pixels of the largest texture. */
-    private static final int MAX_WIDTH = 2048;
+    /** Index of the number of rows in the size of a sheet. */
+    private static final int ROWS = 3;
     /** End of the name of the type file of a sheet, written with the actors of its class. */
     private static final String TYPE_FILE = "-type" + JSON;
 
@@ -242,10 +242,10 @@ public final class ActorPictures
         final List<String> stages = ActorTables.stagesOf(enemy[0]);
         final String base = tables.coloursOf(enemy[0], ActorAnimations.object(used.iterator().next().intValue()));
         final int[] palette = tables.palette(base);
-        final int columns = columns(cells.size(), width);
+        final SheetGrid grid = SheetGrid.of(cells.size(), width, height);
         final IndexedPicture picture = compose(tables, enemy[0], cells, new int[]
         {
-            width, height, columns
+            width, height, grid.columns(), grid.rows()
         }, palette);
         final Map<String, Map<Integer, Integer>> templates = templates(tables, stages, base, picture);
         return new ActorSheet("",
@@ -253,7 +253,7 @@ public final class ActorPictures
                               picture,
                               width,
                               height,
-                              columns,
+                              grid.columns(),
                               new ArrayList<>(cells.keySet()),
                               animations.getAnimations(),
                               templates,
@@ -314,7 +314,7 @@ public final class ActorPictures
      * @param tables The tables of the original.
      * @param set The set of objects.
      * @param cells The cell of each picture.
-     * @param size The width and the height of a cell, and the number of columns.
+     * @param size The width and the height of a cell, the number of columns and the number of rows.
      * @param palette The palette of the stage.
      * @return The sheet.
      * @throws IOException If a picture cannot be read or has an index outside the palette.
@@ -327,8 +327,7 @@ public final class ActorPictures
             throws IOException
     {
         final int colors = palette.length - 1;
-        final int rows = (cells.size() + size[2] - 1) / size[2];
-        final IndexedPicture sheet = new IndexedPicture(size[2] * size[0], rows * size[1], palette, colors);
+        final IndexedPicture sheet = new IndexedPicture(size[2] * size[0], size[ROWS] * size[1], palette, colors);
         for (final Map.Entry<Integer, Integer> cell : cells.entrySet())
         {
             final int object = ActorAnimations.object(cell.getKey().intValue());
@@ -397,19 +396,6 @@ public final class ActorPictures
             }
             sheet.set(tx, ty, index);
         }
-    }
-
-    /**
-     * Get the number of columns of a sheet: about a square, at most as wide as the limit of a texture.
-     * 
-     * @param count The number of cells.
-     * @param width The width of a cell.
-     * @return The number of columns.
-     */
-    static int columns(int count, int width)
-    {
-        final int square = (int) Math.ceil(Math.sqrt(count));
-        return Math.clamp(square, 1, Math.max(1, MAX_WIDTH / width));
     }
 
     /**

@@ -113,7 +113,7 @@ public final class Hero
     }
 
     /**
-     * Get the number of the picture shown, the cell of {@code hero/hero.json}, with the delay of
+     * Get the number of the picture shown in {@code hero/frames.json}, with the delay of
      * {@link HeroSystem#PICTURE_DELAY} applied.
      * 
      * @return The picture shown.
@@ -570,7 +570,7 @@ public final class Hero
     /**
      * Set the picture wanted in this step ({@code stage} of the spec), by the fight after the moves.
      * 
-     * @param picture The number of the picture, a cell of {@code hero/hero.json}.
+     * @param picture The number of the picture in {@code hero/frames.json}.
      */
     public void setPicture(int picture)
     {

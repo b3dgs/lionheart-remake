@@ -4,8 +4,8 @@
   "image": "worlds/world-4/sprites/explosion-2.png",
   "cellWidth": 16,
   "cellHeight": 16,
-  "columns": 4,
-  "rows": 3,
+  "columns": 5,
+  "rows": 2,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

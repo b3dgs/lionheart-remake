@@ -35,10 +35,12 @@ final class PictureTextures implements AutoCloseable
     private final TextureStore textures;
     /** The width of a frame. */
     private final int width;
+    /** The height of a frame. */
+    private final int height;
     /** The width of the image. */
     private final int imageWidth;
     /** The height of the image. */
-    private final int height;
+    private final int imageHeight;
     /** The pixels of the image. */
     private final int[] pixels;
     /** The texture. */
@@ -66,15 +68,16 @@ final class PictureTextures implements AutoCloseable
         try
         {
             width = picture.width();
+            height = picture.height();
             imageWidth = image.getWidth();
-            height = image.getHeight();
+            imageHeight = image.getHeight();
             pixels = image.copyToBuffer().copyPixels();
         }
         finally
         {
             image.release();
         }
-        texture = textures.create(imageWidth, height, pixels);
+        texture = textures.create(imageWidth, imageHeight, pixels);
     }
 
     /**
@@ -85,6 +88,26 @@ final class PictureTextures implements AutoCloseable
     int getWidth()
     {
         return width;
+    }
+
+    /**
+     * Get the height of a frame.
+     * 
+     * @return The height.
+     */
+    int getHeight()
+    {
+        return height;
+    }
+
+    /**
+     * Get the number of frames of a row of the image.
+     * 
+     * @return The number of frames.
+     */
+    int getColumns()
+    {
+        return Math.max(1, imageWidth / width);
     }
 
     /**
@@ -114,7 +137,7 @@ final class PictureTextures implements AutoCloseable
                     copy[i] = 0;
                 }
             }
-            zeroTexture = textures.create(imageWidth, height, copy);
+            zeroTexture = textures.create(imageWidth, imageHeight, copy);
         }
         return zeroTexture;
     }
@@ -137,7 +160,7 @@ final class PictureTextures implements AutoCloseable
                     slots[i] = (byte) Math.min(Palettes.COLORS, PictureTable.indexOf(pixels[i]) + key + 1);
                 }
             }
-            return Integer.valueOf(textures.createIndexMap(0, 0, imageWidth, height, Palettes.COLORS, slots));
+            return Integer.valueOf(textures.createIndexMap(0, 0, imageWidth, imageHeight, Palettes.COLORS, slots));
         }).intValue();
     }
 
@@ -158,7 +181,7 @@ final class PictureTextures implements AutoCloseable
                     slots[i] = 1;
                 }
             }
-            shapeMap = textures.createIndexMap(0, 0, imageWidth, height, 1, slots);
+            shapeMap = textures.createIndexMap(0, 0, imageWidth, imageHeight, 1, slots);
         }
         return shapeMap;
     }

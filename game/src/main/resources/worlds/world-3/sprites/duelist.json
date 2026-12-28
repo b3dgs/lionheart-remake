@@ -4,8 +4,8 @@
   "image": "worlds/world-3/sprites/duelist.png",
   "cellWidth": 64,
   "cellHeight": 79,
-  "columns": 5,
-  "rows": 5,
+  "columns": 6,
+  "rows": 4,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

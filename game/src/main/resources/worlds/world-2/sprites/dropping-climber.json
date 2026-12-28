@@ -4,8 +4,8 @@
   "image": "worlds/world-2/sprites/dropping-climber.png",
   "cellWidth": 16,
   "cellHeight": 16,
-  "columns": 6,
-  "rows": 5,
+  "columns": 9,
+  "rows": 3,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

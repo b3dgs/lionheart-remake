@@ -4,8 +4,8 @@
   "image": "worlds/desert/sprites/boss-hand.png",
   "cellWidth": 48,
   "cellHeight": 48,
-  "columns": 16,
-  "rows": 2,
+  "columns": 8,
+  "rows": 4,
   "pivotX": 0,
   "pivotY": 0,
   "animations": {

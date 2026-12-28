@@ -4,6 +4,8 @@
   "converter": "picture",
   "files": [
     "hero/frames.json",
+    "hero/hero-hang.json",
+    "hero/hero-hang.png",
     "hero/hero-trail.json",
     "hero/hero-trail.png",
     "hero/hero.json",

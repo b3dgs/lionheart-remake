@@ -267,11 +267,12 @@ public final class CinematicDrawing implements AutoCloseable
             return;
         }
         final PictureTextures picture = get(draw.name());
-        final int sx = draw.frame() * picture.getWidth() + draw.sx();
+        final int sx = draw.frame() % picture.getColumns() * picture.getWidth() + draw.sx();
+        final int sy = draw.frame() / picture.getColumns() * picture.getHeight() + draw.sy();
         final float scaleX = (float) (draw.width() / (double) draw.sw());
         final float scaleY = (float) (draw.height() / (double) draw.sh());
         final float x = draw.mirror() ? (float) (dx + draw.x() + draw.width()) : (float) (dx + draw.x());
-        frame.add(draw.zero() ? picture.getZeroTexture() : picture.getTexture(), sx, draw.sy(), draw.sw(), draw.sh())
+        frame.add(draw.zero() ? picture.getZeroTexture() : picture.getTexture(), sx, sy, draw.sw(), draw.sh())
              .pivot(0, 0)
              .position(x, (float) ((double) draw.y() + dy))
              .scale(draw.mirror() ? -scaleX : scaleX, scaleY)

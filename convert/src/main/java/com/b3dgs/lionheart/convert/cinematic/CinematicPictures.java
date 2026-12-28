@@ -22,16 +22,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.Output;
 import com.b3dgs.lionheart.convert.Provenance;
 import com.b3dgs.lionheart.convert.picture.IndexedPicture;
+import com.b3dgs.lionheart.convert.picture.SheetGrid;
 import com.b3dgs.lionheart.core.Rgb12;
 
 /**
- * The pictures of a cinematic program to {@code cinematics/<set>/}: one paletted PNG per picture, its frames side by
- * side from the left, the table {@value #TABLE} (format {@value #FORMAT}) and the {@code provenance.json} of the
+ * The pictures of a cinematic program to {@code cinematics/<set>/}: one paletted PNG per picture, its frames arranged
+ * by {@link SheetGrid}, the table {@value #TABLE} (format {@value #FORMAT}) and the {@code provenance.json} of the
  * folder.
  * 
  * <p>
@@ -230,7 +232,7 @@ public final class CinematicPictures
             picture = renumber(picture, colorsOut);
         }
         final String file = source.name() + PNG;
-        output.write(folder + file, picture.toPng());
+        output.write(folder + file, (lines == null ? arrange(picture, source.frames()) : picture).toPng());
         table.beginObject();
         table.name("name").value(source.name());
         table.name("file").value(file);
@@ -249,6 +251,21 @@ public final class CinematicPictures
         }
         table.endObject();
         return file;
+    }
+
+    /**
+     * Arrange the frames of a picture by {@link SheetGrid}.
+     * 
+     * @param picture The picture, its frames side by side.
+     * @param frames The number of frames.
+     * @return The picture, its frames row by row.
+     */
+    private static IndexedPicture arrange(IndexedPicture picture, int frames)
+    {
+        final int width = picture.getWidth() / frames;
+        final int height = picture.getHeight();
+        return SheetGrid.of(frames, width, height)
+                        .arrange(picture, width, height, IntStream.range(0, frames).toArray());
     }
 
     /**

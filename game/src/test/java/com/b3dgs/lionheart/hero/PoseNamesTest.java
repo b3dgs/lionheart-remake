@@ -17,13 +17,14 @@
 package com.b3dgs.lionheart.hero;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionheart.core.DataExamples;
 
 /**
- * Test {@link PoseNames}: the first animation of {@code hero/hero.json} that holds a picture.
+ * Test {@link PoseNames}: the first animation that shows a picture, in the sheet of the picture.
  */
 final class PoseNamesTest
 {
@@ -31,6 +32,8 @@ final class PoseNamesTest
     private static final int SLIDE = 16;
     /** First picture of the wobble. */
     private static final int WOBBLE = 19;
+    /** First picture of the climb, in the sheet of the pictures that hang. */
+    private static final int CLIMB = 39;
     /** A picture far beyond the sheet. */
     private static final int BEYOND = 100_000;
 
@@ -48,6 +51,10 @@ final class PoseNamesTest
         assertEquals("jump", poses.getPose(HeroSystem.PICTURE_FALL));
         assertEquals("slide", poses.getPose(SLIDE));
         assertEquals("totter", poses.getPose(WOBBLE));
+        assertEquals("climb", poses.getPose(CLIMB));
+        assertTrue(poses.getPoses().contains("run"));
+        assertTrue(poses.getPoses().contains("stroke-rope"));
+        assertEquals(PoseNames.NONE, poses.getPose(0));
         assertEquals(PoseNames.NONE, poses.getPose(-1));
         assertEquals(PoseNames.NONE, poses.getPose(BEYOND));
     }

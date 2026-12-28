@@ -22,9 +22,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 import com.b3dgs.lionengine.JsonWriter;
 import com.b3dgs.lionheart.convert.picture.IndexedPicture;
+import com.b3dgs.lionheart.convert.picture.SheetGrid;
 import com.b3dgs.lionheart.core.Scale;
 
 /**
@@ -80,8 +82,6 @@ final class MonsterFiles
     private static final int LOOP_WORD = 4;
     /** Word of the size of the pictures of an explosion. */
     private static final int SIZE_WORD = 3;
-    /** Word of the pictures of a row of an explosion. */
-    private static final int COLUMNS_WORD = 4;
     /** Index of the rows in the size of a sheet. */
     private static final int ROWS_WORD = 3;
     /**
@@ -109,14 +109,14 @@ final class MonsterFiles
             VULTURE, "vulture", "fly 8 5", "move 1 8 5 loop", "move-2 0 8 5 loop"
         }
     };
-    /** The explosions: the sheet, the object of {@code 1_x}, its pictures, their size, the pictures of a row. */
+    /** The explosions: the sheet, the object of {@code 1_x}, its pictures, their size. */
     private static final String[][] EXPLOSIONS =
     {
         {
-            EXPLOSION_BIG, "29", "12", "32", "4"
+            EXPLOSION_BIG, "29", "12", "32"
         },
         {
-            EXPLOSION_SMALL, "28", "7", "16", "3"
+            EXPLOSION_SMALL, "28", "7", "16"
         }
     };
 
@@ -183,12 +183,12 @@ final class MonsterFiles
     }
 
     /**
-     * Write the sheet of a monster: for each strip a row looking left, then the row turned to the right.
+     * Write the sheet of a monster: for each strip its pictures looking left, then the same turned to the right.
      *
      * @param monsters The folder of the pictures of the monsters.
      * @param sheet The name of the sheet.
      * @param monster The name of the monster in the folder.
-     * @param strips The strips, in the order of the rows.
+     * @param strips The strips, in the order of the cells.
      * @param animations The animations.
      * @param files The files written, by path.
      * @throws IOException If a picture cannot be read.
@@ -202,31 +202,36 @@ final class MonsterFiles
         throws IOException
     {
         final IndexedPicture[] pictures = new IndexedPicture[strips.size()];
-        int columns = 0;
+        final int[] starts = new int[2 * pictures.length + 1];
         for (int i = 0; i < pictures.length; i++)
         {
             pictures[i] = IndexedPicture.read(monsters.resolve(monster + "-" + strips.get(i).name() + PNG));
-            columns = Math.max(columns, strips.get(i).frames());
+            starts[2 * i + 1] = starts[2 * i] + strips.get(i).frames();
+            starts[2 * i + 2] = starts[2 * i + 1] + strips.get(i).frames();
         }
         final int width = pictures[0].getWidth() / strips.get(0).frames();
         final int height = pictures[0].getHeight();
-        final IndexedPicture picture = new IndexedPicture(columns * width,
-                                                          2 * pictures.length * height,
-                                                          pictures[0].getPalette(),
-                                                          pictures[0].getTransparent());
+        final int count = starts[2 * pictures.length];
+        final IndexedPicture strip = new IndexedPicture(count * width,
+                                                        height,
+                                                        pictures[0].getPalette(),
+                                                        pictures[0].getTransparent());
         for (int i = 0; i < pictures.length; i++)
         {
-            picture.copy(pictures[i], 0, 0, pictures[i].getWidth(), height, 0, 2 * i * height);
-            turn(pictures[i], width, picture, (2 * i + 1) * height);
+            strip.copy(pictures[i], 0, 0, pictures[i].getWidth(), height, starts[2 * i] * width, 0);
+            turn(pictures[i], width, strip, starts[2 * i + 1] * width);
         }
+        final SheetGrid grid = SheetGrid.of(count, width, height);
+        final IndexedPicture picture = grid.arrange(strip, width, height, IntStream.range(0, count).toArray());
         final String image = SPRITES + sheet + PNG;
         files.put(image, picture.toPng());
         files.put(SPRITES + sheet + JSON,
                   writeSheet(image,
                              new int[]
                              {
-                                 width, height, columns, 2 * pictures.length
+                                 width, height, grid.columns(), grid.rows()
                              },
+                             starts,
                              animations,
                              "Cells: each strip original/desert/monsters/" + monster
                                          + "-<animation>.png looking left, then the same turned to the right."
@@ -240,15 +245,15 @@ final class MonsterFiles
      * @param strip The strip looking left.
      * @param width The width of a picture.
      * @param sheet The sheet.
-     * @param top The row of the sheet, pixels.
+     * @param left The column of the sheet, pixels.
      */
-    private static void turn(IndexedPicture strip, int width, IndexedPicture sheet, int top)
+    private static void turn(IndexedPicture strip, int width, IndexedPicture sheet, int left)
     {
         for (int i = 0; i < strip.getWidth() * strip.getHeight(); i++)
         {
             final int x = i % strip.getWidth();
             final int y = i / strip.getWidth();
-            sheet.set(x / width * width + width - 1 - x % width, top + y, strip.get(x, y));
+            sheet.set(left + x / width * width + width - 1 - x % width, y, strip.get(x, y));
         }
     }
 
@@ -256,7 +261,7 @@ final class MonsterFiles
      * Write the sheet of an explosion of world 1, each colour number kept, the pictures in rows.
      *
      * @param original The folder {@code original}.
-     * @param explosion The sheet, the object of {@code 1_x}, its pictures, their size, the pictures of a row.
+     * @param explosion The sheet, the object of {@code 1_x}, its pictures, their size.
      * @param palette The palette of the tiles of the Desert.
      * @param files The files written, by path.
      * @throws IOException If the picture cannot be read.
@@ -267,10 +272,10 @@ final class MonsterFiles
         final IndexedPicture source = IndexedPicture.read(original.resolve(OBJECTS + explosion[1] + PNG));
         final int count = Integer.parseInt(explosion[2]);
         final int size = Integer.parseInt(explosion[SIZE_WORD]);
-        final int columns = Integer.parseInt(explosion[COLUMNS_WORD]);
         final int across = source.getWidth() / (size + GAP);
-        final int rows = (count + columns - 1) / columns;
-        final IndexedPicture picture = new IndexedPicture(columns * size, rows * size, palette, 0);
+        final SheetGrid grid = SheetGrid.of(count, size, size);
+        final int columns = grid.columns();
+        final IndexedPicture picture = new IndexedPicture(columns * size, grid.rows() * size, palette, 0);
         for (int i = 0; i < count * size * size; i++)
         {
             final int frame = i / (size * size);
@@ -289,8 +294,9 @@ final class MonsterFiles
                   writeSheet(image,
                              new int[]
                              {
-                                 size, size, columns, rows
+                                 size, size, columns, grid.rows()
                              },
+                             new int[1],
                              List.of(new Animation(STAR, 0, frames(count, false), EXPLOSION_STEPS, ONCE)),
                              "Cells: the pictures of the object " + explosion[1] + COMMENT_EXPLOSION));
     }
@@ -300,13 +306,17 @@ final class MonsterFiles
      *
      * @param image The key of the picture.
      * @param size The width and the height of a cell, the columns and the rows.
+     * @param starts The first cell of each row of pictures.
      * @param animations The animations, the frames of each counted from its row.
      * @param comment The comment.
      * @return The bytes.
      */
-    private static byte[] writeSheet(String image, int[] size, List<Animation> animations, String comment)
+    private static byte[] writeSheet(String image,
+                                     int[] size,
+                                     int[] starts,
+                                     List<Animation> animations,
+                                     String comment)
     {
-        final int columns = size[2];
         final JsonWriter writer = new JsonWriter();
         writer.beginObject();
         writer.name("format").value("lionengine.sheet");
@@ -314,7 +324,7 @@ final class MonsterFiles
         writer.name("image").value(image);
         writer.name("cellWidth").value(size[0]);
         writer.name("cellHeight").value(size[1]);
-        writer.name("columns").value(columns);
+        writer.name("columns").value(size[2]);
         writer.name("rows").value(size[ROWS_WORD]);
         writer.name("pivotX").value(0);
         writer.name("pivotY").value(0);
@@ -325,8 +335,7 @@ final class MonsterFiles
             writer.name("frames").beginArray();
             for (final int frame : animation.frames())
             {
-                final int index = animation.row() * columns + frame;
-                writer.value(index);
+                writer.value((long) starts[animation.row()] + frame);
             }
             writer.endArray();
             writer.name("frameDuration").value(Scale.toSeconds(animation.steps()));
@@ -368,7 +377,7 @@ final class MonsterFiles
      * An animation of a sheet.
      *
      * @param name The name in the sheet.
-     * @param row The row of its pictures.
+     * @param row The row of its pictures, a strip looking left or right.
      * @param frames The pictures, columns of the row.
      * @param steps The steps of each picture.
      * @param loop {@value #LOOP} or {@value #ONCE}.
