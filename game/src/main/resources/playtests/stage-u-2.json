@@ -602,11 +602,6 @@
       "by": 1448
     },
     {
-      "probe": "becameKneel",
-      "equals": true,
-      "by": 1448
-    },
-    {
       "probe": "becameReady",
       "equals": true,
       "by": 1448

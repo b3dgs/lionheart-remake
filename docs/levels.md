@@ -252,7 +252,7 @@ those of the file, not of the first search described below:
 |---|---|---|---|
 | 1-1 | 2840 | 4-1 | 14160 |
 | 1-1-pickups | 3922 | 5-1 | 2789 (the switch) |
-| 1-2 | 7952 | 5-e | 18315 |
+| 1-2 | 7975 | 5-e | 17303 |
 | 1-3 | 12151 (the switch) | 6-1 | 22095 (the switch) |
 | 1-e | 2277 | 6-e | 2860 |
 | 2-1 | 2433 | 7-1 | 3204 |
@@ -399,8 +399,8 @@ more often; their provenance says so):
 
 | Playtest | Hurt at steps | Playtest | Hurt at steps |
 |---|---|---|---|
-| 1-2 | 5353, 5909, 6590, 6886 | 3-3 | 5508, 5837, 5995, 8292 |
-| 1-3 | 974, 4541, 10230, 11164, 11437 | 5-e | 293, 9105, 11487, 13209 |
+| 1-2 | 4795, 5745, 7104 | 3-3 | 5508, 5837, 5995, 8292 |
+| 1-3 | 974, 4541, 10230, 11164, 11437 | 5-e | 9640, 10596 |
 | 2-1 | 928, 1226, 1361 | 6-1, 6-e | never |
 | 2-2 | 232, 477, 984, 2539, 4260 | 7-1 | 1371, 1552, 2125 |
 | 3-1 | 2242 | 8-1 | 1724, 1987, 3488, 4139, 4493 |
@@ -425,7 +425,14 @@ window; `PlaytestViewsTest` checks it against the hashes of the traces measured 
 0102680): after a playtest changes, measure its hash again with that code and write it in the test. The hashes of the hard routes,
 whose levels that code cannot start, were measured with the code that recorded them. Those of 1-3, 3-2, 3-3, 5-1, 5-e, 1-3 hard and
 3-3 hard are measured with the code where the boxes of the actors take the offsets of their frames and the shots of the ride end on
-its ground, two rules of the original that hold in its mode too.
+its ground, two rules of the original that hold in its mode too. Those of 1-2, 5-e, 7-1, 1-2 hard and 7-1 hard are measured again
+with the code where a shot also ends in a wall or a ceiling (the ground byte of the cell is not 0), another one.
+
+1-2, 1-2 hard, 5-e and the airship of the beginner were repaired for that rule, the boxes of the area guard and the stone of the
+catapult (2026-12-28) by the same way, a tool not committed: the trace also keeps the hit points of the enemies within 14 m that
+have two or more, the step where the old keys go on is the nearest by place, pose and these hit points (up to 1200 steps back, so a
+duel lasts as long as it needs), and a route more than 10 of them late for 100 steps is repaired. A hurt costs 60 steps, or 250 to
+900 where the hard story needs its hearts (5-e).
 
 The playtests repaired for the window of the logic (2026-12-24) followed the trace of their old play at 320 x 240, recorded with
 the code before the window (the place, the feet and the hit points of each step), with a tool not committed, on
@@ -463,7 +470,7 @@ alike. The potions are taken where they lie on the way; the sword is left, since
 | `stage-2-2-hard.json` | 4,179 | its exit | 4 |
 | `stage-3-1-hard.json` | 10,120 | its exit | 4 |
 | `stage-3-2-hard.json` | 7,374 | its exit | 2 |
-| `stage-1-2-hard.json` | 9,290 | its exit | 4 |
+| `stage-1-2-hard.json` | 9,376 | its exit | 3 |
 | `stage-1-3-hard.json` | 12,283 | the switch to its boss part | 3 |
 | `stage-3-3-hard.json` | 9,701 | its exit | 4 |
 | `stage-4-1-hard.json` | 13,866 | the victory over boss 4, fought in place, without the secret exit | 3 |
@@ -504,7 +511,7 @@ strokes and the hearts of the normal difficulty, harder than what beginner gives
 | `stage-lava.json` | 12,799 | the victory | 6 |
 | `stage-secret.json` | 4,678 | the amulet | 1 |
 | `stage-airship.json` | 821 | the switch to the ship | 2 |
-| `stage-airship-boss.json` | 9,219 | the victory | 1 |
+| `stage-airship-boss.json` | 9,176 | the victory | 2 |
 | `stage-dragonfly.json` | 8,625 | the switch to the metal dragon | 1 |
 | `stage-tower.json` | 4,028 | the exit to 7-2 | 2 |
 | `stage-u-1-small.json` | 3,043 | the exit | 0 |
