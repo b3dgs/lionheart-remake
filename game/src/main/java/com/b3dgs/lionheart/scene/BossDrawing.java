@@ -16,11 +16,7 @@
  */
 package com.b3dgs.lionheart.scene;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import com.b3dgs.lionengine.graphics.ColorMapping;
 import com.b3dgs.lionengine.graphics.ColorTransform;
@@ -32,6 +28,7 @@ import com.b3dgs.lionengine.graphics.SpriteSheet;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelMaps;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.tilemap.TileMap;
 import com.b3dgs.lionengine.traits.Transformable;
@@ -44,7 +41,7 @@ import com.b3dgs.lionheart.actor.boss.weakpoint.DragonFight;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.view.ActorSprites;
-import com.b3dgs.lionheart.view.BossColours;
+import com.b3dgs.lionheart.view.BossPalette;
 import com.b3dgs.lionheart.view.Hover;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.SheetTint;
@@ -55,7 +52,7 @@ import com.b3dgs.lionheart.view.StagePicture;
  * at the position of the boss, shifted by its sway, in its colours, behind the tiles of the stage as the body of the
  * original is behind the picture of the ground (docs/reference/specs/bosses.md, "Start of the fight of boss 1", "Body
  * of boss 1", "Hardware"). The values of the type file of the boss: {@value BossBody#BANK}, {@value BossBody#OFFSET}
- * and {@value BossBody#PALETTE}, the colours 1 to 7 of the bank, replaced by those of the boss ({@link BossColours}).
+ * and {@value BossBody#PALETTE}, the colours 1 to 7 of the bank, replaced by those of the boss ({@link BossPalette}).
  * With it the hover of the map of a boss part ({@link Hover}: the airship, the metal dragon). It changes nothing of the
  * play.
  */
@@ -78,16 +75,14 @@ final class BossDrawing implements AutoCloseable
     private final SheetGroup group;
     /** The hover of the map of a boss part with a map of its own: the airship and the metal dragon. */
     private final Hover hover;
-    /** The colours of the boss of this frame. */
-    private final int[] frameColours = new int[BossBody.COLOURS];
-    /** The sprite of each set of colours. */
-    private final Map<List<Integer>, Sprite> sprites = new HashMap<>();
-    /** The colours of the last sprite. */
-    private final int[] lastColours = new int[BossBody.COLOURS];
-    /** The last sprite, {@code null} for none. */
-    private Sprite last;
-    /** The images baked. */
-    private final List<Image> baked = new ArrayList<>();
+    /** The store of the textures. */
+    private final TextureStore textures;
+    /** The sprite of the tiles of the bank. */
+    private Sprite sprite;
+    /** The picture of the tiles in the tint of the theme, {@code null} when it changes none of its colours. */
+    private Image tinted;
+    /** The index map of the colours of the boss of the bank, {@link CommandBuffer#NO_RASTER} until it is loaded. */
+    private int indexMap = CommandBuffer.NO_RASTER;
     /** The maps of the level of the boss part, {@code null} until the switch. */
     private LevelMaps maps;
     /** The bank. */
@@ -100,8 +95,9 @@ final class BossDrawing implements AutoCloseable
      * @param resources The resources of the game.
      * @param cache The images of the scene.
      * @param group The sheets of the scene.
+     * @param textures The texture store of the renderer.
      */
-    BossDrawing(StagePlay play, Resources resources, ImageCache cache, SheetGroup group)
+    BossDrawing(StagePlay play, Resources resources, ImageCache cache, SheetGroup group, TextureStore textures)
     {
         super();
 
@@ -109,6 +105,7 @@ final class BossDrawing implements AutoCloseable
         this.resources = resources;
         this.cache = cache;
         this.group = group;
+        this.textures = textures;
         hover = new Hover(play.getPlayerCount());
     }
 
@@ -161,8 +158,10 @@ final class BossDrawing implements AutoCloseable
      * @param commands The buffer of the view.
      * @param view The view.
      * @param alpha The part of a step elapsed since the last step.
+     * @param palette The line palette of the colours of the boss in the view
+     *            ({@link ActorSprites#updateBoss(PlayerView, int[])}).
      */
-    void render(CommandBuffer commands, PlayerView view, double alpha)
+    void render(CommandBuffer commands, PlayerView view, double alpha, int palette)
     {
         final Actors actors = play.getActors();
         final long id = BossPart.get(actors).getBoss();
@@ -182,7 +181,8 @@ final class BossDrawing implements AutoCloseable
                                      + Scale.toPixels(actor.getOffsetX())
                                      + offset[0];
                 final double top = view.getScreenY(place, alpha) - Scale.toPixels(actor.getOffsetY()) + offset[1];
-                renderBody(commands, body, kind, area, Math.round(left), Math.round(top));
+                load(kind);
+                renderBody(commands, body.getPicture(), palette, area, Math.round(left), Math.round(top));
             }
         }
     }
@@ -191,21 +191,14 @@ final class BossDrawing implements AutoCloseable
      * Draw the picture of a body.
      * 
      * @param commands The buffer of the view.
-     * @param body The body.
-     * @param kind The kind of the boss.
+     * @param picture The column of the picture in the bank.
+     * @param palette The line palette of the colours of the boss.
      * @param area The bank: left column, top row from the top, columns, rows.
      * @param left The left of the picture in the view, pixels.
      * @param top The top of the picture in the view, pixels.
      */
-    private void renderBody(CommandBuffer commands, BossBody body, ActorKind kind, int[] area, long left, long top)
+    private void renderBody(CommandBuffer commands, int picture, int palette, int[] area, long left, long top)
     {
-        if (bank == null)
-        {
-            load(play.getBossSwitch());
-        }
-        body.getColours(frameColours);
-        final Sprite sprite = getSprite(kind);
-        final int picture = body.getPicture();
         final int size = bank.getTileWidth();
         for (int row = 0; row < area[BANK_ROWS]; row++)
         {
@@ -218,6 +211,7 @@ final class BossDrawing implements AutoCloseable
                     sprite.setFrame(bank.get(tx, ty));
                     sprite.setLayer(StagePicture.LAYER_BACKGROUND);
                     sprite.render(commands, (double) left + column * size, (double) top + row * size);
+                    commands.raster(indexMap, palette);
                 }
             }
         }
@@ -237,75 +231,64 @@ final class BossDrawing implements AutoCloseable
         {
             return true;
         }
-        if (bank == null)
-        {
-            load(play.getBossSwitch());
-        }
+        load(kind);
         return picture >= 0 && area[0] + picture + area[BANK_COLUMNS] <= bank.getWidth();
     }
 
     /**
-     * Load the bank: the tile layer of the level of the boss part, in the difficulty played.
+     * Load the bank if it is not: the tile layer of the level of the boss part, in the difficulty played, and the
+     * picture of its tiles with the slots of the colours of the boss.
      * 
-     * @param boss The switch.
+     * @param kind The kind of the boss, with the colours of its bank.
      */
-    private void load(BossSwitch boss)
+    private void load(ActorKind kind)
     {
-        final StageFile file = StageFile.load(resources, boss.getBossPart());
+        if (bank != null)
+        {
+            return;
+        }
+        final StageFile file = StageFile.load(resources, play.getBossSwitch().getBossPart());
         final String levels = play.getStage().getDifficulty().levels();
         final Level level = file.loadLevel(resources, file.getDifficultyOrFirst(levels));
         maps = LevelMaps.create(level, group, resources);
         bank = maps.getLayers().getMap(StageLevel.GROUND);
-    }
-
-    /**
-     * Get the sprite of the tiles in the colours of this frame, baked the first time.
-     * 
-     * @param kind The kind of the boss, with the colours of its bank.
-     * @return The sprite.
-     */
-    private Sprite getSprite(ActorKind kind)
-    {
-        if (last == null || !Arrays.equals(lastColours, frameColours))
+        final SpriteSheet sheet = bank.getTileset().getSheet();
+        final Image image = sheet.getImage();
+        final ColorMapping tint = SheetTint.compose(sheet,
+                                                    ColorMapping.NONE,
+                                                    play.getStage().getParts().groups().enemies());
+        if (tint.isIdentity())
         {
-            last = findSprite(kind);
-            System.arraycopy(frameColours, 0, lastColours, 0, frameColours.length);
+            sprite = new Sprite(sheet);
         }
-        return last;
-    }
-
-    /**
-     * Find the sprite of the tiles in the colours of this frame, baked the first time.
-     * 
-     * @param kind The kind of the boss, with the colours of its bank.
-     * @return The sprite.
-     */
-    private Sprite findSprite(ActorKind kind)
-    {
-        final List<Integer> key = Arrays.stream(frameColours).boxed().toList();
-        return sprites.computeIfAbsent(key, k ->
+        else
         {
-            final SpriteSheet sheet = bank.getTileset().getSheet();
-            final ColorMapping mapping = SheetTint.compose(sheet,
-                                                           BossColours.getMapping(kind.getInts(BossBody.PALETTE),
-                                                                                  frameColours),
-                                                           play.getStage().getParts().groups().enemies());
-            final Image image = cache.bake(sheet.getImage(), ColorTransform.NONE.withMapping(mapping));
-            baked.add(image);
-            return new Sprite(sheet, image);
-        });
+            tinted = cache.bake(image, ColorTransform.NONE.withMapping(tint));
+            sprite = new Sprite(sheet, tinted);
+        }
+        final Image shown = sprite.getImage();
+        indexMap = textures.createIndexMap(shown.getTextureX(),
+                                           shown.getTextureY(),
+                                           shown.getWidth(),
+                                           shown.getHeight(),
+                                           BossPalette.COLORS,
+                                           BossPalette.getSlots(image.copyToBuffer().copyPixels(),
+                                                                kind.getInts(BossBody.PALETTE)));
     }
 
     @Override
     public void close()
     {
-        for (final Image image : baked)
+        if (indexMap != CommandBuffer.NO_RASTER)
         {
-            image.release();
+            textures.release(indexMap);
+            indexMap = CommandBuffer.NO_RASTER;
         }
-        baked.clear();
-        sprites.clear();
-        last = null;
+        if (tinted != null)
+        {
+            tinted.release();
+            tinted = null;
+        }
         if (maps != null)
         {
             maps.getLayers().close();

@@ -806,6 +806,16 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
+     * Get the colours of the line palette of the objects ({@link #getObjectsPalette()}), as drawn in this frame.
+     * 
+     * @return The colours, by line of the frame then by register from 1, {@code 0xRRGGBB}, to be read only.
+     */
+    public int[] getObjectsTable()
+    {
+        return given.getObjectsTable();
+    }
+
+    /**
      * Get the alternation of the sky: the key I toggles it.
      * 
      * @return The alternation.

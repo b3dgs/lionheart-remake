@@ -120,6 +120,10 @@ public final class ActorSprites implements AutoCloseable
     private ActorSet bossSet;
     /** The colours 1 to 7 of the sheets of the boss part, {@code null} when its boss is not drawn. */
     private int[] bossKeys;
+    /** The colours of the boss in the view of each player, {@code null} until they are drawn. */
+    private final BossPalette[] bossPalettes;
+    /** The texture store of the renderer. */
+    private final TextureStore textures;
 
     /**
      * Load the sheets of the kinds of the stage.
@@ -173,6 +177,8 @@ public final class ActorSprites implements AutoCloseable
         super();
 
         this.actors = actors;
+        this.textures = textures;
+        bossPalettes = new BossPalette[actors.getSimulation().getPlayerCount()];
         sheets = new ActorSheets(resources, cache, group, textures, setup, tileset);
     }
 
@@ -226,16 +232,45 @@ public final class ActorSprites implements AutoCloseable
     }
 
     /**
+     * Read the colours the boss writes in this frame for a view, before its body and the actors are drawn.
+     * 
+     * @param view The view of the player.
+     * @param objects The colours of the registers of the objects of the view, by line of the frame
+     *            ({@link StagePicture#getObjectsTable()}).
+     * @return The line palette of the colours of the boss, {@link CommandBuffer#NO_RASTER} when it writes none.
+     */
+    public int updateBoss(PlayerView view, int[] objects)
+    {
+        updateBoss();
+        if (bossKeys == null)
+        {
+            return CommandBuffer.NO_RASTER;
+        }
+        final int player = view.getPlayer();
+        if (bossPalettes[player] == null)
+        {
+            bossPalettes[player] = new BossPalette(textures, objects.length / Copper.FOREGROUND_COLORS);
+        }
+        sheets.update(bossPalettes[player], bossColours, objects);
+        return bossPalettes[player].getHandle();
+    }
+
+    /**
      * Draw the actors seen in a view, with the colours of the registers of their lines.
      * 
      * @param commands The buffer of the view.
      * @param frame The frame of the view.
      * @param view The view of the player.
      * @param layer The layer of the commands.
-     * @param palette The line palette of the tiles of the view ({@link StagePicture#getForegroundPalette()}),
-     *            {@link CommandBuffer#NO_RASTER} to draw the sheets as they are.
+     * @param palette The line palette of the objects of the view ({@link StagePicture#getObjectsPalette()}).
+     * @param bossPalette The line palette of the colours of the boss ({@link #updateBoss(PlayerView, int[])}).
      */
-    public void render(CommandBuffer commands, ViewFrame frame, PlayerView view, int layer, int palette)
+    public void render(CommandBuffer commands,
+                       ViewFrame frame,
+                       PlayerView view,
+                       int layer,
+                       int palette,
+                       int bossPalette)
     {
         if (drawn.length < actors.getCount())
         {
@@ -243,7 +278,6 @@ public final class ActorSprites implements AutoCloseable
         }
         final int count = actors.copyDrawn(drawn);
         final double alpha = frame.getAlpha();
-        updateBoss();
         edges.place(actors.getSimulation().getWindow(view.getPlayer()), view);
         for (int i = 0; i < count; i++)
         {
@@ -253,7 +287,13 @@ public final class ActorSprites implements AutoCloseable
             final ActorKind kind = actor.getKind();
             if (cell >= 0 && kind != null)
             {
-                renderActor(commands, view, alpha, id, cell, layer, palette);
+                renderActor(commands,
+                            view,
+                            alpha,
+                            id,
+                            cell,
+                            layer,
+                            isBossColoured(kind) ? bossPalette : palette);
             }
         }
     }
@@ -267,7 +307,7 @@ public final class ActorSprites implements AutoCloseable
      * @param id The actor.
      * @param cell The cell of its sheet.
      * @param layer The layer of the commands.
-     * @param palette The line palette of the tiles of the view, {@link CommandBuffer#NO_RASTER} for none.
+     * @param palette The line palette of its colours: of the boss for an actor of its set, else of the objects.
      */
     private void renderActor(CommandBuffer commands,
                              PlayerView view,
@@ -279,17 +319,7 @@ public final class ActorSprites implements AutoCloseable
     {
         final Actor actor = actors.get(id);
         final ResourceKey key = actor.getKind().getSheet().key();
-        final boolean boss = isBossColoured(actor.getKind());
-        final boolean flash = actor.isFlashShown();
-        final Sprite shown;
-        if (flash)
-        {
-            shown = sheets.getFlash(key, boss ? bossColours : null);
-        }
-        else
-        {
-            shown = boss ? sheets.getBossSprite(key, bossKeys, bossColours) : sheets.getSprite(key);
-        }
+        final Sprite shown = sheets.getSprite(key);
         if (cell >= shown.getFrameCount())
         {
             return;
@@ -316,7 +346,7 @@ public final class ActorSprites implements AutoCloseable
             final int rows = getShownRows(top, line, sheet.getCellHeight(cell));
             renderClipped(commands, shown, sheet, cell, shownLayer, left, top, rows);
         }
-        final int map = raster(commands, key, shown, flash, boss, commands.size() == before + 1, palette);
+        final int map = raster(commands, actor, shown.getImage(), commands.size() == before + 1, palette);
         if (commands.size() > before)
         {
             fade(commands, sheets.getSheet(key), cell, left, top);
@@ -357,57 +387,44 @@ public final class ActorSprites implements AutoCloseable
     }
 
     /**
-     * Give the picture of an actor drawn alone the colours of the tiles of its lines, those of the pulse alone when it
-     * is in the colours of the boss.
+     * Give the picture of an actor drawn alone the colours of its line palette.
      * 
      * @param commands The buffer of the view.
-     * @param key The key of the sheet.
-     * @param shown The sprite drawn, its picture or its silhouette.
-     * @param flash {@code true} for its silhouette.
-     * @param boss {@code true} when it is in the colours of the boss.
+     * @param actor The actor.
+     * @param image The picture of its sheet.
      * @param drawn {@code true} when its picture is the last command alone.
-     * @param palette The line palette of the tiles of the view, {@link CommandBuffer#NO_RASTER} for none.
+     * @param palette The line palette of its colours.
      * @return The index map given, {@link CommandBuffer#NO_RASTER} for none.
      */
-    private int raster(CommandBuffer commands,
-                       ResourceKey key,
-                       Sprite shown,
-                       boolean flash,
-                       boolean boss,
-                       boolean drawn,
-                       int palette)
+    private int raster(CommandBuffer commands, Actor actor, Image image, boolean drawn, int palette)
     {
-        if (!drawn || palette == CommandBuffer.NO_RASTER)
+        if (!drawn)
         {
             return CommandBuffer.NO_RASTER;
         }
-        final int map = getMap(key, shown.getImage(), flash, boss);
-        if (map != CommandBuffer.NO_RASTER)
-        {
-            commands.raster(map, palette);
-        }
+        final int map = getMap(actor, image);
+        commands.raster(map, palette);
         return map;
     }
 
     /**
-     * Get the index map of the picture of an actor.
+     * Get the index map of the picture of an actor: of its silhouette while it flashes.
      * 
-     * @param key The key of the sheet.
-     * @param image The picture drawn.
-     * @param flash {@code true} for its silhouette.
-     * @param boss {@code true} when it is in the colours of the boss.
-     * @return The index map, {@link CommandBuffer#NO_RASTER} to draw the picture as it is.
+     * @param actor The actor.
+     * @param image The picture of its sheet.
+     * @return The index map.
      */
-    private int getMap(ResourceKey key, Image image, boolean flash, boolean boss)
+    private int getMap(Actor actor, Image image)
     {
+        final ResourceKey key = actor.getKind().getSheet().key();
         final int map;
-        if (flash)
+        if (isBossColoured(actor.getKind()))
         {
-            map = boss ? CommandBuffer.NO_RASTER : sheets.getFlashMap(key, image);
+            map = actor.isFlashShown() ? sheets.getBossFlashMap(key, image) : sheets.getBossMap(key, image, bossKeys);
         }
         else
         {
-            map = boss ? sheets.getPulseMap(key, image) : sheets.getIndexMap(key, image);
+            map = actor.isFlashShown() ? sheets.getFlashMap(key, image) : sheets.getIndexMap(key, image);
         }
         return map;
     }
@@ -486,7 +503,7 @@ public final class ActorSprites implements AutoCloseable
      * pivot at the top left corner of a cell, the place of the original.
      * 
      * @param commands The buffer of the view.
-     * @param shown The sprite of the sheet, its picture or its silhouette.
+     * @param shown The sprite of the sheet.
      * @param sheet The sheet.
      * @param cell The cell.
      * @param layer The layer of the commands.
@@ -541,7 +558,16 @@ public final class ActorSprites implements AutoCloseable
      */
     public List<Runnable> takeReleases()
     {
-        return sheets.takeReleases();
+        final List<Runnable> releases = sheets.takeReleases();
+        for (int player = 0; player < bossPalettes.length; player++)
+        {
+            if (bossPalettes[player] != null)
+            {
+                releases.add(bossPalettes[player]::close);
+                bossPalettes[player] = null;
+            }
+        }
+        return releases;
     }
 
     @Override

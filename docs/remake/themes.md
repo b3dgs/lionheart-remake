@@ -529,7 +529,8 @@ the lists by line that the layers and the water change; and a fade has 64 steps 
 - A boss part that takes the colours of another theme (`PictureSetup.withColours`) keeps the tints and the ambience of its stage.
 - A stop of a `pulse` that the length never reaches, or that is not after the one before, is refused.
 - A boss part that takes the colours of another theme takes its pulse with them.
-- A picture baked in its own colours, as a boss, is tinted by a change of its colours at loading (`view.SheetTint`).
+- The colours that take no line of the tiles, those of no register and those of a boss, are tinted apart: at the loading
+  (`view.SheetTint`), and with each change of the colours of the boss (`view.BossPalette`).
 
 ## Display between steps
 

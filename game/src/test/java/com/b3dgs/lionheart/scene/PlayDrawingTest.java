@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -41,6 +42,7 @@ import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordedCommand;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.boss.BossBody;
 import com.b3dgs.lionheart.actor.boss.BossPart;
@@ -49,6 +51,7 @@ import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.BossColours;
+import com.b3dgs.lionheart.view.BossPalette;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.StagePicture;
 import com.b3dgs.lionheart.view.ViewMode;
@@ -90,6 +93,8 @@ final class PlayDrawingTest
     private static final int BOSS_PERIOD = 5;
     /** Objects drawn in the colours of the boss, at least, over the frames checked. */
     private static final int BOSS_SHOWN = 2;
+    /** Opaque alpha. */
+    private static final int OPAQUE = 0xFF000000;
 
     /**
      * Create the play of 1_1.
@@ -378,22 +383,23 @@ final class PlayDrawingTest
 
     /**
      * Test the colours of the boss part of 1_e: the objects of the set of the boss part are drawn in the colours the
-     * boss writes to the registers 0 to 7 (bosses.md, "Hardware"), without the line palette of the tiles, never in the
-     * colours of their sheets.
+     * boss writes to the registers 0 to 7 (bosses.md, "Hardware"), never in the colours of their sheets, and the colours
+     * of a flash give the renderer nothing new.
      */
     @Test
     void testBossColours()
     {
         final ViewSize size = new ViewSize(320, 240);
         final RecordingBackend backend = new RecordingBackend();
-        final ImageCache cache = new ImageCache(RESOURCES, backend);
+        final PassagePlay.Textures textures = new PassagePlay.Textures(backend);
+        final ImageCache cache = new ImageCache(RESOURCES, textures);
         try (StagePlay play = new StagePlay(RESOURCES,
                                             new SheetGroup(cache),
                                             StageStart.of(BossSwitchTest.BOSS_PART),
                                             Actions.createPlayers(1),
                                             PlayTouch.split(size, 1),
                                             Strings.load(RESOURCES, Strings.REFERENCE));
-             PlayDrawing drawing = new PlayDrawing(play, RESOURCES, cache, new SheetGroup(cache), backend, size.height()))
+             PlayDrawing drawing = new PlayDrawing(play, RESOURCES, cache, new SheetGroup(cache), textures, size.height()))
         {
             final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
             final CommandBuffer commands = new CommandBuffer(size.width(), size.height(), CAPACITY);
@@ -432,12 +438,35 @@ final class PlayDrawingTest
             }
             final int count = coloured;
             assertTrue(count >= BOSS_SHOWN, () -> "Coloured " + count);
+
+            final long boss = BossPart.get(actors).getBoss();
+            final Set<List<Integer>> palettes = new HashSet<>();
+            for (int step = 0; step < BOSS_STEPS && palettes.size() < 2; step++)
+            {
+                play.getStock(0).setHitPoints(play.getStock(0).getHearts());
+                for (int i = 0; i < actors.getCount(); i++)
+                {
+                    if (actors.exists(actors.getOrdered(i)))
+                    {
+                        actors.get(actors.getOrdered(i)).strike(1, Actor.RIGHT);
+                    }
+                }
+                assertTrue(play.step(inputs));
+                drawing.step();
+                ((BossBody) actors.get(boss).getBehaviour()).getColours(colours);
+                palettes.add(Arrays.stream(colours).boxed().toList());
+                commands.clear();
+                textures.start();
+                drawing.render(commands, 1.0);
+            }
+            assertEquals(2, palettes.size(), "the colours of the flash");
+            assertEquals(0, textures.getGiven(), "textures given for the flash");
         }
     }
 
     /**
-     * Count the objects of the last frame drawn in the colours of the boss: on the layer of the objects, without the
-     * line palette of the tiles, with a colour of the boss and none of the colours of the sheets.
+     * Count the objects of the last frame drawn in the colours of the boss: on the layer of the objects, with its line
+     * palette, with a colour of the boss and none of the colours of the sheets.
      * 
      * @param backend The backend.
      * @param shown The colours 1 to 7 of the boss, ARGB.
@@ -449,8 +478,11 @@ final class PlayDrawingTest
         int coloured = 0;
         for (final RecordedCommand command : backend.getLastFrame())
         {
-            if (command.getLayer() == StagePicture.LAYER_OBJECTS && command.getLinePalette() == CommandBuffer.NO_RASTER)
+            if (command.getLayer() == StagePicture.LAYER_OBJECTS
+                && backend.getIndexMap(command.getIndexMap()).colors() == BossPalette.COLORS)
             {
+                final byte[] slots = backend.getSlots(command.getIndexMap());
+                final int[] lines = backend.getLineColors(command.getLinePalette());
                 final int[] pixels = backend.getPixels(command.getTexture());
                 final int width = backend.getTextureWidth(command.getTexture());
                 boolean boss = false;
@@ -458,9 +490,9 @@ final class PlayDrawingTest
                 {
                     for (int x = 0; x < command.getSourceWidth(); x++)
                     {
-                        final Integer pixel = Integer.valueOf(pixels[(command.getSourceY() + y) * width
-                                                                     + command.getSourceX()
-                                                                     + x]);
+                        final int place = (command.getSourceY() + y) * width + command.getSourceX() + x;
+                        final Integer pixel = Integer.valueOf(slots[place] == 0 ? pixels[place]
+                                                                                : OPAQUE | lines[slots[place] - 1]);
                         assertTrue(!sheet.contains(pixel), () -> "Colour of the sheet " + Integer.toHexString(pixel));
                         boss |= shown.contains(pixel);
                     }
