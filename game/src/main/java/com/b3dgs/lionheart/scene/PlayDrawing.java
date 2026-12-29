@@ -174,7 +174,7 @@ final class PlayDrawing implements AutoCloseable
         this.textures = textures;
         this.frameHeight = frameHeight;
         heroes = new HeroSprites(resources, cache, kept, play.getPlayerCount());
-        boss = new BossDrawing(play, resources, cache, group);
+        boss = new BossDrawing(play, resources, cache, group, textures);
         panels = new PlayPanels(play, cache, resources);
         hanging = new boolean[play.getPlayerCount()];
         caught = new boolean[play.getPlayerCount()];
@@ -429,8 +429,9 @@ final class PlayDrawing implements AutoCloseable
         {
             if (layer == StagePicture.LAYER_OBJECTS)
             {
-                boss.render(commands, view, frame.getAlpha());
-                actors.render(commands, frame, view, layer, picture.getObjectsPalette());
+                final int bossPalette = actors.updateBoss(view, picture.getObjectsTable());
+                boss.render(commands, view, frame.getAlpha(), bossPalette);
+                actors.render(commands, frame, view, layer, picture.getObjectsPalette(), bossPalette);
             }
             else if (layer == StagePicture.LAYER_HERO)
             {

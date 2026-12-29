@@ -17,14 +17,13 @@
 package com.b3dgs.lionheart.view;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import com.b3dgs.lionengine.graphics.ColorMapping;
 import com.b3dgs.lionengine.graphics.ColorTransform;
@@ -34,7 +33,6 @@ import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.graphics.SheetLoader;
 import com.b3dgs.lionengine.graphics.Sprite;
 import com.b3dgs.lionengine.graphics.SpriteSheet;
-import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
@@ -42,8 +40,8 @@ import com.b3dgs.lionheart.theme.ThemeColor;
 import com.b3dgs.lionheart.theme.ThemeParts;
 
 /**
- * The sheets of the actors of a stage, as they are drawn: in the colours of the tileset of the map drawn, as the
- * silhouettes of a flash and in the colours of a boss, with the index maps of their registers, each made the first time
+ * The sheets of the actors of a stage, as they are drawn: in the colours of the tileset of the map drawn, with the
+ * index maps of their registers, of the silhouette of a flash and of the colours of a boss, each made the first time
  * it is wanted and released with {@link #takeReleases()} (see {@link ActorSprites} for the colours).
  */
 final class ActorSheets
@@ -51,12 +49,6 @@ final class ActorSheets
     /** Mask of the colour of a pixel. */
     private static final int RGB = 0xFFFFFF;
 
-    /** The sprite of each sheet in each set of colours of the boss. */
-    private final Map<ResourceKey, Map<List<Integer>, Sprite>> bossSprites = new HashMap<>();
-    /** The sprite last asked of each sheet of the boss part. */
-    private final Map<ResourceKey, Sprite> lastBossSprites = new HashMap<>();
-    /** The colours of the boss of the sprite last asked of each sheet, never changed. */
-    private final Map<ResourceKey, int[]> lastBossColours = new HashMap<>();
     /** The images of the scene. */
     private final ImageCache cache;
     /** The sheets of the scene. */
@@ -65,10 +57,12 @@ final class ActorSheets
     private final SheetLoader loader;
     /** The sprite of each sheet. */
     private final Map<ResourceKey, Sprite> sprites = new HashMap<>();
-    /** The silhouette of each sheet in each colour, {@code 0xRRGGBB}. */
-    private final Map<ResourceKey, Map<Integer, Sprite>> flashes = new HashMap<>();
     /** The index map of the silhouette of each sheet, every pixel of the register of the flash. */
     private final Map<ResourceKey, Integer> flashMaps = new HashMap<>();
+    /** The index map of the colours of the boss of each sheet of its set. */
+    private final Map<ResourceKey, Integer> bossMaps = new HashMap<>();
+    /** The index map of the silhouette of each sheet of the set of the boss, in its palette. */
+    private final Map<ResourceKey, Integer> bossFlashMaps = new HashMap<>();
     /** The colour register of the flash. */
     private final int flashRegister;
     /** The images baked, released at the end. */
@@ -83,10 +77,6 @@ final class ActorSheets
     private final ColorMapping objectColours;
     /** The index map of the registers of each sheet, created at its first drawing. */
     private final Map<ResourceKey, Integer> indexMaps = new HashMap<>();
-    /** The slots of the register of the pulse of each sheet drawn in the colours of a boss, empty for none. */
-    private final Map<ResourceKey, byte[]> pulseSlots = new HashMap<>();
-    /** The index map of the register of the pulse of each picture in the colours of a boss that has some. */
-    private final Map<Image, Integer> pulseMaps = new IdentityHashMap<>();
     /** The name of the template of the colours of the tileset of the map drawn, {@code 5-e} for example. */
     private final String stageColours;
 
@@ -154,7 +144,7 @@ final class ActorSheets
     }
 
     /**
-     * Get the sprite of a sheet, loaded the first time in the colours of the tileset, with its silhouette.
+     * Get the sprite of a sheet, loaded the first time in the colours of the tileset.
      * 
      * @param key The key of the sheet.
      * @return The sprite.
@@ -184,84 +174,19 @@ final class ActorSheets
     }
 
     /**
-     * Get the silhouette of the flash of a sheet: in the colour of the register of the flash, as the object is drawn.
+     * Write the colours of the boss of a frame in the palette of a view, in the tint of the objects.
      * 
-     * @param key The key of the sheet.
-     * @param bossColours The colours of the boss of this step, 12-bit words, {@code null} when the object does not
-     *            take them.
-     * @return The sprite.
+     * @param palette The palette of the view.
+     * @param colours The colours of the boss of this frame, 12-bit words.
+     * @param objects The colours of the registers of the objects of the view, by line of the frame.
      */
-    Sprite getFlash(ResourceKey key, int[] bossColours)
+    void update(BossPalette palette, int[] colours, int[] objects)
     {
-        final int colour = getFlashColour(flashRegister, registers, bossColours);
-        return getSilhouette(key, parts.groups().enemies().apply(colour));
-    }
-
-    /**
-     * Get the silhouette of a sheet in a colour, baked the first time.
-     * 
-     * @param key The key of the sheet.
-     * @param colour The colour, {@code 0xRRGGBB}.
-     * @return The sprite.
-     */
-    private Sprite getSilhouette(ResourceKey key, int colour)
-    {
-        getSprite(key);
-        final Map<Integer, Sprite> coloured = flashes.computeIfAbsent(key, k -> new HashMap<>());
-        return coloured.computeIfAbsent(Integer.valueOf(colour), c ->
-        {
-            final SpriteSheet sheet = group.get(key);
-            final Image flash = cache.bake(sheet.getImage(), ColorTransform.NONE.withMask(colour, 1.0));
-            baked.add(flash);
-            return new Sprite(sheet, flash);
-        });
-    }
-
-    /**
-     * Get the sprite of a sheet in the colours of the tileset then of the boss of this frame, baked the first time.
-     * 
-     * @param key The key of the sheet.
-     * @param bossKeys The colours 1 to 7 of the sheets of the boss part.
-     * @param bossColours The colours of the boss of this frame.
-     * @return The sprite.
-     */
-    Sprite getBossSprite(ResourceKey key, int[] bossKeys, int[] bossColours)
-    {
-        getSprite(key);
-        final Sprite known = lastBossSprites.get(key);
-        if (known != null && Arrays.equals(lastBossColours.get(key), bossColours))
-        {
-            return known;
-        }
-        final Sprite sprite = findBossSprite(key, bossKeys, bossColours);
-        lastBossSprites.put(key, sprite);
-        lastBossColours.put(key, bossColours.clone());
-        return sprite;
-    }
-
-    /**
-     * Find the sprite of a sheet of the boss part in the colours of a frame, baked the first time.
-     * 
-     * @param key The key of the sheet.
-     * @param bossKeys The colours 1 to 7 of the sheets of the boss part.
-     * @param bossColours The colours of the boss of this frame.
-     * @return The sprite.
-     */
-    private Sprite findBossSprite(ResourceKey key, int[] bossKeys, int[] bossColours)
-    {
-        final Map<List<Integer>, Sprite> coloured = bossSprites.computeIfAbsent(key, k -> new HashMap<>());
-        final List<Integer> colours = Arrays.stream(bossColours).boxed().toList();
-        return coloured.computeIfAbsent(colours, c ->
-        {
-            final SpriteSheet sheet = group.get(key);
-            final ColorMapping mapping = SheetTint.compose(sheet,
-                                                           compose(getStageMapping(sheet, stageColours),
-                                                                   BossColours.getMapping(bossKeys, bossColours)),
-                                                           parts.groups().enemies());
-            final Image image = cache.bake(sheet.getImage(), ColorTransform.NONE.withMapping(mapping));
-            baked.add(image);
-            return new Sprite(sheet, image);
-        });
+        palette.update(colours,
+                       getFlashColour(flashRegister, registers, colours),
+                       parts.groups().enemies(),
+                       objects,
+                       parts.pulse());
     }
 
     /**
@@ -277,27 +202,79 @@ final class ActorSheets
 
     /**
      * Get the index map of the silhouette of a sheet, created the first time: each pixel of the register of the flash.
-     * A silhouette drawn with the line palette is never of a boss part, so a sheet has one silhouette here.
      * 
      * @param key The key of the sheet.
-     * @param image The picture of the silhouette.
+     * @param image The picture of the sheet.
      * @return The handle of the index map, {@value Copper#FOREGROUND_COLORS} colours.
      */
     int getFlashMap(ResourceKey key, Image image)
     {
-        final Integer known = flashMaps.get(key);
+        return getMap(flashMaps,
+                      key,
+                      image,
+                      Copper.FOREGROUND_COLORS,
+                      () -> getFlashSlots(image.copyToBuffer().copyPixels(), flashRegister));
+    }
+
+    /**
+     * Get the index map of the silhouette of a sheet of the set of the boss, created the first time.
+     * 
+     * @param key The key of the sheet.
+     * @param image The picture of the sheet.
+     * @return The handle of the index map, {@value BossPalette#COLORS} colours.
+     */
+    int getBossFlashMap(ResourceKey key, Image image)
+    {
+        return getMap(bossFlashMaps,
+                      key,
+                      image,
+                      BossPalette.COLORS,
+                      () -> getFlashSlots(image.copyToBuffer().copyPixels(), BossPalette.FLASH));
+    }
+
+    /**
+     * Get the index map of a sheet in the colours of a boss, created the first time: the registers the boss writes, and
+     * over them the one of the pulse of the theme, which the original writes every frame after the boss
+     * (camera-display.md, "Order", {@code ShowColors}). The other pixels are drawn as they are.
+     * 
+     * @param key The key of the sheet.
+     * @param image The picture of the sheet.
+     * @param bossKeys The colours of the registers of the boss in the sheets of its set.
+     * @return The handle of the index map, {@value BossPalette#COLORS} colours.
+     */
+    int getBossMap(ResourceKey key, Image image, int[] bossKeys)
+    {
+        return getMap(bossMaps, key, image, BossPalette.COLORS, () -> createBossSlots(key, bossKeys));
+    }
+
+    /**
+     * Get an index map of a sheet, created the first time.
+     * 
+     * @param maps The index maps, by sheet.
+     * @param key The key of the sheet.
+     * @param image The picture of the sheet.
+     * @param colors The colours of its line palette.
+     * @param slots Gives the slots of its pixels.
+     * @return The handle of the index map.
+     */
+    private int getMap(Map<ResourceKey, Integer> maps,
+                       ResourceKey key,
+                       Image image,
+                       int colors,
+                       Supplier<byte[]> slots)
+    {
+        final Integer known = maps.get(key);
         if (known != null)
         {
             return known.intValue();
         }
-        final int[] pixels = image.copyToBuffer().copyPixels();
         final int handle = textures.createIndexMap(image.getTextureX(),
                                                    image.getTextureY(),
                                                    image.getWidth(),
                                                    image.getHeight(),
-                                                   Copper.FOREGROUND_COLORS,
-                                                   getFlashSlots(pixels, flashRegister));
-        flashMaps.put(key, Integer.valueOf(handle));
+                                                   colors,
+                                                   slots.get());
+        maps.put(key, Integer.valueOf(handle));
         return handle;
     }
 
@@ -310,72 +287,36 @@ final class ActorSheets
      */
     int getIndexMap(ResourceKey key, Image image)
     {
-        final Integer known = indexMaps.get(key);
-        if (known != null)
-        {
-            return known.intValue();
-        }
+        return getMap(indexMaps,
+                      key,
+                      image,
+                      Copper.FOREGROUND_COLORS,
+                      () -> getSlots(getTilesetPixels(key), registers, parts.palette(), parts.objects()));
+    }
+
+    /**
+     * Create the slots of the pixels of a sheet in the colours of a boss.
+     * 
+     * @param key The key of the sheet.
+     * @param bossKeys The colours of the registers of the boss in the sheets of its set.
+     * @return The slots, by row.
+     */
+    private byte[] createBossSlots(ResourceKey key, int[] bossKeys)
+    {
         final int[] pixels = getTilesetPixels(key);
-        final int handle = textures.createIndexMap(image.getTextureX(),
-                                                   image.getTextureY(),
-                                                   image.getWidth(),
-                                                   image.getHeight(),
-                                                   Copper.FOREGROUND_COLORS,
-                                                   getSlots(pixels, registers, parts.palette(), parts.objects()));
-        indexMaps.put(key, Integer.valueOf(handle));
-        return handle;
-    }
-
-    /**
-     * Get the index map of a picture in the colours of a boss, created the first time: the pixels of the register of
-     * the pulse of the theme, which the original writes every frame over the colour of the boss (camera-display.md,
-     * "Order", {@code ShowColors}). The other ones are drawn as they are.
-     * 
-     * @param key The key of the sheet.
-     * @param image The picture of the sheet in the colours of the boss.
-     * @return The handle of the index map, {@value Copper#FOREGROUND_COLORS} colours, {@link CommandBuffer#NO_RASTER}
-     *         for a theme without pulse or a sheet without such a pixel.
-     */
-    int getPulseMap(ResourceKey key, Image image)
-    {
-        if (parts.pulse() == null || pulseSlots.computeIfAbsent(key, this::createPulseSlots).length == 0)
+        final byte[] slots = BossPalette.getSlots(pixels, bossKeys);
+        if (parts.pulse() != null)
         {
-            return CommandBuffer.NO_RASTER;
-        }
-        final byte[] slots = pulseSlots.get(key);
-        return pulseMaps.computeIfAbsent(image,
-                                         i -> Integer.valueOf(textures.createIndexMap(i.getTextureX(),
-                                                                                      i.getTextureY(),
-                                                                                      i.getWidth(),
-                                                                                      i.getHeight(),
-                                                                                      Copper.FOREGROUND_COLORS,
-                                                                                      slots)))
-                        .intValue();
-    }
-
-    /**
-     * Get the slots of the pixels of a sheet that have the register of the pulse of the theme.
-     * 
-     * @param key The key of the sheet.
-     * @return The slots, by row, none for the other pixels; empty if the sheet has no such pixel.
-     */
-    private byte[] createPulseSlots(ResourceKey key)
-    {
-        final byte[] slots = getSlots(getTilesetPixels(key), registers, parts.palette(), parts.objects());
-        final int register = parts.pulse().register();
-        boolean found = false;
-        for (int i = 0; i < slots.length; i++)
-        {
-            if (slots[i] == register)
+            final byte[] stage = getSlots(pixels, registers, parts.palette(), parts.objects());
+            for (int i = 0; i < slots.length; i++)
             {
-                found = true;
-            }
-            else
-            {
-                slots[i] = 0;
+                if (stage[i] == parts.pulse().register())
+                {
+                    slots[i] = BossPalette.PULSE;
+                }
             }
         }
-        return found ? slots : new byte[0];
+        return slots;
     }
 
     /**
@@ -418,25 +359,14 @@ final class ActorSheets
     List<Runnable> takeReleases()
     {
         final List<Runnable> releases = new ArrayList<>();
-        for (final Integer handle : indexMaps.values())
+        for (final Map<ResourceKey, Integer> maps : List.of(indexMaps, flashMaps, bossMaps, bossFlashMaps))
         {
-            releases.add(() -> textures.release(handle.intValue()));
+            for (final Integer handle : maps.values())
+            {
+                releases.add(() -> textures.release(handle.intValue()));
+            }
+            maps.clear();
         }
-        indexMaps.clear();
-        for (final Integer handle : flashMaps.values())
-        {
-            releases.add(() -> textures.release(handle.intValue()));
-        }
-        flashMaps.clear();
-        for (final Integer handle : pulseMaps.values())
-        {
-            releases.add(() -> textures.release(handle.intValue()));
-        }
-        pulseMaps.clear();
-        flashes.clear();
-        bossSprites.clear();
-        lastBossSprites.clear();
-        lastBossColours.clear();
         for (final Image image : baked)
         {
             if (!image.isReleased())

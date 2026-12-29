@@ -16,7 +16,6 @@
  */
 package com.b3dgs.lionheart.view;
 
-import com.b3dgs.lionengine.graphics.ColorMapping;
 import com.b3dgs.lionheart.core.Rgb12;
 
 /**
@@ -39,24 +38,6 @@ public final class BossColours
     public static int toArgb(int rgb)
     {
         return OPAQUE | Rgb12.toRgb(rgb);
-    }
-
-    /**
-     * Get the mapping of the colours of the pictures to the colours of the boss.
-     * 
-     * @param keys The colours 1 to 7 of the pictures, 12-bit words {@code 0xRGB}.
-     * @param colours The colours 0 to 7 of the boss, 12-bit words {@code 0xRGB}: the key {@code i} takes the colour
-     *            {@code i + 1}.
-     * @return The mapping.
-     */
-    public static ColorMapping getMapping(int[] keys, int[] colours)
-    {
-        ColorMapping mapping = ColorMapping.NONE;
-        for (int i = 0; i < keys.length && i + 1 < colours.length; i++)
-        {
-            mapping = mapping.with(toArgb(keys[i]), toArgb(colours[i + 1]));
-        }
-        return mapping;
     }
 
     /**
