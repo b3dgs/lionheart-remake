@@ -128,8 +128,11 @@ jobs:
         run: |
           # website.yml deploys on a push to main that changes the site: started here for a pull request that changes one
           # of the paths of that trigger, old path of a renamed file included.
-          files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[] | .filename, .previous_filename // empty')
-          if grep -qE '^(website/|game/src/main/|web/|scripts/engine\.env$|scripts/(test_)?check[-_]website\.py$|\.github/workflows/website\.yml$)' <<< "$files"; then
+          # When the paths cannot be read, it is deployed anyway: that changes nothing when the site is the same.
+          if ! files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" --jq '.[] | .filename, .previous_filename // empty'); then
+            echo "::warning::The paths of the pull request could not be read: website deployed without knowing whether it changed."
+            gh workflow run website.yml --ref main
+          elif grep -qE '^(website/|game/src/main/|web/|scripts/engine\.env$|scripts/(test_)?check[-_]website\.py$|\.github/workflows/website\.yml$)' <<< "$files"; then
             gh workflow run website.yml --ref main
           else
             echo "The pull request does not change the website: no deployment."
@@ -138,8 +141,10 @@ jobs:
         if: steps.merge.outputs.merged == 'true'
         run: |
           # presentation.yml exports the decks on a push to main that changes them: started here for the same reason.
-          files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[] | .filename, .previous_filename // empty')
-          if grep -qE '^(presentation/|\.github/workflows/presentation\.yml$)' <<< "$files"; then
+          # When the paths cannot be read, only a warning is printed.
+          if ! files=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" --jq '.[] | .filename, .previous_filename // empty'); then
+            echo "::warning::The paths of the pull request could not be read: no export; start presentation.yml by hand if it changed."
+          elif grep -qE '^(presentation/|\.github/workflows/presentation\.yml$)' <<< "$files"; then
             gh workflow run presentation.yml --ref main
           else
             echo "The pull request does not change the presentation: no export."
