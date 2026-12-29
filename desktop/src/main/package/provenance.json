@@ -21,6 +21,16 @@
         "Pillow"
       ],
       "comment": "The same picture at 16 to 256 pixels. Icon of the Windows application"
+    },
+    "icon.icns": {
+      "author": "Thalion Software GmbH, 1993",
+      "source": "generated",
+      "license": "LicenseRef-Thalion-Lionheart",
+      "tools": [
+        "scripts/make-icons.py",
+        "Pillow"
+      ],
+      "comment": "The same picture at 32 to 1024 pixels. Icon of the macOS application"
     }
   }
 }

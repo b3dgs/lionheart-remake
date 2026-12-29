@@ -1,11 +1,26 @@
 name: mac-run
-on: workflow_dispatch
+# By hand: the build, then the package and the disk image with a Java 25 runtime, whose game is started with each of its
+# launchers and pictured (scripts/check-installer.py). The Macs of GitHub have no OpenGL graphics card: the OpenGL launcher
+# runs on the software renderer of macOS, through an agent of the engine that no package holds.
+# "both" is Apple silicon and Intel. GitHub often has no Apple silicon runner: run the failed job again later.
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Runner label (macos-26 is Apple silicon, macos-15-intel is Intel) or both
+        required: true
+        default: both
 permissions:
   contents: read
 jobs:
   launch:
-    runs-on: macos-latest
-    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON(inputs.runner == 'both' && '["macos-26", "macos-15-intel"]' || format('["{0}"]', inputs.runner)) }}
+    name: launch (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -14,14 +29,22 @@ jobs:
         with:
           distribution: liberica
       - run: mvn -B -ntp verify
-      - run: |
-          java -jar desktop/target/lionheart-remake.jar &
-          pid=$!
-          sleep 5
-          kill -0 "$pid"
-          screencapture -x lionheart-remake.png
-          kill "$pid"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - name: JDK 25 of the package
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
-          name: mac-screen
-          path: lionheart-remake.png
+          distribution: liberica
+          java-version: '25'
+      - run: python3 -I scripts/package-desktop.py --name LionheartRemake --jar desktop/target/lionheart-remake.jar --vendor "Byron 3D Games Studio" --installer
+      - name: Start each launcher of the package
+        run: |
+          clang -dynamiclib -framework AppKit -o software-gl.dylib .engine/scripts/mac-software-gl/software-gl.m
+          python3 -I scripts/check-installer.py --name LionheartRemake --seconds 45 --opengl-agent software-gl.dylib --screens screens
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: LionheartRemake-macOS-${{ matrix.runner }}
+          path: |
+            LionheartRemake-macOS.*
+            screens
+          if-no-files-found: error
+          retention-days: 7

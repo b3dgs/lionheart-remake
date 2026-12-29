@@ -256,7 +256,7 @@ The row is shown where the platform accepts it both on and off (`Platform.isVert
 
 | Platform | Row | What is asked |
 |---|---|---|
-| Desktop with OpenGL | Shown | `ON` or `OFF`, as the option: in the first request of the window (`desktop.Desktop.getVerticalSync`), then at each change |
+| Desktop with OpenGL | Shown | `ON` or `OFF`, as the option: in the first request of the window (`desktop.OpenGlStart.getDisplay`), then at each change |
 | Desktop with AWT (`--awt`, or without OpenGL) | Hidden | `DEFAULT`: the window has none |
 | Android | Hidden | `DEFAULT`: the system always has it |
 
@@ -679,7 +679,7 @@ Classes of `game/src/test/java/com/b3dgs/lionheart/`, unless another module is n
 | `menu.LauncherPanelsTest#testVerticalSync`, `menu.LauncherModelTest#testVerticalSync`, `scene.LauncherFlowTest#testVerticalSync` | Vsync: its row, on by default, told to the display at once; hidden, and `DEFAULT` asked, on a platform that fixes it |
 | `save.OptionsFileTest#testVerticalSync` | `verticalSync` written, read, on in a file without it, of either version |
 | `scene.DisplayFiltersTest#testVerticalSync`, `#testVerticalSyncFixed` | The request at the start and after a change, in effect from the next picture; nothing refused by a platform that fixes it |
-| `desktop.DesktopTest#testVerticalSync`, `#testVerticalSyncOfTheWindows` (module desktop) | The first request with OpenGL and with AWT; what each window accepts, on by default with OpenGL |
+| `desktop.OpenGlStartTest#testVerticalSync`, `desktop.DesktopTest#testVerticalSyncOfTheWindows` (module desktop) | The first request with OpenGL and with AWT; what each window accepts, on by default with OpenGL |
 | `menu.LauncherModelTest#testSeed` | The seed as a ring, kept in the options, the next one written |
 | `menu.LauncherModelTest` (the other tests) | Change of each option, what is told to the game, best time of the stage chosen, how a time is written |
 | `menu.LauncherKeysTest#testNames`, `#testBind`, `#testTaken`, `#testButtons` | Names of the keys and of the buttons, key or button given, taken from another action, cheat keys and stick kept |

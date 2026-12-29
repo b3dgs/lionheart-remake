@@ -65,7 +65,6 @@ import com.b3dgs.lionengine.platform.awt.AwtPlatform;
 import com.b3dgs.lionengine.platform.lwjgl.LwjglPlatform;
 import com.b3dgs.lionheart.cinematic.effect.EffectFilter;
 import com.b3dgs.lionheart.core.Scale;
-import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.scene.DeveloperMode;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -248,20 +247,6 @@ final class DesktopTest
     }
 
     /**
-     * Test the vertical synchronization of the first request: on by default and the one of the options with OpenGL, the
-     * one of the window with AWT, whatever the options say.
-     */
-    @Test
-    void testVerticalSync()
-    {
-        final Options off = Options.DEFAULT.change().verticalSync(false).build();
-        assertEquals(VerticalSync.ON, Desktop.getVerticalSync(true, Options.DEFAULT));
-        assertEquals(VerticalSync.OFF, Desktop.getVerticalSync(true, off));
-        assertEquals(VerticalSync.DEFAULT, Desktop.getVerticalSync(false, Options.DEFAULT));
-        assertEquals(VerticalSync.DEFAULT, Desktop.getVerticalSync(false, off));
-    }
-
-    /**
      * Test the two windows: the one of OpenGL turns the vertical synchronization on and off, its default being on; the
      * one of AWT has none, and refuses nothing of the request.
      */
@@ -422,14 +407,10 @@ final class DesktopTest
     @Test
     void testRefreshRate()
     {
-        final java.awt.DisplayMode screen = new java.awt.DisplayMode(1920, 1080, 32, 144);
-        final java.awt.DisplayMode unknown = new java.awt.DisplayMode(1920,
-                                                                      1080,
-                                                                      32,
-                                                                      java.awt.DisplayMode.REFRESH_RATE_UNKNOWN);
-        assertEquals(144, Desktop.getRefreshRate(false, screen));
-        assertEquals(Scale.RATE, Desktop.getRefreshRate(true, screen));
-        assertEquals(com.b3dgs.lionengine.platform.DisplayMode.UNKNOWN, Desktop.getRefreshRate(false, unknown));
+        assertEquals(144, Desktop.getRefreshRate(false, 144));
+        assertEquals(Scale.RATE, Desktop.getRefreshRate(true, 144));
+        assertEquals(com.b3dgs.lionengine.platform.DisplayMode.UNKNOWN,
+                     Desktop.getRefreshRate(false, java.awt.DisplayMode.REFRESH_RATE_UNKNOWN));
     }
 
     /**

@@ -68,9 +68,10 @@ class PackageDesktopTest(unittest.TestCase):
             for jar, entry in ((plain, "com/example/Game.class"), (native, "org/lwjgl/glfw/GLFW.class")):
                 with zipfile.ZipFile(jar, "w") as zipped:
                     zipped.writestr(entry, b"")
-            self.assertEqual([], PACKAGE.java_options(native, 21))
-            self.assertEqual([], PACKAGE.java_options(plain, 25))
-            options = PACKAGE.java_options(native, 24)
+            self.assertEqual([], PACKAGE.java_options(native, 21, "Linux"))
+            self.assertEqual([], PACKAGE.java_options(plain, 25, "Darwin"))
+            self.assertEqual([PACKAGE.FIRST_THREAD], PACKAGE.java_options(native, 21, "Darwin"))
+            options = PACKAGE.java_options(native, 24, "Linux")
             self.assertEqual(list(PACKAGE.LWJGL_OPTIONS), options)
             command = PACKAGE.jpackage_command(folder, "Linux", "MyApp", native, "2.0.0", "input", "dist", options=options)
             self.assertEqual(len(options), command.count("--java-options"))
@@ -98,10 +99,32 @@ class PackageDesktopTest(unittest.TestCase):
         present = [(ROOT / PACKAGE.PACKAGE / icon).is_file() for icon in PACKAGE.ICONS.values()]
         self.assertIn(present, ([False] * len(present), [True] * len(present)))
 
+    def test_awt_launcher(self):
+        """The AWT launcher of macOS has the argument and every option but the first thread, and is never without one."""
+        text = PACKAGE.awt_launcher("MyApp", ["-Done=1", PACKAGE.FIRST_THREAD])
+        self.assertEqual("arguments=--awt\njava-options=-Done=1 -Dapple.awt.application.name=MyApp\n", text)
+        command = PACKAGE.jpackage_command(ROOT, "Darwin", "MyApp", "my-app.jar", "2.0.0", "input", "dist", awt="a.txt")
+        self.assertEqual("MyApp-AWT=a.txt", value(command, "--add-launcher"))
+
+    def test_mac_version(self):
+        """macOS refuses a version that starts with 0, the other systems take it."""
+        PACKAGE.jpackage_command(ROOT, "Linux", "MyApp", "my-app.jar", "0.1.0", "input", "dist")
+        with self.assertRaises(ValueError):
+            PACKAGE.jpackage_command(ROOT, "Darwin", "MyApp", "my-app.jar", "0.1.0", "input", "dist")
+
+    def test_installer_command(self):
+        """The installer of each system is made from the application image."""
+        for system, kind in (("Windows", "msi"), ("Linux", "deb"), ("Darwin", "dmg")):
+            command = PACKAGE.installer_command(system, "MyApp", "2.0.0", "dist/MyApp", "out", "Me")
+            self.assertEqual(kind, value(command, "--type"))
+            self.assertEqual("dist/MyApp", value(command, "--app-image"))
+            self.assertEqual("2.0.0", value(command, "--app-version"))
+            self.assertEqual("Me", value(command, "--vendor"))
+
     def test_other_system(self):
         """A system that is not packaged is refused."""
         with self.assertRaises(ValueError):
-            PACKAGE.jpackage_command(ROOT, "Darwin", "MyApp", "target/my-app.jar", "2.0.0", "input", "dist")
+            PACKAGE.jpackage_command(ROOT, "SunOS", "MyApp", "target/my-app.jar", "2.0.0", "input", "dist")
 
 
 if __name__ == "__main__":
