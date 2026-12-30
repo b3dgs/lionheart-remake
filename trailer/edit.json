@@ -1,5 +1,5 @@
 {
-  "comment": "Edit list of the trailer. Times: seconds, or bars of the music as b<bar>+<eighths>+<seconds>. Steps: steps of the game (50 per second) in the clip. Render with the script of the engine: python3 -I ../../lionengine/scripts/trailer.py edit.json out/native-lossless.mp4 --profile native --pix rgb",
+  "comment": "Edit list of the trailer. Times: seconds, or bars of the music as b<bar>+<eighths>+<seconds>. Steps: steps of the game (50 per second) in the clip. Render with the script of the engine: python3 -I ../../lionengine/scripts/trailer.py edit.json out/native-lossless.mp4 --profile p480 --pix rgb",
   "resources": "../game/src/main/resources",
   "music": {"file": "music/trailer.wav", "bar_seconds": 2.727272727272727, "start_bar": 74.9814, "fade_out": 2.6},
   "duration": 108.465,
@@ -24,28 +24,28 @@
   },
 
   "profiles": {
-    "native": {
-      "size": [426, 240],
+    "p480": {
+      "size": [852, 480],
       "kinds": {
-        "wide": "null",
-        "menu": "scale=426:240:flags=area",
-        "menucrop": "crop=746:420:53:30,scale=426:240:flags=area",
-        "base": "pad=426:240:53:0",
-        "original": ["null", [280, 208]],
-        "full": "scale=426:240:flags=area"
+        "wide": "scale=852:480:flags=neighbor",
+        "menu": "null",
+        "menucrop": "null",
+        "base": "pad=426:240:53:0,scale=852:480:flags=neighbor",
+        "original": ["scale=560:416:flags=neighbor", [560, 416]],
+        "full": "scale=852:480:flags=area"
       },
-      "comment": "426x240, --profile native: the fonts of the game at their own size. An entry can hold a key \"native\" with the values that replace its own in this profile (still in units of the 1920x1080 layout).",
+      "comment": "852x480, --profile p480: the game at twice its 426x240 by whole pixels, the menus at their own 852x480, the fonts of the game at twice their size. An entry can hold a key \"p480\" with the values that replace its own in this profile (still in units of the 1920x1080 layout).",
       "styles": {
-        "title": {"scale": 1, "outline": 1, "tracking": 0, "drop": 1},
-        "big": {"scale": 2, "outline": 1, "tracking": 1, "drop": 2},
-        "sub": {"font": "loading", "scale": 1, "outline": 1, "drop": 1},
-        "label": {"font": "loading", "scale": 1, "outline": 1, "drop": 1},
-        "band": {"font": "loading", "scale": 1, "outline": 1, "drop": 1},
-        "end": {"font": "loading", "scale": 1, "outline": 1, "drop": 1},
-        "endgold": {"scale": 1, "outline": 1, "drop": 1},
-        "credit": {"font": "loading", "scale": 1, "outline": 1, "drop": 1}
+        "title": {"scale": 2, "outline": 2, "tracking": 0, "drop": 2},
+        "big": {"scale": 4, "outline": 2, "tracking": 2, "drop": 4},
+        "sub": {"font": "loading", "scale": 2, "outline": 2, "drop": 2},
+        "label": {"font": "loading", "scale": 2, "outline": 2, "drop": 2},
+        "band": {"font": "loading", "scale": 2, "outline": 2, "drop": 2},
+        "end": {"font": "loading", "scale": 2, "outline": 2, "drop": 2},
+        "endgold": {"scale": 2, "outline": 2, "drop": 2},
+        "credit": {"font": "loading", "scale": 2, "outline": 2, "drop": 2}
       },
-      "grades": {"card": "gblur=sigma=1.2,colorchannelmixer=rr=0.26:gg=0.24:bb=0.30"}
+      "grades": {"card": "gblur=sigma=2.4,colorchannelmixer=rr=0.26:gg=0.24:bb=0.30"}
     }
   },
 
@@ -183,8 +183,7 @@
     {"at": "b93", "clip": "u-2", "step": 1011, "label": "UNDERWORLD"},
     {"at": "b93+4", "clip": "u-1", "step": 1736, "label": "UNDERWORLD"},
     {"at": "b94", "type": "bands", "clips": ["d-1-dawn", "d-1-day", "d-1-dusk"], "step": 120, "label": "DESERT",
-     "appear": ["b94+1", "b94+2"]},
-    {"at": "b94+4.1", "clip": "d-2-day", "step": 1201, "label": "DESERT"},
+     "appear": ["b94+2", "b94+4"]},
     {"at": "b95", "clip": "cave3", "step": 134, "label": "THIRD SPIDER CAVE"},
     {"at": "b95+4", "clip": "random-7", "step": 2750, "label": "RANDOM LEVELS"},
 
@@ -201,18 +200,19 @@
     {"at": 72.679, "clip": "4-1", "step": 11300},
     {"at": 74.379, "clip": "5-e", "step": 15030},
     {"at": 75.749, "clip": "6-e", "step": 300},
-    {"at": 78.129, "clip": "7-2", "step": 16290},
+    {"at": 78.129, "clip": "7-2", "step": 16240},
     {"at": 80.859, "clip": "d-e", "step": 415},
     {"at": 83.589, "clip": "u-e-bubbles", "step": 590},
     {"at": 84.609, "clip": "1-e", "step": 2075},
-    {"at": 85.969, "clip": "6-e", "step": 2262},
-    {"at": 87.339, "clip": "d-e", "step": 1280},
+    {"at": 85.969, "clip": "4-1", "step": 13632},
+    {"at": 87.339, "clip": "6-e", "step": 2262},
+    {"at": 88.703, "clip": "d-e", "step": 1318},
 
-    {"at": "b108", "clip": "intro", "step": 640, "crop": [370, 208, 28, 8], "dissolve": 0.8, "native": {"crop": null}},
-    {"at": "b108+5", "clip": "intro", "step": 2800, "crop": [370, 208, 28, 8], "dissolve": 0.35, "native": {"crop": null}},
-    {"at": "b109+2", "clip": "intro", "step": 5185, "crop": [370, 208, 28, 8], "dissolve": 0.35, "native": {"crop": null}},
-    {"at": "b110+1", "clip": "extro", "step": 630, "crop": [370, 208, 28, 8], "dissolve": 0.35, "native": {"crop": null}},
-    {"at": "b111", "clip": "extro", "step": 1300, "crop": [370, 208, 28, 8], "dissolve": 0.35, "native": {"crop": null}},
+    {"at": "b108", "clip": "intro", "step": 640, "crop": [370, 208, 28, 8], "dissolve": 0.8, "p480": {"crop": null}},
+    {"at": "b108+5", "clip": "intro", "step": 2800, "crop": [370, 208, 28, 8], "dissolve": 0.35, "p480": {"crop": null}},
+    {"at": "b109+2", "clip": "intro", "step": 5185, "crop": [370, 208, 28, 8], "dissolve": 0.35, "p480": {"crop": null}},
+    {"at": "b110+1", "clip": "extro", "step": 630, "crop": [370, 208, 28, 8], "dissolve": 0.35, "p480": {"crop": null}},
+    {"at": "b111", "clip": "extro", "step": 1300, "crop": [370, 208, 28, 8], "dissolve": 0.35, "p480": {"crop": null}},
     {"at": "b112", "clip": "extro", "step": 1436, "speed": 0.5, "grade": "card", "dissolve": 1.0}
   ],
 
@@ -241,22 +241,22 @@
     {"from": "b108+1.5", "to": "b112+-0.5", "gap": 8,
      "lines": [{"text": "THE WHOLE STORY", "style": "title"},
                {"text": "From the intro to both endings, in four difficulties and six languages", "style": "sub"}],
-     "native": {"gap": 6, "lines": [{"text": "THE WHOLE STORY", "style": "title"},
+     "p480": {"gap": 6, "lines": [{"text": "THE WHOLE STORY", "style": "title"},
                                     {"text": "From the intro to both endings,", "style": "sub"},
                                     {"text": "in four difficulties and six languages", "style": "sub"}]}},
     {"from": "b112+0.3", "to": 200, "image": "menu/launcher-title.png", "scale": 5, "pos": [960, 240, "cm"], "in": 1.0, "slide": 0,
-     "native": {"scale": 1, "pos": [960, 171, "cm"]}},
+     "p480": {"scale": 2, "pos": [960, 171, "cm"]}},
     {"from": "b112+1.5", "to": 200, "pos": [960, 455, "cm"], "align": "center", "in": 0.6, "slide": 0,
-     "lines": [{"text": "REMAKE", "style": "title"}], "native": {"pos": [960, 388, "cm"]}},
+     "lines": [{"text": "REMAKE", "style": "title"}], "p480": {"pos": [960, 388, "cm"]}},
     {"from": "b112+2.5", "to": 200, "pos": [960, 630, "cm"], "align": "center", "in": 0.6, "slide": 0, "gap": 14,
      "lines": [{"text": "Windows - Linux - macOS - Android - Web", "style": "end"},
-               {"text": "Free and open source", "style": "end"}], "native": {"pos": [960, 550, "cm"]}},
+               {"text": "Free and open source", "style": "end"}], "p480": {"pos": [960, 550, "cm"]}},
     {"from": "b112+3.5", "to": 200, "pos": [960, 790, "cm"], "align": "center", "in": 0.6, "slide": 0,
-     "lines": [{"text": "lionheart.b3dgs.com", "style": "endgold"}], "native": {"pos": [960, 712, "cm"]}},
+     "lines": [{"text": "lionheart.b3dgs.com", "style": "endgold"}], "p480": {"pos": [960, 712, "cm"]}},
     {"from": "b112+5", "to": 200, "pos": [960, 945, "cm"], "align": "center", "in": 0.6, "slide": 0, "gap": 6,
      "lines": [{"text": "Original game: Thalion Software, 1993 - Music: Matthias Steinwachs", "style": "credit"},
                {"text": "A remake by Byron 3D Games Studio", "style": "credit"}],
-     "native": {"pos": [960, 924, "cm"],
+     "p480": {"pos": [960, 924, "cm"],
                 "lines": [{"text": "Original game: Thalion Software, 1993", "style": "credit"},
                           {"text": "Music: Matthias Steinwachs", "style": "credit"},
                           {"text": "A remake by Byron 3D Games Studio", "style": "credit"}]}}
@@ -274,7 +274,8 @@
     {"at": "b100", "strength": 0.4, "decay": 0.2},
     {"at": 84.609, "strength": 0.5, "decay": 0.2},
     {"at": 85.969, "strength": 0.6, "decay": 0.2},
-    {"at": 87.339, "strength": 0.7, "decay": 0.25}
+    {"at": 87.339, "strength": 0.6, "decay": 0.2},
+    {"at": 88.703, "strength": 0.7, "decay": 0.25}
   ],
 
   "fades": [

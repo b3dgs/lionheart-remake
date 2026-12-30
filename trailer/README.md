@@ -3,40 +3,32 @@
 The trailer is drawn from an edit list. A fix is a change of `edit.json` and one command; no video editor is involved.
 
 ```bash
-python3 -I ../../lionengine/scripts/trailer.py edit.json out/lionheart-remake-trailer.mp4 --preset slow --crf 20          # 1920x1080
-python3 -I ../../lionengine/scripts/trailer.py edit.json out/native-lossless.mp4 --profile native --pix rgb             # 426x240, lossless
-tools/encode-native.sh out/native-lossless.mp4 out 49                                            # the two 240p files
+python3 -I ../../lionengine/scripts/trailer.py edit.json out/native-lossless.mp4 --profile p480 --pix rgb             # 852x480, lossless
+tools/encode-native.sh out/native-lossless.mp4 out 49                                            # the 480p file
 ```
 
 The renderer is the shared script of the engine, `scripts/trailer.py` of the checkout of the pinned revision
 (`../lionengine` next to this repository, installed by `bash scripts/install-engine.sh` of the game). The edit list declares what the
 script does not know: `"frame"` (1920x1080, layout 1920, 50 steps a second, the ffmpeg chain of each kind of clip),
-`"fonts"` (the two fonts of the game) and under `"profiles"` the size and the chains of `native` (426x240). Without
-`--profile` the picture is 1920x1080. The former renderer is kept as `out/render-v1.py`; both gave the same pixels and
+`"fonts"` (the two fonts of the game) and under `"profiles"` the size and the chains of `p480` (852x480). Without
+`--profile` the picture is 1920x1080, a size the trailer is not made at. The former renderer is kept as `out/render-v1.py`; both gave the same pixels and
 the same sound for this edit list.
 
 About 11 minutes for the first, 2 for the second and 3 for the third on 4 cores (the third makes the 4:4:4 file; with `x2`
 as a fourth argument, the doubled file too). Needs Python 3 with numpy and Pillow, and
 ffmpeg with libx264.
 
-## The three files
+## The files
 
 | File | Picture | For |
 |---|---|---|
-| `out/lionheart-remake-trailer.mp4` | 1920 x 1080, 60 frames per second, H.264 High 4:2:0 | Everywhere. A pixel of the game is 4.5 pixels: drawn at x 5, then a mean down to the frame |
-| `out/lionheart-remake-trailer-240p.mp4` | 426 x 240, the wide view of the game, one pixel for one pixel, H.264 High 4:4:4 | To scale by a whole number with the nearest pixel (ffmpeg, mpv, VLC, Chromium). A colour for each pixel. Safari and hardware decoders do not read 4:4:4 |
-| `out/lionheart-remake-trailer-240p-x2.mp4` | 852 x 480, each pixel of the game doubled, H.264 High 4:2:0 | Plays everywhere, and still holds one colour sample per pixel of the game: before the compression it has the same samples as the 4:4:4 file |
+| `out/lionheart-remake-trailer-480p.mp4` | 852 x 480, 60 frames per second, H.264 High 4:4:4: the game doubled by whole pixels, the menus at their own size | The trailer. To scale by a whole number with the nearest pixel |
 
-The 240p picture is drawn at that size, it is not the 1080p file made smaller: the takes are 426 x 240 and go in untouched,
-the original mode stays a window of 280 x 208 in the middle, the texts use the fonts of the game at their own size. Three
-parts are not pixels of the game at 240p: the zoom take (recorded on a 1920 x 1080 window, a mean of its pixels), the
-launcher menu (drawn by the game at 852 x 480) and the blurred picture behind the end card.
-
-Scaling the 240p file, here by 4 to 1704 x 960, sharp:
-
-```bash
-ffmpeg -i out/lionheart-remake-trailer-240p.mp4 -vf "scale=iw*4:ih*4:flags=neighbor,format=yuv420p" -c:v libx264 -crf 16 -c:a copy out/x4.mp4
-```
+The picture is 852 x 480 because the menus of the game are drawn at that size: their take goes in untouched. The game
+itself is 426 x 240: its takes are doubled with the nearest pixel, so each pixel of the game is four of the file and
+stays sharp. The original mode stays a window of 280 x 208 game pixels in the middle. The texts use the fonts of the
+game at twice their size. Two parts are a mean of pixels: the zoom take (recorded on a 1920 x 1080 window) and the
+blurred picture behind the end card.
 
 ## What is committed
 
@@ -64,7 +56,7 @@ from that page and put it at `music/src.mp3`.
 | `probes/` | The log of every stage without pictures (pose of the hero, effects heard), to find the action |
 | `data/` | Overlay folders: the stage file of 1-1 with the theme of 1-2, of 1-3 and each custom theme, those of the desert with each of their themes |
 | `routes/` | The routes of the random levels recorded, written by the game's own proof |
-| `tools/` | Recorders (Java, on the test classes of the game), music arrangement, contact sheets, the encoder of the 426 x 240 file |
+| `tools/` | Recorders (Java, on the test classes of the game), music arrangement, contact sheets, the encoder of the 480p file |
 | `out/` | The trailer and the proofs |
 
 ## Changing the trailer
@@ -83,7 +75,7 @@ Steps are steps of the game, 50 per second, counted from the start of the take.
 | The word at the bottom right of a shot | `label` of the shot |
 | Colours of a shot | `grade` of the shot, a name of `grades` (an ffmpeg filter); none by default: the pixels of the game are kept |
 | The view of a 320 x 240 clip | `crop_y` of the shot, the first of the 180 lines kept (0 to 60) |
-| Something else at 426 x 240 only | a key `"native"` in the shot or the text, with the values that replace its own (lines of a text too long, `pos`, `crop`); the styles of the texts at that size are in `profiles.native` |
+| Something else at 852 x 480 only | a key `"p480"` in the shot or the text, with the values that replace its own (lines of a text too long, `pos`, `crop`); the styles of the texts at that size are in `profiles.native` |
 | Part of a picture on the whole frame | `crop` of the shot: `[width, height, x, y]` |
 | Several takes of the same run side by side | a shot of `"type": "bands"`: `clips`, `appear` (when each band comes) or `bounds` (keys of a boundary) |
 | A flash on a hit, a fade | `flashes`, `fades` |
@@ -91,7 +83,7 @@ Steps are steps of the game, 50 per second, counted from the start of the take.
 
 Places and sizes in the edit list are always in units of the 1920 x 1080 layout, for both sizes.
 
-Check before a full render (add `--profile native` for the 426 x 240 picture):
+Check before a full render (add `--profile p480` for the 852 x 480 picture):
 
 ```bash
 python3 -I ../../lionengine/scripts/trailer.py edit.json out/proof.png --proof --from 30 --to 55 --at 0.2,0.8   # two pictures per shot
@@ -122,7 +114,6 @@ REPO=/path/to/lionheart-remake tools/build.sh
 tools/rec2.sh "$PWD/clips/special/training.mp4" 426x240 60 size=426x240 playtest=stage-training.json \
   options='"dynamicEffects": true, "swordLevel": true, "mode": "training", "difficulty": "normal"'
 tools/sheet.sh clips/special/training.mp4 out/training.png 0 2 6 5 426   # choose the step
-python3 -I ../../lionengine/scripts/trailer.py edit.json out/lionheart-remake-trailer.mp4 --preset slow --crf 20
 ```
 
 The shot is the one with `"clip": "training"` in `edit.json`; its `step` chooses the moment.
