@@ -227,11 +227,11 @@
       "tools": [
         "Claude Code",
         "the approach, 300 steps: the old route repaired from copies of the kept run",
-        "the fight from the deck: beams over holds of 6 steps on copies of the headless play, toward the deck, a hit on the lantern and the saddle in turn",
+        "the way by the claw: holds written by hand; the fight from the deck: beams over holds of 6 steps on copies of the headless play, toward the deck, a hit on the lantern and the saddle in turn",
         "Claude Opus 5.5",
         "Claude Fable 5.2"
       ],
-      "comment": "Plays the metal dragon 6-e alone from the boss point of 6-1 at 50 steps per second (320 x 240), with no restart, along the video of the original stage11_boss.avi: the beams dodged on the dragon, low enough for the limit of the dragon near the metal dragon to push it down (objects-castle-flight.md, 82 Flugdrache, 2); the jump from the saddle (attack, then up with attack held), the hang on the ledge of the deck and the climb onto it; the hero stands and runs on the deck, the saddle 164 pixels under it; three hits on the lantern by the leg sweep from the deck and one in the air; after each hit but the last the fall through the deck onto his dragon, without ground, and the way back onto the deck; the victory pose on the deck ends the stage: 2055 steps, never hurt, no restart. Found with a tool not committed (docs/levels.md, Route of 6_e); the expectations written by scene.RouteSearch. World6DeckTest checks the deck, the hit from it and the fall onto the dragon."
+      "comment": "Plays the metal dragon 6-e alone from the boss point of 6-1 at 50 steps per second (320 x 240), with no restart, along the videos of the original stage11_boss.avi and 6_e.mp4: the beams dodged on the dragon, low enough for the limit of the dragon near the metal dragon to push it down (objects-castle-flight.md, 82 Flugdrache, 2); the jump from the saddle (attack, then up with attack held), the hang on the claw under the deck and the climb onto it, the head sent back by the sword, the jump straight up, the hang on the ledge of the deck and the climb onto it; the hero stands and runs on the deck, the saddle 164 pixels under it; four hits on the lantern by the leg sweep from the deck; after each hit but the last the fall through the deck onto his dragon, without ground, and the way back onto the deck by its ledge; the victory pose on the deck ends the stage: 2483 steps, never hurt, no restart. Found with a tool not committed (docs/levels.md, Route of 6_e); the expectations written by scene.RouteSearch. World6DeckTest checks the deck, the hit from it and the fall onto the dragon."
     },
     "stage-meet-1.json": {
       "author": "Byron 3D Games Studio",
