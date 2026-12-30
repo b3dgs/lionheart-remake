@@ -78,3 +78,8 @@ echo "all takes recorded"
 "$HERE/rec.sh" "$S/1-1-original-dino.mkv" 280x208 50 size=280x208 refresh=50 playtest="$TRAILER/scripts/dino-original.json" options='"originalGame": true' to=560
 "$HERE/rec.sh" "$S/u-e-bubbles.mkv" 426x240 60 playtest="$TRAILER/scripts/ue-bubbles.json" log="$S/u-e-bubbles.csv" to=760
 "$HERE/rec.sh" "$S/3-3-noeffects.mkv" 426x240 60 playtest=stage-3-3.json options="$OFF" to=7200
+# 11. View and filters, for the 852x480 trailer: the 4:3 view of 1-2, and 1-3 drawn on a window of 852x480 with the
+#     HQ2X then the CRT filter of the engine (surface=: the window is captured with its filter, not the logical frame)
+"$HERE/rec.sh" "$S/1-2-base.mkv" 320x240 60 size=320x240 playtest=stage-1-2.json from=3430 to=3520
+"$HERE/rec.sh" "$S/1-3-hq2x.mkv" 426x240 60 playtest=stage-1-3.json surface=852x480 filter=hq2x from=2886 to=2976
+"$HERE/rec.sh" "$S/1-3-crt.mkv" 426x240 60 playtest=stage-1-3.json surface=852x480 filter=crt from=3797 to=3887
