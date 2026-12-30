@@ -319,7 +319,9 @@ under the deck catch the ledge of the deck at x 36 (pose `climb`: a hang, then u
 164 pixels under the deck. On the deck (line 208, x 33.5 to 36) he stands, runs and hits the lantern with the leg sweep from x 33.5;
 after each hit he falls through the deck onto his dragon (`noGround`), flies back and comes on the deck again, by its ledge or by a jump
 from the saddle; one of the four hits comes in the air, on the way back to the deck. Four hits, no heart lost; the last one
-comes from the deck, where he celebrates and the stage ends. The search (a tool not committed, on `RouteSearch.Run.fork`): a beam of 40 to
+comes from the deck, where he celebrates and the stage ends. The way of the owner's video `6_e.mp4` is open too, tested apart
+(`World6DeckTest.testDeckByTheClaw`): the claw under the deck (line 304) is a ledge as well; from the saddle he hangs on its left end
+and climbs on it, his sword sends back the head that comes at him there, and a jump straight up hangs him on the deck. The search (a tool not committed, on `RouteSearch.Run.fork`): a beam of 40 to
 60 over 28 holds of 6 steps (the keys of `RouteSearch`, plus down and up with attack and a side, attack pressed again), toward a goal in
 turn: stand on the deck, one hit point less on the lantern, back on the saddle; a hurt refused; a hanging hero climbs at once.
 World 6 has no invented ground, before the boss nor in 6-e.

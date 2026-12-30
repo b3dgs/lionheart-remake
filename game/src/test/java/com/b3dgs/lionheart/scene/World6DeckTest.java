@@ -52,7 +52,8 @@ import com.b3dgs.lionheart.view.ViewSize;
  * Test the fight of the metal dragon from its deck (objects-castle-flight.md, "82 Flugdrache", 2, and "Phases of the
  * fight"): near the metal dragon the dragon of the hero is kept back above the line 170 and pushed down under it, so it
  * never hovers over the deck; the hero leaves his saddle, stands and walks on the deck, which is ground of the map,
- * strikes the lantern from it and falls through it onto his dragon during the retreat.
+ * strikes the lantern from it and falls through it onto his dragon during the retreat. The way of the original to the
+ * deck goes by the claw under it: both are ledges of the map.
  */
 final class World6DeckTest
 {
@@ -86,6 +87,22 @@ final class World6DeckTest
     private static final int WALKED = 16;
     /** Most steps from a hit on the lantern to the hero on his dragon (about 74 in {@code stage11_boss.avi}). */
     private static final int FALL = 74;
+    /** Line of the claw under the deck, pixels from the top of the map. */
+    private static final int CLAW = 304;
+    /** Steps of the playtest replayed before the way by the claw: his dragon flies low under the metal dragon. */
+    private static final int APPROACH = 409;
+    /** Steps to the right on the saddle, to the left end of the claw. */
+    private static final int UNDER_CLAW = 122;
+    /** Steps of the attack held before a jump from the saddle. */
+    private static final int LEAVE = 3;
+    /** Steps of a jump held. */
+    private static final int JUMP = 16;
+    /** Steps of the stroke at the head. */
+    private static final int STROKE = 10;
+    /** Steps from the end of the stroke to the jump from the claw. */
+    private static final int READY = 6;
+    /** Most steps of a jump or of a climb. */
+    private static final int LIMIT = 100;
 
     /**
      * Create the play of the metal dragon.
@@ -183,6 +200,110 @@ final class World6DeckTest
             input.setDigital(action, true, false, false);
         }
         play.step(inputs);
+    }
+
+    /**
+     * Replay the first steps of the playtest.
+     *
+     * @param play The play.
+     * @param inputs The input of the player.
+     * @param steps The steps replayed.
+     */
+    private static void replay(StagePlay play, List<ActionFrame> inputs, int steps)
+    {
+        final JsonArray events = new JsonReader().read(RESOURCES.readBytes(SCRIPT, MAX_SCRIPT), SCRIPT.path())
+                                                 .asObject()
+                                                 .get("input")
+                                                 .asArray();
+        final boolean[] down = new boolean[Actions.LIST.size()];
+        int next = 0;
+        for (int step = 0; step < steps; step++)
+        {
+            final boolean[] before = down.clone();
+            while (next < events.size() && events.get(next).asObject().get("step").asInt() == step)
+            {
+                final JsonObject event = events.get(next).asObject();
+                for (final Action action : Actions.LIST)
+                {
+                    if (action.name().equals(event.get("action").asString()))
+                    {
+                        down[action.id()] = event.get("down").asBoolean();
+                    }
+                }
+                next++;
+            }
+            final ActionFrame input = inputs.get(0);
+            input.clear();
+            for (final Action action : Actions.LIST)
+            {
+                final int id = action.id();
+                input.setDigital(action, down[id], down[id] && !before[id], !down[id] && before[id]);
+            }
+            play.step(inputs);
+        }
+    }
+
+    /**
+     * Play steps with keys pressed then held, the hero never hurt.
+     *
+     * @param play The play.
+     * @param inputs The input of the player.
+     * @param steps The steps.
+     * @param held The actions held.
+     */
+    private static void hold(StagePlay play, List<ActionFrame> inputs, int steps, Action... held)
+    {
+        for (int step = 0; step < steps; step++)
+        {
+            final ActionFrame input = inputs.get(0);
+            input.clear();
+            for (final Action action : held)
+            {
+                input.setDigital(action, true, step == 0, false);
+            }
+            play.step(inputs);
+            assertEquals(play.getStock(0).getHearts(), play.getStock(0).getHitPoints(), "never hurt");
+        }
+    }
+
+    /**
+     * Wait for the hero to hang, nothing held.
+     *
+     * @param play The play.
+     * @param inputs The input of the player.
+     * @param hero The hero.
+     * @param line The line of the ledge expected, pixels from the top of the map.
+     */
+    private static void hang(StagePlay play, List<ActionFrame> inputs, Hero hero, int line)
+    {
+        for (int step = 0; step < LIMIT && !hero.isHanging(); step++)
+        {
+            hold(play, inputs, 1);
+        }
+        assertTrue(hero.isHanging(), "he hangs");
+        assertTrue(hero.isAtLedge(), "at a ledge");
+        assertEquals(line, line(play, ActorUnits.heroY(play.getActors(), play.getHero(0))));
+    }
+
+    /**
+     * Climb from a ledge, up held, and stand on it.
+     *
+     * @param play The play.
+     * @param inputs The input of the player.
+     * @param hero The hero.
+     * @param line The line of the ledge, pixels from the top of the map.
+     */
+    private static void climb(StagePlay play, List<ActionFrame> inputs, Hero hero, int line)
+    {
+        hold(play, inputs, 2);
+        for (int step = 0; step < LIMIT && (hero.isHanging() || hero.isClimbing()); step++)
+        {
+            hold(play, inputs, 1, Actions.UP);
+        }
+        assertFalse(hero.isInAir(), "he stands");
+        assertTrue(hero.getGround() >= 0, "on the ground of the map");
+        assertFalse(play.isCarried(0), "not on his dragon");
+        assertEquals(line, line(play, ActorUnits.heroY(play.getActors(), play.getHero(0))));
     }
 
     /**
@@ -319,6 +440,35 @@ final class World6DeckTest
             assertTrue(hit >= 0, "the lantern hit from the deck");
             assertTrue(landed >= 0 && landed - hit <= FALL,
                        "through the deck onto his dragon: " + hit + " to " + landed);
+        }
+    }
+
+    /**
+     * Test the way of the original to the deck ({@code 6_e.mp4} of the owner): from his saddle under the metal dragon
+     * the hero jumps, hangs on the left end of the claw and climbs on it; the head comes at him there, his sword sends
+     * it back; he jumps straight up, hangs on the deck and climbs on it, never hurt.
+     */
+    @Test
+    void testDeckByTheClaw()
+    {
+        try (StagePlay play = create())
+        {
+            final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
+            final Hero hero = play.getHeroes().get(play.getHero(0));
+            replay(play, inputs, APPROACH);
+            hold(play, inputs, UNDER_CLAW, Actions.RIGHT);
+            assertTrue(isOnSaddle(hero), "he rides");
+            hold(play, inputs, LEAVE, Actions.ATTACK);
+            hold(play, inputs, JUMP, Actions.ATTACK, Actions.UP);
+            hang(play, inputs, hero, CLAW);
+            climb(play, inputs, hero, CLAW);
+
+            hold(play, inputs, STROKE, Actions.ATTACK, Actions.LEFT);
+            hold(play, inputs, READY);
+            hold(play, inputs, JUMP, Actions.UP);
+            hang(play, inputs, hero, DECK);
+            climb(play, inputs, hero, DECK);
+            assertTrue(isOnDeck(play, hero), "he stands on the deck");
         }
     }
 }
