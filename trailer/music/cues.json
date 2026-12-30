@@ -1,0 +1,20 @@
+{
+ "bar_seconds": 2.727272727272727,
+ "eighth_seconds": 0.3409090909090909,
+ "start_bar": 74.98136666666667,
+ "source_start": 204.89523636363634,
+ "length": 110.42884353741496,
+ "opening": "stab",
+ "sections": {
+  "intro": 72,
+  "stabs": 75,
+  "build": 79,
+  "full": 83,
+  "full2": 87,
+  "melody": 92,
+  "stabs2": 100,
+  "finale": 106,
+  "outro": 108,
+  "end": 113.25
+ }
+}

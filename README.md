@@ -75,6 +75,7 @@ Central's snapshot repository and the install step becomes optional.
 | [web](web) | Gradle application: the game in a web page, WebAssembly with a JavaScript build for older browsers, compiled with the sources of `game` by [TeaVM](https://teavm.org) |
 | [editor](editor) | `lionheart-remake-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |
 | [convert](convert) | `lionheart-remake-convert`: converters of `original/` to the resources of `game` (`<converter...\|all> [--check]`), never shipped |
+| [trailer](trailer/README.md) | The trailer of the game: the recorders that play it without a window, the edit list drawn by `scripts/trailer.py` of the engine, and its tools; the takes, the music and the video are not committed |
 | [.claude/skills/lionengine](.claude/skills/lionengine/SKILL.md) | LionEngine agent pack of the pinned revision: what a coding agent reads to use the engine API |
 
 Checkstyle runs in every build with the [b3dgs-buildtools](https://github.com/b3dgs/b3dgs-buildtools)
