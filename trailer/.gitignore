@@ -1,4 +1,4 @@
-# Made again by the tools: the takes, the music, the trailer, the probes, the sheets, the compiled recorders.
+# Made again by the tools: the takes, the WAV of the music (kept as trailer.flac), the trailer, the probes, the sheets, the compiled recorders.
 /clips/**/*.mkv
 /clips/**/*.mp4
 /clips/**/*.wav

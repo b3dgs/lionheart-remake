@@ -41,10 +41,14 @@ ffmpeg -i out/lionheart-remake-trailer-240p.mp4 -vf "scale=iw*4:ih*4:flags=neigh
 ## What is committed
 
 The edit list, the tools, the recorders, the inputs of the takes, the overlay data, the routes, the cues of the music and
-the marks of the takes recorded by the `TakeRecorder` of the engine (`clips/**/*.tsv`). The takes themselves, the music
-and the trailer are not: `.gitignore` keeps them out, and the tools make them again. The music is the sketch "Lionheart
-Turmlevel (first Sketch)" of Matthias Steinwachs, which is not in the repository: put its MP3 at `music/src.mp3` and
-run `tools/make_music.py --opening stab`. No build compiles this folder.
+the marks of the takes recorded by the `TakeRecorder` of the engine (`clips/**/*.tsv`). The takes themselves and the
+trailer are not: `.gitignore` keeps them out, and the tools make them again. No build compiles this folder.
+
+The music of the trailer is committed as `music/trailer.flac`, lossless: the arrangement made by
+`tools/make_music.py --opening stab` from the sketch "Lionheart Turmlevel (first Sketch)" of Matthias Steinwachs, the
+composer of the original game. The edit list reads a WAV file, made from it by
+`ffmpeg -i music/trailer.flac music/trailer.wav`. The MP3 of the sketch itself is not in the repository: to arrange the
+music again, put it at `music/src.mp3`.
 
 ## What is where
 
