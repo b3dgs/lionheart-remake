@@ -45,10 +45,11 @@ the marks of the takes recorded by the `TakeRecorder` of the engine (`clips/**/*
 trailer are not: `.gitignore` keeps them out, and the tools make them again. No build compiles this folder.
 
 The music of the trailer is committed as `music/trailer.flac`, lossless: the arrangement made by
-`tools/make_music.py --opening stab` from the sketch "Lionheart Turmlevel (first Sketch)" of Matthias Steinwachs, the
-composer of the original game. The edit list reads a WAV file, made from it by
-`ffmpeg -i music/trailer.flac music/trailer.wav`. The MP3 of the sketch itself is not in the repository: to arrange the
-music again, put it at `music/src.mp3`.
+`tools/make_music.py --opening stab` from the sketch
+["Lionheart Turmlevel (first Sketch)"](https://soundcloud.com/audiotexturat/lionheart-turmlevel-first-sketch?in=audiotexturat/sets/work-in-progress)
+of Matthias Steinwachs, the composer of the original game. The edit list reads a WAV file, made from it by
+`ffmpeg -i music/trailer.flac music/trailer.wav`. The sketch itself is not in the repository: to arrange the music again, get it
+from that page and put it at `music/src.mp3`.
 
 ## What is where
 
