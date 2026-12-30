@@ -200,6 +200,7 @@ One line per task: what to do, the module that holds it, the entry-point types, 
 - Draw the buttons and the sticks of a touch screen | `ui` | `TouchControls`, `UiTheme` | `TouchControlsExample`
 - Let the player type and edit a text: a name, an address, a chat line, with a caret, a selection and the clipboard | `ui`, `platform-api` (capabilities), `input-api` | `TextField`, `TextFilter`, `UiScreen`, `UiInput`, `UiActions`, `TextEntry`, `Clipboard` | `TextFieldExample`, `TextFieldDesktop`
 - Write the pages of a menu in a file, laid out in the desktop editor | `ui` (package `ui.file`) | `PagesLoader`, `PagesDefinition`, `PagesContent`, `Pages` | `PagesExample`
+- Turn a menu the other way round for a language read from right to left, Arabic or Hebrew: places, alignment, pointer and left and right keys | `ui`, `inventory-ui` | `UiScreen`, `WidgetCanvas`, `TooltipBox`, `InventoryUi` | `MirroredMenuExample`
 
 ## Standard traits ([`areas/120-standard-traits.md`](areas/120-standard-traits.md))
 
@@ -367,7 +368,7 @@ One line per task: what to do, the module that holds it, the entry-point types, 
 - Keep each client's inputs arriving just before the server needs them | `multiplayer` | `ClientWorld`, `ClientWorldStats` | `TickAlignmentExample`
 - Tell a client whose loop runs at another step rate than its server | `multiplayer` | `ClientWorld`, `ServerWorld` | `StepRateExample`
 - Make the local player's own objects respond at once, corrected by the server | `multiplayer` | `ReplicationSchemaBuilder`, `ClientWorld`, `NetProxy`, `InputState` | `PredictionExample`
-- Replicate the standard traits without writing codecs; check a codec of your own | `multiplayer` | `StandardCodecs`, `DynamicsCodecs`, `ReplicatedTrait`, `TraitCodec`, `ReplicationSchemaBuilder`, `RigidBody` | `PlatformerExample`
+- Replicate the standard traits without writing codecs; check a codec of your own | `multiplayer` | `StandardCodecs`, `DynamicsCodecs`, `ReplicatedTrait`, `TraitCodec`, `ReplicationSchemaBuilder`, `RigidBody`, `ShapeParts` | `PlatformerExample`, `ThrownToolsExample`
 - Host a game: the server and the hosting player's own client in one program, levels numbered by world epoch | `multiplayer`, `network`, `platform-api` | `Host`, `ServerWorld`, `ClientWorld`, `MulticastLock`, `Platform` | `PlatformerExample`
 - Run a dedicated server and move many units with orders | `multiplayer`, `network`, `runtime` | `ServerWorld`, `StandardCodecs`, `MessageType`, `Delivery`, `Scene` | `OrdersExample`
 - Judge a shot by what the shooter saw (lag compensation) | `multiplayer` | `PlayerViewReader`, `ServerWorld` | `ShootingExample`
