@@ -38,6 +38,15 @@ In the render callback, after `present` and before the next one: `backend.captur
 
 `stats.step()` in each update and `stats.frame(unscaledDeltaSeconds)` in the render callback; `log.setSink(console = new LogConsole(log.getSink()))`, restored with `log.setSink(console.getNext())`; `new DebugOverlay(font, shapes, stats, console)` (`console` may be `null`), `overlay.draw(commands, backend)` last in the frame, on the layer `Integer.MAX_VALUE`, shown and hidden by the game (`setVisible`, no engine key); `overlay.addLine(target -> target.append("state ").append(state))` adds a line of the game under the statistics (a `DebugLine`, asked at each drawing; the bounces in the example); `backend.getDrawCalls()` is `-1` when the backend does not count; `setAllocationCounter` with a counter of the game (the desktop example gives `JdkAllocationCounter`, none on Android); in the package `debug.drawing`, `new CollisionBoxes(world, transformables, collidables, shapes)` (a box as a rectangle, a circle as a circle) and `new BodyOutlines(world, transformables, bodies, shapes)` (the rigid bodies of `dynamics` around their center of mass at their angle, ADR-0377), created once, are two `WorldDrawing`s: `draw(commands, view, frameWidth, frameHeight, alpha)` returns the commands added, `setFamilies(SOLIDS | TRIGGERS)` and `setColor(family, argb)`; developer text in English, not localized; the overlay, the console and the boxes allocate nothing per frame; the console calls the next sink outside its lock, so a sink shared by threads accepts concurrent calls (ADR-0215, ADR-0467, ADR-0477)
 
+## Find what takes the time of a frame: a profiler of the systems and of the parts of a frame
+
+- Module: `debug`, `ecs`, `composition`
+- Types: `Profiler`, `DebugOverlay`, `SystemListener`, `World`, `LoopHook`
+- Example: `DebugOverlayDesktop`
+- Since: 11.0.0
+
+`profiler = new Profiler()`; `world.setSystemListener(profiler)` measures each system, named after its class or by `profiler.setName(system, name)`; `profiler.begin("ai")` and `profiler.end()` around a part of the game, in the section that is open, the name a constant; the parts of a frame from a `LoopHook`: begin and end the update in `beforeStep` and `afterStep`, begin the drawing in `beforeRender`, end it and begin the present in `beforePresent`, end it then call `profiler.frame()` in `afterRender`; `overlay.setProfiler(profiler)` shows the sections as a tree, mean and longest time over the last 60 frames and calls of the last one, or `profiler.write(builder)` for a log; `setEnabled(false)` from the next frame; a section left open throws `IllegalStateException`; the time that passed, so a present waiting for the screen counts (REQ-DEBUG-006, ADR-0587)
+
 ## Draw over the game what the collision sees of a tile map and what a level holds: solid sides, floors, cell marks, areas, paths, entries, checkpoints, exits, with their names
 
 - Module: `debug` (`tilemap`, `level`, `physics`, `render-api`, `camera`)
@@ -63,16 +72,16 @@ After `add(...)` and its other setters, `blend(BlendMode.ADDITIVE)` adds the col
 - Example: `DissolveExample`
 - Since: 11.0.0
 
-Implement `CustomShader`: `getFragmentShader()` the key of a file with one function `vec4 shade(vec2 pixel, vec4 color)` (straight alpha; it may call `texel(pixel)`, `pictureSize()` and `detail(coord)`, and read each parameter by its name; neither `#version`, `main` nor precision line), `getCpuShader()` the same in Java for `render-awt`, `getParameters()`. Give the files with `LaunchOptions.withShaders(resources)`, then once `context.getRenderer().registerShader(shader)`; `prepareShader(shader)` compiles it while loading and is `false` when the entries are drawn without it. `Material material = new Material(shader)`; each frame `material.setValue(name, value)`, then `sprite.setMaterial(material)`, `skeleton.setMaterial(material)` or `commands.add(...).material(material)`, which copies the values; `setDetail(texture)` a second texture (a noise, a mask). The tint, the opacity and the blend mode apply after the shader; the raster of the entry is not used; the time is a parameter of the game. An outline needs an empty border in the picture (ADR-0581, REQ-SPRITE-020)
+Implement `CustomShader`: `getFragmentShader()` the key of a file with one function `vec4 shade(vec2 pixel, vec4 color)` (straight alpha; it may call `texel(pixel)`, `pictureSize()` and `detail(coord)`, and read each parameter by its name; neither `#version`, `main` nor precision line), `getCpuShader()` the same in Java for `render-awt`, `getParameters()`. Give the files with `LaunchOptions.withShaders(resources)`, then once `context.getRenderer().registerShader(shader)`; `prepareShader(shader)` compiles it while loading and is `false` when the entries are drawn without it. `Material material = new Material(shader)`; each frame `material.setValue(name, value)`, then `sprite.setMaterial(material)`, `skeleton.setMaterial(material)` or `commands.add(...).material(material)`, which copies the values; `setDetail(texture)` a second texture (a noise, a mask). The tint, the opacity and the blend mode apply after the shader; with a raster (`commands.raster(...)`, `sprite.setRaster(...)`), the shader reads the colors of the line palette; the time is a parameter of the game. An outline needs an empty border in the picture (ADR-0581, ADR-0618, REQ-SPRITE-020)
 
-## Bend a picture: a flag, a cape, water, a rope, a road
+## Bend a picture: a flag, a cape, water, a rope, a road, a ground in perspective with a palette per line
 
 - Module: `render-api`
 - Types: `Mesh`, `CommandBuffer`, `WrapMode`
-- Example: `FlagExample`
+- Example: `FlagExample`, `GroundExample`
 - Since: 11.0.0
 
-`Mesh mesh = Mesh.grid(columns, rows, width, height)`, or `new Mesh(vertices, triangles)` with `addVertex(x, y, u, v)` and `addTriangle(a, b, c)`: places and points of the picture in pixels from the top left corner of the source rectangle. Each frame, before the entries, `mesh.setPosition(vertex, x, y)`, `setPicture(vertex, u, v)`, `setColor(vertex, argb)`; then `commands.add(...).position(x, y).mesh(mesh, WrapMode.CLAMP)` (`REPEAT` to repeat the picture), with the pivot, the scale, the rotation, the tint and a material as any entry. The buffer keeps the reference until `clear()`: one mesh for each shape of a frame. No normal map nor raster on a mesh (ADR-0582, REQ-SPRITE-021)
+`Mesh mesh = Mesh.grid(columns, rows, width, height)`, or `new Mesh(vertices, triangles)` with `addVertex(x, y, u, v)` and `addTriangle(a, b, c)`: places and points of the picture in pixels from the top left corner of the source rectangle. Each frame, before the entries, `mesh.setPosition(vertex, x, y)`, `setPicture(vertex, u, v)`, `setColor(vertex, argb)`; then `commands.add(...).position(x, y).mesh(mesh, WrapMode.CLAMP)` (`REPEAT` to repeat the picture), with the pivot, the scale, the rotation, the tint and a material as any entry. The buffer keeps the reference until `clear()`: one mesh for each shape of a frame. With `raster(indexMap, linePalette)`, each pixel takes its color on its line of the frame: a mesh of one strip per line is a whole ground in perspective in one entry. No normal map on a mesh (ADR-0582, ADR-0618, REQ-SPRITE-021)
 
 ## Draw into a texture and show it: a minimap, a baked background, a mirror, tracks on the ground
 
