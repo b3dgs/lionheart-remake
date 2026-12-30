@@ -94,7 +94,7 @@ final class PlaytestViewsTest
                          Arguments.of("stage-5-1.json", "1f1ed61518982ce7"),
                          Arguments.of("stage-5-e.json", "631d82fe00345365"),
                          Arguments.of("stage-6-1.json", "618c5216470603f1"),
-                         Arguments.of("stage-6-e.json", "2f6d8e11c30389fa"),
+                         Arguments.of("stage-6-e.json", "f0ab5ecc1dd9602b"),
                          Arguments.of("stage-7-1.json", "6460618421713f4"),
                          Arguments.of("stage-7-2.json", "8a0f6de83ac4019f"),
                          Arguments.of("stage-8-1.json", "e71ba7d7a98641a1"),
