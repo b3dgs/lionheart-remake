@@ -34,16 +34,16 @@
         "original": ["scale=560:416:flags=neighbor", [560, 416]],
         "full": "scale=852:480:flags=area"
       },
-      "comment": "852x480, --profile p480: the game at twice its 426x240 by whole pixels, the menus at their own 852x480, the fonts of the game at twice their size. An entry can hold a key \"p480\" with the values that replace its own in this profile (still in units of the 1920x1080 layout).",
+      "comment": "852x480, --profile p480: the game at twice its 426x240 by whole pixels, the menus at their own 852x480, the large font of the game at its own size for the small texts and at two or three times for the titles. An entry can hold a key \"p480\" with the values that replace its own in this profile (still in units of the 1920x1080 layout).",
       "styles": {
         "title": {"scale": 2, "outline": 2, "tracking": 0, "drop": 2},
-        "big": {"scale": 4, "outline": 2, "tracking": 2, "drop": 4},
-        "sub": {"font": "loading", "scale": 2, "outline": 2, "drop": 2},
-        "label": {"font": "loading", "scale": 2, "outline": 2, "drop": 2},
-        "band": {"font": "loading", "scale": 2, "outline": 2, "drop": 2},
-        "end": {"font": "loading", "scale": 2, "outline": 2, "drop": 2},
+        "big": {"scale": 3, "outline": 2, "tracking": 2, "drop": 3},
+        "sub": {"scale": 1, "outline": 1, "tracking": 0, "drop": 2},
+        "label": {"scale": 1, "outline": 1, "tracking": 0, "drop": 2},
+        "band": {"scale": 1, "outline": 1, "tracking": 0, "drop": 2},
+        "end": {"scale": 1, "outline": 1, "tracking": 0, "drop": 2},
         "endgold": {"scale": 2, "outline": 2, "drop": 2},
-        "credit": {"font": "loading", "scale": 2, "outline": 2, "drop": 2}
+        "credit": {"scale": 1, "outline": 1, "tracking": 0, "drop": 2}
       },
       "grades": {"card": "gblur=sigma=2.4,colorchannelmixer=rr=0.26:gg=0.24:bb=0.30"}
     }

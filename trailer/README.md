@@ -26,8 +26,8 @@ ffmpeg with libx264.
 
 The picture is 852 x 480 because the menus of the game are drawn at that size: their take goes in untouched. The game
 itself is 426 x 240: its takes are doubled with the nearest pixel, so each pixel of the game is four of the file and
-stays sharp. The original mode stays a window of 280 x 208 game pixels in the middle. The texts use the fonts of the
-game at twice their size. Two parts are a mean of pixels: the zoom take (recorded on a 1920 x 1080 window) and the
+stays sharp. The original mode stays a window of 280 x 208 game pixels in the middle. The texts are drawn at
+852 x 480, not doubled: the small ones in the large font of the game at its own size, the titles at two or three times. Two parts are a mean of pixels: the zoom take (recorded on a 1920 x 1080 window) and the
 blurred picture behind the end card.
 
 ## What is committed
