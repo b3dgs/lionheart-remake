@@ -25,6 +25,8 @@ import com.b3dgs.lionengine.platform.LogicalSize;
 import com.b3dgs.lionengine.platform.awt.AwtSurface;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.FrameSource;
+import com.b3dgs.lionengine.render.OutputFilter;
+import com.b3dgs.lionengine.render.hqx.HqxTable;
 import com.b3dgs.lionengine.render.awt.AwtRenderBackend;
 import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
@@ -201,8 +203,23 @@ public final class Rec
         }
         final List<PlayerView> views = PlayTouch.split(size, count);
         final ViewSize largest = count == 1 ? views.get(0).getLargest() : size;
-        final HeadlessPlatform platform = new HeadlessPlatform(largest.width() * DenseTextures.DENSEST,
-                                                               largest.height() * DenseTextures.DENSEST,
+        // surface=WxH: the size of the window drawn to, captured with its filter (filter=hq2x or crt) in place of the
+        // logical frame
+        final ViewSize surface;
+        if (a.containsKey("surface"))
+        {
+            final String[] sw = a.get("surface").split("x");
+            surface = new ViewSize(Integer.parseInt(sw[0]), Integer.parseInt(sw[1]));
+        }
+        else
+        {
+            surface = null;
+        }
+        final HeadlessPlatform platform = new HeadlessPlatform(surface != null ? surface.width()
+                                                                               : largest.width() * DenseTextures.DENSEST,
+                                                               surface != null ? surface.height()
+                                                                               : largest.height()
+                                                                                 * DenseTextures.DENSEST,
                                                                Game.display(),
                                                                new Log().getSink());
         platform.setLogicalSize(new LogicalSize(size.width(), size.height()));
@@ -210,6 +227,28 @@ public final class Rec
         platform.setCapability(AwtSurface.class, () -> canvas);
         final AwtRenderBackend backend = new AwtRenderBackend(platform);
         platform.attach(backend);
+        if (a.containsKey("filter"))
+        {
+            backend.registerHqx(new HqxTable());
+            final OutputFilter filter = "crt".equals(a.get("filter")) ? OutputFilter.CRT : OutputFilter.HQ2X;
+            System.err.println("filter " + filter.id() + " supported " + backend.isSupported(filter) + " prepared "
+                               + backend.prepare(filter));
+            final Still still = new Still();
+            platform.start(still, still);
+            platform.apply(platform.getDisplayRequest().withFilters(List.of(filter)));
+            System.err.println("resize " + platform.resize(surface.width(), surface.height()));
+            try
+            {
+                platform.iterate();
+            }
+            catch (final RuntimeException exception)
+            {
+                System.err.println("iterate " + exception);
+            }
+            still.deliverAll();
+            System.err.println("effective " + platform.getEffectiveResult() + " request "
+                               + platform.getDisplayRequest().filters());
+        }
         final PlayServices base = new PlayServices(resources,
                                                    backend.getTextureStore(),
                                                    Strings.load(resources, a.getOrDefault("lang", Strings.REFERENCE)),
@@ -238,7 +277,7 @@ public final class Rec
         int next = 0;
         final int width = size.width();
         final int height = size.height();
-        final int[] pixels = new int[width * height];
+        final int[] pixels = surface != null ? new int[surface.width() * surface.height()] : new int[width * height];
         final byte[] rgb = new byte[width * height * 3];
         final CommandBuffer commands = new CommandBuffer(width, height, CAPACITY);
         long frames = 0;
@@ -248,7 +287,7 @@ public final class Rec
         {
             log.println("step,x,y,hp,lives,actors,boss,ended,restarts,pose,effects");
         }
-        try (Take take = probe ? null : new Take(a.get("take"), width + "x" + height, fps))
+        try (Take take = probe ? null : new Take(a.get("take"), surface != null ? surface.width() + "x" + surface.height() : width + "x" + height, fps))
         {
             String pose = "";
             int done = 0;
@@ -325,7 +364,7 @@ public final class Rec
                 commands.clear();
                 stage.render(commands, alpha);
                 backend.present(commands);
-                backend.capture(FrameSource.LOGICAL, pixels);
+                backend.capture(surface != null ? FrameSource.SURFACE : FrameSource.LOGICAL, pixels);
                 take.frame(pixels);
                 frames++;
             }
