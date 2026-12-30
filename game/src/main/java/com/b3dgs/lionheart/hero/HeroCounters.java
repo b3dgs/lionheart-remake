@@ -60,6 +60,11 @@ final class HeroCounters
     boolean flyingUp;
     /** Order of the dragon: down ({@code flying_down}), for the next step of the dragon. */
     boolean flyingDown;
+    /**
+     * His dragon is over the line of the metal dragon: his horizontal speed is put to 0 before his stick, unless it is
+     * to the left (objects-castle-flight.md, "82 Flugdrache", 2).
+     */
+    boolean halted;
     /** Fire was pressed with the stick centred on the dragon: up makes him jump ({@code jumpAllowed}). */
     boolean flightJump;
     /** Counter of the pictures on the dragon ({@code blowingInTheWind}). */
@@ -97,6 +102,7 @@ final class HeroCounters
         flyingUp = false;
         flyingDown = false;
         flightJump = false;
+        halted = false;
         happy = false;
     }
 }

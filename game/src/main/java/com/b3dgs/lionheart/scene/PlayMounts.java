@@ -258,6 +258,7 @@ final class PlayMounts
             }
         }
         facts.setOrders(up, down);
+        steed.setHalted(facts.isHalting());
         facts.readSaddle(actors);
         if (play.getBossSwitch().isSwitched())
         {

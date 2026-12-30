@@ -431,6 +431,7 @@ public final class NeckHead implements ActorBehaviour
     private int[] stepBeam(Actors actors, long id, Actor actor)
     {
         beamPhase++;
+        actor.getAnimation().advance();
         if (beamPhase == BEAM_OPEN)
         {
             final int enemy = actor.getKind().getInt(BEAM_ENEMY, -1);

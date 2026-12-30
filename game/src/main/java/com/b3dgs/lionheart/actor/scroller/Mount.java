@@ -40,8 +40,9 @@ import com.b3dgs.lionheart.core.Scale;
  * type 25, the last one the saddle the hero stands on). Each next step:
  * <ol>
  * <li>the fire ball tested goes to the next of 0, 1, 2 ({@link FlightRider#getTested()});</li>
- * <li>in a boss part, near the metal dragon ({@code x - 400 >= 0}): from the line 170 down it is kept at
- * {@code min(d + 170, 300)} at most; there is no shot;</li>
+ * <li>in a boss part, near the metal dragon ({@code x - 400 >= 0}): above the line 170 the {@code speedX} of the hero
+ * is 0 unless his joystick is to the left ({@link FlightRider#isHalting()}, for the place it has at its next step);
+ * from the line 170 down it is kept at {@code min(d + 170, 300)} at most; there is no shot;</li>
  * <li>outside a boss part its counter of shots, {@value #SHOTS_FIRST} at the start, decreases; below 0 it becomes
  * {@value #SHOTS_NEXT} and a fire ball starts (its value {@value #FIRE_BALL}), numbered 0, 1, 2 in turn, at a place and
  * with a vertical speed of the order of the joystick;</li>
@@ -51,7 +52,7 @@ import com.b3dgs.lionheart.core.Scale;
  * </ol>
  * The hero follows the saddle as on any platform: the x of the dragon follows him and does not carry him; its vertical
  * move does. Lines are pixels from the top of the map. The hover ({@code realSchweben}) is of the drawing
- * ({@code view.Hover}). The stop of the hero at the metal dragon ({@code speedX} = 0 above the line 170) is not done.
+ * ({@code view.Hover}).
  */
 public final class Mount implements ActorBehaviour
 {
@@ -191,6 +192,7 @@ public final class Mount implements ActorBehaviour
         picture = RATE - 1;
         shown = Double.NaN;
         ridden = false;
+        Flight.get(actors).getRider(player).setHalting(false);
     }
 
     /**
@@ -330,7 +332,9 @@ public final class Mount implements ActorBehaviour
         }
         follow(actors, id, hero);
         actor.setFrameOffset(0.0);
-        move(actors, id, limit > y ? limit - y : getMove(up, down));
+        final int dy = limit > y ? limit - y : getMove(up, down);
+        move(actors, id, dy);
+        flight.setHalting(boss && column >= LIMIT_X && y + dy < LIMIT_Y);
         tell(actors, flight);
     }
 
