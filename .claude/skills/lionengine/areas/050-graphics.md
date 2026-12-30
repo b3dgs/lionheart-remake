@@ -137,6 +137,42 @@ Cut the font image into a sheet (`SheetGroup.add(id, imageKey, new SheetGrid(cel
 
 `new FontLoader(resources).load(group, key)` on the runtime thread reads the text form of BMFont (`.fnt`, written by BMFont, Hiero and Littera), at most 1 MiB, UTF-8, and returns a `BitmapFont` drawn as above (`draw`, `getWidth`, `getAdvance(c)`, `getLineHeight()`); the page image (the folder of the file followed by `file` of the `page` line) joins the group as a sheet of one cell under the key of the font file, released with the group. Read: `common` (`lineHeight`, `scaleW`, `scaleH`, `pages=1`), `page` (`id=0`, `file`), `char` (`id`, `x`, `y`, `width`, `height`, `xoffset`, `yoffset`, `xadvance`, optional `page=0`; the space `id=32` required; ids outside `0` to `65535` skipped), `kerning` (`first`, `second`, `amount`; pairs of characters not listed skipped); other tags and keys ignored, `\r\n` accepted. Refused with a `DefinitionException` giving file, line, column and path `<tag>.<key>`, nothing added: another form (XML, binary), several pages, a missing or invalid value, a glyph outside the page, a character, pair or key given twice, no space, an unterminated quote, a page image smaller than the page; a missing file or image `ResourceException` (REQ-TEXT-002, ADR-0195)
 
+## Read a TrueType font (`.ttf`) while the game runs, at any size, for any characters: no baking tool, translated texts, names typed by the player
+
+- Module: `graphics`, `core`, `resources`
+- Types: `TrueTypeLoader`, `TrueTypeSettings`, `BitmapFont`, `SheetGroup`, `DefinitionException`
+- Example: `TrueTypeFontExample`
+- Since: 11.0.0
+
+With the scene, `new TrueTypeLoader(resources).load(group, id, fileKey, new TrueTypeSettings(size, characters))` gives a `BitmapFont` for `draw`, `TextBox`, `UiTheme` and the others; `size` in pixels per em (1 to 512), `characters` a set (`TrueTypeSettings.LATIN`, `ASCII`, `range(first, last)`) or the texts of the game one after the other; a third argument `false` for hard edges. One `id` per file and size: load each size drawn instead of scaling the text. White glyphs: `tint` gives the color. A character the font does not have is left out (`font.has(c)`). The image is released with the group. Refused with a `DefinitionException` naming the table, nothing added: PostScript outlines (`.otf`), a collection (`.ttc`), a damaged file, no space, more glyphs than an image of 2048 by 2048 holds (REQ-TEXT-005, REQ-TEXT-006, ADR-0606)
+
+## Draw a text in Arabic, Hebrew or Hindi, or mixed with one: letters joined, order from right to left; place a caret or a selection in it
+
+- Module: `graphics`, `core`
+- Types: `TrueTypeLoader`, `BitmapFont`, `TextStyle`, `TextBox`, `GlyphLine`, `TextDirection`, `BidiLevels`, `TextClusters`
+- Example: `ScriptTextExample`
+- Since: 11.0.0
+
+Load a font file of the language with `new TrueTypeSettings(size, texts)`, then `font.draw`, `TextBox`, the widgets and `TextField` as for any text: nothing else to do. The direction is that of the first letter; `new TextStyle().direction(TextDirection.RIGHT_TO_LEFT)` or `box.setDirection(...)` impose one. The alignment stays the game's: `TextAlign.RIGHT` for a menu read from right to left. One file per font: a mixed text needs a file with both scripts. A font of an image is ordered, not joined. For a caret of the game: `GlyphLine line = new GlyphLine()` once, `line.layout(font, text, TextDirection.AUTO)`, `getWidth()`, `getCaretX(index)`, `getIndexAt(x)`, `select(from, to)` then `getLeft(part)` and `getRight(part)`, `draw(commands, x, y, style)`; no allocation once grown (REQ-TEXT-007, REQ-TEXT-009, ADR-0607)
+
+## Put pictures inside a text: emoji, hearts, icons of the buttons of a gamepad
+
+- Module: `graphics`
+- Types: `TextPictures`, `BitmapFont`, `SpriteSheet`
+- Example: `ScriptTextExample`
+- Since: 11.0.0
+
+`BitmapFont text = font.withPictures(new TextPictures(sheet, List.of(...)))`: the string `i` gives the characters the cell `i` of the sheet is drawn for, one emoji, several (the longest match wins), or a character of the private use area the game chooses (`(char) 0xE000` to `0xF8FF`) for an icon, which its strings files may hold. A picture is as wide as its cell, centered in the line, in its own colors (only the opacity of the tint applies), one stop of the caret. U+FE0F is ignored, an unknown skin tone left out. The sheet stays owned by its group (REQ-TEXT-008, ADR-0608)
+
+## Build a proportional font in code, from glyphs the game drew or a format of its own
+
+- Module: `graphics`
+- Types: `BitmapFontBuilder`, `FontGlyph`, `BitmapFont`, `SheetGroup`, `PixelBuffer`
+- Example: *(none; `BitmapFontBuilderTest`)*
+- Since: 11.0.0
+
+`SheetGroup.add(id, discriminator, pixels, new SheetGrid(width, height))` makes a sheet on a `PixelBuffer` of the game, then `new BitmapFontBuilder(lineHeight).glyph(character, new FontGlyph(x, y, width, height, offsetX, offsetY, advance))...kerning(first, second, amount)...build(sheet)`; the space needs a glyph, each character and pair comes once (REQ-TEXT-004, ADR-0606)
+
 ## Lay out text in a box: wrapped at spaces and line breaks, aligned, paged for a dialogue box
 
 - Module: `graphics`
