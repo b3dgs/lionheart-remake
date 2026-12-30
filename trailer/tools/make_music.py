@@ -44,7 +44,7 @@ N72 = int(round(START * sr))
 
 
 def at(bar, eighths=0.0):
-    """Sample of the source at a bar and eighths, on the grid of bar 72 (so a whole number of bars is exact)."""
+    """Index in the source at a bar and eighths, on the grid of bar 72 (so a whole number of bars is exact)."""
     return N72 + int(round(((bar - START_BAR) * BAR + eighths * T8) * sr))
 
 
