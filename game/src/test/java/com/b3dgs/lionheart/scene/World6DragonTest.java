@@ -41,6 +41,7 @@ import com.b3dgs.lionheart.actor.boss.weakpoint.WeakPoint;
 import com.b3dgs.lionheart.actor.boss.weakpoint.WeakPointRegistry;
 import com.b3dgs.lionheart.actor.thrower.ThrowerRegistry;
 import com.b3dgs.lionheart.hero.Hero;
+import com.b3dgs.lionheart.hero.Heroes;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.strings.Strings;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -56,6 +57,10 @@ final class World6DragonTest
     private static final ResourceKey DRAGON = new ResourceKey("worlds/world-6/levels/6-e/stage.json");
     /** The resources. */
     private static final Resources RESOURCES = Game.createResources();
+    /** The first picture of the flight. */
+    private static final int FLYING = 117;
+    /** Number of pictures of the flight. */
+    private static final int FLYING_PICTURES = 4;
     /** Steps of the search of an event, at most. */
     private static final int LIMIT = 2000;
     /** Column of the screen that shows the deck, pixels. */
@@ -166,7 +171,8 @@ final class World6DragonTest
 
     /**
      * Test requirement B17: a victory given while the hero rides his dragon starts its pose at once, where the original
-     * waits for a hero who stands: the stage ends 200 steps later.
+     * waits for a hero who stands: the stage ends 200 steps later. On his dragon he keeps the pictures of the flight
+     * (owner): the picture of the victory is for a hero on his feet.
      */
     @Test
     void testVictoryOnDragon()
@@ -189,11 +195,20 @@ final class World6DragonTest
             assertTrue(hero.isFlying(), "on his dragon");
             BossPart.get(play.getActors()).win(200);
             int end = 0;
+            int riding = 0;
             while (!play.isEnded() && end < LIMIT)
             {
                 step(play);
                 end++;
+                if (Heroes.isHappy(hero) && hero.isFlying() && !hero.isInAir())
+                {
+                    riding++;
+                    final int picture = hero.getPicture();
+                    assertTrue(picture >= FLYING && picture < FLYING + FLYING_PICTURES,
+                               () -> "the pictures of the flight during the victory on the dragon: " + picture);
+                }
             }
+            assertTrue(riding > 100, "steps of the victory on the dragon: " + riding);
             assertTrue(play.getBossSwitch().isEnded(), "the stage ends");
             final int last = end;
             assertTrue(last >= 200 && last <= 203, () -> "the pose of 200 steps at once: " + last);
