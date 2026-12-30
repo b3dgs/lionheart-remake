@@ -4,7 +4,7 @@ The trailer is drawn from an edit list. A fix is a change of `edit.json` and one
 
 ```bash
 python3 -I ../../lionengine/scripts/trailer.py edit.json out/native-lossless.mp4 --profile p480 --pix rgb             # 852x480, lossless
-tools/encode-native.sh out/native-lossless.mp4 out 49                                            # the 480p file
+tools/encode-native.sh out/native-lossless.mp4 out 49                                            # the 480p files
 ```
 
 The renderer is the shared script of the engine, `scripts/trailer.py` of the checkout of the pinned revision
@@ -23,6 +23,7 @@ ffmpeg with libx264.
 | File | Picture | For |
 |---|---|---|
 | `out/lionheart-remake-trailer-480p.mp4` | 852 x 480, 60 frames per second, H.264 High 4:4:4: the game doubled by whole pixels, the menus at their own size | The trailer. To scale by a whole number with the nearest pixel |
+| `out/lionheart-remake-trailer-480p-web.mp4` | The same picture in H.264 High 4:2:0 | A web page and every player: browsers and hardware decoders show the 4:4:4 file as a broken picture. The doubled game keeps one colour sample for each of its pixels; the menus, the texts and the filter takes lose a little colour detail |
 
 The picture is 852 x 480 because the menus of the game are drawn at that size: their take goes in untouched. The game
 itself is 426 x 240: its takes are doubled with the nearest pixel, so each pixel of the game is four of the file and
