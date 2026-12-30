@@ -1,0 +1,1515 @@
+{
+  "steps": 3105,
+  "input": [
+    {
+      "step": 0,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 0,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 204,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 204,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 215,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 215,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 222,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 222,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 229,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 229,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 234,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 234,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 239,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 239,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 242,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 242,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 246,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 246,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 252,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 252,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 268,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 268,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 358,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 358,
+      "action": "debug-state",
+      "down": true
+    },
+    {
+      "step": 400,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 400,
+      "action": "debug-state",
+      "down": false
+    },
+    {
+      "step": 448,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 448,
+      "action": "debug-state",
+      "down": true
+    },
+    {
+      "step": 496,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 496,
+      "action": "debug-state",
+      "down": false
+    },
+    {
+      "step": 544,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 544,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 555,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 555,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 561,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 561,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 567,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 567,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 570,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 570,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 574,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 574,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 578,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 578,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 582,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 582,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 591,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 591,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 609,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 609,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 639,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 639,
+      "action": "debug-state",
+      "down": true
+    },
+    {
+      "step": 675,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 675,
+      "action": "debug-state",
+      "down": false
+    },
+    {
+      "step": 676,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 676,
+      "action": "debug-state",
+      "down": true
+    },
+    {
+      "step": 723,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 723,
+      "action": "debug-state",
+      "down": false
+    },
+    {
+      "step": 724,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 724,
+      "action": "debug-state",
+      "down": true
+    },
+    {
+      "step": 771,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 771,
+      "action": "debug-state",
+      "down": false
+    },
+    {
+      "step": 801,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 801,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 812,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 812,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 822,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 822,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 831,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 831,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 832,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 832,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 834,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 834,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 836,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 836,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 839,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 839,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 847,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 847,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 864,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 864,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 948,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 948,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 961,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 961,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 968,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 968,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 975,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 975,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 976,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 976,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 978,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 978,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 981,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 981,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 985,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 985,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 986,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 986,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 998,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 998,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 998,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 998,
+      "action": "debug-state",
+      "down": true
+    },
+    {
+      "step": 1022,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1022,
+      "action": "debug-state",
+      "down": false
+    },
+    {
+      "step": 1023,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1023,
+      "action": "debug-state",
+      "down": true
+    },
+    {
+      "step": 1058,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1058,
+      "action": "debug-state",
+      "down": false
+    },
+    {
+      "step": 1059,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1059,
+      "action": "debug-state",
+      "down": true
+    },
+    {
+      "step": 1106,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1106,
+      "action": "debug-state",
+      "down": false
+    },
+    {
+      "step": 1107,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1107,
+      "action": "debug-state",
+      "down": true
+    },
+    {
+      "step": 1148,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1148,
+      "action": "debug-state",
+      "down": false
+    },
+    {
+      "step": 1149,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1149,
+      "action": "debug-state",
+      "down": true
+    },
+    {
+      "step": 1178,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1178,
+      "action": "debug-state",
+      "down": false
+    },
+    {
+      "step": 1179,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1179,
+      "action": "debug-state",
+      "down": true
+    },
+    {
+      "step": 1226,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1226,
+      "action": "debug-state",
+      "down": false
+    },
+    {
+      "step": 1304,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1304,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 1315,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 1315,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 1324,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 1324,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 1332,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1332,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 1334,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1334,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 1337,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 1337,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 1342,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 1342,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 1347,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1347,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 1358,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1358,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 1378,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1378,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 1456,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1456,
+      "action": "debug-state",
+      "down": true
+    },
+    {
+      "step": 1462,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1462,
+      "action": "debug-state",
+      "down": false
+    },
+    {
+      "step": 1463,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1463,
+      "action": "debug-state",
+      "down": true
+    },
+    {
+      "step": 1504,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 1504,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1504,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1504,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 1504,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 1504,
+      "action": "debug-state",
+      "down": false
+    },
+    {
+      "step": 1516,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 1516,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1516,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1516,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 1516,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 1516,
+      "action": "debug-state",
+      "down": true
+    },
+    {
+      "step": 1564,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1564,
+      "action": "debug-state",
+      "down": false
+    },
+    {
+      "step": 1565,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1565,
+      "action": "debug-state",
+      "down": true
+    },
+    {
+      "step": 1612,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1612,
+      "action": "debug-state",
+      "down": false
+    },
+    {
+      "step": 1702,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1702,
+      "action": "debug-state",
+      "down": true
+    },
+    {
+      "step": 1708,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 1708,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1708,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1708,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 1708,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 1708,
+      "action": "debug-state",
+      "down": false
+    },
+    {
+      "step": 1732,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 1732,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 1743,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1743,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 1751,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1751,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 1758,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 1758,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 1761,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 1761,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 1765,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1765,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 1774,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1774,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 1792,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 1792,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 1888,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 1888,
+      "action": "debug-state",
+      "down": true
+    },
+    {
+      "step": 1936,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 1936,
+      "action": "debug-state",
+      "down": false
+    },
+    {
+      "step": 1978,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 1978,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 1991,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 1991,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 2004,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 2004,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 2015,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2015,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 2017,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 2017,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 2020,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 2020,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 2023,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 2023,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 2027,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2027,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 2041,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 2041,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 2062,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2062,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 2266,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 2266,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 2277,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 2277,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 2284,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 2284,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 2291,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2291,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 2296,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 2296,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 2301,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 2301,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 2304,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 2304,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 2308,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2308,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 2314,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 2314,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 2330,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2330,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 2534,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 2534,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 2545,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 2545,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 2552,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 2552,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 2559,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2559,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 2564,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 2564,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 2569,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 2569,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 2572,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 2572,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 2576,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2576,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 2582,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 2582,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 2598,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2598,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 2766,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 2766,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 2777,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 2777,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 2781,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 2781,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 2785,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2785,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 2786,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 2786,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 2788,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 2788,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 2790,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 2790,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 2793,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2793,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 2796,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 2796,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 2810,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 2810,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 2906,
+      "action": "jump",
+      "down": true
+    },
+    {
+      "step": 2906,
+      "action": "debug-state",
+      "down": true
+    },
+    {
+      "step": 2954,
+      "action": "jump",
+      "down": false
+    },
+    {
+      "step": 2954,
+      "action": "debug-state",
+      "down": false
+    },
+    {
+      "step": 2990,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 2990,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 3001,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 3001,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 3011,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 3011,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 3020,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3020,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 3024,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3024,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 3028,
+      "action": "left",
+      "down": true
+    },
+    {
+      "step": 3028,
+      "action": "step-mode",
+      "down": true
+    },
+    {
+      "step": 3029,
+      "action": "left",
+      "down": false
+    },
+    {
+      "step": 3029,
+      "action": "step-mode",
+      "down": false
+    },
+    {
+      "step": 3031,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3031,
+      "action": "step",
+      "down": true
+    },
+    {
+      "step": 3038,
+      "action": "right",
+      "down": false
+    },
+    {
+      "step": 3038,
+      "action": "step",
+      "down": false
+    },
+    {
+      "step": 3055,
+      "action": "right",
+      "down": true
+    },
+    {
+      "step": 3055,
+      "action": "step",
+      "down": true
+    }
+  ]
+}

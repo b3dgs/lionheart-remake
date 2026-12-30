@@ -30,3 +30,6 @@ docs/*.md
 # Checked, built and deployed by website.yml and presentation.yml.
 website/*
 presentation/*
+
+# The trailer: its edit list, its recorders, its inputs and the marks of its takes, which no build compiles.
+trailer/*
