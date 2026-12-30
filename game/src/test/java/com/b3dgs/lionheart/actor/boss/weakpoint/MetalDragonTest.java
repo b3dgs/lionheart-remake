@@ -100,7 +100,7 @@ final class MetalDragonTest
                                       "move-2 1 1 once",
                                       "move-3 1 1 once",
                                       "atck 1 1 once",
-                                      "atck-2 6 1 once"));
+                                      "atck-2 6 5 once"));
         enemies.put(Integer.valueOf(NECK), ActorFixture.kind(PART, null, "move 1 1 once"));
         enemies.put(Integer.valueOf(BEAM), ActorFixture.kind(WeakPointRegistry.HEAD_BEAM, 288, 11, 0, null, "move 17 3 once"));
         enemies.put(Integer.valueOf(LANTERN),
@@ -207,7 +207,10 @@ final class MetalDragonTest
         assertEquals(NeckHead.WATCH, head.getState());
         play.step(1);
         assertEquals(NeckHead.BEAM, head.getState(), "100 steps");
+        assertEquals(0, play.getActors().get(id).getAnimation().getIndex(), "the mouth closed");
         play.step(NeckHead.BEAM_OPEN - 1);
+        assertEquals(1, play.getActors().get(id).getAnimation().getPart(), "the pictures of the beam");
+        assertEquals(4, play.getActors().get(id).getAnimation().getIndex(), "the mouth opens, a picture every 5 steps");
         assertEquals(0, play.count(WeakPointRegistry.HEAD_BEAM));
         assertEquals(0, play.countEvents(EventKind.SOUND, NeckHead.SOUND_BEAM));
         play.step(1);
@@ -215,6 +218,7 @@ final class MetalDragonTest
         play.step(1);
         assertEquals(0, play.countEvents(EventKind.SOUND, NeckHead.SOUND_BEAM), "once");
         assertEquals(1, play.count(WeakPointRegistry.HEAD_BEAM), "24 steps of the open mouth");
+        assertEquals(5, play.getActors().get(id).getAnimation().getIndex(), "the open mouth, kept during the beam");
         long beam = -1;
         for (int i = 0; i < play.getActors().getCount(); i++)
         {

@@ -254,7 +254,7 @@ those of the file, not of the first search described below:
 | 1-1-pickups | 3922 | 5-1 | 2789 (the switch) |
 | 1-2 | 7975 | 5-e | 17303 |
 | 1-3 | 12151 (the switch) | 6-1 | 22095 (the switch) |
-| 1-e | 2277 | 6-e | 2860 |
+| 1-e | 2277 | 6-e | 2055 |
 | 2-1 | 2433 | 7-1 | 3204 |
 | 2-2 | 4430 | 7-2 | 18089 |
 | 3-1 | 4985 | 8-1 | 4864 |
@@ -312,15 +312,17 @@ hearts these waves and the lit mines cost (x 208, x 682) are won back by local r
 Its checkpoints are reached by the column of the hero (`Checkpoint.VALUE_COLUMN`): `scene.CheckpointOrderTest` counts them
 passed by his x, and the first touch is their order by x (94 to 419), so 6-1 needs no order file.
 
-Route of 6_e, `stage-6-e.json`, the metal dragon alone from the boss point of 6-1, along the owner's videos `stage11_boss.avi` and `stage11_boss_destroyed.avi`: a goal beam (a tool not committed: hearts, the
-hit points of the lantern and of the thrower, the pause of the head after a hit on it, the distance to a goal; a hit that does not
-come from the deck or a stuck hero counted as losses until the first hit) dodges the beams to
-x 39.7 under the deck, then the jump from the saddle (attack, then up with attack) lands on the deck at x 39.7; the
-head struck in its attack, the thrower beaten, the lantern hit with the leg sweep from the left end of the deck. After each hit the
-hero falls through the deck onto his dragon, jumps back and sweeps the lantern again (a beam over the 18 options of
-`PlaytestSearch` plus left or right with down and attack, and with up and attack, segments of 12 steps, a look ahead of 60). Four hits,
-no heart lost; the victory pose on the dragon ends the stage. The jump from the saddle is attack, then up with it held; a saddle
-carried down through the deck leaves the hero stuck in the pose `climb`. World 6 has no invented ground, before the boss nor in 6-e.
+Route of 6_e, `stage-6-e.json`, the metal dragon alone from the boss point of 6-1, along the owner's video `stage11_boss.avi`: the approach
+dodges the beams to x 24.3 under the line 170, where the dragon of the hero is pushed down as he goes right (objects-castle-flight.md,
+"82 Flugdrache", 2); the jump from the saddle (attack with the stick centred, then up with attack held) and a second one from the saddle
+under the deck catch the ledge of the deck at x 36 (pose `climb`: a hang, then up, 56 steps), the dragon held at the line 300, its saddle
+164 pixels under the deck. On the deck (line 208, x 33.5 to 36) he stands, runs and hits the lantern with the leg sweep from x 33.5;
+after each hit he falls through the deck onto his dragon (`noGround`), flies back and comes on the deck again, by its ledge or by a jump
+from the saddle; one of the four hits comes in the air, on the way back to the deck. Four hits, no heart lost; the last one
+comes from the deck, where he celebrates and the stage ends. The search (a tool not committed, on `RouteSearch.Run.fork`): a beam of 40 to
+60 over 28 holds of 6 steps (the keys of `RouteSearch`, plus down and up with attack and a side, attack pressed again), toward a goal in
+turn: stand on the deck, one hit point less on the lantern, back on the saddle; a hurt refused; a hanging hero climbs at once.
+World 6 has no invented ground, before the boss nor in 6-e.
 
 `RouteSearch` (same package) extends a playtest toward hand-placed goals `x,feet,radius,mode` (mode 0 pass, 1 stand,
 2 carried), over holds of N steps, with a beam, a look ahead with the keys released, a number of hurts allowed and an enemy type
@@ -413,9 +415,7 @@ the run, 16 holds of 3 to 48 steps, or a wait of 2 to 128 steps; after each it t
 pose and air, and plays the old keys from it. The score is the step of the trace reached, less 60 for a heart lost and 8 for a hit
 point more on a duelist or a big spider than in the trace; the best node of a queue goes first. A route takes 1 to 30 repairs, one
 to ten minutes. In the flight of 6-1 the screen scrolls by itself, so the old keys go on at the same step instead of the nearest one.
-6-e: the approach is repaired this way, the hero within 2 meters of the trace; from step 1050 a beam of 20 over 22 holds of 12
-steps with a look ahead of 36 stands on the deck, hits the thrower and gives the first hit to the lantern with the leg sweep
-(step 2026), then falls through the deck onto his dragon and gives the three others from it (steps 2152, 2691 and 2731). 8-1: a
+6-e: its first 300 steps are the approach repaired this way; the fight is the route above. 8-1: a
 stroke at the ledge of step 1557 keeps `becameStrokeEdge`, which the repaired route did not meet.
 
 A playtest plays alike in the base and the wide views, which share the window of the logic of 426 x 240, but in the forced
@@ -450,9 +450,7 @@ of 3-3 and the big spider of 2-1 by a beam scored by their hit points (a kill go
 boss 4 of 4-1 by the old keys up to the big potion of the arena, then beams of holds of 8 steps with the up stroke (`RJA`, the
 stroke the old fight hits with) scored by its hit points. 6-1 was searched again whole: the objects tied to the screen follow the
 window, so its old flight was hurt everywhere; a beam of holds of 12 steps over the moves without jump nor stroke, a look ahead
-of 48 steps in which a hurt counts, toward the boss point, flies it in 40 minutes without a hurt. In 6-e the old keys hold
-while the hero is kept on the old place step by step (L and R changed where the edges of the view drawn hold him elsewhere),
-until the grenade thrower, which follows the window, hits him on the deck. The swings of 5-e were pumped again by a rule (kneel while the platform
+of 48 steps in which a hurt counts, toward the boss point, flies it in 40 minutes without a hurt. The swings of 5-e were pumped again by a rule (kneel while the platform
 swings away from its middle), and its helmsman beaten by a rule played step by step (stand under the guard, strike while it is
 low, spin at a diving flyer nearer than 4 m).
 

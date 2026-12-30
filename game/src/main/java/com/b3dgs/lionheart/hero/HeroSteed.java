@@ -84,6 +84,19 @@ public final class HeroSteed
     }
 
     /**
+     * Set whether his dragon stops him at the metal dragon (objects-castle-flight.md, "82 Flugdrache", 2: past the
+     * column 400 and above the line 170, {@code speedX} of the hero is 0 unless the joystick is to the left). The speed
+     * is put to 0 at his next step, before his stick changes it: held to the right he only creeps, on his saddle or in
+     * the air.
+     * 
+     * @param halted {@code true} if his dragon stops him.
+     */
+    public void setHalted(boolean halted)
+    {
+        hero.counters.halted = halted;
+    }
+
+    /**
      * Tell whether he orders his dragon up ({@code flying_up}, hero.md, "8. Flight").
      * 
      * @return {@code true} for up.

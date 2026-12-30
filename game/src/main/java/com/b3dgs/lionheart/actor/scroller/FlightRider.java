@@ -45,6 +45,8 @@ public final class FlightRider
     private boolean carried;
     /** The {@code dracheOffset} of the saddle, pixels. */
     private int drop;
+    /** {@code true} if the dragon stops its rider at the metal dragon, for his next step. */
+    private boolean halting;
     /** Top of the screen ({@code screenY}) the rider is shown in, m, y upwards. */
     private double screenTop;
     /** The saddle, {@link World#NO_OBJECT} for none. */
@@ -68,6 +70,28 @@ public final class FlightRider
     {
         this.up = up;
         this.down = down;
+    }
+
+    /**
+     * Set whether the dragon stops its rider at the metal dragon, for his next step (objects-castle-flight.md, "82
+     * Flugdrache", 2).
+     * 
+     * @param halting {@code true} if it stops him.
+     */
+    void setHalting(boolean halting)
+    {
+        this.halting = halting;
+    }
+
+    /**
+     * Tell whether the dragon stops its rider at the metal dragon: his {@code speedX} is 0 at his next step unless his
+     * joystick is to the left.
+     * 
+     * @return {@code true} if it stops him.
+     */
+    public boolean isHalting()
+    {
+        return halting;
     }
 
     /**

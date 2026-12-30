@@ -85,11 +85,12 @@ final class World6PlaytestTest
     /** Steps of the pose of the victory over the metal dragon, before the end of the stage. */
     private static final int VICTORY_POSE = 200;
     /**
-     * Most steps from a hit on the lantern to the hero on his dragon: without ground he falls through the deck, 16
-     * pixels over the saddle (objects-castle-flight.md, "101 Laterne": he lands on his dragon about 74 steps after the
-     * second hit of {@code stage11_boss.avi}, while {@code noGround} lasts 106).
+     * Most steps from a hit on the lantern to the hero on his dragon: without ground he falls through the deck, the
+     * saddle 164 pixels under it, where the limit of the dragon near the metal dragon puts it (objects-castle-flight.md,
+     * "82 Flugdrache", 2: the line 300; "101 Laterne": he lands on his dragon about 74 steps after the second hit of
+     * {@code stage11_boss.avi}, while {@code noGround} lasts 106).
      */
-    private static final int FALL_TO_DRAGON = 30;
+    private static final int FALL_TO_DRAGON = 40;
     /** Steps checked after a restart. */
     private static final int RESTARTED_STEPS = 60;
 

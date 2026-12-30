@@ -527,6 +527,10 @@ final class HeroSystem implements GameSystem
     {
         final InputState input = simulation.getInput(hero.player);
         readInput(hero, input);
+        if (hero.counters.halted && !hero.stick.left)
+        {
+            hero.speedX = 0.0;
+        }
         push(hero);
         HeroFlight.readOrders(hero,
                               !hero.counters.happy

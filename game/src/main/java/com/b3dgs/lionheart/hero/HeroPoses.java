@@ -101,7 +101,8 @@ final class HeroPoses
      * looks right and shows the rider of the picture of the mount; the stroke 10 is chosen by the fight after. On the
      * ground of a stage of the flight (case 1) he flies outside a boss part; flying, he looks right and shows the
      * pictures 117 to 120; the stroke 11 is chosen by the fight after. In the pose of the victory he then shows the
-     * picture {@value #HAPPY} to the right (hero.md, "20. End").
+     * picture {@value #HAPPY} to the right (hero.md, "20. End"), but on his dragon, where he keeps the pictures of the
+     * flight (owner): the pose is for a hero on his feet, as on the deck of the metal dragon.
      * 
      * @param hero The hero.
      * @param transformable His position.
@@ -111,7 +112,8 @@ final class HeroPoses
      */
     void update(Hero hero, Transformable transformable, Hanger hanger, int flight)
     {
-        if (fly(hero, flight))
+        final boolean flies = fly(hero, flight);
+        if (flies)
         {
             hero.right = true;
         }
@@ -136,7 +138,18 @@ final class HeroPoses
         {
             ground(hero, transformable);
         }
-        if (hero.counters.happy)
+        celebrate(hero, flies);
+    }
+
+    /**
+     * Show the picture of the victory, but on his dragon.
+     * 
+     * @param hero The hero.
+     * @param flies {@code true} if he flies on his dragon: he keeps its pictures.
+     */
+    private static void celebrate(Hero hero, boolean flies)
+    {
+        if (hero.counters.happy && !flies)
         {
             hero.picture = HAPPY;
             hero.right = true;

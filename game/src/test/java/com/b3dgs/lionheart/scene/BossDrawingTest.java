@@ -59,8 +59,11 @@ final class BossDrawingTest
     private static final int SCREEN_HEIGHT = 1080;
     /** Most steps to reach a moment of a fight. */
     private static final int LIMIT = 9000;
-    /** Column of the screen that shows the deck of 6_e, pixels. */
-    private static final int DECK_X = 24 * 16;
+    /**
+     * Column of the screen that shows the lantern and the deck of 6_e, pixels: a hero left alone is stopped by his
+     * dragon near the metal dragon, hurt there, and lands on the deck, where the screen stops at the column 352.
+     */
+    private static final int DECK_X = 20 * 16;
     /** Registers of the playfields. */
     private static final int REGISTERS = 16;
     /** Lines of the panel at the top of the view. */
