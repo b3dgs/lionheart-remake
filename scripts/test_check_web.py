@@ -12,7 +12,7 @@ SPEC.loader.exec_module(check_web)
 
 def result(**changes):
     """Return the result of a page that plays, with changes."""
-    return {"started": True, "seconds": 1.0, "colors": 200, "errors": [], "picture": "", **changes}
+    return {"started": True, "seconds": 1.0, "colors": 200, "music": 250, "frames": 100, "errors": [], "picture": "", **changes}
 
 
 class CheckWebTest(unittest.TestCase):
@@ -23,8 +23,10 @@ class CheckWebTest(unittest.TestCase):
 
     def test_page_that_fails(self):
         self.assertEqual(1, len(check_web.judge(None)))
-        self.assertEqual(["the game did not start"], check_web.judge(result(started=False, colors=1)))
+        self.assertEqual(["the game did not start"], check_web.judge(result(started=False, colors=1, music=0, frames=0)))
         self.assertEqual(1, len(check_web.judge(result(colors=1))))
+        self.assertIn("music", check_web.judge(result(music=0))[0])
+        self.assertIn("after the intro", check_web.judge(result(frames=0))[0])
         self.assertEqual(["an error: lost"], check_web.judge(result(errors=["lost"])))
 
     def test_development_files(self):
