@@ -84,6 +84,37 @@ public final class Web
     private static native void leave();
 
     /**
+     * Show on the page why the game stopped: a phone has no console to read it from. An error of WebAssembly itself
+     * reaches the page only, never the code of the game.
+     */
+    @JSBody(script = """
+        window.showFailure = function(message) {
+            if (!document.getElementById('error')) {
+                var text = document.createElement('p');
+                text.id = 'error';
+                text.textContent = 'The game stopped: ' + message;
+                document.body.appendChild(text);
+            }
+        };
+        function check(error) {
+            if (error instanceof RangeError || window.WebAssembly && error instanceof WebAssembly.RuntimeError) {
+                window.showFailure(error.message);
+            }
+        }
+        window.addEventListener('error', function(event) { check(event.error); });
+        window.addEventListener('unhandledrejection', function(event) { check(event.reason); });
+        """)
+    private static native void watchFailures();
+
+    /**
+     * Show on the page why the game stopped.
+     * 
+     * @param message The message.
+     */
+    @JSBody(params = "message", script = "window.showFailure(message);")
+    private static native void showFailure(String message);
+
+    /**
      * Main function.
      * 
      * @param args The arguments (none).
@@ -91,6 +122,7 @@ public final class Web
      */
     public static void main(String[] args) throws IOException // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
+        watchFailures();
         final Log log = new Log(new WebLogSink());
         final PagePackage files = PagePackage.open(WebFiles.open(ASSETS));
         final SaveStore store = WebSaves.openOrOff(Saves.GAME_ID, log, SaveStore.DEFAULT_READ_LIMIT);
@@ -111,7 +143,16 @@ public final class Web
                                               DisplayMode.UNKNOWN,
                                               null,
                                               new Edition(files, (resources, warned) -> new SongPackDecoder(), null));
-        WebLauncher.launch(launch, Game.createFactory(setup));
+        try
+        {
+            WebLauncher.launch(launch, Game.createFactory(setup));
+        }
+        // CHECKSTYLE IGNORE LINE: IllegalCatch
+        catch (final RuntimeException exception)
+        {
+            showFailure(exception.toString());
+            throw exception;
+        }
         leave();
     }
 
