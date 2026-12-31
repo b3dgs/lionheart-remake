@@ -74,6 +74,7 @@ final class MenuImage implements AutoCloseable
         width = image.getWidth();
         height = image.getHeight();
         final int[] pixels = image.copyToBuffer().copyPixels();
+        image.release();
         final List<Integer> found = new ArrayList<>();
         final byte[] slots = new byte[pixels.length];
         for (int i = 0; i < pixels.length; i++)

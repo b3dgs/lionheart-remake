@@ -17,8 +17,10 @@
 package com.b3dgs.lionheart.menu;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
@@ -32,7 +34,7 @@ import com.b3dgs.lionheart.stage.StoryStage;
  * The story sets the launcher menu offers ({@link StoryIndex}) and what each holds: its name, its difficulties and
  * its stages, read from its story file. A story set, a difficulty and a stage are named as the options name them: the
  * folder of the story in {@code stories/}, the file of the difficulty in {@code difficulties/} without extension, the
- * id of the stage in the story.
+ * id of the stage in the story. Each file is read once: the rows of the menu ask for them in each frame.
  */
 public final class LauncherStories
 {
@@ -45,6 +47,10 @@ public final class LauncherStories
     private final Resources resources;
     /** The names of the story sets, in the order of the menu. */
     private final List<String> names;
+    /** The story files read, by key. */
+    private final Map<ResourceKey, StoryFile> stories = new HashMap<>();
+    /** The files of the difficulties read, by name. */
+    private final Map<String, DifficultyFile> levels = new HashMap<>();
 
     /**
      * Read the story sets of the game.
@@ -101,7 +107,7 @@ public final class LauncherStories
      */
     private StoryFile load(String story)
     {
-        return StoryFile.load(resources, getFile(story));
+        return stories.computeIfAbsent(getFile(story), key -> StoryFile.load(resources, key));
     }
 
     /**
@@ -123,14 +129,13 @@ public final class LauncherStories
      */
     public List<String> getDifficulties(String story)
     {
-        final List<String> difficulties = new ArrayList<>();
+        final List<String> found = new ArrayList<>();
         for (final ResourceKey key : load(story).difficulties())
         {
             final String path = key.path();
-            difficulties.add(path.substring(path.lastIndexOf('/') + 1, path.lastIndexOf('.'))
-                                 .toLowerCase(Locale.ROOT));
+            found.add(path.substring(path.lastIndexOf('/') + 1, path.lastIndexOf('.')).toLowerCase(Locale.ROOT));
         }
-        return difficulties;
+        return found;
     }
 
     /**
@@ -142,21 +147,33 @@ public final class LauncherStories
      */
     public String pickDifficulty(String story, String wanted)
     {
-        final List<String> difficulties = getDifficulties(story);
+        final List<String> offered = getDifficulties(story);
         final String picked;
-        if (difficulties.contains(wanted))
+        if (offered.contains(wanted))
         {
             picked = wanted;
         }
-        else if (difficulties.contains(Options.DEFAULT_DIFFICULTY))
+        else if (offered.contains(Options.DEFAULT_DIFFICULTY))
         {
             picked = Options.DEFAULT_DIFFICULTY;
         }
         else
         {
-            picked = difficulties.get(0);
+            picked = offered.get(0);
         }
         return picked;
+    }
+
+    /**
+     * Read the file of a difficulty.
+     * 
+     * @param difficulty The name of the difficulty.
+     * @return The difficulty.
+     */
+    private DifficultyFile loadDifficulty(String difficulty)
+    {
+        return levels.computeIfAbsent(difficulty,
+                                      name -> DifficultyFile.load(resources, getDifficultyFile(name)));
     }
 
     /**
@@ -167,7 +184,7 @@ public final class LauncherStories
      */
     public String getDifficultyTitle(String difficulty)
     {
-        return DifficultyFile.load(resources, getDifficultyFile(difficulty)).title();
+        return loadDifficulty(difficulty).title();
     }
 
     /**
@@ -191,7 +208,7 @@ public final class LauncherStories
      */
     private StoryFile load(String story, String difficulty)
     {
-        return load(story).getChain(DifficultyFile.load(resources, getDifficultyFile(difficulty)).levels());
+        return load(story).getChain(loadDifficulty(difficulty).levels());
     }
 
     /**
