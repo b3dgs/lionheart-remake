@@ -118,6 +118,7 @@ final class BossMap
         stage.switchMap(bossPart);
         place.mapWidth = stage.getWidthPixels();
         place.mapHeight = stage.getHeightPixels();
+        heroes.setMapWidth(Scale.toMeters(place.mapWidth));
         placePart(set);
         final ActorKind values = findValues(bossPart, set);
         place.setCage(values.getInts(BossSwitch.CAGE));

@@ -500,7 +500,7 @@ final class PlayFlow
         {
             askContinue();
         }
-        else if (run.useContinue())
+        else if (useContinue())
         {
             continueStage();
             StorySaves.keep(services.saves(), setup, run, false);
@@ -510,6 +510,18 @@ final class PlayFlow
             StorySaves.keep(services.saves(), setup, run, true);
             loadStory();
         }
+    }
+
+    /**
+     * Spend a continue: the most hearts, the sword and the amulet are those of the game over, whose pickups stay taken
+     * (game-loop.md, "What is kept").
+     * 
+     * @return {@code true} if a continue is spent, {@code false} for a new game.
+     */
+    private boolean useContinue()
+    {
+        run.take(getStocks());
+        return run.useContinue();
     }
 
     /**
@@ -606,7 +618,7 @@ final class PlayFlow
         if (yes)
         {
             leaving = false;
-            run.useContinue();
+            useContinue();
             continueStage();
         }
         else

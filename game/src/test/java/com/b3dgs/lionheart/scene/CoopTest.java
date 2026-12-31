@@ -452,6 +452,27 @@ final class CoopTest
     }
 
     /**
+     * Test the first player without a try: the stage starts again for the second one at the restart, not beside the
+     * place where the first one died.
+     */
+    @Test
+    void testRestartWithoutFirst()
+    {
+        start("1-1", 1);
+        play.getStock(0).setLives(0);
+        hold(WALK, List.of(Actions.RIGHT), List.of(Actions.RIGHT));
+        kill(0);
+        await(() -> !play.isIn(0));
+        kill(1);
+        await(() -> play.getRestarts(1) == 1);
+        assertFalse(play.isIn(0));
+        assertEquals(play.getStarts().getRestartX(), play.getPlace(1).getX(), 1.0);
+        hold(WALK / 2, NONE, NONE);
+        assertTrue(hero(1).isStanding());
+        assertFalse(hero(1).isDying());
+    }
+
+    /**
      * Test two deaths at once: the stage starts again for both, once.
      */
     @Test

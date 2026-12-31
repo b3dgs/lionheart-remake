@@ -51,6 +51,7 @@ import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.boss.BossPart;
 import com.b3dgs.lionheart.actor.boss.brood.BroodBoss;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.input.TouchLayout;
 import com.b3dgs.lionheart.menu.MenuFade;
@@ -424,6 +425,30 @@ final class ContinueKeepsStageTest
         assertEquals(LevelProgress.NO_ORDER, play.getProgress().getOrder(), "the passed checkpoint stays used");
         play.place(0, 147.5, 7.0);
         until(() -> play.getProgress().getOrder() == 1);
+    }
+
+    /**
+     * Test that a YES keeps the most hearts, the sword and the amulet taken since the last checkpoint (game-loop.md,
+     * "What is kept"), whose pickups stay taken.
+     */
+    @Test
+    void testYesKeepsStock()
+    {
+        start("1-1", Progress.NO_CHECKPOINT);
+        final Stock stock = scene.getPlay().getStock(0);
+        final int hearts = stock.getHearts() + 1;
+        stock.setHearts(hearts);
+        stock.setSword(2);
+        stock.setAmulet(true);
+        loseLastLife();
+        answerYes();
+        assertEquals(hearts, stock.getHearts());
+        assertEquals(hearts, stock.getHitPoints());
+        assertEquals(2, stock.getSword());
+        assertTrue(stock.hasAmulet());
+        final Progress saved = saves().loadProgress("lionheart", "normal").orElseThrow();
+        assertEquals(hearts, saved.hearts());
+        assertEquals(2, saved.sword());
     }
 
     /**

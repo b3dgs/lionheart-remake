@@ -523,20 +523,33 @@ public final class Actor
     }
 
     /**
+     * Strike the actor without telling who strikes ({@link #strike(int, int, long)}).
+     * 
+     * @param strength The strength of the stroke, positive.
+     * @param way The way it is pushed: {@link #RIGHT} or {@link #LEFT}.
+     * @return {@code true} if the stroke counts: the actor has {@link #HITABLE}.
+     */
+    public boolean strike(int strength, int way)
+    {
+        return strike(strength, way, World.NO_OBJECT);
+    }
+
+    /**
      * Strike the actor: the fight gives the stroke of a hero that meets its box (package fight). The behaviour sees it
      * in the next step ({@code GOT_HIT}, objects.md "From a stroke to the reaction"), only if the actor can be hit.
      * 
      * @param strength The strength of the stroke, positive.
      * @param way The way the hero pushes it: {@link #RIGHT} or {@link #LEFT}.
+     * @param hero The hero who strikes, {@link World#NO_OBJECT} if unknown.
      * @return {@code true} if the stroke counts: the actor has {@link #HITABLE}.
      */
-    public boolean strike(int strength, int way)
+    public boolean strike(int strength, int way, long hero)
     {
         if (!has(HITABLE))
         {
             return false;
         }
-        contacts.strike(strength, way);
+        contacts.strike(strength, way, hero);
         return true;
     }
 

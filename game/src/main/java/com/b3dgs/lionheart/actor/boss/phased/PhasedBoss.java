@@ -343,7 +343,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
         }
         actor.setFlashSteps(flashSteps);
         boolean dead = false;
-        if (actor.getContacts().isGotHit() && flashSteps == 0 && isDownward(actors, id))
+        if (actor.getContacts().isGotHit() && flashSteps == 0 && isDownward(actors, id, actor))
         {
             actors.sound(id, SOUND_HIT);
             hits++;
@@ -374,7 +374,7 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      */
     private static int getStrength(Actors actors, long id, Actor actor)
     {
-        final long hero = actors.findHero(id);
+        final long hero = getStriker(actors, id, actor);
         final int read = hero == World.NO_OBJECT ? 0 : HeroSight.get(actors).getLook().getStrength(hero);
         return read > 0 ? read : actor.getContacts().getStrength();
     }
@@ -384,12 +384,27 @@ public final class PhasedBoss implements ActorBehaviour, BossBody
      *
      * @param actors The actors of the play.
      * @param id The object.
+     * @param actor Its trait.
      * @return {@code true} for the {@code fightType} {@value #DOWNWARD}.
      */
-    private static boolean isDownward(Actors actors, long id)
+    private static boolean isDownward(Actors actors, long id, Actor actor)
     {
-        final long hero = actors.findHero(id);
+        final long hero = getStriker(actors, id, actor);
         return hero != World.NO_OBJECT && HeroSight.get(actors).getLook().getFightType(hero) == DOWNWARD;
+    }
+
+    /**
+     * Get the hero whose stroke hit it: with several heroes, the nearest one may be another.
+     *
+     * @param actors The actors of the play.
+     * @param id The object.
+     * @param actor Its trait.
+     * @return The hero who struck, else the one it looks at, {@link World#NO_OBJECT} for none.
+     */
+    private static long getStriker(Actors actors, long id, Actor actor)
+    {
+        final long striker = actor.getContacts().getStriker();
+        return striker == World.NO_OBJECT ? actors.findHero(id) : striker;
     }
 
     /**

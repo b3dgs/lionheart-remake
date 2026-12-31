@@ -260,6 +260,17 @@ public final class Heroes
     }
 
     /**
+     * Set the width of the map: a hero never leaves it by a side, its first and last columns stop him as walls
+     * (docs/requirements.md, "Collision from the tile", first line).
+     * 
+     * @param width The width, m.
+     */
+    public void setMapWidth(double width)
+    {
+        control.setMapWidth(width);
+    }
+
+    /**
      * Set the cage of a boss part (bosses.md, "Start of the fight of boss 1"): its limits stop the heroes as walls do,
      * so a hero who walks against one stands in his idle pose.
      * 

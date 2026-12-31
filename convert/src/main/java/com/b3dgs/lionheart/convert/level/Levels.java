@@ -96,8 +96,9 @@ public final class Levels
      * ({@link #wallMarks(int, int)}): 3_3, where the hero walked out of the red pit of the start through the ground
      * (owner's playtest of 2026-12-21). Requirements section 7 replaces the walls by those of the tile; the 926 cells
      * of all the maps that lose a wall are listed for the owner, the playtests of 1-1, 2-2, 3-1 and 3-2 fail with them.
+     * The arena, whose table gives the two walls inside its trunks (docs/remake/battle.md, "Arena").
      */
-    private static final Set<String> KEPT_WALLS = Set.of("3_3");
+    private static final Set<String> KEPT_WALLS = Set.of("3_3", "arena");
     /** The bit 2 of a ground byte: a wall on the right of a flat cell. */
     private static final int GROUND_RIGHT = 4;
     /** The bit 5 of a ground byte: a floor on the top of the cell, or the half of a slope. */

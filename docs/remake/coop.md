@@ -97,7 +97,7 @@ is measured in the picture of the original, so the same buttons give the same pl
 2. 50 steps later, and once the other one stands on something, free and not hurt, he comes back beside him: on the ground at his right or his left, at the
    same place on a lift, a platform or a narrow ledge, 64 pixels over or under him on a new dragon. All his hearts are full. No actor is
    created again, no checkpoint is lost, the music goes on.
-3. A player without a try waits for the next stage, where he has one try again; his panel stays with 0 tries. The other one plays as if alone.
+3. A player without a try waits for the next stage, where he has one try again, as when the game is quit and resumed; his panel stays with 0 tries. The other one plays as if alone.
 4. When no hero is left in the play, the stage starts again as for one hero: at the farthest checkpoint, for those who have a
    try, with the actors that lived.
 5. When no player has a try left, the game is over: the continue of the story, which gives the tries of the difficulty to each.

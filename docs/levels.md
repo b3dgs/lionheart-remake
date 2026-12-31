@@ -85,7 +85,9 @@ Meters from the bottom left of the map, y up, through `core.Scale`. A cell of th
 
 The special parameters 5555 and 7777 (start of a boss part) stay in the placement file with the others: a checkpoint of the level file holds only the place.
 The limits of the camera are `camera` of the placement file: area `x, y, width, height`. 1_e starts at 571 (9136 pixels, game-loop.md). The ride (5_1) keeps its 20 rows; the shift to 103 rows is a rule of the stage.
-Border of the level: the first and last column of the original are walls that keep the hero in the map. The converter keeps them as marks where the tile lacks the wall (`core.Marks.WALL_LEFT`, `WALL_RIGHT`); it does the same inside the map for 3_3 only.
+Border of the level: the first and last column of the original are walls that keep the hero in the map. The converter keeps them as marks where the tile lacks the wall (`core.Marks.WALL_LEFT`, `WALL_RIGHT`); it does the same inside the map for
+3_3 and the arena of the battle only. Where a cell of these two columns is no wall, as in many maps, the hero is stopped at the same place by the width of the map (`hero.HeroSystem.setMapWidth`): the middle
+of his box stays 1.25 m from both sides.
 
 ### Order of the checkpoints
 

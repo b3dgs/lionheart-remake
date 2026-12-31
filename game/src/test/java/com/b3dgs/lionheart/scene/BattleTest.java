@@ -22,8 +22,11 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionheart.core.Stock;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.menu.GameMode;
@@ -48,6 +51,10 @@ final class BattleTest
     private static final int HEARTS = 8;
     /** Steps of the waves. */
     private static final int END = 8835;
+    /** Height of the flat ground, m. */
+    private static final double FLAT = 5.0;
+    /** Steps under a slope, less than the time of the first enemies to come. */
+    private static final int UNDER = 200;
     /** Most steps of a hero who does nothing. */
     private static final int IDLE = 4000;
 
@@ -167,6 +174,52 @@ final class BattleTest
         assertEquals(2L, second.getResult());
         assertEquals(held, getWritten());
         walk.close();
+    }
+
+    /**
+     * Test a hero under the slope of a trunk: he neither falls in the water nor stays stuck.
+     */
+    @Test
+    void testUnderSlopes()
+    {
+        for (final boolean right : new boolean[]
+        {
+            false, true
+        })
+        {
+            final StagePlay play = start().getPlay();
+            final ActionFrame input = new ActionFrame(Actions.LIST);
+            final List<ActionFrame> inputs = List.of(input);
+            play.place(0, right ? 48.5 : 12.5, FLAT);
+            for (int i = 0; i < UNDER; i++)
+            {
+                input.clear();
+                input.setDigital(right ? Actions.RIGHT : Actions.LEFT, true, i == 0, false);
+                input.setDigital(Actions.JUMP, i % 50 < 10, i % 50 == 0, i % 50 == 10);
+                play.step(inputs);
+                assertTrue(getFeet(play) >= FLAT - 0.1, () -> "he falls: " + getFeet(play));
+            }
+            for (int i = 0; i < UNDER; i++)
+            {
+                input.clear();
+                input.setDigital(right ? Actions.LEFT : Actions.RIGHT, true, i == 0, false);
+                play.step(inputs);
+            }
+            final double x = play.getPlace(0).getX();
+            assertTrue(right ? x < 47.0 : x > 14.0, () -> "stuck at " + x);
+            walk.close();
+        }
+    }
+
+    /**
+     * Get the feet of the hero.
+     * 
+     * @param play The play.
+     * @return The feet, m.
+     */
+    private static double getFeet(StagePlay play)
+    {
+        return play.getPlace(0).getY() - play.getPlace(0).getHeight() / 2.0;
     }
 
     /**

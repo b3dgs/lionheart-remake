@@ -63,6 +63,11 @@ final class HeroSystem implements GameSystem
      * {@link #SOUND_WATER}, of a higher priority, is over (docs/remake/sound.md, "The three effects").
      */
     static final int SINK_STEP = 25;
+    /**
+     * Least distance from the middle of a hero to a side of the map, m: the column of the border and the half of
+     * his body.
+     */
+    private static final double BORDER = 1.25;
     /** Push counter from which he has no control (hero.md, "9. Pushed"). */
     private static final int PUSH_CONTROL = 125;
 
@@ -115,6 +120,8 @@ final class HeroSystem implements GameSystem
      * (collisions.md, "Search on one column" 1 and "Objects").
      */
     private boolean noGround;
+    /** Width of the map, m, infinite before it is known: no side stops him. */
+    private double mapWidth = Double.POSITIVE_INFINITY;
     /** Left of the cage, the least x of the middle of the hero, m. */
     private double cageLeft = Double.NEGATIVE_INFINITY;
     /** Right of the cage, the greatest x of the middle of the hero, m. */
@@ -253,6 +260,16 @@ final class HeroSystem implements GameSystem
     }
 
     /**
+     * Set the width of the map: its first and last columns stop the heroes as walls, where its cells are none.
+     * 
+     * @param width The width, m.
+     */
+    void setMapWidth(double width)
+    {
+        mapWidth = width;
+    }
+
+    /**
      * Set the cage of a boss part, whose limits stop the heroes as walls.
      * 
      * @param left The least x of the middle of the hero, m.
@@ -302,9 +319,31 @@ final class HeroSystem implements GameSystem
     }
 
     /**
-     * Put a hero out of the cage on its limit, and a hero too far from another one where he may be: the distance is
-     * the one to the place of the other at the start of the step, so that the order of the heroes changes nothing, and
-     * he is never moved behind his own place at the start of the step.
+     * Get the limit of the heroes on the left: the cage, or the side of the map without a cage.
+     * 
+     * @return The least x of the middle of a hero, m.
+     */
+    private double getLeft()
+    {
+        return Double.isInfinite(cageLeft) && !Double.isInfinite(mapWidth) ? BORDER : cageLeft;
+    }
+
+    /**
+     * Get the limit of a hero on the right: the cage, or the side of the map without a cage, or his stop before it.
+     * 
+     * @param hero The hero.
+     * @return The greatest x of his middle, m.
+     */
+    private double getRight(Hero hero)
+    {
+        final double stop = stops.getOrDefault(Integer.valueOf(hero.player), Double.POSITIVE_INFINITY).doubleValue();
+        return Math.min(Double.isInfinite(cageRight) ? mapWidth - BORDER : cageRight, stop);
+    }
+
+    /**
+     * Put a hero out of the cage, or of the map without a cage, on its limit, and a hero too far from another one where
+     * he may be: the distance is the one to the place of the other at the start of the step, so that the order of the
+     * heroes changes nothing, and he is never moved behind his own place at the start of the step.
      * 
      * @param hero The hero.
      * @param transformable His position.
@@ -312,10 +351,8 @@ final class HeroSystem implements GameSystem
      */
     boolean cage(Hero hero, Transformable transformable)
     {
-        double left = cageLeft;
-        double right = Math.min(cageRight,
-                                stops.getOrDefault(Integer.valueOf(hero.player), Double.POSITIVE_INFINITY)
-                                     .doubleValue());
+        double left = getLeft();
+        double right = getRight(hero);
         if (!Double.isInfinite(span))
         {
             final double start = transformable.getPreviousX();

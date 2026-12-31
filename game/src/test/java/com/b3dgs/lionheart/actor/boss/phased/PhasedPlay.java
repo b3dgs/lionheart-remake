@@ -77,6 +77,8 @@ final class PhasedPlay
     private final ActorFixture fixture;
     /** The fightType given by the look of the heroes. */
     private int fightType;
+    /** The only hero who has this fight type, {@link World#NO_OBJECT} if each one has it. */
+    private long fighter = World.NO_OBJECT;
     /** The strength of the last hitting step given by the look of the heroes, 0 for the one given with the hit. */
     private int strength;
 
@@ -190,7 +192,7 @@ final class PhasedPlay
             @Override
             public int getFightType(long hero)
             {
-                return fightType;
+                return fighter == World.NO_OBJECT || hero == fighter ? fightType : 0;
             }
 
             @Override
@@ -236,6 +238,16 @@ final class PhasedPlay
     PhasedFight getFight()
     {
         return PhasedFight.get(fixture.getActors());
+    }
+
+    /**
+     * Set the only hero who gives the stroke of {@link #setFightType(int)}.
+     *
+     * @param fighter The hero, {@link World#NO_OBJECT} for each one.
+     */
+    void setFighter(long fighter)
+    {
+        this.fighter = fighter;
     }
 
     /**

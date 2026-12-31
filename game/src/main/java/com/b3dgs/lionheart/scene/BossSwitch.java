@@ -360,6 +360,17 @@ final class BossSwitch
     }
 
     /**
+     * Tell if a hero reached the point of the boss part, which starts once a hero is on the ground, or every one there:
+     * the restart is at this point from now on, a continue included, since the boss would start as well far from it.
+     * 
+     * @return {@code true} once the point is reached.
+     */
+    boolean isReached()
+    {
+        return bossPart != null && isPointReached(Checkpoint.BOSS) || inPlace && isPointReached(Checkpoint.IN_PLACE);
+    }
+
+    /**
      * Tell if the stage is the fight of a boss of its own set, which starts again whole after a death: every record
      * comes back at a restart (bosses.md, "The hero dies": boss 7). A beaten boss does not come back (requirement P11).
      * 

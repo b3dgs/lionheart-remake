@@ -636,7 +636,8 @@ final class PlayTeam
     }
 
     /**
-     * Put the heroes who play together side by side at the start of the stage, or at the checkpoint they are all at.
+     * Put the heroes who play together side by side at the start of the stage, or at the checkpoint they are all at:
+     * the first one in the play keeps his place, the others go beside him. A player without a try is not counted.
      */
     void spread()
     {
@@ -644,12 +645,26 @@ final class PlayTeam
         {
             return;
         }
-        final Transformable first = play.getPlace(0);
-        final double x = first.getX();
-        final double feet = first.getY() - first.getHeight() / 2.0;
-        for (int player = 1; player < restarts.length; player++)
+        double x = 0.0;
+        double feet = 0.0;
+        int rank = 0;
+        for (int player = 0; player < restarts.length; player++)
         {
-            putNear(player, x, feet, player);
+            if (!play.isIn(player))
+            {
+                continue;
+            }
+            if (rank == 0)
+            {
+                final Transformable first = play.getPlace(player);
+                x = first.getX();
+                feet = first.getY() - first.getHeight() / 2.0;
+            }
+            else
+            {
+                putNear(player, x, feet, rank);
+            }
+            rank++;
         }
     }
 
