@@ -365,7 +365,7 @@ jobs:
           script: python3 scripts/check-android.py
   web:
     # The page of the game, WebAssembly and JavaScript, run in the Chrome of the runner (scripts/check-web.py): it must
-    # start, draw and raise no error. The long build keeps it as an artifact. website.yml
+    # start, play the intro and its music, go on once it is skipped, and raise no error. The long build keeps it as an artifact. website.yml
     # publishes its own build of the page.
     needs: [plan, engine]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.tier != 'none' }}

@@ -4,8 +4,9 @@ Usage: python3 -I scripts/check-web.py [--page <folder>] [--browser <executable>
 
 The page is written by "./web/gradlew -p web webPage", in web/build/web. The script serves it on the loopback, opens it
 in Chrome or Chromium, once for each output (WebAssembly and JavaScript, both without --build), and adds to it a probe
-that waits for the end of the loading, then a few seconds, and sends what it saw. A run passes when the game started,
-its picture has several colors and the page raised no error. No development file of the data (provenance.json, a
+that waits for the end of the loading, starts the story, listens to the music of the intro, skips the intro, and sends
+what it saw. A run passes when the game started, its music goes on, it still draws once the intro is skipped, its
+picture has several colors and the page raised no error. No development file of the data (provenance.json, a
 playtest) may be in the page. --save keeps the pictures.
 Standard library only. Exit code: 0 when every run passed, 1 when one failed, 2 without page or browser.
 """
@@ -30,11 +31,14 @@ OPTIONS = ("--headless=new", "--no-first-run", "--no-sandbox", "--window-size=12
            "--autoplay-policy=no-user-gesture-required")
 TIMEOUT = 90
 MIN_COLORS = 8
+MIN_HEARD = 40
+MIN_FRAMES = 5
 DEVELOPMENT_FILES = ("provenance.json",)
 DEVELOPMENT_FOLDERS = ("playtests",)
 PROBE = """<script>
 (function() {
-    var errors = [], start = performance.now(), played = 0;
+    var errors = [], start = performance.now(), played = 0, heard = 0, frames = 0;
+    var MENU = 3000, INTRO = 8000, LISTENED = 3000, SKIPPED = 5000, WATCHED = 2000, KEY = 150;
     function message(value) { return String(value && (value.stack || value.message) || value).slice(0, 2000); }
     window.addEventListener('error', function(event) { errors.push(message(event.error || event.message)); });
     window.addEventListener('unhandledrejection', function(event) { errors.push(message(event.reason)); });
@@ -45,7 +49,46 @@ PROBE = """<script>
         var kept = type.indexOf('webgl') === 0 ? Object.assign({}, options, {preserveDrawingBuffer: true}) : options;
         return get.call(this, type, kept);
     };
-    function send(started) {
+    var play = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function() {
+        if (this.buffer.getChannelData(0).some(function(sample) { return Math.abs(sample) > 0.001; })) {
+            heard++;
+        }
+        return play.apply(this, arguments);
+    };
+    var next = window.requestAnimationFrame;
+    window.requestAnimationFrame = function(callback) {
+        return next.call(window, function(time) {
+            frames++;
+            callback(time);
+        });
+    };
+    function wait(time) { return new Promise(function(done) { setTimeout(done, time); }); }
+    async function press(code) {
+        for (var type of ['keydown', 'keyup']) {
+            var event = new KeyboardEvent(type, {code: code, key: code, bubbles: true, cancelable: true});
+            document.getElementById('game').dispatchEvent(event);
+            await wait(KEY);
+        }
+    }
+    // Starts the story from the menu, listens to the end of the first seconds of the intro, then skips it.
+    async function playIntro() {
+        await wait(MENU);
+        for (var line = 0; line < 3; line++) {
+            await press('ArrowDown');
+        }
+        await press('Space');
+        await wait(INTRO);
+        heard = 0;
+        await wait(LISTENED);
+        var music = heard;
+        await press('Space');
+        await wait(SKIPPED);
+        frames = 0;
+        await wait(WATCHED);
+        send(true, music, frames);
+    }
+    function send(started, music, drawn) {
         var small = document.createElement('canvas'), colors = new Set(), canvas = document.getElementById('game');
         small.width = 480;
         small.height = Math.round(480 * canvas.height / canvas.width);
@@ -56,19 +99,19 @@ PROBE = """<script>
             colors.add(data[i] << 16 | data[i + 1] << 8 | data[i + 2]);
         }
         fetch('result', {method: 'POST', body: JSON.stringify({started: started, seconds: played / 1000,
-            colors: colors.size, errors: errors, picture: small.toDataURL('image/png').split(',')[1]})});
+            colors: colors.size, music: music, frames: drawn, errors: errors, picture: small.toDataURL('image/png').split(',')[1]})});
     }
     window.addEventListener('DOMContentLoaded', function() {
         var timer = setInterval(function() {
             var loading = document.getElementById('progress');
             if (!loading && !played) {
                 played = performance.now() - start;
-                setTimeout(function() { send(true); }, 5000);
+                playIntro();
             }
             if (!loading || errors.length || performance.now() - start > 60000) {
                 clearInterval(timer);
                 if (loading) {
-                    send(false);
+                    send(false, 0, 0);
                 }
             }
         }, 100);
@@ -127,8 +170,15 @@ def judge(result):
     problems = ["an error: " + error for error in result["errors"]]
     if not result["started"]:
         problems.append("the game did not start")
-    elif result["colors"] < MIN_COLORS:
-        problems.append(f"the picture has {result['colors']} color(s), {MIN_COLORS} at least are expected")
+    else:
+        if result["music"] < MIN_HEARD:
+            problems.append(f"the music of the intro stopped: {result['music']} buffer(s) heard, {MIN_HEARD} at least "
+                            "are expected")
+        if result["frames"] < MIN_FRAMES:
+            problems.append(f"the game stopped after the intro: {result['frames']} frame(s), {MIN_FRAMES} at least "
+                            "are expected")
+        if result["colors"] < MIN_COLORS:
+            problems.append(f"the picture has {result['colors']} color(s), {MIN_COLORS} at least are expected")
     return problems
 
 
@@ -177,6 +227,7 @@ def main(arguments):
         problems = judge(result)
         if result is not None:
             print(f"{build}: started in {result['seconds']:.1f} s, {result['colors']} colors, "
+                  f"{result['music']} buffers of music, {result['frames']} frames after the intro, "
                   f"{len(result['errors'])} error(s)")
             if options.save:
                 Path(options.save).mkdir(parents=True, exist_ok=True)

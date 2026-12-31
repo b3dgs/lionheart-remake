@@ -129,7 +129,7 @@ The page needs the checkout made by `scripts/install-engine.sh`, as Android does
 ```sh
 ./web/gradlew -p web webPage
 python3 -m http.server 8080 -d web/build/web   # then open http://localhost:8080
-python3 -I scripts/check-web.py                # runs the page in Chrome: it starts, draws and raises no error
+python3 -I scripts/check-web.py                # runs the page in Chrome: it starts, plays the intro and raises no error
 ```
 
 The folder `web/build/web` is the whole game: any static server gives it, a file opened from the disk does not work.
