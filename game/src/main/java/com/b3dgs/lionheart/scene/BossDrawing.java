@@ -236,6 +236,18 @@ final class BossDrawing implements AutoCloseable
     }
 
     /**
+     * Load the picture of the boss of the boss part ahead, with the stage.
+     */
+    void prepare()
+    {
+        final BossFiles files = play.getBossSwitch().getFiles();
+        if (files != null && files.boss() != null && files.boss().getInts(BossBody.BANK).length == BANK_VALUES)
+        {
+            load(files.boss());
+        }
+    }
+
+    /**
      * Load the bank if it is not: the tile layer of the level of the boss part, in the difficulty played, and the
      * picture of its tiles with the slots of the colours of the boss.
      * 
@@ -247,7 +259,7 @@ final class BossDrawing implements AutoCloseable
         {
             return;
         }
-        final StageFile file = StageFile.load(resources, play.getBossSwitch().getBossPart());
+        final StageFile file = play.getBossSwitch().getFiles().file();
         final String levels = play.getStage().getDifficulty().levels();
         final Level level = file.loadLevel(resources, file.getDifficultyOrFirst(levels));
         maps = LevelMaps.create(level, group, resources);

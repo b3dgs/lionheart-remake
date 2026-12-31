@@ -97,7 +97,8 @@ final class PlayStage implements AutoCloseable
     {
         super();
 
-        cache = new ImageCache(services.resources(), services.textures());
+        final PlayServices loads = services.withUploads();
+        cache = new ImageCache(services.resources(), loads.textures());
         group = new SheetGroup(cache);
         sheets = new SheetGroup(cache);
         play = new StagePlay(services.resources(), sheets, start, players, views, services.strings());
@@ -118,10 +119,11 @@ final class PlayStage implements AutoCloseable
                                   cache,
                                   group,
                                   sheets,
-                                  services.textures(),
+                                  loads.textures(),
                                   getFrameHeight(views, size));
         hints = TrainingHints.of(play);
-        texts = new PlayTexts(play, hints, services, cache);
+        texts = new PlayTexts(play, hints, loads, cache);
+        loads.sendTextures();
     }
 
     /**

@@ -419,6 +419,14 @@ public final class StagePicture implements AutoCloseable
     }
 
     /**
+     * Make the ambience before the picture is shown.
+     */
+    public void prepareAmbience()
+    {
+        scenery.prepareAmbience();
+    }
+
+    /**
      * Take the ambience out of the picture, to go on in the one that replaces it.
      * 
      * @return The ambience, {@code null} if none.

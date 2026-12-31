@@ -29,6 +29,7 @@ import com.b3dgs.lionheart.save.Saves;
 import com.b3dgs.lionheart.sound.AudioSetup;
 import com.b3dgs.lionheart.view.DenseTextures;
 import com.b3dgs.lionheart.view.PictureOptions;
+import com.b3dgs.lionheart.view.StageUploads;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -284,6 +285,40 @@ public record PlayServices(Resources resources,
         if (textures instanceof final DenseTextures dense)
         {
             dense.setDensity(density);
+        }
+    }
+
+    /**
+     * Get the services for the load of a stage, whose textures are sent to the graphics card at its end
+     * ({@link #sendTextures()}).
+     * 
+     * @return The services, their texture store a {@link StageUploads}.
+     */
+    PlayServices withUploads()
+    {
+        return new PlayServices(resources,
+                                new StageUploads(textures),
+                                strings,
+                                audio,
+                                quit,
+                                touch,
+                                developer,
+                                saves,
+                                menus,
+                                pointer,
+                                safeArea,
+                                workers);
+    }
+
+    /**
+     * Send the textures made by the load of a stage to the graphics card. Nothing for services other than those of
+     * {@link #withUploads()}.
+     */
+    void sendTextures()
+    {
+        if (textures instanceof final StageUploads uploads)
+        {
+            uploads.prepareAll();
         }
     }
 

@@ -93,7 +93,8 @@ systems of the scene: the water at `WATER_SLOT`, before the heroes, the rules at
 - **Death.** `Fights.isRestartWanted(player)`, then `StagePlay.restart`: the hero is placed at the farthest checkpoint, the actors restart,
   nothing is loaded again. Lives below 0 are the game over.
 - **Boss.** `BossSwitch` starts the boss part in the same play when its point is reached: in the map of the stage (1-3, 4-1) or in a map of its
-  own that replaces it (5-1 to 5-e, 6-1 to 6-e: `StageLevel.switchMap`, `Actors.setSet`). `stage.BossLinks` reads it from the `seamless` links of the story.
+  own that replaces it (5-1 to 5-e, 6-1 to 6-e: `StageLevel.switchMap`, `Actors.setSet`). Its files are read and its drawing made with the stage
+  (`BossFiles`, `StageMap`, `MapDrawing`, `DrawnMap`), so the switch loads nothing. `stage.BossLinks` reads it from the `seamless` links of the story.
 - **Drawing.** `view.StageCamera` steps, then places the view; `view.StagePicture` draws the stage by its colour lists, with a hook
   (`PictureHook`) for the actors and the heroes between its layers; `panel.PanelView` comes last, then the touch controls and the debug view.
   `view.ThemeScenery` holds what one theme draws, `view.ThemeSlide` mixes two of them by `view.SlideSteps`; `scene.StageFade` is the black of a

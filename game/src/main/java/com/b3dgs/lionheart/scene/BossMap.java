@@ -20,7 +20,6 @@ import java.util.List;
 
 import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionengine.resources.ResourceKey;
-import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.ActorSet;
@@ -32,8 +31,6 @@ import com.b3dgs.lionheart.actor.scroller.Mount;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.core.Simulation;
 import com.b3dgs.lionheart.hero.Heroes;
-import com.b3dgs.lionheart.stage.StageDifficulty;
-import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.view.StageCamera;
 
 /**
@@ -45,8 +42,6 @@ final class BossMap
     /** Columns of a tile, for the screen of a switch: {@code screenX mod 16}. */
     private static final int TILE = 16;
 
-    /** The resources of the game. */
-    private final Resources resources;
     /** The play. */
     private final Simulation simulation;
     /** The heroes. */
@@ -65,7 +60,6 @@ final class BossMap
     /**
      * Create the switch of the map.
      * 
-     * @param resources The resources of the game.
      * @param simulation The play.
      * @param heroes The heroes.
      * @param actors The actors.
@@ -73,8 +67,7 @@ final class BossMap
      * @param stage The stage loaded.
      * @param place The place of the boss part.
      */
-    BossMap(Resources resources,
-            Simulation simulation,
+    BossMap(Simulation simulation,
             Heroes heroes,
             Actors actors,
             List<StageCamera> cameras,
@@ -83,7 +76,6 @@ final class BossMap
     {
         super();
 
-        this.resources = resources;
         this.simulation = simulation;
         this.heroes = heroes;
         this.actors = actors;
@@ -109,11 +101,11 @@ final class BossMap
      * the centre of the hero of the boss part.
      * 
      * @param bossPart The stage file of the boss part.
-     * @param file The boss part, read.
-     * @param set The kinds of the boss part.
+     * @param files Its files, read with the stage.
      */
-    void enter(ResourceKey bossPart, StageFile file, ActorSet set)
+    void enter(ResourceKey bossPart, BossFiles files)
     {
+        final ActorSet set = files.set();
         final int oldHeight = place.mapHeight;
         stage.switchMap(bossPart);
         place.mapWidth = stage.getWidthPixels();
@@ -127,7 +119,7 @@ final class BossMap
         ShotField.get(actors).setBoss(true);
         place.setCenter(values.getInts(BossSwitch.HERO_CENTER), cameras);
         final int screen = values.getInt(BossSwitch.SCREEN, 0);
-        place.leftLimit = readLeftLimit(file);
+        place.leftLimit = files.leftLimit();
         final boolean shared = cameras.size() < simulation.getPlayerCount();
         for (int view = 0; view < cameras.size(); view++)
         {
@@ -139,22 +131,7 @@ final class BossMap
             }
         }
         startFlight(set);
-        place.heroLine = file.rules().heroLine();
-    }
-
-    /**
-     * Read the left limit of the cameras in the boss part: the left of the camera of its placement, written by the
-     * converter (camera-display.md, "Limits of the camera": 9136 in 1_e, bosses.md, "Start of the fight of boss 1",
-     * 3), 0 without a placement.
-     * 
-     * @param file The boss part.
-     * @return The limit, pixels from the left of the map.
-     */
-    int readLeftLimit(StageFile file)
-    {
-        final StageDifficulty difficulty = file.getDifficultyOrFirst(stage.getDifficulty().levels());
-        final PlacementFile placement = file.loadPlacement(resources, difficulty);
-        return placement == null ? 0 : (int) Math.round(Scale.toPixels(placement.cameraX()));
+        place.heroLine = files.file().rules().heroLine();
     }
 
     /**

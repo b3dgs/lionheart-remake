@@ -131,6 +131,18 @@ public final class AmbienceDrawing implements AutoCloseable
     }
 
     /**
+     * Make all its pieces, before it is shown: else each of the first steps makes one.
+     */
+    public void prepare()
+    {
+        boolean making = true;
+        while (making)
+        {
+            making = effect.makeNext();
+        }
+    }
+
+    /**
      * Move the ambience by one step in what the view shows at its end.
      * 
      * @param view The view.

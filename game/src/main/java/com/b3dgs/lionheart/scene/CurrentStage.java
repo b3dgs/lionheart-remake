@@ -23,6 +23,7 @@ import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.sound.Sounds;
+import com.b3dgs.lionheart.sound.Track;
 import com.b3dgs.lionheart.stage.Passage;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.StoryRun;
@@ -333,7 +334,20 @@ final class CurrentStage
         if (sounds != null)
         {
             final StageFile file = StageFile.load(services.resources(), start.stage());
-            sounds.prepare(PlaySetup.getMusic(file), services.getWorkers().pool());
+            prepareMusic(PlaySetup.getMusic(file));
+        }
+    }
+
+    /**
+     * Ask a worker for a music played later.
+     * 
+     * @param track The music, {@code null} for none.
+     */
+    private void prepareMusic(Track track)
+    {
+        if (sounds != null && track != null)
+        {
+            sounds.prepare(track, services.getWorkers().pool());
         }
     }
 
@@ -467,6 +481,7 @@ final class CurrentStage
         {
             modeRun.open(play, clock, services, stage.getCache());
         }
+        prepareMusic(play.getBossSwitch().getFightMusic());
         stage.startPassage(services, game, sounds, PlayStage.getFrameHeight(views, size));
         loads.end();
     }

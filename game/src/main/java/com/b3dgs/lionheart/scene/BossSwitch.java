@@ -31,7 +31,6 @@ import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.ShotField;
 import com.b3dgs.lionheart.actor.boss.BossPart;
-import com.b3dgs.lionheart.actor.catalog.ActorCatalog;
 import com.b3dgs.lionheart.actor.device.Checkpoint;
 import com.b3dgs.lionheart.actor.pickup.PickupRegistry;
 import com.b3dgs.lionheart.core.Event;
@@ -147,8 +146,6 @@ final class BossSwitch
         return host != null ? host : start.stage();
     }
 
-    /** The resources of the game. */
-    private final Resources resources;
     /** The play. */
     private final Simulation simulation;
     /** The heroes. */
@@ -177,7 +174,9 @@ final class BossSwitch
     private final boolean wholeFight;
     /** {@code true} once the switch is done. */
     private boolean switched;
-    /** The file of the boss part, read at the switch. */
+    /** The files of the boss part, read with the stage, {@code null} for none. */
+    private final BossFiles files;
+    /** The file of the boss part, {@code null} until the switch. */
     private StageFile file;
     /** The kind of the boss. */
     private ActorKind boss;
@@ -241,7 +240,6 @@ final class BossSwitch
     {
         super();
 
-        this.resources = resources;
         this.simulation = simulation;
         this.heroes = heroes;
         this.actors = actors;
@@ -249,7 +247,7 @@ final class BossSwitch
         this.stage = stage;
         zone = new BossPlace(stage.getWidthPixels(), stage.getHeightPixels());
         victory = new BossVictory(simulation, heroes, actors);
-        map = new BossMap(resources, simulation, heroes, actors, cameras, stage, zone);
+        map = new BossMap(simulation, heroes, actors, cameras, stage, zone);
         final StoryFile story = start.loadStory(resources);
         if (story != null && BossLinks.getHost(story, start.stage()) != null)
         {
@@ -261,6 +259,7 @@ final class BossSwitch
             bossPart = story == null ? null : BossLinks.getBossPart(story, start.stage());
             startOrder = start.checkpoint();
         }
+        files = BossFiles.read(resources, bossPart, stage);
         inPlace = bossPart == null && BossPoints.hasInPlacePoint(stage);
         secret = story != null && BossLinks.getReturn(story, start.stage()) != null;
         wholeFight = bossPart == null && !inPlace && BossPoints.hasWholeFight(actors.getSet());
@@ -347,6 +346,30 @@ final class BossSwitch
     ResourceKey getBossPart()
     {
         return bossPart;
+    }
+
+    /**
+     * Get the files of the boss part, read with the stage.
+     * 
+     * @return The files, {@code null} for none.
+     */
+    BossFiles getFiles()
+    {
+        return files;
+    }
+
+    /**
+     * Get the music that the fight will play, to read it with the stage.
+     * 
+     * @return The music, {@code null} for none.
+     */
+    Track getFightMusic()
+    {
+        if (files != null)
+        {
+            return files.getMusic();
+        }
+        return inPlace ? stage.getFile().rules().bossMusic() : null;
     }
 
     /**
@@ -735,16 +758,11 @@ final class BossSwitch
      */
     void startPart()
     {
-        file = StageFile.load(resources, bossPart);
-        final ActorCatalog catalog = new ActorCatalog();
-        final ActorSet set = ActorSet.load(resources,
-                                           StageActors.existing(resources, file.actors()),
-                                           StageActors.existing(resources, file.objects()),
-                                           catalog::getFactory);
-        boss = findBoss(set);
+        file = files.file();
+        boss = files.boss();
         if (boss == null)
         {
-            map.enter(bossPart, file, set);
+            map.enter(bossPart, files);
             music = PlaySetup.getMusic(file);
             victory.song = Objects.equals(music, PlaySetup.getMusic(stage.getFile())) ? null : music;
             ownMap = true;
@@ -753,13 +771,14 @@ final class BossSwitch
             return;
         }
         measurePart();
+        final ActorSet set = files.set();
         BossPart.get(actors).start(set, partHeight);
         actors.setSet(withExplosions(actors.getSet(), set));
         ShotField.get(actors).setBoss(true);
         final int[] cage = boss.getInts(CAGE);
         zone.cageLeft = cage.length == BossPlace.PAIR ? cage[0] + shiftX : 0;
         zone.cageRight = cage.length == BossPlace.PAIR ? zone.mapWidth - cage[1] * Scale.TILE_PIXELS : zone.mapWidth;
-        zone.leftLimit = map.readLeftLimit(file);
+        zone.leftLimit = files.leftLimit();
         final int[] center = boss.getInts(HERO_CENTER);
         zone.heroCenter = center.length == BossPlace.PAIR ? center[0] : StageCamera.HERO_CENTER;
         zone.heroCenterEnd = center.length == BossPlace.PAIR ? center[1] : StageCamera.HERO_CENTER;
@@ -832,24 +851,6 @@ final class BossSwitch
         zone.openCage();
         zone.heroLine = BossPoints.findHeroLine(actors.getSet());
         switched = true;
-    }
-
-    /**
-     * Find the boss of a set: the kind with a {@value #START}.
-     * 
-     * @param set The set of the boss part.
-     * @return The kind, {@code null} for none.
-     */
-    private static ActorKind findBoss(ActorSet set)
-    {
-        for (final ActorKind kind : set.getEnemies().values())
-        {
-            if (kind.getInts(START).length == BossPlace.PAIR)
-            {
-                return kind;
-            }
-        }
-        return null;
     }
 
     /**

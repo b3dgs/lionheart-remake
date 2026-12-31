@@ -543,6 +543,17 @@ final class ThemeScenery
     }
 
     /**
+     * Make the ambience before it is shown, if there is one.
+     */
+    void prepareAmbience()
+    {
+        if (ambience != null)
+        {
+            ambience.prepare();
+        }
+    }
+
+    /**
      * Go on with the ambience of the picture before if it is the one of the theme, in place of a new one.
      * 
      * @param before The ambience, {@code null} for none.
