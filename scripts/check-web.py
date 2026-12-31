@@ -4,10 +4,11 @@ Usage: python3 -I scripts/check-web.py [--page <folder>] [--browser <executable>
 
 The page is written by "./web/gradlew -p web webPage", in web/build/web. The script serves it on the loopback, opens it
 in Chrome or Chromium, once for each output (WebAssembly and JavaScript, both without --build), and adds to it a probe
-that waits for the end of the loading, starts the story, listens to the music of the intro, skips the intro, and sends
-what it saw. A run passes when the game started, its music goes on, it still draws once the intro is skipped, its
-picture has several colors and the page raised no error. No development file of the data (provenance.json, a
-playtest) may be in the page. --save keeps the pictures.
+that waits for the end of the loading, starts the story, listens to the music of the intro, skips the intro, goes
+past the picture to the first stage and sends what it saw. The probe refuses to extend the memory of WebAssembly, as the
+browser of a phone may. A run passes when the game started, its music goes on, it still draws in the first stage, its
+picture has several colors and the page raised no error. No development file of the data (provenance.json, a playtest)
+may be in the page. --save keeps the pictures.
 Standard library only. Exit code: 0 when every run passed, 1 when one failed, 2 without page or browser.
 """
 import argparse
@@ -38,12 +39,19 @@ DEVELOPMENT_FOLDERS = ("playtests",)
 PROBE = """<script>
 (function() {
     var errors = [], start = performance.now(), played = 0, heard = 0, frames = 0;
-    var MENU = 3000, INTRO = 8000, LISTENED = 3000, SKIPPED = 5000, WATCHED = 2000, KEY = 150;
+    var MENU = 3000, INTRO = 8000, LISTENED = 3000, SKIPPED = 5000, STAGE = 12000, WATCHED = 2000, KEY = 150;
     function message(value) { return String(value && (value.stack || value.message) || value).slice(0, 2000); }
     window.addEventListener('error', function(event) { errors.push(message(event.error || event.message)); });
     window.addEventListener('unhandledrejection', function(event) { errors.push(message(event.reason)); });
     var error = console.error;
     console.error = function() { errors.push(message(arguments[0])); error.apply(console, arguments); };
+    if (window.WebAssembly) {
+        var Memory = WebAssembly.Memory;
+        WebAssembly.Memory = function(limits) {
+            return new Memory(Object.assign({}, limits, {maximum: limits.initial}));
+        };
+        WebAssembly.Memory.prototype = Memory.prototype;
+    }
     var get = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function(type, options) {
         var kept = type.indexOf('webgl') === 0 ? Object.assign({}, options, {preserveDrawingBuffer: true}) : options;
@@ -71,7 +79,8 @@ PROBE = """<script>
             await wait(KEY);
         }
     }
-    // Starts the story from the menu, listens to the end of the first seconds of the intro, then skips it.
+    // Starts the story from the menu, listens to the end of the first seconds of the intro, skips it, then
+    // leaves the picture.
     async function playIntro() {
         await wait(MENU);
         for (var line = 0; line < 3; line++) {
@@ -84,6 +93,8 @@ PROBE = """<script>
         var music = heard;
         await press('Space');
         await wait(SKIPPED);
+        await press('Space');
+        await wait(STAGE);
         frames = 0;
         await wait(WATCHED);
         send(true, music, frames);
@@ -175,8 +186,8 @@ def judge(result):
             problems.append(f"the music of the intro stopped: {result['music']} buffer(s) heard, {MIN_HEARD} at least "
                             "are expected")
         if result["frames"] < MIN_FRAMES:
-            problems.append(f"the game stopped after the intro: {result['frames']} frame(s), {MIN_FRAMES} at least "
-                            "are expected")
+            problems.append(f"the game stopped before the first stage: {result['frames']} frame(s), {MIN_FRAMES} at "
+                            "least are expected")
         if result["colors"] < MIN_COLORS:
             problems.append(f"the picture has {result['colors']} color(s), {MIN_COLORS} at least are expected")
     return problems
@@ -227,7 +238,7 @@ def main(arguments):
         problems = judge(result)
         if result is not None:
             print(f"{build}: started in {result['seconds']:.1f} s, {result['colors']} colors, "
-                  f"{result['music']} buffers of music, {result['frames']} frames after the intro, "
+                  f"{result['music']} buffers of music, {result['frames']} frames in the first stage, "
                   f"{len(result['errors'])} error(s)")
             if options.save:
                 Path(options.save).mkdir(parents=True, exist_ok=True)

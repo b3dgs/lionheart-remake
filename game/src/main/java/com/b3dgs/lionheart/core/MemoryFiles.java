@@ -67,6 +67,17 @@ public final class MemoryFiles implements ResourceProvider
     }
 
     /**
+     * Tell if a file is kept.
+     * 
+     * @param key The key of the file.
+     * @return {@code true} if it is given from its bytes.
+     */
+    public boolean isKept(ResourceKey key)
+    {
+        return files.containsKey(key);
+    }
+
+    /**
      * Keep the bytes given in the place of a file.
      * 
      * @param key The key of the file.

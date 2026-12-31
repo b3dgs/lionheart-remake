@@ -24,6 +24,7 @@ import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionheart.sound.Sounds;
 import com.b3dgs.lionheart.stage.Passage;
+import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.stage.StoryRun;
 import com.b3dgs.lionheart.view.OriginalScreen;
 import com.b3dgs.lionheart.view.PlayerView;
@@ -286,6 +287,7 @@ final class CurrentStage
     {
         leave();
         loads.start();
+        prepareMusic(start);
         loading = game != null ? PlayLoading.create(services, start, MenuScenes.getSceneSize(size)) : null;
         if (loading != null)
         {
@@ -311,12 +313,27 @@ final class CurrentStage
     {
         if (passage == Passage.FADE)
         {
+            prepareMusic(start);
             pending = new PendingLoad(start, game);
             fade = new StageFade(services.textures());
         }
         else
         {
             loadNow(start, game, passage == Passage.CUT);
+        }
+    }
+
+    /**
+     * Ask a worker for the music of a stage while its loading picture or the black is shown.
+     * 
+     * @param start How the stage starts.
+     */
+    private void prepareMusic(StageStart start)
+    {
+        if (sounds != null)
+        {
+            final StageFile file = StageFile.load(services.resources(), start.stage());
+            sounds.prepare(PlaySetup.getMusic(file), services.getWorkers().pool());
         }
     }
 

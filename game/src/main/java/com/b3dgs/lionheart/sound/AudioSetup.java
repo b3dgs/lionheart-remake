@@ -58,6 +58,8 @@ public final class AudioSetup
     private final boolean music;
     /** The resources of the game. */
     private final Resources resources;
+    /** The log, told the songs that cannot be played. */
+    private final Log log;
     /** The volume of the music applied, {@code NaN} for none yet. */
     private double musicVolume = Double.NaN;
     /** The volume of the effects applied, {@code NaN} for none yet. */
@@ -73,7 +75,7 @@ public final class AudioSetup
      */
     public static AudioSetup create(AudioBackend backend, Resources resources, Log log)
     {
-        return new AudioSetup(backend, createDecoder(resources, log), resources);
+        return new AudioSetup(backend, createDecoder(resources, log), resources, log);
     }
 
     /**
@@ -121,10 +123,24 @@ public final class AudioSetup
      */
     public AudioSetup(AudioBackend backend, AudioStreamDecoder decoder, Resources resources)
     {
+        this(backend, decoder, resources, new Log());
+    }
+
+    /**
+     * Create the setup with a decoder of the modules of music and a log.
+     * 
+     * @param backend The backend of the launcher.
+     * @param decoder The decoder of the modules, {@code null} for a platform without it: no music.
+     * @param resources The resources of the game.
+     * @param log The log, told the songs that cannot be played.
+     */
+    public AudioSetup(AudioBackend backend, AudioStreamDecoder decoder, Resources resources, Log log)
+    {
         super();
 
         audio = new Audio(backend);
         this.resources = resources;
+        this.log = log;
         music = decoder != null;
         if (music)
         {
@@ -150,6 +166,16 @@ public final class AudioSetup
     public AudioDecoders getDecoders()
     {
         return decoders;
+    }
+
+    /**
+     * Get the log.
+     * 
+     * @return The log.
+     */
+    Log getLog()
+    {
+        return log;
     }
 
     /**

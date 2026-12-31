@@ -26,7 +26,7 @@ class CheckWebTest(unittest.TestCase):
         self.assertEqual(["the game did not start"], check_web.judge(result(started=False, colors=1, music=0, frames=0)))
         self.assertEqual(1, len(check_web.judge(result(colors=1))))
         self.assertIn("music", check_web.judge(result(music=0))[0])
-        self.assertIn("after the intro", check_web.judge(result(frames=0))[0])
+        self.assertIn("before the first stage", check_web.judge(result(frames=0))[0])
         self.assertEqual(["an error: lost"], check_web.judge(result(errors=["lost"])))
 
     def test_development_files(self):

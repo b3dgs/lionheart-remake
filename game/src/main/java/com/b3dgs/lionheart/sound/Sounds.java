@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.sound;
 
+import com.b3dgs.lionengine.WorkerPool;
 import com.b3dgs.lionengine.resources.Resources;
 
 /**
@@ -114,10 +115,9 @@ public final class Sounds implements AutoCloseable
 
     /**
      * Read the module of a song that plays later and keep it in memory, so that the song starts without reading a file
-     * (docs/remake/passage.md, "Preload"). Any thread.
+     * (docs/remake/passage.md, "Preload"). Any thread. A module that cannot be read is logged.
      * 
      * @param track The song, {@code null} for none.
-     * @throws com.b3dgs.lionengine.resources.ResourceException If the module cannot be read.
      */
     public void keep(Track track)
     {
@@ -125,6 +125,22 @@ public final class Sounds implements AutoCloseable
         if (entry != null)
         {
             musicOutput.keep(entry.file());
+        }
+    }
+
+    /**
+     * Ask a worker for the module of a song that plays soon: the song then waits for it without holding the game, a
+     * page has to download it.
+     * 
+     * @param track The song, {@code null} for none.
+     * @param workers The workers.
+     */
+    public void prepare(Track track, WorkerPool workers)
+    {
+        final MusicTable.Entry entry = track == null ? null : table.get(track);
+        if (entry != null)
+        {
+            musicOutput.prepare(entry.file(), workers);
         }
     }
 
@@ -169,10 +185,11 @@ public final class Sounds implements AutoCloseable
     }
 
     /**
-     * End a step: play the effect kept.
+     * End a step: play the effect kept, and the song that waited for its module.
      */
     public void step()
     {
+        musicOutput.step();
         effects.step();
     }
 
