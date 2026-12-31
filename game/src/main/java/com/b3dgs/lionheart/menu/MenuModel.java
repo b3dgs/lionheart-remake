@@ -17,17 +17,13 @@
 package com.b3dgs.lionheart.menu;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.function.Predicate;
 
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.render.OutputFilter;
-import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.save.Options;
 import com.b3dgs.lionheart.save.Saves;
-import com.b3dgs.lionheart.stage.DifficultyFile;
-import com.b3dgs.lionheart.stage.StoryFile;
 
 /**
  * What the pages of the menu share: the options and the saves they change, the texts, the sound test, and what the
@@ -41,12 +37,8 @@ public final class MenuModel
     public static final int TUNES = 8;
     /** The stories of the game. */
     public static final List<String> STORIES = List.of(Options.DEFAULT_STORY);
-    /** The folder of the stories. */
-    private static final String STORY_FOLDER = "stories/";
-    /** The file of a story. */
-    private static final String STORY_FILE = "/story.json";
-    /** The resources of the game. */
-    private final Resources resources;
+    /** The story sets and their difficulties. */
+    private final LauncherStories files;
     /** The options and the saves. */
     private final Saves saves;
     /** What the choices ask. */
@@ -77,7 +69,7 @@ public final class MenuModel
     {
         super();
 
-        this.resources = resources;
+        files = new LauncherStories(resources);
         this.saves = saves;
         this.strings = strings;
         this.actions = actions;
@@ -202,9 +194,7 @@ public final class MenuModel
      */
     public List<String> getDifficulties()
     {
-        final StoryFile story = StoryFile.load(resources, new ResourceKey(STORY_FOLDER + getOptions().story()
-                                                                          + STORY_FILE));
-        return story.difficulties().stream().map(MenuModel::nameOf).toList();
+        return files.getDifficulties(getOptions().story());
     }
 
     /**
@@ -215,19 +205,7 @@ public final class MenuModel
      */
     public String getDifficultyText(String name)
     {
-        return text(DifficultyFile.load(resources, new ResourceKey("difficulties/" + name + ".json")).title());
-    }
-
-    /**
-     * Get the name of a file without its folder and extension.
-     * 
-     * @param key The key of the file.
-     * @return The name.
-     */
-    private static String nameOf(ResourceKey key)
-    {
-        final String path = key.path();
-        return path.substring(path.lastIndexOf('/') + 1, path.lastIndexOf('.')).toLowerCase(Locale.ROOT);
+        return text(files.getDifficultyTitle(name));
     }
 
     /**

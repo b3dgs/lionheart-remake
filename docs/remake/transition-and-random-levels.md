@@ -12,7 +12,7 @@ are [passage.md](passage.md) and [random-levels.md](random-levels.md).
 |---|---|---|
 | Passage of a link | `cut`, `fade` (default), `seamless` in the story file. No code uses the first two | `stage.Passage` |
 | `seamless` | Three links, to the boss parts 1-e, 5-e and 6-e | `stage.BossLinks` |
-| Switch to a boss part | Same play. 1-e keeps the map; 5-e, 6-e replace it in one step, not loaded before | `scene.BossSwitch` |
+| Switch to a boss part | Same play. 1-e keeps the map; 5-e, 6-e replace it in one step. Both are loaded with their stage | `scene.BossSwitch` |
 | End of a stage | Stock kept, link followed, save written (next stage, no checkpoint), then the load | `PlayScene.endStage` |
 | Load | Music and sounds stopped, old stage closed, new one built in one step. Its time is not established | `PlayScene.load` |
 | Seen, 3-1 4-1 5-1 6-1 7-1 | Loading picture fades in, files read, button awaited, picture fades out | `scene.PlayLoading` |

@@ -221,6 +221,58 @@ public final class ActorSprites implements AutoCloseable
     }
 
     /**
+     * Make all that the drawing of the actors of a boss part needs, before it: the sheets of its kinds, their colours
+     * of the stage, and those of the boss.
+     * 
+     * @param set The kinds of the boss part.
+     * @param roles The roles of the kinds created by others.
+     * @param views The views drawn.
+     * @param lines The height of the logical frame.
+     */
+    public void prepare(ActorSet set, Iterable<String> roles, Iterable<PlayerView> views, int lines)
+    {
+        for (final ResourceKey key : getSheets(set, roles))
+        {
+            boolean made = true;
+            while (made)
+            {
+                made = sheets.make(key);
+            }
+        }
+        final int[] keys = findColours(set);
+        if (keys.length > 0)
+        {
+            for (final ActorKind kind : set.getEnemies().values())
+            {
+                final ResourceKey key = kind.getSheet().key();
+                final Image image = sheets.getSprite(key).getImage();
+                sheets.getBossMap(key, image, keys);
+                sheets.getBossFlashMap(key, image);
+            }
+            views.forEach(view -> makePalette(view, lines));
+        }
+    }
+
+    /**
+     * Find the colours of the boss of a boss part.
+     * 
+     * @param set The kinds of the boss part.
+     * @return Its colours 1 to 7 in the sheets, empty for a boss without colours of its own.
+     */
+    private static int[] findColours(ActorSet set)
+    {
+        for (final ActorKind kind : set.getEnemies().values())
+        {
+            final int[] keys = kind.getInts(BossBody.PALETTE);
+            if (keys.length > 0)
+            {
+                return keys;
+            }
+        }
+        return new int[0];
+    }
+
+    /**
      * Set the lines the actors are drawn higher than their place, from the next frame, those of the hover excepted
      * ({@link Hover#getStill(ActorSet)}).
      * 
@@ -229,6 +281,20 @@ public final class ActorSprites implements AutoCloseable
     public void setLift(int lines)
     {
         lift = lines;
+    }
+
+    /**
+     * Make the line palette of the colours of the boss of a view, before it is drawn.
+     * 
+     * @param view The view of the player.
+     * @param lines The height of the logical frame.
+     */
+    private void makePalette(PlayerView view, int lines)
+    {
+        if (bossPalettes[view.getPlayer()] == null)
+        {
+            bossPalettes[view.getPlayer()] = new BossPalette(textures, lines);
+        }
     }
 
     /**
@@ -247,10 +313,7 @@ public final class ActorSprites implements AutoCloseable
             return CommandBuffer.NO_RASTER;
         }
         final int player = view.getPlayer();
-        if (bossPalettes[player] == null)
-        {
-            bossPalettes[player] = new BossPalette(textures, objects.length / Copper.FOREGROUND_COLORS);
-        }
+        makePalette(view, objects.length / Copper.FOREGROUND_COLORS);
         sheets.update(bossPalettes[player], bossColours, objects);
         return bossPalettes[player].getHandle();
     }

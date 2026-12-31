@@ -20,12 +20,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
 import com.b3dgs.lionengine.StringTable;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.ResourceProvider;
+import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.strings.Strings;
 
@@ -51,6 +55,48 @@ final class LauncherStoriesTest
         assertEquals("lionheart", stories.getName("other"));
         assertEquals(new ResourceKey("stories/custom/story.json"), stories.getFile("custom"));
         assertEquals(new ResourceKey("stories/lionheart/story.json"), stories.getFile("other"));
+    }
+
+    /**
+     * Test that a file is read once: the rows of the menu ask for the names in each frame, and reading the files each
+     * time made tens of megabytes to collect by second.
+     */
+    @Test
+    void testReadOnce()
+    {
+        final List<ResourceKey> read = new ArrayList<>();
+        final Resources game = LauncherFixture.RESOURCES;
+        final LauncherStories counted = new LauncherStories(new Resources(new ResourceProvider()
+        {
+            @Override
+            public boolean has(ResourceKey key)
+            {
+                return game.exists(key);
+            }
+
+            @Override
+            public InputStream open(ResourceKey key)
+            {
+                read.add(key);
+                return game.open(key);
+            }
+
+            @Override
+            public List<ResourceKey> list(String folder)
+            {
+                return game.list(folder);
+            }
+        }));
+        read.clear();
+        for (int frame = 0; frame < 3; frame++)
+        {
+            assertEquals("1-1", counted.getStage("lionheart", NORMAL, "1-1"));
+            assertNotNull(counted.getTitle("lionheart"));
+            assertNotNull(counted.getDifficultyTitle(NORMAL));
+        }
+        assertEquals(List.of(new ResourceKey("stories/lionheart/story.json"),
+                             new ResourceKey("difficulties/normal.json")),
+                     read);
     }
 
     /**

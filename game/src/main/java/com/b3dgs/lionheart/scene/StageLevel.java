@@ -72,6 +72,8 @@ public final class StageLevel implements AutoCloseable
     private final CellsLink link = new CellsLink();
     /** The maps of every level read, closed at the end of the play. */
     private final List<LevelMaps> read = new ArrayList<>();
+    /** The map of the boss part read ahead, {@code null} for none. */
+    private StageMap partMap;
     /** The level. */
     private Level level;
     /** The tiles of the collision. */
@@ -111,22 +113,20 @@ public final class StageLevel implements AutoCloseable
         file = StageFile.load(resources, stage);
         difficulty = file.getDifficultyOrFirst(levels);
         parts = ThemeParts.load(resources, file.theme());
-        read(file, difficulty);
+        play(StageMap.read(resources, group, file, difficulty));
     }
 
     /**
-     * Read the level of a stage file and make it the one played: its maps, the start of the heroes, its cells and its
-     * placement, the differences of the difficulty applied to the level and to the placement.
+     * Play a level read.
      * 
-     * @param from The stage file.
-     * @param played The difficulty played, one of the stage file.
+     * @param read The level.
      */
-    private void read(StageFile from, StageDifficulty played)
+    private void play(StageMap read)
     {
-        level = from.loadLevel(resources, played);
-        placement = from.getPlacement(played);
-        objects = from.loadPlacement(resources, played);
-        play(LevelMaps.create(level, group, resources));
+        level = read.level();
+        placement = read.placement();
+        objects = read.objects();
+        play(read.maps());
     }
 
     /**
@@ -147,18 +147,44 @@ public final class StageLevel implements AutoCloseable
     }
 
     /**
+     * Read the map of a boss part ahead, with the stage, so that its switch waits for no file.
+     * 
+     * @param part The stage file of the boss part.
+     */
+    void prepareMap(StageFile part)
+    {
+        partMap = StageMap.read(resources, group, part, part.getDifficultyOrFirst(levels));
+    }
+
+    /**
+     * Get the map of the boss part read ahead.
+     * 
+     * @return The map, {@code null} if none was read or once it is played.
+     */
+    StageMap getPartMap()
+    {
+        return partMap;
+    }
+
+    /**
      * Play the map of a boss part in place of the map of the stage, in the same play (game-loop.md, "Boss sets": "the
      * map and the objects of the airship are already there", or the files of the set loaded): its level of the
      * difficulty, its maps, its start and its placement; the collision and the cells of the actors follow it. The
-     * stage file, its theme and its rules are kept.
+     * stage file, its theme and its rules are kept. The map read ahead is played ({@link #prepareMap(StageFile)}), else
+     * it is read now.
      * 
      * @param part The stage file of the boss part.
      * @throws IllegalArgumentException If its level has no start.
      */
     public void switchMap(ResourceKey part)
     {
-        final StageFile partFile = StageFile.load(resources, part);
-        read(partFile, partFile.getDifficultyOrFirst(levels));
+        if (partMap == null)
+        {
+            prepareMap(StageFile.load(resources, part));
+        }
+        final StageMap next = partMap;
+        partMap = null;
+        play(next);
         version++;
     }
 
@@ -173,8 +199,13 @@ public final class StageLevel implements AutoCloseable
      */
     List<LevelMaps> change(PassageStage next, LevelMaps maps)
     {
-        final List<LevelMaps> old = List.copyOf(read);
+        final List<LevelMaps> old = new ArrayList<>(read);
         read.clear();
+        if (partMap != null)
+        {
+            old.add(partMap.maps());
+            partMap = null;
+        }
         file = next.getFile();
         parts = next.getParts();
         difficulty = next.getDifficulty();
@@ -434,6 +465,11 @@ public final class StageLevel implements AutoCloseable
             closed.getLayers().close();
         }
         read.clear();
+        if (partMap != null)
+        {
+            partMap.maps().getLayers().close();
+            partMap = null;
+        }
     }
 
     /**

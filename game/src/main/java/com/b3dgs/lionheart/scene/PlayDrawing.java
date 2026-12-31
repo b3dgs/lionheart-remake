@@ -31,17 +31,13 @@ import com.b3dgs.lionengine.render.Viewport;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.traits.Transformable;
-import com.b3dgs.lionheart.actor.WaterLine;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.Hero;
 import com.b3dgs.lionheart.hero.Heroes;
-import com.b3dgs.lionheart.stage.StageFile;
 import com.b3dgs.lionheart.view.ActorSprites;
 import com.b3dgs.lionheart.view.HeroSprites;
 import com.b3dgs.lionheart.view.LayerCounters;
-import com.b3dgs.lionheart.view.PictureChange;
 import com.b3dgs.lionheart.view.PictureHook;
-import com.b3dgs.lionheart.view.PictureSetup;
 import com.b3dgs.lionheart.view.PlayerView;
 import com.b3dgs.lionheart.view.SpriteWater;
 import com.b3dgs.lionheart.view.StagePicture;
@@ -84,16 +80,10 @@ final class PlayDrawing implements AutoCloseable
     private final List<ViewRenderer> renderers = new ArrayList<>();
     /** The colours of the heroes in the water of each view, empty without water. */
     private final List<SpriteWater> waters = new ArrayList<>();
-    /** The resources of the game. */
-    private final Resources resources;
-    /** The images of the scene. */
-    private final ImageCache cache;
-    /** The sheets of the stage: its tilesets and its actors. */
-    private final SheetGroup group;
     /** The texture store of the renderer. */
     private final TextureStore textures;
-    /** The height of the logical frame. */
-    private final int frameHeight;
+    /** Makes what draws a map. */
+    private final MapDrawing maps;
     /** The heroes. */
     private final HeroSprites heroes;
     /** The actors, drawn with the colours of the tiles of the map played. */
@@ -102,6 +92,10 @@ final class PlayDrawing implements AutoCloseable
     private int version;
     /** The alternation of the sky of the pictures is switched ({@link PlayCheats#isSkySwitched()}). */
     private boolean skySwitched;
+    /** What will draw the map of the boss part of the stage, {@code null} for none and once it is drawn. */
+    private DrawnMap partMap;
+    /** The releases of the map left. */
+    private final List<Runnable> releasesLeft = new ArrayList<>();
     /** The body of the boss of the boss part. */
     private final BossDrawing boss;
     /** The panels. */
@@ -168,12 +162,9 @@ final class PlayDrawing implements AutoCloseable
         super();
 
         this.play = play;
-        this.resources = resources;
-        this.cache = cache;
-        this.group = group;
         this.textures = textures;
-        this.frameHeight = frameHeight;
         heroes = new HeroSprites(resources, cache, kept, play.getPlayerCount());
+        maps = new MapDrawing(play, resources, cache, group, textures, heroes, frameHeight);
         boss = new BossDrawing(play, resources, cache, group, textures);
         panels = new PlayPanels(play, cache, resources);
         hanging = new boolean[play.getPlayerCount()];
@@ -197,7 +188,9 @@ final class PlayDrawing implements AutoCloseable
         {
             MASK_COLOR
         });
-        createPictures();
+        show(maps.create(play.getStage().getVersion() > 0, getHeroLine()));
+        partMap = maps.prepare(actors, getHeroLine());
+        boss.prepare();
     }
 
     /**
@@ -224,49 +217,46 @@ final class PlayDrawing implements AutoCloseable
     }
 
     /**
-     * Create the pictures of the map played, the actors drawn with the colours of its tiles, and the renderer of each
-     * view: at the start, and again after the switch to the map of a boss part, which has no other theme.
+     * Draw a map from now on, with the renderer of each view: at the start, and after the switch to the map of a boss
+     * part.
+     * 
+     * @param next What draws the map.
      */
-    private void createPictures()
+    private void show(DrawnMap next)
     {
-        final StageLevel stage = play.getStage();
-        version = stage.getVersion();
-        final ResourceKey tileset = PassageStage.getTileset(stage.getLevel());
-        final PictureChange change = version > 0 ? null
-                                                 : PictureChange.load(resources, stage.getFile().change());
-        final PictureSetup setup = new PictureSetup(PictureSetup.withColours(resources,
-                                                                             stage.getParts(),
-                                                                             getPartColours(stage)),
-                                                    PassageStage.getFolder(stage.getFile().theme()),
-                                                    stage.getMap(),
-                                                    PictureSetup.getTileRegisters(resources, tileset),
-                                                    getHeroLine()).withChange(change);
-        actors = new ActorSprites(resources,
-                                  cache,
-                                  group,
-                                  play.getActors(),
-                                  StageFile.ROLES,
-                                  textures,
-                                  setup,
-                                  tileset);
-        for (int drawn = 0; drawn < play.getViews().getDrawnCount(); drawn++)
+        version = play.getStage().getVersion();
+        actors = next.actors();
+        for (int drawn = 0; drawn < next.pictures().size(); drawn++)
         {
-            final int player = play.getViews().getDrawnIndex(drawn);
-            final PlayerView view = play.getViews().getDrawnView(drawn);
-            final StagePicture picture = new StagePicture(setup,
-                                                          view,
-                                                          play.getCamera(player),
-                                                          frameHeight,
-                                                          cache,
-                                                          textures,
-                                                          view.getPictureOptions(),
-                                                          WaterLine.get(play.getActors()));
-            final SpriteWater water = stage.getParts().water() == null
-                                      ? null
-                                      : createWater(stage.getParts().water().fade());
-            add(view, picture, water);
-            picture.followHero(play.getViews().getShownX(player));
+            final StagePicture picture = next.pictures().get(drawn);
+            add(play.getViews().getDrawnView(drawn), picture, next.waters().get(drawn));
+            picture.setHeroLine(getHeroLine());
+            picture.followHero(play.getViews().getShownX(play.getViews().getDrawnIndex(drawn)));
             picture.settle();
+        }
+    }
+
+    /**
+     * Change to the map of the boss part, drawn as before but for its map: the counters of the layers and the ambience
+     * go on. What drew the map left is released later, one handle a step ({@link #takeLeft()}).
+     */
+    private void switchMap()
+    {
+        final List<LayerCounters> counters = new ArrayList<>();
+        final List<AmbienceDrawing> ambiences = new ArrayList<>();
+        for (final StagePicture picture : pictures)
+        {
+            counters.add(picture.getCounters());
+            ambiences.add(picture.takeAmbience());
+        }
+        releasesLeft.addAll(new DrawnMap(actors, List.copyOf(pictures), List.copyOf(waters)).getReleases());
+        clearPictures();
+        show(partMap == null ? maps.create(true, getHeroLine()) : partMap);
+        partMap = null;
+        for (int i = 0; i < counters.size() && i < pictures.size(); i++)
+        {
+            pictures.get(i).getCounters().keepFrom(counters.get(i));
+            pictures.get(i).keepAmbience(ambiences.get(i));
         }
     }
 
@@ -278,7 +268,7 @@ final class PlayDrawing implements AutoCloseable
      */
     SpriteWater createWater(int fade)
     {
-        return heroes.createWater(textures, fade, frameHeight);
+        return maps.createWater(fade);
     }
 
     /**
@@ -349,7 +339,13 @@ final class PlayDrawing implements AutoCloseable
      */
     List<Runnable> takeLeft()
     {
-        return pictures.get(0).takeLeft();
+        if (releasesLeft.isEmpty())
+        {
+            return pictures.get(0).takeLeft();
+        }
+        final List<Runnable> releases = List.copyOf(releasesLeft);
+        releasesLeft.clear();
+        return releases;
     }
 
     /**
@@ -377,6 +373,13 @@ final class PlayDrawing implements AutoCloseable
         }
         actors.close();
         clearPictures();
+        if (partMap != null)
+        {
+            releasesLeft.addAll(partMap.getReleases());
+            partMap = null;
+        }
+        releasesLeft.forEach(Runnable::run);
+        releasesLeft.clear();
     }
 
     /**
@@ -397,21 +400,6 @@ final class PlayDrawing implements AutoCloseable
     private int getHeroLine()
     {
         return play.getBossSwitch().getHeroLine(play.getStage().getFile().rules().heroLine());
-    }
-
-    /**
-     * Get the theme of the colours of the map played after the switch to the map of a boss part: the theme of the boss
-     * part (the airship of 5-e after the ride of 5-1: its tiles and its objects in the colours of 5_e,
-     * docs/reference/formats/obj.md, "Colours of the pictures").
-     * 
-     * @param stage The stage.
-     * @return The key of the theme file, {@code null} before the switch or without boss part: the colours of the
-     *         theme of the stage.
-     */
-    private ResourceKey getPartColours(StageLevel stage)
-    {
-        final ResourceKey part = play.getBossSwitch().getBossPart();
-        return stage.getVersion() == 0 || part == null ? null : StageFile.load(resources, part).theme();
     }
 
     /**
@@ -665,20 +653,7 @@ final class PlayDrawing implements AutoCloseable
     {
         if (version != play.getStage().getVersion())
         {
-            final List<LayerCounters> counters = new ArrayList<>();
-            final List<AmbienceDrawing> ambiences = new ArrayList<>();
-            for (final StagePicture picture : pictures)
-            {
-                counters.add(picture.getCounters());
-                ambiences.add(picture.takeAmbience());
-            }
-            closePictures();
-            createPictures();
-            for (int i = 0; i < counters.size() && i < pictures.size(); i++)
-            {
-                pictures.get(i).getCounters().keepFrom(counters.get(i));
-                pictures.get(i).keepAmbience(ambiences.get(i));
-            }
+            switchMap();
         }
         final int line = getHeroLine();
         final boolean toggled = play.getCheats().isSkySwitched() != skySwitched;
