@@ -110,7 +110,7 @@ final class StrokeRoutines
                                         fighter.zoneBottom,
                                         fighter.zoneTop,
                                         enemy)
-                    && actors.get(enemy).strike(fighter.strength, way))
+                    && actors.get(enemy).strike(fighter.strength, way, id))
                 {
                     simulation.getEvents().hit(id, enemy, fighter.strength);
                     bounce(hero, fighter);

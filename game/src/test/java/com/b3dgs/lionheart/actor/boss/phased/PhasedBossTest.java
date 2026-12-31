@@ -798,6 +798,30 @@ final class PhasedBossTest
     }
 
     /**
+     * Test that the fight type and the strength are those of the hero who strikes, not of the nearest one.
+     */
+    @Test
+    void testStrikerRead()
+    {
+        final PhasedPlay play = new PhasedPlay();
+        final long id = play.place(PhasedPlay.BOSS, BOSS_X, BOSS_Y);
+        final PhasedBoss boss = play.getFixture().behaviour(id, PhasedBoss.class);
+        final Actor actor = play.getActors().get(id);
+        standUp(play);
+        play.until(PhasedBoss.WALK, 100);
+        play.setFightType(PhasedBoss.DOWNWARD);
+        final long nearest = play.getActors().findHero(id);
+        final long other = nearest + 1;
+        play.setFighter(other);
+        actor.strike(60, Actor.RIGHT, nearest);
+        play.step(1);
+        assertEquals(269, boss.getHitPoints(), "the nearest one gives no downward stroke");
+        actor.strike(60, Actor.RIGHT, other);
+        play.step(1);
+        assertEquals(269 - 60, boss.getHitPoints());
+    }
+
+    /**
      * Test that the strength of a hit is read with the fight type, one step after the hit test (bosses.md, "Boss 7: the
      * demon", "When the fight type is read"): a jump stroke of 10 turned into the downward stroke in the step of the hit
      * takes the strength of the downward stroke, 15 with the first sword.

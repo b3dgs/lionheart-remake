@@ -48,6 +48,7 @@ import com.b3dgs.lionheart.arena.WaveFile;
 import com.b3dgs.lionheart.convert.Output;
 import com.b3dgs.lionheart.convert.level.MapTable;
 import com.b3dgs.lionheart.convert.level.OriginalMap;
+import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.convert.level.Placement;
 import com.b3dgs.lionheart.stage.StageFile;
 
@@ -60,6 +61,12 @@ final class ArenaConverterTest
     private static final Path ORIGINAL = Path.of("..", "original");
     /** Folder of the level. */
     private static final String FOLDER = "worlds/arena/levels/battle/";
+    /** Row of the flat ground. */
+    private static final int FLAT_ROW = 4;
+    /** Columns of the left trunk over the flat ground. */
+    private static final int TRUNK = 14;
+    /** Columns of the right one. */
+    private static final int TRUNK_RIGHT = 15;
     /** The converted files. */
     private static Map<String, byte[]> files;
 
@@ -149,7 +156,12 @@ final class ArenaConverterTest
                 }
             }
         }
-        assertEquals(709, count);
+        assertEquals(729, count, "the 709 cells of the picture and 20 blank ones with a collision");
+        for (int tx = 1; tx < level.width() - 1; tx++)
+        {
+            final boolean trunk = tx < TRUNK || tx >= level.width() - TRUNK_RIGHT;
+            assertEquals(trunk, (layer.getMarks(tx, FLAT_ROW) & Marks.FLOOR) != 0, "no hole under the trunks, " + tx);
+        }
         final ObjectLayer objects = (ObjectLayer) level.layers().get(1);
         assertEquals(1, objects.entries().size());
         assertEquals(29.0, objects.entries().get(0).x(), 1.0E-6);

@@ -95,4 +95,16 @@ public interface HeroLook
     {
         return false;
     }
+
+    /**
+     * Tell if a hero reaches a checkpoint by its column: he neither dies (collisions.md, "Edge cases", 8) nor flies by
+     * the mouse of the cheat mode.
+     *
+     * @param hero The hero.
+     * @return {@code true} if he can.
+     */
+    default boolean isReaching(long hero)
+    {
+        return true;
+    }
 }

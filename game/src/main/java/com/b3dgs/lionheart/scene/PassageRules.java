@@ -127,6 +127,7 @@ final class PassageRules implements GameSystem
         StageActors.change(play.getActors(), next.getSet(), stage);
         play.getFights().showHeroes();
         play.getHeroes().setWaterLine(stage.getWaterLine());
+        play.getHeroes().setMapWidth(Scale.toMeters(stage.getWidthPixels()));
         progress = createProgress(play, play.getStock(0).hasAmulet());
         move(-seam.x(), -seam.y(), height);
         wall = PassageWall.create(play, entry);

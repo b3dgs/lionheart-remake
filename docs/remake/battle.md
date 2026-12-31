@@ -37,7 +37,8 @@ arena: another stage file with the member `arena` is another arena. An arena wit
 ## Arena
 
 `worlds/arena/levels/battle/`, written by the converter `arena`: 62 x 32 tiles, the map of the old remake as 709 cells of the tiles of 1-1,
-each one equal to its picture. The theme, the ambience and the water are those of 1-1, the music is that of its boss (`1-e`, song 0).
+each one equal to its picture. The rows of `arena-map.tsv` with the blank tile 12 and the bytes 20 of the columns 0 to 13 and 47 to 61, and 04 and 08 of
+the columns 9 and 51, are collision only. The theme, the ambience and the water are those of 1-1, the music is that of its boss (`1-e`, song 0).
 
 | Part | Where |
 |---|---|
@@ -45,7 +46,8 @@ each one equal to its picture. The theme, the ambience and the water are those o
 | Slopes of 60 degrees at both sides, up to the edges of the map | x 0 to 15 and 47 to 62 |
 | Start of the hero, the only checkpoint | x 29 |
 
-The water lies under the ground and cannot be reached. There is no exit, no hole and no thorn that hurts.
+The water lies under the ground and cannot be reached: a hero who jumps through a slope from below stands on the height of the flat ground, which goes on
+under both trunks, is stopped by a wall 5 columns further and walks back out. There is no exit, no hole and no thorn that hurts.
 
 A fighter starts with the 8 hearts of the arena, all full, no life and the sword of level 1. The panel shows no face and no number of lives
 (`panel.Panel.setLivesVisible`). The strength of his strokes is that of the difficulty; the waves are the same in all four.

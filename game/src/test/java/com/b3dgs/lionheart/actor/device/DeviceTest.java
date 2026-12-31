@@ -32,6 +32,8 @@ import com.b3dgs.lionheart.actor.ActorFixture;
 import com.b3dgs.lionheart.actor.ActorSpawn;
 import com.b3dgs.lionheart.actor.ActorKind;
 import com.b3dgs.lionheart.actor.Actors;
+import com.b3dgs.lionheart.actor.HeroLook;
+import com.b3dgs.lionheart.actor.HeroSight;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.effect.EffectRegistry;
 import com.b3dgs.lionheart.actor.walker.WalkerRegistry;
@@ -120,7 +122,12 @@ final class DeviceTest
         column.hero(0, 9.5, 1.0);
         column.step(3);
         assertNull(column.getActors().getCheckpoint());
+        final Look look = new Look();
+        HeroSight.get(column.getActors()).setLook(look);
         column.hero(0, 10.0, 1.0);
+        column.step(1);
+        assertNull(column.getActors().getCheckpoint(), "a hero who dies or flies by the cheat mode reaches none");
+        look.reaching = true;
         column.step(1);
         assertEquals(Checkpoint.START, column.getActors().getCheckpoint().getParam(1));
     }
@@ -305,6 +312,47 @@ final class DeviceTest
         public int query(Box area, int mask, Box[] results)
         {
             return 0;
+        }
+    }
+
+    /**
+     * A look of heroes who reach the checkpoints or not.
+     */
+    private static final class Look implements HeroLook
+    {
+        /** {@code true} if they reach them. */
+        private boolean reaching;
+
+        /**
+         * Create the look.
+         */
+        Look()
+        {
+            super();
+        }
+
+        @Override
+        public boolean isFacingRight(long hero)
+        {
+            return true;
+        }
+
+        @Override
+        public int getFightType(long hero)
+        {
+            return 0;
+        }
+
+        @Override
+        public boolean isPushed(long hero)
+        {
+            return false;
+        }
+
+        @Override
+        public boolean isReaching(long hero)
+        {
+            return reaching;
         }
     }
 }

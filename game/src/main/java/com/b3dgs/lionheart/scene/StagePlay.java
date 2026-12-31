@@ -210,12 +210,13 @@ public final class StagePlay implements AutoCloseable
     }
 
     /**
-     * Create the hero and the panel of each player, and the camera of each view.
+     * Set the borders of the map, then create the hero and the panel of each player, and the camera of each view.
      * 
      * @param strings The texts of the panel.
      */
     private void createPlayers(StringTable strings)
     {
+        heroes.setMapWidth(Scale.toMeters(stage.getWidthPixels()));
         for (int player = 0; player < ids.length; player++)
         {
             ids[player] = starts.createHero(player);
@@ -408,13 +409,13 @@ public final class StagePlay implements AutoCloseable
     /**
      * Go on after a game over, once the stock of each player is given its new tries: each player whose death is over
      * restarts at the start of the stage, the checkpoints he passed stay used and the others still count, the music
-     * starts again (game-loop.md, "Game over and continue"). Nothing else of the stage is reset. In a boss part the
-     * restart stays the one of the boss part (game-loop.md, "Start position and checkpoints": the start is not
-     * searched again there).
+     * starts again (game-loop.md, "Game over and continue"). Nothing else of the stage is reset. In a boss part, or
+     * once its point is reached, the restart stays the one of the boss part (game-loop.md, "Start position and
+     * checkpoints": the start is not searched again there).
      */
     public void continueGame()
     {
-        if (!boss.isSwitched())
+        if (!boss.isSwitched() && !boss.isReached())
         {
             rules.getProgress().setOrder(LevelProgress.NO_ORDER);
         }

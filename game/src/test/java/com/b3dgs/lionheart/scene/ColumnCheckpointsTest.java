@@ -17,6 +17,8 @@
 package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -34,6 +36,8 @@ import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.actor.HeroLook;
+import com.b3dgs.lionheart.actor.HeroSight;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.stage.StageProgress;
@@ -137,6 +141,21 @@ final class ColumnCheckpointsTest
                 before = checkpoint.order();
             }
             assertEquals(before, update(play, checkpoints.get(0).area().x(), 0.0), "the farthest counts");
+        }
+    }
+
+    /**
+     * Test that a dying hero over a checkpoint of the flight leaves its object alone, as the progress does.
+     */
+    @Test
+    void testDying()
+    {
+        try (StagePlay play = play("worlds/world-6/levels/6-1/stage.json"))
+        {
+            final HeroLook look = HeroSight.get(play.getActors()).getLook();
+            assertTrue(look.isReaching(play.getHero(0)));
+            play.getFights().kill(0);
+            assertFalse(look.isReaching(play.getHero(0)));
         }
     }
 

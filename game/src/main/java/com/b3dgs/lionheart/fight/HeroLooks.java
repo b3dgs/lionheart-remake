@@ -89,4 +89,13 @@ final class HeroLooks implements HeroLook
     {
         return heroes.has(hero) && heroes.get(hero).isKneeling();
     }
+
+    @Override
+    public boolean isReaching(long hero)
+    {
+        return !heroes.has(hero)
+               || !heroes.get(hero).isDying()
+                  && !heroes.get(hero).isReallyDead()
+                  && !heroes.get(hero).getSteed().isCheatFlight();
+    }
 }

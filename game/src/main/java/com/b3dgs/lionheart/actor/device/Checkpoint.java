@@ -25,6 +25,8 @@ import com.b3dgs.lionheart.actor.Actor;
 import com.b3dgs.lionheart.actor.ActorBehaviour;
 import com.b3dgs.lionheart.actor.Actors;
 import com.b3dgs.lionheart.actor.Chunks;
+import com.b3dgs.lionheart.actor.HeroLook;
+import com.b3dgs.lionheart.actor.HeroSight;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.core.CollisionLayers;
 import com.b3dgs.lionheart.core.Simulation;
@@ -119,6 +121,7 @@ public final class Checkpoint implements ActorBehaviour
             return actor.getContacts().isTouched();
         }
         final Simulation simulation = actors.getSimulation();
+        final HeroLook look = HeroSight.get(actors).getLook();
         final double x = actors.getTransformable(id).getX();
         boolean reached = false;
         for (int player = 0; player < simulation.getPlayerCount(); player++)
@@ -126,6 +129,7 @@ public final class Checkpoint implements ActorBehaviour
             final long hero = simulation.getHero(player);
             reached |= hero != World.NO_OBJECT
                        && simulation.getWorld().isAlive(hero)
+                       && look.isReaching(hero)
                        && simulation.getTransformables().get(hero).getX() >= x;
         }
         return reached;

@@ -7,7 +7,8 @@
       "source": "level/swamp/coop/stage1 of lionheart-remake, branch old at 46c2eeb",
       "license": "GPL-3.0-or-later",
       "tools": [
-        "Cells of the picture of the level matched with the tiles of 1_1"
+        "Cells of the picture of the level matched with the tiles of 1_1",
+        "By hand: the collision under both trunks, 20 cells without picture (docs/remake/battle.md, Arena)"
       ],
       "comment": "The map of the battle of the old remake as numbers of tiles of the original, read by the converter arena (docs/remake/battle.md)"
     },

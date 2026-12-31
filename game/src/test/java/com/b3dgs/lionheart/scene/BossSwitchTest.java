@@ -71,6 +71,10 @@ final class BossSwitchTest
     private static final Resources RESOURCES = Game.createResources();
     /** The stage of boss 4, switched in place. */
     private static final ResourceKey IN_PLACE = new ResourceKey("worlds/world-4/levels/4-1/stage.json");
+    /** The point 7777 of 1_3, m. */
+    private static final double BOSS_POINT_X = 583.5;
+    /** Row the ground of this point is searched from. */
+    private static final double BOSS_POINT_ROW = 9.0;
     /** A point 5555 of 4_1, m. */
     private static final double IN_PLACE_X = 867.0;
     /** The feet at the point 5555 of 4_1, m. */
@@ -188,6 +192,40 @@ final class BossSwitchTest
             assertEquals(BOSS_PART, play.getBossSwitch().getBossPart());
             assertEquals(-1, play.getProgress().getOrder(), "1_3 from its start");
             assertFalse(play.getBossSwitch().isSwitched());
+        }
+    }
+
+    /**
+     * Test a death between the boss point of 1_3 and the start of the boss, for want of a hero on the ground: the boss
+     * part keeps the restart at its point after a continue, since the boss starts there.
+     */
+    @Test
+    void testContinueAtBossPoint()
+    {
+        try (StagePlay play = play(HOST))
+        {
+            final double feet = play.getStarts().getStartFeet(BOSS_POINT_X, BOSS_POINT_ROW);
+            play.getStock(0).setLives(0);
+            play.place(0, BOSS_POINT_X, feet + 1.0);
+            int steps = 0;
+            while (!play.getBossSwitch().isReached() && steps < SWITCH_STEPS)
+            {
+                step(play, 1);
+                steps++;
+            }
+            assertTrue(play.getBossSwitch().isReached());
+            assertFalse(play.getBossSwitch().isSwitched(), "he falls");
+            play.getFights().kill(0);
+            step(play, SWITCH_STEPS);
+            assertTrue(play.isGameOver());
+            play.getStock(0).setLives(2);
+            play.continueGame();
+            step(play, 1);
+            assertEquals(BOSS_POINT_X, play.getPlace(0).getX(), 1.0);
+            assertTrue(untilSwitch(play) < SWITCH_STEPS);
+            step(play, WALK_LEFT);
+            assertFalse(play.getHeroes().get(play.getHero(0)).isDying());
+            assertEquals(0, play.getRestarts(0) - 1, "no fall in the hole under the cage");
         }
     }
 

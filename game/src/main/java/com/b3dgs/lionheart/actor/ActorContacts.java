@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.actor;
 
+import com.b3dgs.lionengine.ecs.World;
 import com.b3dgs.lionheart.core.Event;
 
 /**
@@ -50,6 +51,10 @@ public final class ActorContacts
     private int way = Actor.RIGHT;
     /** Way of the push of the stroke of this step. */
     private int wayNext = Actor.RIGHT;
+    /** Hero who gave the stroke seen, {@link World#NO_OBJECT} if unknown. */
+    private long striker = World.NO_OBJECT;
+    /** Hero who gives the stroke of this step. */
+    private long strikerNext = World.NO_OBJECT;
 
     /**
      * Create the contacts in the reset state: none.
@@ -161,14 +166,26 @@ public final class ActorContacts
     }
 
     /**
-     * Record a stroke in this step: the behaviour sees it in the next step. {@link Actor#strike(int, int)} tells
+     * Get the hero who gave the stroke that hit it.
+     * 
+     * @return The object of the hero, valid with {@link #isGotHit()}, {@link World#NO_OBJECT} if unknown.
+     */
+    public long getStriker()
+    {
+        return striker;
+    }
+
+    /**
+     * Record a stroke in this step: the behaviour sees it in the next step. {@link Actor#strike(int, int, long)} tells
      * whether the actor can be hit.
      * 
      * @param strength The strength of the stroke, positive.
      * @param way The way the hero pushes it: {@link Actor#RIGHT} or {@link Actor#LEFT}.
+     * @param hero The hero who strikes, {@link World#NO_OBJECT} if unknown.
      */
-    void strike(int strength, int way)
+    void strike(int strength, int way, long hero)
     {
+        strikerNext = hero;
         gotHitNext = true;
         strengthNext = strength;
         wayNext = way;
@@ -231,6 +248,7 @@ public final class ActorContacts
         gotHit = gotHitNext;
         strength = strengthNext;
         way = wayNext;
+        striker = strikerNext;
         gotHitNext = false;
     }
 
@@ -250,5 +268,7 @@ public final class ActorContacts
         strengthNext = 0;
         way = Actor.RIGHT;
         wayNext = Actor.RIGHT;
+        striker = World.NO_OBJECT;
+        strikerNext = World.NO_OBJECT;
     }
 }
