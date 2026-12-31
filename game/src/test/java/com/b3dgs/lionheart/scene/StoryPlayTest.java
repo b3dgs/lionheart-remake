@@ -34,6 +34,9 @@ import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
+import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.input.Player;
+import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.level.LevelCheckpoint;
 import com.b3dgs.lionengine.level.LevelLayer;
 import com.b3dgs.lionengine.level.ObjectLayer;
@@ -94,6 +97,8 @@ final class StoryPlayTest
     private StagePlay play;
     /** The scene of the test, left after it. */
     private PlayScene scene;
+    /** The players of the scene. */
+    private List<Player> players;
     /** The input of the player. */
     private final List<ActionFrame> inputs = new ArrayList<>(List.of(new ActionFrame(Actions.LIST)));
 
@@ -170,9 +175,10 @@ final class StoryPlayTest
                                                        null,
                                                        false,
                                                        saves);
+        players = Actions.createPlayers(1);
         scene = (PlayScene) services.createPlay(new CommandBuffer(size.width(), size.height(), 1024),
                                                 size,
-                                                Actions.createPlayers(1), false);
+                                                players, false);
         scene.enter();
         return scene;
     }
@@ -641,6 +647,45 @@ final class StoryPlayTest
             steps++;
         }
         assertEquals(LoadingFade.FADE_STEPS * 2 + 1, steps, "the step of the button, then the fades out");
+    }
+
+    /**
+     * Test that a tap or a click anywhere is the button of the loading picture, where the touch controls are not drawn,
+     * once it waits only.
+     */
+    @Test
+    void testLoadingTap()
+    {
+        createScene(saves(new MemoryProvider()));
+        for (int i = 0; i < LoadingFade.FADE_STEPS * 6; i++)
+        {
+            if (i == LoadingFade.FADE_STEPS)
+            {
+                tap();
+            }
+            scene.update(Scale.STEP_SECONDS);
+        }
+        assertTrue(scene.isLoading(), "the tap during the fade in does not count");
+        tap();
+        int steps = 0;
+        while (scene.isLoading() && steps < LOADING)
+        {
+            scene.update(Scale.STEP_SECONDS);
+            steps++;
+        }
+        assertEquals(LoadingFade.FADE_STEPS * 2 + 1, steps, "the step of the tap, then the fades out");
+    }
+
+    /**
+     * Tap in the middle of the frame, for less than a step.
+     */
+    private void tap()
+    {
+        final InputState state = players.get(0).getState();
+        state.setPointer(0, SIZE.width() / 2.0, SIZE.height() / 2.0, true);
+        state.press(PointerButton.LEFT);
+        state.release(PointerButton.LEFT);
+        state.setPointer(0, SIZE.width() / 2.0, SIZE.height() / 2.0, false);
     }
 
     /**

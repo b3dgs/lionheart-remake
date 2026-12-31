@@ -22,6 +22,7 @@ import java.util.List;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Player;
+import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.ScalingPolicy;
 import com.b3dgs.lionheart.input.Actions;
@@ -39,13 +40,13 @@ import com.b3dgs.lionheart.view.ViewSize;
  * and loads it, {@link PlayFlow} follows its steps.
  * 
  * <p>
- * The flow of a story (game-loop.md, "Events"): a stage loads, shows its loading picture until the fire button if its
- * rules name one, then plays; an exit ends it, the progress is saved (requirement P2) and the stage of the link of the
- * story loads; a death restarts at the farthest checkpoint; with no try left a continue is spent, the stage going on
- * from its start, or without one the game starts again from the first stage. A stage alone gives its tries back at a
- * game over. The question of the continue of the menu is an overlay of this scene: the play stays alive under it,
- * neither stepped nor drawn, and goes on in the same stage after a YES (game-loop.md, "Game over and continue": a
- * restart without load).
+ * The flow of a story (game-loop.md, "Events"): a stage loads, shows its loading picture until the fire button, a
+ * click or a tap if its rules name one, then plays; an exit ends it, the progress is saved (requirement P2) and the
+ * stage of the link of the story loads; a death restarts at the farthest checkpoint; with no try left a continue is
+ * spent, the stage going on from its start, or without one the game starts again from the first stage. A stage alone
+ * gives its tries back at a game over. The question of the continue of the menu is an overlay of this scene: the play
+ * stays alive under it, neither stepped nor drawn, and goes on in the same stage after a YES (game-loop.md, "Game over
+ * and continue": a restart without load).
  * </p>
  * 
  * <p>
@@ -522,11 +523,24 @@ public final class PlayScene implements LoadScene
                 services.pointer().hold(false);
             }
         }
+        readTap();
         if (debug != null)
         {
             debug.step(players.get(0).getState());
         }
         step(inputs);
+    }
+
+    /**
+     * Take a click or a tap anywhere of the first player as the button of the loading picture, over which the touch
+     * controls are not drawn.
+     */
+    private void readTap()
+    {
+        if (current.isLoading() && players.get(0).getState().getPressedCode() == PointerButton.LEFT)
+        {
+            inputs.get(0).setDigital(Actions.ATTACK, true, true, false);
+        }
     }
 
     /**
