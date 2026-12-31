@@ -50,6 +50,8 @@ Made by the long build of [build.yml](../.github/workflows/build.yml), as artifa
 | `LionheartRemake-Windows`, `LionheartRemake-Linux` | The application with its own Java runtime |
 | `LionheartRemake-Android` | The debug APK, for testing, and the unsigned release bundle (Android 8 and later) |
 
+What a machine needs, 1 GB of memory at least on the desktop and on Android, 2 GB for the page: [memory.md](memory.md).
+
 From the sources: [README.md](../README.md), "Quick start" and "Android".
 
 ### Controls
