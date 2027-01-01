@@ -86,8 +86,3 @@ Puoi giocare in sei lingue: inglese, francese, tedesco, spagnolo, portoghese e i
 | Sfarfallio | Assente in modo predefinito: si mostra la media di tutto ciò che si alterna, i colori del cielo e le onde dell'acqua e della lava. L'opzione "Gioco originale" ripristina l'originale su uno schermo a 50 Hz |
 | Esplosioni e detriti | Gli effetti di un Amiga veloce ovunque, e un arco di fuoco con il doppio degli elementi |
 | Extra | Un menu di launcher, l'opzione "Gioco originale", una difficoltà Principiante, un salto assistito, le modalità Speedrun, Battaglia, Versus, Cooperativa e Rete, effetti dinamici nei filmati e un'atmosfera dei mondi |
-
-::: tip Che cosa non è ancora fatto
-Alcuni testi
-dell'intro e dei titoli di coda sono solo in inglese.
-:::

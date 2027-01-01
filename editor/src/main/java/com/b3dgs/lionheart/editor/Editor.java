@@ -33,6 +33,7 @@ import com.b3dgs.lionheart.arena.SupplyFile;
 import com.b3dgs.lionheart.arena.WaveFile;
 import com.b3dgs.lionheart.cinematic.CinematicFile;
 import com.b3dgs.lionheart.cinematic.Credits;
+import com.b3dgs.lionheart.cinematic.CreditsLanguage;
 import com.b3dgs.lionheart.cinematic.PictureTable;
 import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.core.Scale;
@@ -249,5 +250,8 @@ public final class Editor implements EditorExtension
         registry.addFormat(CinematicFile.FORMAT, CinematicFile.getSchema(), file -> CinematicFile.read(file.root()));
         registry.addFormat(PictureTable.FORMAT, PictureTable.getSchema(), file -> PictureTable.read(file.root()));
         registry.addFormat(Credits.FORMAT, Credits.getSchema(), file -> Credits.read(file.root()));
+        registry.addFormat(CreditsLanguage.FORMAT,
+                           CreditsLanguage.getSchema(),
+                           file -> CreditsLanguage.read(file.root()));
     }
 }

@@ -86,7 +86,3 @@ Sie können in sechs Sprachen spielen: Englisch, Französisch, Deutsch, Spanisch
 | Flimmern | Standardmäßig keines: alles, was sich abwechselt, die Himmelsfarben und die Wellen von Wasser und Lava, wird gemittelt. Die Option „Originalspiel“ bringt das Original auf einem Bildschirm mit 50 Hz zurück |
 | Explosionen und Trümmer | Überall die Effekte eines schnellen Amiga und ein Feuerbogen mit doppelt so vielen Teilen |
 | Extras | Ein Launcher-Menü, die Option „Originalspiel“, eine Stufe für Anfänger, eine Sprunghilfe, die Modi Speedrun, Kampf, Versus, Koop und Netzwerk, dynamische Effekte in den Zwischensequenzen und eine Atmosphäre der Welten |
-
-::: tip Was noch nicht fertig ist
-Einige Texte des Intros und der Credits gibt es nur auf Englisch.
-:::

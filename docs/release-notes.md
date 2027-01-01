@@ -82,5 +82,5 @@ checkpoint, the new picture of the hero shown at once, no flicker by default, th
 ### Known gaps
 
 - No route is recorded for Lionhard: its levels are those of Hard, which the tests play to their end with the strokes of Hard only.
-- The effects do not overlap, and the texts of the intro, of the credits and of the info page of the options are in English only.
+- The effects do not overlap, and the info page of the options is not shown.
 - The decisions that wait for the owner are in [game.md](game.md), "Waiting for the owner", the smaller ones in its "Open points".

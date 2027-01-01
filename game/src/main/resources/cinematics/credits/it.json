@@ -1,0 +1,813 @@
+{
+  "format": "lionheart.cinematic-credits-language",
+  "version": 1,
+  "parts": [
+    {
+      "at": 0,
+      "count": 2,
+      "credits": [
+        {
+          "wait": 24,
+          "x": 46,
+          "large": true,
+          "text": "Congratulazioni per"
+        },
+        {
+          "wait": 24,
+          "x": 68,
+          "large": true,
+          "text": "aver completato"
+        },
+        {
+          "wait": 100,
+          "x": 75,
+          "large": true,
+          "text": "LIONHEART !"
+        }
+      ]
+    },
+    {
+      "at": 2,
+      "count": 0,
+      "after": 24,
+      "credits": [
+        {
+          "wait": 0,
+          "x": 58,
+          "large": true,
+          "text": "(versione remake)"
+        }
+      ]
+    },
+    {
+      "at": 2,
+      "count": 2,
+      "credits": [
+        {
+          "wait": 13,
+          "x": 113,
+          "large": true,
+          "text": "Lo staff:"
+        },
+        {
+          "wait": 60,
+          "x": 112,
+          "large": false,
+          "text": "------------------------"
+        }
+      ]
+    },
+    {
+      "at": 5,
+      "count": 1,
+      "credits": [
+        {
+          "wait": 24,
+          "x": 32,
+          "large": false,
+          "text": "Programmazione, cucinare Schnitzel"
+        }
+      ]
+    },
+    {
+      "at": 7,
+      "count": 2,
+      "credits": [
+        {
+          "wait": 12,
+          "x": 32,
+          "large": false,
+          "text": "Programmazione aggiuntiva, intro,"
+        },
+        {
+          "wait": 24,
+          "x": 32,
+          "large": false,
+          "text": "extro, 3D-scroller, ideee, Spaetzle"
+        }
+      ]
+    },
+    {
+      "at": 10,
+      "count": 2,
+      "credits": [
+        {
+          "wait": 12,
+          "x": 32,
+          "large": false,
+          "text": "grafica, animazioni, idee & console"
+        },
+        {
+          "wait": 24,
+          "x": 32,
+          "large": false,
+          "text": "inspirazione"
+        }
+      ]
+    },
+    {
+      "at": 13,
+      "count": 2,
+      "credits": [
+        {
+          "wait": 12,
+          "x": 32,
+          "large": false,
+          "text": "concept, game design, alcuni colori,"
+        },
+        {
+          "wait": 24,
+          "x": 32,
+          "large": false,
+          "text": "pollo al curry, botte allo staff"
+        }
+      ]
+    },
+    {
+      "at": 16,
+      "count": 2,
+      "credits": [
+        {
+          "wait": 12,
+          "x": 32,
+          "large": false,
+          "text": "composizione, musica, effetti sonori,"
+        },
+        {
+          "wait": 24,
+          "x": 32,
+          "large": false,
+          "text": "lettere divertenti"
+        }
+      ]
+    },
+    {
+      "at": 19,
+      "count": 2,
+      "credits": [
+        {
+          "wait": 12,
+          "x": 32,
+          "large": false,
+          "text": "modifica della routine sonora,"
+        },
+        {
+          "wait": 24,
+          "x": 32,
+          "large": false,
+          "text": "supervisione della scheda (sigh)"
+        }
+      ]
+    },
+    {
+      "at": 22,
+      "count": 1,
+      "credits": [
+        {
+          "wait": 24,
+          "x": 32,
+          "large": false,
+          "text": "Storia, idee, chili con carne"
+        }
+      ]
+    },
+    {
+      "at": 24,
+      "count": 1,
+      "credits": [
+        {
+          "wait": 48,
+          "x": 32,
+          "large": false,
+          "text": "illustrazione copertina"
+        }
+      ]
+    },
+    {
+      "at": 25,
+      "count": 0,
+      "after": 24,
+      "credits": [
+        {
+          "wait": 24,
+          "x": 0,
+          "large": true,
+          "text": "Pierre-Alexandre"
+        },
+        {
+          "wait": 24,
+          "x": 32,
+          "large": false,
+          "text": "programmazione del remake"
+        },
+        {
+          "wait": 24,
+          "x": 0,
+          "large": true,
+          "text": "Luciano (DrSocial)"
+        },
+        {
+          "wait": 24,
+          "x": 32,
+          "large": false,
+          "text": "traduzione portoghese"
+        },
+        {
+          "wait": 24,
+          "x": 0,
+          "large": true,
+          "text": "tarr (EnglishAmigaBoard)"
+        },
+        {
+          "wait": 12,
+          "x": 32,
+          "large": false,
+          "text": "Mod3m di Darkage e Lanch di X-Zone"
+        },
+        {
+          "wait": 0,
+          "x": 32,
+          "large": false,
+          "text": "traduzione italiana"
+        }
+      ]
+    },
+    {
+      "at": 31,
+      "count": 2,
+      "credits": [
+        {
+          "wait": 17,
+          "x": 50,
+          "large": true,
+          "text": "Messaggi personali:"
+        },
+        {
+          "wait": 100,
+          "x": 50,
+          "large": false,
+          "text": "-------------------------------------------------------"
+        }
+      ]
+    },
+    {
+      "at": 197,
+      "count": 0,
+      "after": 200,
+      "credits": [
+        {
+          "wait": 24,
+          "x": 50,
+          "large": true,
+          "text": "Messaggi personali:"
+        },
+        {
+          "wait": 13,
+          "x": 58,
+          "large": true,
+          "text": "(versione remake)"
+        },
+        {
+          "wait": 100,
+          "x": 58,
+          "large": false,
+          "text": "---------------------------------------------------"
+        },
+        {
+          "wait": 15,
+          "x": 0,
+          "large": true,
+          "text": "Henk Nieborg"
+        },
+        {
+          "wait": 30,
+          "x": 0,
+          "large": false,
+          "text": "--------------------------------------------------------------------------------"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "Voglio solo dire un grande 'grazie' a tutti i"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "fedeli sostenitori di LH. Lo apprezzo davvero"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "e spero di poter dare qualcosa in cambio un"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "giorno. Vorrei anche elogiare"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "Pierre-Alexandre per aver fatto un lavoro"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "così incredibilmente buono e per tenere tutto"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "in vita per i vecchi e i nuovi giocatori di"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "LH! Ripenso sempre con tanti bei pensieri e"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "divertimento allo sviluppo di LH a quei"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "tempi, quando scoprivo le mie capacità,"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "alimentate da tutte le altre persone di"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "talento intorno a me. Mi rende orgoglioso"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "che la gente apprezzi ancora il lavoro fatto"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "tanti anni fa. Grazie e che il pixel sia con"
+        },
+        {
+          "wait": 200,
+          "x": 0,
+          "large": false,
+          "text": "voi! :)"
+        },
+        {
+          "wait": 15,
+          "x": 0,
+          "large": true,
+          "text": "Erik Simon"
+        },
+        {
+          "wait": 30,
+          "x": 0,
+          "large": false,
+          "text": "--------------------------------------------------------------------------------"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "Dopo 20 anni di lavoro nell'industria dei"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "giochi, quasi tutti diventano duri e"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "disincantati. Tanti giochi prodotti, tanto"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "lavoro investito, e per cosa? I giochi sono"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "alta tecnologia e diventano obsoleti così in"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "fretta. Nessuno ricorda i successi dell'anno"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "scorso, per non parlare dei vecchi giochi a 16"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "bit, giusto? E poi c'è quel momento, ogni"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "tanto, che mi ricorda perché sono ancora"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "appassionato di creare giochi, anche dopo"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "tutti questi anni. Per alcune persone, i"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "giochi a cui abbiamo lavorato tanto tempo fa"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "fanno parte dei loro ricordi e della loro"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "giovinezza. Hanno avuto un impatto emotivo"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "su di loro, sono stati importanti e hanno"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "fatto la differenza almeno per qualcuno. E"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "questo dà valore a tutto - le lunghe ore, la"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "lotta quotidiana. Progetti come il remake di"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "Lionheart e persone come Pierre-Alexandre,"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "il suo creatore, mi confermano di aver preso"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "la decisione giusta nel dedicare la mia vita"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "professionale ai giochi. E per questa"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "conferma ringrazio Pierre-Alexandre, i"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "creatori originali di Lionheart, Henk"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "Nieborg, Erwin Kloibhofer, Michael Bittner"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "e Matthias Steinwachs. E soprattutto, grazie"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "a tutti quelli che si sono divertiti con i"
+        },
+        {
+          "wait": 200,
+          "x": 0,
+          "large": false,
+          "text": "nostri giochi e che ancora se ne ricordano..."
+        },
+        {
+          "wait": 15,
+          "x": 0,
+          "large": true,
+          "text": "Matthias Steinwachs"
+        },
+        {
+          "wait": 30,
+          "x": 0,
+          "large": false,
+          "text": "--------------------------------------------------------------------------------"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "Per la ri-uscita-remake-ri-qualsiasi-cosa di"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "questo grande gioco (mille grazie a"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "Pierre-Alexandre - ottimo lavoro, amico) è"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "ora di svelare un segreto: vi siete mai"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "chiesti 'Chi è quell'eroe con quei lunghi"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "capelli biondi in Lionheart?' Ecco la risposta:"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "è Henk, il grafico! Se ora trovate anche"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "Erik, Erwin e me, forse vincerete un premio"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": ":-) Quindi divertitevi a giocare a Lionheart e"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "visitate pure il mio sito"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "(www.audiotexturat.de) E sì - un giorno"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "arriverà il remake della musica - sarà finito"
+        },
+        {
+          "wait": 200,
+          "x": 0,
+          "large": false,
+          "text": "quando sarà finito..."
+        },
+        {
+          "wait": 15,
+          "x": 0,
+          "large": true,
+          "text": "Pierre-Alexandre"
+        },
+        {
+          "wait": 30,
+          "x": 0,
+          "large": false,
+          "text": "--------------------------------------------------------------------------------"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "Bene, ancora una volta ho fatto un altro"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "remake del gioco della mia infanzia,"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "Lionheart. Penso che sia il quarto remake,"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "ma questo ora funziona sia su PC che su"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "Android ! Usa il mio motore di gioco, il"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "LionEngine (indovinate l'origine del"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "nome...), interamente in Java, con una"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "libreria C speciale per l'emulazione di"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "SonicArranger (anche su Android). Questo"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "remake è la mia migliore copia del gioco"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "originale, considerando tutti gli aspetti"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "(anche i dettagli più fini). Spero che questo"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "remake vi piaccia di nuovo, e ci vediamo per"
+        },
+        {
+          "wait": 30,
+          "x": 0,
+          "large": false,
+          "text": "un altro progetto !"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "Mille grazie a tutti i membri di"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "eab.abime.net per il loro supporto e i loro"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "commenti, e un grazie speciale a Retro-Nerd"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "che mi ha aiutato molto durante le fasi beta"
+        },
+        {
+          "wait": 30,
+          "x": 0,
+          "large": false,
+          "text": "e le traduzioni !"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "Non dimenticate il mio sito,"
+        },
+        {
+          "wait": 100,
+          "x": 0,
+          "large": false,
+          "text": "www.b3dgs.com !"
+        },
+        {
+          "wait": 16,
+          "x": 47,
+          "large": false,
+          "text": "In memoria dei vecchi giochi ..."
+        },
+        {
+          "wait": 0,
+          "x": 55,
+          "large": false,
+          "text": "non lasciate morire l'Amiga !"
+        }
+      ]
+    },
+    {
+      "at": 197,
+      "count": 1,
+      "credits": [
+        {
+          "wait": 70,
+          "x": 116,
+          "large": true,
+          "text": "F I N E"
+        }
+      ]
+    }
+  ]
+}

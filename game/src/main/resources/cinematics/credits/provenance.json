@@ -1,0 +1,66 @@
+{
+  "format": "game.provenance",
+  "version": 1,
+  "files": {
+    "de.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "git"
+      ],
+      "comment": "Credits of the old remake (branch old, text/<language>/extro/credits.txt): its translations and its added names and messages, the lines cut for the fonts of the original (docs/remake/credits.md); what it left in English is translated for this repository"
+    },
+    "en.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "git"
+      ],
+      "comment": "Credits of the old remake (branch old, text/<language>/extro/credits.txt): its translations and its added names and messages, the lines cut for the fonts of the original (docs/remake/credits.md)"
+    },
+    "es.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "git"
+      ],
+      "comment": "Credits of the old remake (branch old, text/<language>/extro/credits.txt): its translations and its added names and messages, the lines cut for the fonts of the original (docs/remake/credits.md)"
+    },
+    "fr.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "git"
+      ],
+      "comment": "Credits of the old remake (branch old, text/<language>/extro/credits.txt): its translations and its added names and messages, the lines cut for the fonts of the original (docs/remake/credits.md); what it left in English is translated for this repository"
+    },
+    "it.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "git"
+      ],
+      "comment": "Credits of the old remake (branch old, text/<language>/extro/credits.txt): its translations and its added names and messages, the lines cut for the fonts of the original (docs/remake/credits.md); what it left in English is translated for this repository"
+    },
+    "pt.json": {
+      "author": "Byron 3D Games Studio",
+      "source": "hand-made",
+      "license": "GPL-3.0-or-later",
+      "tools": [
+        "text editor",
+        "git"
+      ],
+      "comment": "Credits of the old remake (branch old, text/<language>/extro/credits.txt): its translations and its added names and messages, the lines cut for the fonts of the original (docs/remake/credits.md); what it left in English is translated for this repository"
+    }
+  }
+}

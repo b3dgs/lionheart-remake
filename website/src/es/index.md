@@ -86,7 +86,3 @@ Puede jugar en seis idiomas: inglés, francés, alemán, español, portugués e 
 | Parpadeo | Ninguno por defecto: se muestra la media de todo lo que alterna, los colores del cielo y las olas del agua y de la lava. La opción «Juego original» recupera el original en una pantalla de 50 Hz |
 | Explosiones y escombros | Los efectos de un Amiga rápido en todas partes, y un arco de fuego con el doble de elementos |
 | Extras | Un menú de launcher, la opción «Juego original», una dificultad Fácil, un salto asistido, los modos Speedrun, Batalla, Versus, Cooperativo y Red, efectos dinámicos en las cinemáticas y un ambiente de los mundos |
-
-::: tip Lo que aún no está hecho
-Algunos textos de la introducción y de los créditos solo están en inglés.
-:::

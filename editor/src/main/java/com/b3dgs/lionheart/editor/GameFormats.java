@@ -32,6 +32,7 @@ import com.b3dgs.lionheart.arena.SupplyFile;
 import com.b3dgs.lionheart.arena.WaveFile;
 import com.b3dgs.lionheart.cinematic.CinematicFile;
 import com.b3dgs.lionheart.cinematic.Credits;
+import com.b3dgs.lionheart.cinematic.CreditsLanguage;
 import com.b3dgs.lionheart.cinematic.PictureTable;
 import com.b3dgs.lionheart.editor.object.SheetPictures;
 import com.b3dgs.lionheart.editor.theme.ThemeChoices;
@@ -98,6 +99,7 @@ final class GameFormats
         formats.describe(CinematicFile.FORMAT, FormatKind.SCENERY, "Cinematic");
         formats.describe(PictureTable.FORMAT, FormatKind.SPRITE, "Pictures of a cinematic");
         formats.describe(Credits.FORMAT, FormatKind.TEXT, "Credits");
+        formats.describe(CreditsLanguage.FORMAT, FormatKind.TEXT, "Credits in a language");
         formats.describe(Contents.FORMAT, FormatKind.TECHNICAL, "List of the gallery");
         final SheetPictures pictures = new SheetPictures(Game.createResources());
         formats.setIcon(ActorTypeFile.FORMAT, root -> findIcon(root, pictures));
