@@ -117,7 +117,7 @@ public final class Lionheart extends GameApplication
                                               null,
                                               (int) UIScreen.getMainScreen().getMaximumFramesPerSecond(),
                                               null,
-                                              new Edition(files, (resources, warned) -> songs, null));
+                                              new Edition(files, (resources, warned) -> songs, null, false));
         return Game.createFactory(setup).create(context);
     }
 }

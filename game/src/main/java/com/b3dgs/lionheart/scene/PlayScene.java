@@ -85,8 +85,8 @@ public final class PlayScene implements LoadScene
     private final PlayFlow flow;
     /** The zoom of the picture. */
     private final PlayZoom zoom;
-    /** The touch controls, {@code null} for none. */
-    private PlayTouch touch;
+    /** The touch controls and the cheat menu. */
+    private final PlayControls controls;
     /** The run of a mode whose time counts, {@code null} outside them. */
     private ModeRun modeRun;
     /** The network of the player who hosts, {@code null} for a game on this machine only. */
@@ -165,11 +165,22 @@ public final class PlayScene implements LoadScene
         debug = PlayDebug.create(this.services);
         current = new CurrentStage(this.services, this.players, size, original, plan, debug, clock);
         flow = new PlayFlow(this.players, this.services, setup, current, clock);
+        controls = new PlayControls(this.services, size);
         zoom = new PlayZoom(current.getViews(), size, zooms);
         for (int player = 0; player < players.size(); player++)
         {
             inputs.add(new ActionFrame(Actions.LIST));
         }
+    }
+
+    /**
+     * Get the touch controls and the cheat menu.
+     * 
+     * @return The controls.
+     */
+    PlayControls getControls()
+    {
+        return controls;
     }
 
     /**
@@ -251,7 +262,7 @@ public final class PlayScene implements LoadScene
      */
     TouchControls getTouch()
     {
-        return touch == null ? null : touch.getControls();
+        return controls.getTouch();
     }
 
     /**
@@ -439,10 +450,7 @@ public final class PlayScene implements LoadScene
             resizeFrame(zoom.getFrame());
         }
         services.setDensity(zoom.getDensity());
-        if (touch != null)
-        {
-            touch.getControls().resize(zoom.getFrame().width(), zoom.getFrame().height());
-        }
+        controls.resize(zoom.getFrame());
     }
 
     /**
@@ -484,10 +492,7 @@ public final class PlayScene implements LoadScene
     {
         resizeFrame(size);
         current.openSounds();
-        if (services.touch() != null)
-        {
-            touch = new PlayTouch(services.touch(), size, services.textures(), services.safeArea());
-        }
+        controls.open();
         if (link != null)
         {
             link.open();
@@ -509,19 +514,8 @@ public final class PlayScene implements LoadScene
             final ActionFrame input = inputs.get(player);
             state.advance();
             state.capture(input);
-            if (player == 0 && touch != null)
-            {
-                touch.apply(state, input);
-            }
-            final StagePlay play = current.getPlay();
-            if (play != null && !current.isLoading() && !flow.isAsking())
-            {
-                play.getCheats().getFlight().readPointer(play, player, state, services.pointer());
-            }
-            else if (services.pointer() != null)
-            {
-                services.pointer().hold(false);
-            }
+            final boolean shown = !current.isLoading() && !flow.isAsking();
+            controls.read(shown ? current.getPlay() : null, player, state, input);
         }
         readTap();
         if (debug != null)
@@ -556,10 +550,7 @@ public final class PlayScene implements LoadScene
         {
             modeRun.render(frame);
         }
-        if (touch != null)
-        {
-            touch.render(frame);
-        }
+        controls.render(frame, stage.getPlay());
         if (debug != null)
         {
             debug.render(frame, stage, alpha);
@@ -597,11 +588,7 @@ public final class PlayScene implements LoadScene
         }
         current.silence();
         current.closeSounds();
-        if (touch != null)
-        {
-            touch.close();
-            touch = null;
-        }
+        controls.close();
         current.close();
     }
 }

@@ -145,7 +145,7 @@ public final class Web
                                               null,
                                               DisplayMode.UNKNOWN,
                                               null,
-                                              new Edition(files, (resources, warned) -> songs, null));
+                                              new Edition(files, (resources, warned) -> songs, null, true));
         try
         {
             WebLauncher.launch(launch, Game.createFactory(setup));

@@ -65,9 +65,10 @@ From the sources: [README.md](../README.md), "Quick start" and "Android".
 | Move, kneel, climb | Arrows | Direction pad, left stick | Pad on the left |
 | Jump | Space, or Up with the option "1 button" | A | Button |
 | Stroke | Right Control | X | Button |
-| Pause | P | Start | |
+| Pause | P | Start | Button at the top right |
 | Back to the menu | Escape | Back | |
 | Zoom in, out, own size (one player, not in the "Original game") | Mouse wheel up, down, pressed | | |
+| Cheat menu, in a pause (one player) | Page Down; a button in a browser | | Button |
 | Screenshot | F12 | | |
 
 The keys of the first player are set in the launcher menu (Options, Controls, Keys). The options are kept in `options.json` in the

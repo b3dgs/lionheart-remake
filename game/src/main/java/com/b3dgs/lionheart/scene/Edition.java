@@ -38,10 +38,13 @@ import com.b3dgs.lionheart.sound.AudioSetup;
  *            there is no music: {@code null} then.
  * @param network Opens the way to the network, {@code null} for no network play: the mode is listed and cannot be
  *            started.
+ * @param browser {@code true} in a browser, which keeps some keys for itself: Control with Page Down changes its tab,
+ *            so the pause shows the button of the cheat menu ({@link CheatMenu}).
  */
 public record Edition(GameFiles files,
                       BiFunction<Resources, Log, AudioStreamDecoder> music,
-                      Network network)
+                      Network network,
+                      boolean browser)
 {
     /**
      * Create the edition of the desktop and Android: the files in the class path, the modules of music played by the
@@ -53,7 +56,7 @@ public record Edition(GameFiles files,
      */
     public static Edition createStandard(DataFolder data)
     {
-        return new Edition(new PackagedFiles(data), AudioSetup::createDecoder, NetworkAccess::of);
+        return new Edition(new PackagedFiles(data), AudioSetup::createDecoder, NetworkAccess::of, false);
     }
 
     /**

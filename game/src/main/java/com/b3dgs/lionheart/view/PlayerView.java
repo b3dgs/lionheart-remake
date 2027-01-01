@@ -226,6 +226,28 @@ public final class PlayerView implements AmbienceView
     }
 
     /**
+     * Get the horizontal place of a point of the frame, a finger or the mouse, in the pixels of {@link #getFront()}.
+     * 
+     * @param x The place, pixels of the frame.
+     * @return The place.
+     */
+    public double toFrontX(double x)
+    {
+        return frontView == null ? x : (x - frontView.x()) / frontView.zoom();
+    }
+
+    /**
+     * Get the vertical place of a point of the frame, a finger or the mouse, in the pixels of {@link #getFront()}.
+     * 
+     * @param y The place, pixels of the frame, y down.
+     * @return The place, y down.
+     */
+    public double toFrontY(double y)
+    {
+        return frontView == null ? y : (y - frontView.y()) / frontView.zoom();
+    }
+
+    /**
      * Draw from now on over the picture of the view, in the pixels of {@link #getFront()}, until the viewport of the
      * frame is reset.
      * 

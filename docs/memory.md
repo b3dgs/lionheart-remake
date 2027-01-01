@@ -6,7 +6,7 @@ What memory the game takes on each platform, whether it keeps some it should giv
 
 | Platform | Least | Comfortable | From |
 |---|---|---|---|
-| Desktop | 1 GB of memory, 64 MB for the graphics card, a Java heap of 48 MB | 2 GB of memory | A process of 270 to 360 MB, of which 32 MB at most of living Java objects |
+| Desktop | 1 GB of memory, 64 MB for the graphics card | 2 GB of memory | A process of 240 MB for the package, 360 MB for the JAR with the options of Java by default, of which 32 MB at most of living Java objects |
 | Android | Android 8 (API 26), 1 GB of memory, a Java heap of 64 MB by application | 2 GB of memory | 50 MB for the application, 26 MB of them for the living Java objects, and its textures |
 | Web page | 2 GB of memory, a browser which runs the page | 4 GB of memory | 540 MB for the processes of the page and of the graphics, of which 240 MB are their own |
 
@@ -51,17 +51,60 @@ times slower.
 
 | Platform | At the menu | In 5-1 | Peak |
 |---|---|---|---|
-| Desktop, default Java options, machine of 16 GB | 247 MB | 332 MB | 357 MB |
-| Desktop, `-Xmx32m -XX:+UseSerialGC` | 226 MB | 268 MB | 295 MB |
+| Desktop, the package with its options | 197 MB | 238 MB | 240 MB |
+| Desktop, the JAR with the options of Java by default, machine of 16 GB | 247 MB | 332 MB | 357 MB |
 | Android, emulator of Android 8 (PSS) | 32 MB | 50 MB | 132 MB (resident, with the shared pages of the system) |
 | Web, WebAssembly: page + graphics process | 377 MB | 461 MB | 543 MB |
 | Web, JavaScript: page + graphics process | 336 MB | 401 MB | 458 MB |
 
-- On the desktop about 100 MB of the process are files shared with others, here those of the software OpenGL. Java takes its first heap from the memory of the
-  machine (1/64, 256 MB here), so the process is smaller on a small machine. The whole game starts and plays with a heap of 32 MB, but it is
-  then collected whole in 19 to 22 ms, which can be seen: 48 MB is the least without it.
+- On the desktop about 90 MB of the process are files shared with others, here those of the software OpenGL.
 - On Android the emulator does not count the graphics memory: add the textures of the table above.
 - In a page, the Java objects take 56 MB in 5-1 (WebAssembly) and 35 MB at the menu; the direct buffers have a fixed 64 MB (`web/build.gradle.kts`).
+
+## The options of the desktop package
+
+`scripts/package-desktop.py` starts the application with them (`MEMORY_OPTIONS`), on every system. The JAR started by hand has those of Java by
+default, which size the heap after the machine: 1/64 of its memory at the start, 1/4 at most.
+
+| Option | Why |
+|---|---|
+| `-XX:+UseSerialGC` | One thread is enough to collect 32 MB, without the tables and the threads of G1 |
+| `-Xms48m` | Above the largest stage, one or two players: almost no collection but at a load |
+| `-Xmx256m` | Never reached: eight times the living objects, where an error is better than a machine without memory left |
+| `-XX:MetaspaceSize=48m` | Above the classes of the game (14 MB): without it their growth starts a full collection of 12 to 15 ms |
+| `-XX:TieredStopAtLevel=1` | The second compiler of Java (C2) keeps 45 MB for its work and wins nothing that is seen: see below |
+
+The package for Linux with its Java 25, in 5-1 then back at the menu, on a machine of 16 GB with 4 processors, software OpenGL:
+
+| Options | At the menu | In 5-1 | Peak | Longest collection |
+|---|---|---|---|---|
+| None | 228 to 232 MB | 285 to 307 MB | 306 to 322 MB | 9 ms |
+| `-XX:+UseSerialGC` alone | 250 MB | 330 MB | 334 MB | 25 ms |
+| The first three (128 MB at most) | 209 MB | 287 MB | 290 MB | 12 ms |
+| The first three and the compiler | 197 MB | 242 MB | 244 MB | 15 ms |
+| All | 197 MB | 238 MB | 240 MB | 6 ms |
+
+No collection happens in the 25 seconds of play with any of these lines: the longest one is in a load. Without C2 the processor works less
+at the start (5.3 s for 5.8 s at the menu) and the steps of the play take longer, far from the 20 ms they have:
+
+| Step of 5-1 | With C2 | Without |
+|---|---|---|
+| Rules alone, half of them under | 0.10 ms | 0.24 ms |
+| With the AWT renderer, half of them under | 0.76 ms | 1.08 ms |
+| With the AWT renderer, the longest | 2.8 ms | 2.4 ms |
+
+Tried and not kept: a first heap of 32 MB (more collections, no less memory in the end), G1 with a small heap (332 MB in 5-1), compact object headers and an archive
+of the classes of Java (no less memory; the archive adds 28 MB to the package), `-XX:TrimNativeHeapInterval` (5 MB less, on Linux only).
+
+## The settings of Android and of the web page
+
+Both keep theirs, which were tried against others:
+
+- Android: the release package takes 29 MB at the menu and 47 MB in 5-1 (PSS). The heap stays under the 64 MB any device gives: `largeHeap` would only make the
+  system collect later and close the application sooner. The shrinking of the code (R8) gives 24 and 45 MB and a package 1 MB smaller; it is not used, since no
+  check of the build runs the release package, where it can remove what the native library of the music calls.
+- Web page: the 64 MB of the direct buffers are reserved, not used. With 16 MB the page takes as much memory (303 to 308 MB in 5-1), and a large texture
+  could stop the game.
 
 ## Leaks
 
