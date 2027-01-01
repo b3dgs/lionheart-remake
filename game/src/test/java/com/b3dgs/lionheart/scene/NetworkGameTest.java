@@ -384,6 +384,8 @@ final class NetworkGameTest
         start(COOP);
         final StagePlay played = host.getPlay();
         final HostLink link = ((PlayScene) host.getScene()).getLink();
+        assertFalse(FastForward.isAllowed(host.getScene()), "the machines follow the same time");
+        assertFalse(FastForward.isAllowed(guest.getScene()));
         final NetworkMachine lost = guest;
         guest = null;
         step(55);
