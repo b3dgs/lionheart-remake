@@ -155,7 +155,7 @@
           "wait": 12,
           "x": 32,
           "large": false,
-          "text": "Soundroutine patching,"
+          "text": "Anpassung der Soundroutine,"
         },
         {
           "wait": 24,
@@ -222,7 +222,7 @@
           "wait": 24,
           "x": 32,
           "large": false,
-          "text": "Portuguese translation"
+          "text": "Portugiesische Übersetzung"
         },
         {
           "wait": 24,
@@ -234,19 +234,19 @@
           "wait": 12,
           "x": 32,
           "large": false,
-          "text": "Mod3m from Darkage"
+          "text": "Mod3m von Darkage"
         },
         {
           "wait": 12,
           "x": 32,
           "large": false,
-          "text": "and Lanch form X-Zone"
+          "text": "und Lanch von X-Zone"
         },
         {
           "wait": 0,
           "x": 32,
           "large": false,
-          "text": "Italian translation"
+          "text": "Italienische Übersetzung"
         }
       ]
     },
@@ -307,85 +307,97 @@
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "Just want to hand out a big 'thank you' to"
+          "text": "Ich möchte einfach allen treuen LH-Fans da"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "all dedicated LH supporters out there. I"
+          "text": "draussen ein grosses 'Dankeschön' sagen. Ich"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "really appreciate it and i hope to give"
+          "text": "weiss das wirklich zu schätzen und hoffe,"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "something back one day. Also would like to"
+          "text": "eines Tages etwas zurückgeben zu können."
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "praise Pierre-Alexandre for doing such a"
+          "text": "Ausserdem möchte ich Pierre-Alexandre"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "insanely good job and keeping it all alive for"
+          "text": "dafür loben, dass er so wahnsinnig gute"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "old and new LH gamers! I'm always looking"
+          "text": "Arbeit leistet und alles für alte und neue"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "back with lots of good thoughts and fun"
+          "text": "LH-Spieler am Leben hält! Ich blicke immer"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "developing LH in those days discovering my"
+          "text": "mit vielen guten Gedanken und Freude auf"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "capabilities fed by all the other talented"
+          "text": "die Entwicklung von LH in jenen Tagen"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "people around me. It just makes me proud"
+          "text": "zurück, als ich meine Fähigkeiten entdeckte,"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "that people still appreciate the work done so"
+          "text": "beflügelt von all den anderen talentierten"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "many years ago. Thanks and may the pixel"
+          "text": "Leuten um mich herum. Es macht mich"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "einfach stolz, dass die Leute die Arbeit von"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "vor so vielen Jahren immer noch schätzen."
         },
         {
           "wait": 200,
           "x": 0,
           "large": false,
-          "text": "be with you! :)"
+          "text": "Danke und möge der Pixel mit euch sein! :)"
         },
         {
           "wait": 15,
@@ -403,163 +415,187 @@
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "After working in the games industry for 20"
+          "text": "Nach 20 Jahren Arbeit in der Spielebranche"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "years, most get hard-boiledand jaded. So"
+          "text": "werden die meisten abgebrüht und"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "many games produced, so much work"
+          "text": "abgestumpft. So viele Spiele produziert, so"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "invested, and for what? Games are high"
+          "text": "viel Arbeit investiert, und wofür? Spiele"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "tech and are obsolete so very fast. Nobody"
+          "text": "sind Hightech und veralten so schnell."
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "remembers the hits of last year, not to"
+          "text": "Niemand erinnert sich an die Hits vom"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "mention old 16 bit games, right? And then"
+          "text": "letzten Jahr, geschweige denn an alte"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "there is the occasional moment that reminds"
+          "text": "16-Bit-Spiele, oder? Und dann gibt es ab und"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "me why I'm still passionate about making"
+          "text": "zu diesen Moment, der mich daran erinnert,"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "games even after all these years. To some"
+          "text": "warum ich auch nach all den Jahren immer"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "people, the games we worked on so long ago"
+          "text": "noch mit Leidenschaft Spiele mache. Für"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "are part of their memories and of their"
+          "text": "manche Leute sind die Spiele, an denen wir"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "youth. They had an emotional impact to"
+          "text": "vor so langer Zeit gearbeitet haben, ein Teil"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "them, they mattered and made a difference"
+          "text": "ihrer Erinnerungen und ihrer Jugend. Sie"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "to at least some. And that makes it all"
+          "text": "haben sie emotional berührt, sie waren"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "worth while - the long hours, the daily"
+          "text": "wichtig und haben zumindest für einige"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "struggle. Projects like the Lionheart remake"
+          "text": "etwas bewirkt. Und das macht alles"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "and people like Pierre-Alexandre, it's"
+          "text": "lohnenswert - die langen Stunden, den"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "creator, reassure me that I've made the"
+          "text": "täglichen Kampf. Projekte wie das"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "right decision to dedicate my professional"
+          "text": "Lionheart-Remake und Leute wie"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "life to games. And for that reassurance, I"
+          "text": "Pierre-Alexandre, sein Schöpfer, bestätigen"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "thank Pierre-Alexandre, the original"
+          "text": "mir, dass es die richtige Entscheidung war,"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "creators of Lionheart, Henk Nieborg, Erwin"
+          "text": "mein Berufsleben den Spielen zu widmen."
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "Kloibhofer, Michael Bittner and Matthias"
+          "text": "Und für diese Bestätigung danke ich"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "Steinwachs. And most of all, thanks to"
+          "text": "Pierre-Alexandre, den ursprünglichen"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "everybody out there who had fun with our"
+          "text": "Schöpfern von Lionheart, Henk Nieborg,"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "Erwin Kloibhofer, Michael Bittner und"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "Matthias Steinwachs. Und vor allem danke"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "an alle da draussen, die Spass mit unseren"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "Spielen hatten und sich noch immer"
         },
         {
           "wait": 200,
           "x": 0,
           "large": false,
-          "text": "games and who still remembers..."
+          "text": "erinnern..."
         },
         {
           "wait": 15,
@@ -577,79 +613,85 @@
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "For the re-release-remake-re-anything-"
+          "text": "Zur Wieder-Veröffentlichung-Remake-Re-was-"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "whatever of that great game (thanks a lot"
+          "text": "auch-immer dieses grossartigen Spiels (vielen"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "to Pierre-Alexandre - great job, man) its"
+          "text": "Dank an Pierre-Alexandre - tolle Arbeit,"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "time to reveal a secret:"
+          "text": "Mann) ist es Zeit, ein Geheimnis zu lüften:"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "Did you ever asked yourself 'Who is that"
+          "text": "Habt ihr euch jemals gefragt: 'Wer ist"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "hero with that long blonde hair in"
+          "text": "dieser Held mit den langen blonden Haaren"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "Lionheart?' So here it comes: Its Henk, the"
+          "text": "in Lionheart?' Hier kommt es: Es ist Henk,"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "graphic designer! So if you now also find"
+          "text": "der Grafiker! Wenn ihr jetzt auch noch"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "Erik, Erwin & me maybe you'll win a prize"
+          "text": "Erik, Erwin und mich findet, gewinnt ihr"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": ":-) So have fun to play Lionheart & feel free"
+          "text": "vielleicht einen Preis :-) Also viel Spass mit"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "to visit my website (www.audiotexturat.de)"
+          "text": "Lionheart, und besucht gerne meine"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "And yes - someday the music-remake will"
+          "text": "Webseite (www.audiotexturat.de) Und ja -"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "eines Tages kommt das Musik-Remake - es ist"
         },
         {
           "wait": 200,
           "x": 0,
           "large": false,
-          "text": "come - its done when its done..."
+          "text": "fertig, wenn es fertig ist..."
         },
         {
           "wait": 15,
@@ -667,103 +709,121 @@
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "Well, once again I made another remake of"
+          "text": "Nun, ich habe wieder einmal ein Remake"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "my childhood game, Lionheart. I think it is"
+          "text": "vom Spiel meiner Kindheit gemacht,"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "the 4th remake, but this one is now"
+          "text": "Lionheart. Ich glaube, es ist das vierte"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "working on both PC and Android ! It uses"
+          "text": "Remake, aber dieses läuft jetzt sowohl auf"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "my own game engine, the LionEngine (guess"
+          "text": "PC als auch auf Android ! Es benutzt meine"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "the name's origin...), full java"
+          "text": "eigene Spiel-Engine, die LionEngine (ratet"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "implementation, with special C library for"
+          "text": "mal, woher der Name kommt...), ganz in"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "SonicArranger emulation (on Android too)."
+          "text": "Java geschrieben, mit einer speziellen"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "This remake is my best copy from the"
+          "text": "C-Bibliothek für die"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "original game, considering all aspects (even"
+          "text": "SonicArranger-Emulation (auch auf"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "finer details)."
+          "text": "Android). Dieses Remake ist meine beste"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "I hope you will enjoy this remake again,"
+          "text": "Kopie des Originalspiels, in jeder Hinsicht"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "(sogar in den feineren Details). Ich hoffe,"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "dass euch dieses Remake wieder gefällt, und"
         },
         {
           "wait": 30,
           "x": 0,
           "large": false,
-          "text": "and see you for another project !"
+          "text": "bis zum nächsten Projekt !"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "Thanks a lot to all eab.abime.net members"
+          "text": "Vielen Dank an alle Mitglieder von"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "for their support and feedback, and a special"
+          "text": "eab.abime.net für ihre Unterstützung und"
         },
         {
           "wait": 16,
           "x": 0,
           "large": false,
-          "text": "thanks to Retro-Nerd who helped me a lot"
+          "text": "ihr Feedback, und ein besonderer Dank an"
+        },
+        {
+          "wait": 16,
+          "x": 0,
+          "large": false,
+          "text": "Retro-Nerd, der mir in den Beta-Phasen und"
         },
         {
           "wait": 30,
           "x": 0,
           "large": false,
-          "text": "during beta phases and translations !"
+          "text": "bei den Übersetzungen sehr geholfen hat !"
         },
         {
           "wait": 16,

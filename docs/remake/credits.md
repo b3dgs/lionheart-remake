@@ -29,14 +29,17 @@ order of the list:
 | `credits` | The entries shown, as those of `credits.json`: `wait`, `x`, `large`, `text` |
 
 An entry that no part names is the one of the original. The texts are those of the old remake (branch `old`,
-`text/<language>/extro/credits.txt`), word for word, with these changes:
+`text/<language>/extro/credits.txt`), with these changes:
 
 - The lines are cut again for the two fonts of the original, on 320 pixels; the lines of a role start at 32, those of a message at 0.
 - The fonts have no `@` and no double quote: `tarr@EnglishAmigaBoard` is `tarr (EnglishAmigaBoard)`, a double quote is an apostrophe.
 - The waits are those the original uses for the same kind of line.
 
-The texts stay as the people of the old remake wrote them, typing slips and lines left in English included (owner, 2027-01-01): the
-whole Portuguese file, most of the new messages but in Spanish, the roles of the translators but in Spanish.
+The texts the people of the old remake wrote stay as they are, typing slips included (owner, 2027-01-01). What its French, German,
+Italian and Portuguese files left in English is translated for this repository (owner, 2027-01-01), by machine, to be read by a
+speaker: the whole Portuguese file, the messages of Henk Nieborg, Erik Simon and Matthias Steinwachs, that of Pierre-Alexandre but
+in French, the roles of the translators, and a few lines of the staff, the headings and the end. The fonts have no `ß`: the German
+texts write `ss`.
 
 ## Screens, or Placement
 
@@ -51,7 +54,7 @@ translation and stay as the original gives them, some of them in German or Dutch
 
 ## Events
 
-The additions take about 2300 lines, 3 minutes, after the 5597 lines of the original. A press ends the extro at any time.
+The additions take 2300 to 2500 lines, about 3 minutes, on top of the 5597 lines of the original. A press ends the extro at any time.
 
 ## Tests
 

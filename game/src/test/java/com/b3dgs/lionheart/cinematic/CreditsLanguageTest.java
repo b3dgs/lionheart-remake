@@ -49,6 +49,12 @@ final class CreditsLanguageTest
                                                        "Luciano (DrSocial)",
                                                        "tarr (EnglishAmigaBoard)");
 
+    /** The authors of the messages the remake adds, in order. */
+    private static final List<String> AUTHORS = List.of("Henk Nieborg",
+                                                        "Erik Simon",
+                                                        "Matthias Steinwachs",
+                                                        "Pierre-Alexandre");
+
     /**
      * Get the languages.
      * 
@@ -68,6 +74,23 @@ final class CreditsLanguageTest
     private static List<String> texts(Credits credits)
     {
         return credits.entries().stream().map(Credits.Entry::text).toList();
+    }
+
+    /**
+     * Get the texts the remake adds in a language.
+     * 
+     * @param name The language.
+     * @return The texts, in order.
+     */
+    private static List<String> additions(String name)
+    {
+        return CreditsLanguage.load(Extro.RESOURCES, name)
+                              .parts()
+                              .stream()
+                              .filter(CreditsLanguage.Part::isAddition)
+                              .flatMap(part -> part.credits().stream())
+                              .map(Credits.Entry::text)
+                              .toList();
     }
 
     /**
@@ -142,10 +165,9 @@ final class CreditsLanguageTest
             assertTrue(texts.indexOf(person) > cover && texts.indexOf(person) < thanks, person);
         }
         final int last = texts.indexOf("See you soon in another THALION - game!");
-        final List<String> messages = List.of("Henk Nieborg", "Erik Simon", "Matthias Steinwachs", "Pierre-Alexandre");
         final List<String> end = texts.subList(last, texts.size());
         int at = 0;
-        for (final String author : messages)
+        for (final String author : AUTHORS)
         {
             assertTrue(end.indexOf(author) > at, author);
             at = end.indexOf(author);
@@ -164,6 +186,29 @@ final class CreditsLanguageTest
         assertEquals("F I N", french.getLast());
         final List<String> german = texts(Extro.CREDITS.with(CreditsLanguage.load(Extro.RESOURCES, "de"), false));
         assertEquals("D A S   E N D E", german.getLast());
+    }
+
+    /**
+     * Test that no line the remake adds is left in English in another language: no sentence of the English messages, no
+     * role, no heading.
+     * 
+     * @param name The language.
+     */
+    @ParameterizedTest
+    @MethodSource("languages")
+    void testNothingLeftInEnglish(String name)
+    {
+        final List<String> texts = additions(name);
+        final List<String> english = additions(Strings.REFERENCE).stream()
+                                                                 .filter(text -> text.contains(" ")
+                                                                                 && !PEOPLE.contains(text)
+                                                                                 && !AUTHORS.contains(text))
+                                                                 .toList();
+        assertFalse(english.isEmpty());
+        if (!Strings.REFERENCE.equals(name))
+        {
+            assertEquals(List.of(), texts.stream().filter(english::contains).toList());
+        }
     }
 
     /**
