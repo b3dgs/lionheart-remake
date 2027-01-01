@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.editor.scenery;
 
+import com.b3dgs.lionengine.DefinitionException;
 import com.b3dgs.lionengine.editor.ViewScene;
 import com.b3dgs.lionengine.graphics.ImageCache;
 import com.b3dgs.lionengine.graphics.SheetGroup;
@@ -28,6 +29,7 @@ import com.b3dgs.lionengine.level.ObjectLayer;
 import com.b3dgs.lionengine.level.TileLayer;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.TextureStore;
+import com.b3dgs.lionengine.resources.ResourceException;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.tilemap.TileMap;
@@ -50,7 +52,7 @@ public final class ThemePreview implements ViewScene
 // CHECKSTYLE ON: ClassFanOutComplexity|ClassDataAbstractionCoupling
 {
     /** The stage that shows a theme no stage is named as. */
-    private static final ResourceKey DEFAULT = new ResourceKey("worlds/world-1/levels/1-1/stage.json");
+    static final ResourceKey DEFAULT = new ResourceKey("worlds/world-1/levels/1-1/stage.json");
     /** End of the name of a theme file. */
     private static final String JSON = ".json";
     /** Folder of the themes of a world. */
@@ -74,6 +76,8 @@ public final class ThemePreview implements ViewScene
     private final ViewSize size;
     /** What is shown. */
     private Shown shown;
+    /** The stage asked for, shown or refused. */
+    private ResourceKey asked;
     /** The way of the camera, 1 to the right. */
     private double way = 1.0;
 
@@ -96,7 +100,8 @@ public final class ThemePreview implements ViewScene
         this.resources = resources;
         this.textures = textures;
         this.size = size;
-        shown = open(getStage());
+        asked = getStage();
+        shown = open(asked);
     }
 
     /**
@@ -106,7 +111,8 @@ public final class ThemePreview implements ViewScene
      */
     private ResourceKey getStage()
     {
-        return look.getStage() == null ? find(resources, theme) : look.getStage();
+        final ResourceKey usual = look.getUsual() == null ? find(resources, theme) : look.getUsual();
+        return look.getStage() == null ? usual : look.getStage();
     }
 
     /**
@@ -117,6 +123,19 @@ public final class ThemePreview implements ViewScene
      * @return The key of the stage file, the one of the first stage if none has its name.
      */
     static ResourceKey find(Resources resources, ResourceKey theme)
+    {
+        final ResourceKey found = findNamed(resources, theme);
+        return found == null ? DEFAULT : found;
+    }
+
+    /**
+     * Find the stage that has the name of a theme.
+     * 
+     * @param resources The resources.
+     * @param theme The key of the theme file.
+     * @return The key of the stage file, {@code null} for none.
+     */
+    static ResourceKey findNamed(Resources resources, ResourceKey theme)
     {
         final String path = theme.path();
         final int at = path.lastIndexOf(THEMES);
@@ -131,7 +150,26 @@ public final class ThemePreview implements ViewScene
                 name = name.substring(0, Math.max(0, name.lastIndexOf('-')));
             }
         }
-        return found == null ? DEFAULT : found;
+        return found;
+    }
+
+    /**
+     * Show the stage asked for, or keep the one shown if it cannot be opened.
+     */
+    private void change()
+    {
+        asked = getStage();
+        try
+        {
+            final Shown next = open(asked);
+            shown.close();
+            shown = next;
+        }
+        catch (final DefinitionException | ResourceException exception)
+        {
+            System.getLogger(ThemePreview.class.getName())
+                  .log(System.Logger.Level.WARNING, "Stage not shown: " + asked, exception);
+        }
     }
 
     /**
@@ -184,7 +222,7 @@ public final class ThemePreview implements ViewScene
                                                       images,
                                                       textures,
                                                       PictureOptions.DEFAULT);
-        return new Shown(key, view, camera, picture, sheets, width, height);
+        return new Shown(view, camera, picture, sheets, width, height);
     }
 
     /**
@@ -212,10 +250,9 @@ public final class ThemePreview implements ViewScene
     @Override
     public void update(double stepSeconds)
     {
-        if (!shown.stage.equals(getStage()))
+        if (!asked.equals(getStage()))
         {
-            shown.close();
-            shown = open(getStage());
+            change();
         }
         if (look.isMoving())
         {
@@ -250,7 +287,6 @@ public final class ThemePreview implements ViewScene
     /**
      * A stage shown.
      * 
-     * @param stage The key of its file.
      * @param view The view.
      * @param camera The camera.
      * @param picture The picture.
@@ -258,8 +294,7 @@ public final class ThemePreview implements ViewScene
      * @param width The width of the map, pixels.
      * @param height The height of the map, pixels.
      */
-    private record Shown(ResourceKey stage,
-                         PlayerView view,
+    private record Shown(PlayerView view,
                          StageCamera camera,
                          StagePicture picture,
                          SheetGroup sheets,

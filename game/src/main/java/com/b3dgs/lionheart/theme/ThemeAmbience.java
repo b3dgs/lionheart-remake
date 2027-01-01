@@ -52,18 +52,18 @@ public record ThemeAmbience(Kind kind, double density, List<Integer> registers, 
 {
     /** Largest density: a view of 400 x 240 pixels then holds 1,500 particles. */
     public static final double MAX_DENSITY = 4.0;
+    /** Smallest density: about one particle in a view. */
+    public static final double MIN_DENSITY = 0.002;
     /** Largest speed of the air. */
     public static final double MAX_WIND = 10.0;
-    /** Smallest density: about one particle in a view. */
-    private static final double MIN_DENSITY = 0.002;
+    /** Most registers. */
+    public static final int MAX_REGISTERS = 8;
     /** Member of the kind. */
     private static final String MEMBER_KIND = "kind";
     /** Member of the density. */
     private static final String MEMBER_DENSITY = "density";
     /** Member of the registers. */
     private static final String MEMBER_REGISTERS = "registers";
-    /** Most registers. */
-    private static final int MAX_REGISTERS = 8;
     /** Member of the wind. */
     private static final String MEMBER_WIND = "wind";
     /** Member of the gusts. */

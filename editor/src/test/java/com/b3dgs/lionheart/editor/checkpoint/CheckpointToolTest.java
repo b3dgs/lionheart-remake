@@ -25,6 +25,8 @@ import java.io.IOException;
 import java.util.List;
 
 import javax.swing.JButton;
+import javax.swing.JSpinner;
+import javax.swing.SpinnerNumberModel;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -119,5 +121,70 @@ final class CheckpointToolTest
         bench.drag(false, x, y, x + 1.0, y, x + 3.0, y);
 
         assertEquals(x + 3.0, tool.getPlaces().getStart().x(), 0.51);
+    }
+
+    /**
+     * Test that the sizes of an area stay above 0, and that the numbers stay in the level.
+     */
+    @Test
+    void testLimits()
+    {
+        tool.getList().setAdding(true);
+        bench.click(20.0, 30.0);
+        final List<JSpinner> numbers = ToolBench.findAll(tool.getProperties(), JSpinner.class);
+        assertEquals(6, numbers.size());
+
+        for (final JSpinner number : numbers)
+        {
+            final SpinnerNumberModel model = (SpinnerNumberModel) number.getModel();
+            number.setValue(model.getMaximum());
+            number.setValue(model.getMinimum());
+        }
+
+        assertEquals(List.of(), bench.getRefusals());
+        assertTrue(tool.getSelected().area().width() > 0.0);
+        assertTrue(tool.getSelected().area().height() > 0.0);
+        assertEquals(0.0, tool.getSelected().restartX());
+    }
+
+    /**
+     * Test that what changes nothing changes nothing: a list already sorted, the first one earlier, the start already
+     * on the ground.
+     */
+    @Test
+    void testNothing()
+    {
+        tool.sort();
+        tool.select(CheckpointTool.START_INDEX);
+        tool.land();
+        final int changes = bench.getChanges();
+
+        tool.sort();
+        tool.land();
+        tool.select(0);
+        tool.reorder(0);
+        tool.reorder(-1);
+
+        assertEquals(changes, bench.getChanges());
+        assertEquals(List.of(), bench.getRefusals());
+    }
+
+    /**
+     * Test that a place stays in the level: a click out of it adds nothing, a drag stops at its side.
+     */
+    @Test
+    void testOutside()
+    {
+        final int count = getCheckpoints().size();
+        tool.getList().setAdding(true);
+        bench.click(-3.0, 5.0);
+        bench.click(5.0, 10_000.0);
+        tool.getList().setAdding(false);
+        assertEquals(count, getCheckpoints().size());
+
+        final double x = tool.getPlaces().getStart().x();
+        final double y = tool.getPlaces().getStart().y();
+        bench.drag(false, x, y, x - 1_000.0, y);
+        assertEquals(0.0, tool.getPlaces().getStart().x());
     }
 }

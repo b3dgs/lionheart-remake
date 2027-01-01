@@ -66,19 +66,23 @@ final class LookControls
     /**
      * Create the controls.
      * 
-     * @param keys The keys of the files of the project.
+     * @param themes The stages the theme can be shown in.
      * @param theme The key of the theme file.
      */
-    LookControls(List<String> keys, ResourceKey theme)
+    LookControls(ThemeStages themes, ResourceKey theme)
     {
         super();
         look = ThemeLook.of(theme);
-        final List<String> stages = new ArrayList<>(keys.stream().filter(key -> key.endsWith(STAGE)).sorted().toList());
-        stages.add(0, "The stage of this theme");
+        look.setUsual(themes.getUsual());
+        final List<String> stages = new ArrayList<>();
+        stages.add("The stage of this theme");
+        themes.getStages().forEach(key -> stages.add(key.path()));
         final JComboBox<String> stage = new JComboBox<>(stages.stream()
                                                               .map(LookControls::getName)
                                                               .toArray(String[]::new));
         stage.setName("stage");
+        stage.setToolTipText("The stages made of the tiles of this theme");
+        stage.setSelectedIndex(look.getStage() == null ? 0 : Math.max(0, stages.indexOf(look.getStage().path())));
         stage.addActionListener(event -> look.setStage(stage.getSelectedIndex() == 0
                                                        ? null
                                                        : new ResourceKey(stages.get(stage.getSelectedIndex()))));

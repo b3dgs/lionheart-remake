@@ -26,6 +26,9 @@ package com.b3dgs.lionheart.editor.ground;
  */
 public record GroundStroke(int fromX, int fromY, int toX, int toY)
 {
+    /** The slope of a line that has none of its own. */
+    static final int NONE = Integer.MIN_VALUE;
+
     /**
      * Get the first column.
      * 
@@ -47,24 +50,39 @@ public record GroundStroke(int fromX, int fromY, int toX, int toY)
     }
 
     /**
-     * Get the heights of the sides of the columns, from the left: a floor, a slope in the middle, a floor.
+     * Get the slope, the same for every column.
      * 
-     * @param slope The half tiles a column of the slope takes, 0 for a floor at the height
-     *            where the stroke starts. The height where the stroke ends is the
-     *            nearest one these slopes reach.
-     * @return The heights, one more than the columns.
+     * @return The half tiles a column goes up from the left to the right, {@link #NONE} if the columns do not go up
+     *         by the same height.
      */
-    int[] heights(int slope)
+    int slope()
     {
         final int width = width();
-        final int wanted = slope == 0 ? 0 : (int) Math.round((toY - fromY) / (double) slope);
-        final int steps = Math.clamp(wanted, -width, width);
-        final int before = (width - Math.abs(steps)) / 2;
+        final int rise = toX < fromX ? fromY - toY : toY - fromY;
+        final int slope;
+        if (width == 0)
+        {
+            slope = 0;
+        }
+        else
+        {
+            slope = rise % width == 0 ? rise / width : NONE;
+        }
+        return slope;
+    }
+
+    /**
+     * Get the heights of the sides of the columns, from the left, along the straight line.
+     * 
+     * @return The heights, one more than the columns.
+     */
+    int[] heights()
+    {
+        final int width = width();
         final int[] heights = new int[width + 1];
         for (int i = 0; i <= width; i++)
         {
-            final int done = Math.clamp(i - (long) before, 0, Math.abs(steps));
-            final int height = fromY + slope * Integer.signum(steps) * done;
+            final int height = fromY + (int) Math.round((toY - fromY) * (double) i / Math.max(1, width));
             heights[toX < fromX ? width - i : i] = height;
         }
         return heights;

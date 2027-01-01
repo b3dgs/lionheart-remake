@@ -35,8 +35,6 @@ final class AmbienceFields
 {
     /** The step of a value. */
     private static final double STEP = 0.1;
-    /** The least density. */
-    private static final double LEAST_DENSITY = 0.0001;
     /** The step of a density. */
     private static final double STEP_DENSITY = 0.001;
     /** The side of a tone. */
@@ -85,7 +83,7 @@ final class AmbienceFields
                        index -> change.set(ThemePath.of(path, ThemePath.KIND), names.get(index)));
         fields.addReal("Density",
                 path + "/density",
-                new FormNumber(LEAST_DENSITY,
+                new FormNumber(ThemeAmbience.MIN_DENSITY,
                                ThemeAmbience.MAX_DENSITY,
                                STEP_DENSITY,
                                "",
@@ -98,7 +96,8 @@ final class AmbienceFields
     }
 
     /**
-     * Create the tones of the ambience: colours of the palette, from the darkest.
+     * Create the tones of the ambience: colours of the palette, from the darkest. The last one cannot be taken away,
+     * nor one more than the game takes be added.
      * 
      * @param path The path of their list.
      * @return The boxes.
@@ -118,7 +117,10 @@ final class AmbienceFields
             form.onRefresh(() ->
             {
                 button.setIcon(new ColorSquare(SIDE, draft.getColor(ThemePage.PALETTE + '/' + register), false));
-                button.setSelected(draft.getList(path).contains(register));
+                final List<Object> tones = draft.getList(path);
+                final boolean used = tones.contains(register);
+                button.setSelected(used);
+                button.setEnabled(used ? tones.size() > 1 : tones.size() < ThemeAmbience.MAX_REGISTERS);
             });
             row.add(button);
         }

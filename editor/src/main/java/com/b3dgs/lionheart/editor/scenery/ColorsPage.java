@@ -100,7 +100,7 @@ final class ColorsPage implements ThemePage, GradientEditor.Listener
         super();
         this.draft = draft;
         this.change = change;
-        picker = new ColorPicker((color, held) -> change.set(PALETTE + '/' + selected, ThemeColor.name(color), held));
+        picker = new ColorPicker(this::paint);
         final JPanel grid = new JPanel(new GridLayout(0, COLUMNS, 2, 2));
         final ButtonGroup group = new ButtonGroup();
         for (int i = 0; i < ThemeColor.COLORS; i++)
@@ -189,6 +189,17 @@ final class ColorsPage implements ThemePage, GradientEditor.Listener
         tint.putIfAbsent(CopperSteps.COLOR, ThemeColor.name(0));
         tint.put(ThemePath.AMOUNT, ThemeDraft.copyNumber(amount));
         change.set(path, amount > 0.0 ? tint : null);
+    }
+
+    /**
+     * Change the colour of the register selected.
+     * 
+     * @param color The colour.
+     * @param held {@code true} while the mouse drags.
+     */
+    private void paint(int color, boolean held)
+    {
+        change.set(PaletteEdit.TINTS, PaletteEdit.set(draft, selected, ThemeColor.name(color)), held);
     }
 
     /**
@@ -281,7 +292,7 @@ final class ColorsPage implements ThemePage, GradientEditor.Listener
             final String list = getList(selected);
             final boolean alone = draft.getObject(GRADATION + '/' + list).size() == 1;
             draft.hold(true);
-            change.set(PALETTE + '/' + selected, ThemeColor.name(keys.get(0).color()), true);
+            paint(keys.get(0).color(), true);
             change.set(alone ? GRADATION + '/' + list : getPath(list, selected), null);
         }
     }

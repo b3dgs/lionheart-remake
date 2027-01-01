@@ -33,8 +33,6 @@ import com.b3dgs.lionheart.editor.form.FormNumber;
  */
 final class CheckpointForm
 {
-    /** The most tiles of a place. */
-    private static final double FAR = 10_000.0;
     /** A pixel, tiles. */
     private static final double PIXEL = 1.0 / 16;
     /** The unit. */
@@ -108,9 +106,9 @@ final class CheckpointForm
                           checkpoint.name(),
                           "Once the hero met its area, he comes back at its restart, unless he met a later one.");
             form.addSection("Restart of the hero");
-            addNumber("Column", "The middle of the hero", checkpoint::restartX, x -> CheckpointTool
+            addNumber("Column", getColumns("The middle of the hero"), checkpoint::restartX, x -> CheckpointTool
                 .moveRestart(tool.getSelected(), x, tool.getSelected().restartY()));
-            addNumber("Height", "The feet of the hero", checkpoint::restartY, y -> CheckpointTool
+            addNumber("Height", getRows("The feet of the hero"), checkpoint::restartY, y -> CheckpointTool
                 .moveRestart(tool.getSelected(), tool.getSelected().restartX(), y));
             addLand();
             addArea();
@@ -143,11 +141,20 @@ final class CheckpointForm
     {
         form.addSection("Area to meet");
         final String tip = "A high area is met by a jump too";
-        addArea("Left", tip, LevelArea::x, (area, x) -> new LevelArea(x, area.y(), area.width(), area.height()));
-        addArea("Bottom", tip, LevelArea::y, (area, y) -> new LevelArea(area.x(), y, area.width(), area.height()));
-        addArea("Width", tip, LevelArea::width, (area, w) -> new LevelArea(area.x(), area.y(), w, area.height()));
+        addArea("Left",
+                getColumns(tip),
+                LevelArea::x,
+                (area, x) -> new LevelArea(x, area.y(), area.width(), area.height()));
+        addArea("Bottom",
+                getRows(tip),
+                LevelArea::y,
+                (area, y) -> new LevelArea(area.x(), y, area.width(), area.height()));
+        addArea("Width",
+                getSize(tool.getPlaces().getWidth(), tip),
+                LevelArea::width,
+                (area, w) -> new LevelArea(area.x(), area.y(), w, area.height()));
         addArea("Height of the area",
-                tip,
+                getSize(tool.getPlaces().getHeight(), tip),
                 LevelArea::height,
                 (area, h) -> new LevelArea(area.x(), area.y(), area.width(), h));
     }
@@ -156,34 +163,71 @@ final class CheckpointForm
      * Add a number of the area.
      * 
      * @param label The label.
-     * @param tip The tool tip.
+     * @param number What it is.
      * @param value Gives the value of an area.
      * @param change Gives the area with another value.
      */
     private void addArea(String label,
-                         String tip,
+                         FormNumber number,
                          ToDoubleFunction<LevelArea> value,
                          AreaChange change)
     {
         addNumber(label,
-                  tip,
+                  number,
                   () -> value.applyAsDouble(tool.getSelected().area()),
-                  number -> CheckpointTool.withArea(tool.getSelected(),
-                                                    change.change(tool.getSelected().area(), number)));
+                  size -> CheckpointTool.withArea(tool.getSelected(),
+                                                  change.change(tool.getSelected().area(), size)));
+    }
+
+    /**
+     * Get what a column of the level is.
+     * 
+     * @param tip The tool tip.
+     * @return The number.
+     */
+    private FormNumber getColumns(String tip)
+    {
+        return new FormNumber(0.0, tool.getPlaces().getWidth(), PIXEL, TILES, tip);
+    }
+
+    /**
+     * Get what a row of the level is.
+     * 
+     * @param tip The tool tip.
+     * @return The number.
+     */
+    private FormNumber getRows(String tip)
+    {
+        return new FormNumber(0.0, tool.getPlaces().getHeight(), PIXEL, TILES, tip);
+    }
+
+    /**
+     * Get what a size of an area is: a pixel at least, an area without one cannot be met.
+     * 
+     * @param most The size of the level.
+     * @param tip The tool tip.
+     * @return The number.
+     */
+    private static FormNumber getSize(double most, String tip)
+    {
+        return new FormNumber(PIXEL, most, PIXEL, TILES, tip);
     }
 
     /**
      * Add a number of the checkpoint.
      * 
      * @param label The label.
-     * @param tip The tool tip.
+     * @param limits What it is.
      * @param value Gives the value.
      * @param change Gives the checkpoint with another value.
      */
-    private void addNumber(String label, String tip, DoubleSupplier value, DoubleFunction<LevelCheckpoint> change)
+    private void addNumber(String label,
+                           FormNumber limits,
+                           DoubleSupplier value,
+                           DoubleFunction<LevelCheckpoint> change)
     {
         form.addNumber(label,
-                       new FormNumber(0.0, FAR, PIXEL, TILES, tip),
+                       limits,
                        value,
                        number -> tool.change(change.apply(number)));
     }

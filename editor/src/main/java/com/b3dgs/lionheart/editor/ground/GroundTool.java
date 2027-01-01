@@ -57,13 +57,12 @@ public final class GroundTool implements GameTool
     private static final double RADIUS = 0.2;
     /** How many seeds are tried for another look. */
     private static final int LOOKS = 20;
+    /** What is told when the drag follows no slope of the style. */
+    private static final String IMPOSSIBLE = "This ground does not go that way. It has: ";
+    /** What is told when the style has no tiles for a line at its place. */
+    private static final String UNKNOWN = "The maps of the game never join this line to what is beside it";
     /** How near a ground a line starts from it, half tiles. */
     private static final int NEAR_START = 2;
-    /** How near a ground a line ends on it, half tiles: less, so that a flat line stays flat. */
-    private static final int NEAR_END = 1;
-
-    /** How much a flat line can go up or down under the hand, half tiles. */
-    private static final double FLAT = 1.25;
 
     /** The tab. */
     private final GameToolContext context;
@@ -87,8 +86,6 @@ public final class GroundTool implements GameTool
     private GameToolPress pointer;
     /** Where the drag in progress started, {@code null} for none. */
     private Side start;
-    /** The press it started with. */
-    private GameToolPress pressed;
     /** The last stroke seen, {@code null} for none. */
     private Drawn drawn;
     /** The map before the last stroke applied, {@code null} for none. */
@@ -157,19 +154,8 @@ public final class GroundTool implements GameTool
     @Override
     public void update()
     {
-        layer = -1;
-        tileset = null;
-        TileLayer ground = null;
-        final List<LevelLayer> layers = context.getLevel().layers();
-        for (int i = layers.size() - 1; i >= 0; i--)
-        {
-            if (layers.get(i) instanceof final TileLayer tiles)
-            {
-                layer = i;
-                ground = tiles;
-                tileset = tiles.tileset();
-            }
-        }
+        final TileLayer ground = findGround();
+        tileset = ground == null ? null : ground.tileset();
         set = tileset == null ? null : library.get(tileset);
         map = set == null ? null : new GroundMap(ground, set.pairs().getTiles().getNone());
         brush = set == null ? null : new GroundBrush(set.pairs(), set.walls(), map);
@@ -184,6 +170,27 @@ public final class GroundTool implements GameTool
         }
         palette.show(set, tileset, last != null);
         StartView.show(context);
+    }
+
+    /**
+     * Find the layer of the ground: the first one of tiles.
+     * 
+     * @return The layer, {@code null} if the level has none.
+     */
+    private TileLayer findGround()
+    {
+        layer = -1;
+        TileLayer ground = null;
+        final List<LevelLayer> layers = context.getLevel() == null ? List.of() : context.getLevel().layers();
+        for (int i = layers.size() - 1; i >= 0; i--)
+        {
+            if (layers.get(i) instanceof final TileLayer tiles)
+            {
+                layer = i;
+                ground = tiles;
+            }
+        }
+        return ground;
     }
 
     /**
@@ -202,21 +209,19 @@ public final class GroundTool implements GameTool
      * Get the place of a press.
      * 
      * @param press The press.
-     * @param near How near the ground is, half tiles.
      * @return The nearest side of a column, at the height of a ground near it if there is one.
      */
-    private Side getSide(GameToolPress press, int near)
+    private Side getSide(GameToolPress press)
     {
         final int x = Math.clamp((int) Math.rint(press.x()), 0, map.getWidth());
         final int y = Math.clamp((int) Math.rint(press.y() * 2.0), 0, map.getHeight() * 2);
-        return new Side(x, brush.findHeight(x, y, near));
+        return new Side(x, brush.findHeight(x, y, NEAR_START));
     }
 
     @Override
     public void press(GameToolPress press)
     {
         pointer = press;
-        pressed = press;
         start = null;
         if (map == null)
         {
@@ -224,7 +229,7 @@ public final class GroundTool implements GameTool
         }
         else if (palette.getStyle() != null)
         {
-            start = getSide(press, NEAR_START);
+            start = getSide(press);
         }
         context.repaint();
     }
@@ -250,13 +255,17 @@ public final class GroundTool implements GameTool
         {
             final Drawn done = getDrawn();
             start = null;
-            if (done.stroke.width() == 0)
+            if (done == null)
+            {
+                context.tell(IMPOSSIBLE + GroundTrail.describe(palette.getStyle().style()));
+            }
+            else if (done.stroke.width() == 0)
             {
                 context.tell("Drag to draw a ground: its length and its slope follow the pointer");
             }
             else if (done.change.isEmpty())
             {
-                context.tell("Nothing to change here");
+                context.tell(done.erasing ? "No ground to erase here" : UNKNOWN);
             }
             else
             {
@@ -301,7 +310,7 @@ public final class GroundTool implements GameTool
             {
                 seed++;
                 final Drawn other = draw(again, undone, last, false);
-                same = GroundChange.of(set.pairs(), map, other.after).isEmpty();
+                same = GroundChange.of(set.pairs(), map, other.after).isEmpty() || other.change.isEmpty();
                 if (!same)
                 {
                     apply(undone, other);
@@ -317,15 +326,21 @@ public final class GroundTool implements GameTool
     /**
      * Get the stroke of the drag in progress.
      * 
-     * @return The stroke and what it changes.
+     * @return The stroke and what it changes, {@code null} if the style has no slope that way.
      */
     private Drawn getDrawn()
     {
-        final Side end = getEnd();
-        final GroundStroke stroke = new GroundStroke(start.x, start.y, end.x, end.y);
         final boolean erasing = palette.isErasing() || pointer.free();
+        final GroundStroke stroke = getStroke(erasing);
         final GroundOptions options = palette.getOptions(seed);
-        if (drawn == null || !drawn.stroke.equals(stroke) || drawn.erasing != erasing || !drawn.options.equals(options))
+        if (stroke == null)
+        {
+            drawn = null;
+        }
+        else if (drawn == null
+                 || !drawn.stroke.equals(stroke)
+                 || drawn.erasing != erasing
+                 || !drawn.options.equals(options))
         {
             drawn = draw(brush, map, stroke, erasing);
         }
@@ -333,15 +348,25 @@ public final class GroundTool implements GameTool
     }
 
     /**
-     * Get the end of the drag in progress.
+     * Get the line of the drag in progress.
      * 
-     * @return The side under the pointer, at the height of the start for a line about flat.
+     * @param erasing {@code true} to erase: the line then goes anywhere.
+     * @return The line, {@code null} if the style has no slope that way.
      */
-    private Side getEnd()
+    private GroundStroke getStroke(boolean erasing)
     {
-        final Side end = getSide(pointer, NEAR_END);
-        final boolean flat = Math.abs(pointer.y() - pressed.y()) * 2.0 <= FLAT;
-        return flat ? new Side(end.x, start.y) : end;
+        final GroundStroke stroke;
+        if (erasing)
+        {
+            final Side end = getSide(pointer);
+            stroke = new GroundStroke(start.x, start.y, end.x, end.y);
+        }
+        else
+        {
+            final GroundTrail trail = brush.getTrail(palette.getStyle().style());
+            stroke = trail.find(start.x, start.y, pointer.x(), pointer.y());
+        }
+        return stroke;
     }
 
     /**
@@ -382,20 +407,37 @@ public final class GroundTool implements GameTool
     {
         if (map != null && start != null)
         {
-            final Drawn done = getDrawn();
-            drawChange(pen, done.change);
-            final GroundStroke stroke = done.stroke;
-            pen.setColor(done.erasing ? ERASED : LINE);
-            pen.circle(stroke.fromX(), stroke.fromY() / 2.0, RADIUS);
-            pen.circle(stroke.toX(), stroke.toY() / 2.0, RADIUS);
-            pen.line(stroke.fromX(), stroke.fromY() / 2.0, stroke.toX(), stroke.toY() / 2.0);
+            drawDrag(pen, getDrawn());
         }
         else if (map != null && pointer != null && palette.getStyle() != null)
         {
-            final Side side = getSide(pointer, NEAR_START);
+            final Side side = getSide(pointer);
             pen.setColor(palette.isErasing() || pointer.free() ? ERASED : LINE);
             pen.circle(side.x, side.y / 2.0, RADIUS);
         }
+    }
+
+    /**
+     * Draw the drag in progress: the ground it gives, or a line to the pointer when it gives none.
+     * 
+     * @param pen The pen.
+     * @param done The stroke, {@code null} if the style has no slope that way.
+     */
+    private void drawDrag(LevelPen pen, Drawn done)
+    {
+        pen.setColor(ERASED);
+        double x = pointer.x();
+        double y = pointer.y();
+        if (done != null)
+        {
+            drawChange(pen, done.change);
+            pen.setColor(done.erasing ? ERASED : LINE);
+            x = done.stroke.toX();
+            y = done.stroke.toY() / 2.0;
+            pen.circle(x, y, RADIUS);
+        }
+        pen.circle(start.x, start.y / 2.0, RADIUS);
+        pen.line(start.x, start.y / 2.0, x, y);
     }
 
     /**

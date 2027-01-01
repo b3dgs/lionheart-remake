@@ -61,7 +61,7 @@ final class LevelPlaces
     /**
      * Create the places of a level.
      * 
-     * @param level The level.
+     * @param level The level, {@code null} while its file is not valid.
      * @param ground Its ground, {@code null} without one.
      * @param tileset The tiles of its ground, {@code null} without one.
      */
@@ -71,7 +71,7 @@ final class LevelPlaces
         this.level = level;
         this.ground = ground;
         this.tileset = tileset;
-        index = find(level);
+        index = level == null ? -1 : find(level);
     }
 
     /**
@@ -102,6 +102,38 @@ final class LevelPlaces
     boolean isUsable()
     {
         return index >= 0;
+    }
+
+    /**
+     * Get the width of the level: a place out of it is never met.
+     * 
+     * @return The width, tiles, 0 without a level.
+     */
+    double getWidth()
+    {
+        return level == null ? 0.0 : level.width();
+    }
+
+    /**
+     * Get the height of the level.
+     * 
+     * @return The height, tiles, 0 without a level.
+     */
+    double getHeight()
+    {
+        return level == null ? 0.0 : level.height();
+    }
+
+    /**
+     * Tell whether a place is in the level.
+     * 
+     * @param x The horizontal place, tiles.
+     * @param y The vertical place, tiles.
+     * @return {@code true} if it is.
+     */
+    boolean isIn(double x, double y)
+    {
+        return x >= 0.0 && x < getWidth() && y >= 0.0 && y < getHeight();
     }
 
     /**

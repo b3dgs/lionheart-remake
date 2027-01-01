@@ -239,8 +239,8 @@ final class GroundPalette
         }
         else
         {
-            text = "Drag to draw: sideways for a floor, up or down for a slope. Start at the end of a ground to"
-                   + " continue it.";
+            text = "Drag to draw " + (getStyle() == null ? "a ground" : GroundTrail.describe(getStyle().style()))
+                   + ". Start at the end of a ground to continue it.";
         }
         hint.setText(wrap(text));
     }
@@ -324,7 +324,7 @@ final class GroundPalette
             setHorizontalAlignment(SwingConstants.CENTER);
             setBorder(BorderFactory.createCompoundBorder(getBorder(),
                                                          BorderFactory.createEmptyBorder(GAP, GAP, GAP, GAP)));
-            final String slopes = example.style().getSlopes().isEmpty() ? "floors only" : "floors and slopes";
+            final String slopes = GroundTrail.describe(example.style());
             final String name = "Ground " + (index + 1);
             getAccessibleContext().setAccessibleName(name + ", " + slopes);
             setToolTipText(name + ": " + slopes);

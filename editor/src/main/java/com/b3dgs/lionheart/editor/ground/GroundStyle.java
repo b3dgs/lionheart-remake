@@ -17,18 +17,21 @@
 package com.b3dgs.lionheart.editor.ground;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.NavigableSet;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.IntStream;
 
 import com.b3dgs.lionheart.editor.ground.GroundColumn.Bottom;
+import com.b3dgs.lionheart.editor.ground.GroundFamilies.Family;
 
 /**
- * A style of ground ready to draw: its columns and the slopes of every style, with what it costs to put each of them on
- * the right of each other.
+ * A style of ground ready to draw: its columns and its slopes, with what it costs to put each of them on the right of
+ * each other.
  */
 public final class GroundStyle
 {
@@ -40,6 +43,14 @@ public final class GroundStyle
     private static final double UNLIKE = 4.0;
     /** What two columns that do not follow each other in a map cost. */
     private static final double JUMP = 0.3;
+    /** What the end of a ground beside the start of another one costs: a line has no gap. */
+    private static final double GAP = 4.0;
+    /** The part of the columns of a style that end it at most, for a style with ends of its own. */
+    private static final double ENDED_SHARE = 0.3;
+    /** The part of the slopes of the maps a slope takes at least to be drawn. */
+    private static final double COMMON = 0.05;
+    /** How many times the maps repeat a slope at least. */
+    private static final int FEWEST = 12;
     /** The rows under the surface where the context counts. */
     private static final int CONTEXT = 4;
     /** Two columns that cannot be side by side. */
@@ -57,11 +68,23 @@ public final class GroundStyle
     private final double[] costs;
     /** The values of the surfaces of the style. */
     private final Set<Integer> surfaces = new HashSet<>();
-    /** The slopes it draws, half tiles for a column. */
+    /** The slopes that follow each other in the maps, the left one first. */
+    private final Set<List<Integer>> changes = new HashSet<>();
+    /** How many times each slope meets a floor at an even height and at an odd one. */
+    private final Map<Integer, int[]> ends = new HashMap<>();
+    /** How many of the columns of each slope start at an even height and at an odd one. */
+    private final Map<Integer, int[]> sides = new HashMap<>();
+    /** {@code true} if it has floors, {@code false} for a rope. */
+    private final boolean floors;
+    /** {@code true} if most of its columns are thin. */
+    private final boolean thin;
+    /** The slopes it draws, half tiles a column goes up from the left to the right. */
     private final NavigableSet<Integer> slopes = new TreeSet<>();
     /** {@code true} if most of its columns are filled down. */
     private final boolean filled;
-    /** What each pair costs: the left column first, {@code null} until it is asked. */
+    /** {@code true} if it has ends of its own, {@code false} if it is cut anywhere, as a rope. */
+    private final boolean ended;
+    /** What each pair costs: the left column first, not a number until it is asked. */
     private final double[][] joins;
 
     /**
@@ -69,24 +92,25 @@ public final class GroundStyle
      * 
      * @param pairs The pairs seen.
      * @param learner The columns of the maps.
-     * @param own The indexes of the columns of the style.
+     * @param family The columns of the style.
      */
-    GroundStyle(GroundPairs pairs, GroundLearner learner, List<Integer> own)
+    GroundStyle(GroundPairs pairs, GroundLearner learner, Family family)
     {
         super();
         this.pairs = pairs;
         this.learner = learner;
         final List<GroundColumn> all = learner.getColumns();
-        final double[] extra = measure(learner);
-        own.forEach(index -> extra[index.intValue()] = 0.0);
+        final List<Integer> own = family.own();
+        floors = family.floors();
+        final double[] extra = measure(learner, family);
         indexes = IntStream.range(0, extra.length).filter(i -> extra[i] < NEVER).toArray();
         columns = Arrays.stream(indexes).mapToObj(all::get).toArray(GroundColumn[]::new);
         costs = new double[indexes.length];
-        final boolean thin = 2 * own.stream().filter(index -> isThin(all.get(index))).count() > own.size();
+        thin = 2 * own.stream().filter(index -> isThin(all.get(index))).count() > own.size();
         for (int i = 0; i < costs.length; i++)
         {
             costs[i] = extra[indexes[i]] + columns[i].cut();
-            if (extra[indexes[i]] > 0.0 && isThin(columns[i]) != thin)
+            if (extra[indexes[i]] > OTHER_SLOPE && isThin(columns[i]) != thin)
             {
                 costs[i] += UNLIKE;
             }
@@ -94,28 +118,31 @@ public final class GroundStyle
         joins = new double[indexes.length][];
         own.forEach(index -> surfaces.add(Integer.valueOf(all.get(index).surface())));
         filled = 2 * own.stream().filter(index -> all.get(index).bottom() == Bottom.FILLED).count() > own.size();
-        findSlopes(thin);
+        ended = own.stream().filter(index -> isEnding(all.get(index))).count() < ENDED_SHARE * own.size();
+        findSlopes();
     }
 
     /**
-     * Measure what the columns that are not those of a style cost: those of slopes, and those beside them.
+     * Measure what the columns of a family cost: its own, those of its slopes, and those the maps put beside them.
      * 
      * @param learner The columns of the maps.
+     * @param family The family.
      * @return The costs, {@link #NEVER} for a column left out.
      */
-    private static double[] measure(GroundLearner learner)
+    private static double[] measure(GroundLearner learner, Family family)
     {
         final List<GroundColumn> all = learner.getColumns();
         final double[] extra = new double[all.size()];
-        for (int i = 0; i < extra.length; i++)
-        {
-            extra[i] = all.get(i).slope() == 0 ? NEVER : OTHER_SLOPE;
-        }
-        for (final Long follow : learner.getFollows())
+        Arrays.fill(extra, NEVER);
+        family.slopes().forEach(index -> extra[index.intValue()] = OTHER_SLOPE);
+        family.own().forEach(index -> extra[index.intValue()] = 0.0);
+        final double[] known = extra.clone();
+        for (final Long follow : family.floors() ? learner.getFollows() : List.<Long>of())
         {
             final int left = (int) (follow.longValue() >>> Integer.SIZE);
             final int right = follow.intValue();
-            if (all.get(left).slope() != 0 || all.get(right).slope() != 0)
+            if (known[left] < NEVER && all.get(left).slope() != 0
+                || known[right] < NEVER && all.get(right).slope() != 0)
             {
                 extra[left] = Math.min(extra[left], OTHER);
                 extra[right] = Math.min(extra[right], OTHER);
@@ -125,22 +152,112 @@ public final class GroundStyle
     }
 
     /**
-     * Find the slopes the style draws: those the maps repeat.
-     * 
-     * @param thin {@code true} if its grounds are thin.
+     * Find the slopes the style draws, those the maps repeat, how they follow each other and where they end.
      */
-    private void findSlopes(boolean thin)
+    private void findSlopes()
     {
-        final List<GroundColumn> all = learner.getColumns();
+        final Map<Integer, Integer> counts = new HashMap<>();
+        final Map<Integer, GroundColumn> known = new HashMap<>();
+        for (int i = 0; i < indexes.length; i++)
+        {
+            known.put(Integer.valueOf(indexes[i]), columns[i]);
+        }
         for (final Long follow : learner.getFollows())
         {
-            final GroundColumn left = all.get((int) (follow.longValue() >>> Integer.SIZE));
-            final GroundColumn right = all.get(follow.intValue());
-            if (left.slope() != 0 && left.slope() == right.slope() && isThin(left) == thin && isThin(right) == thin)
+            final int first = (int) (follow.longValue() >>> Integer.SIZE);
+            final int second = follow.intValue();
+            final GroundColumn left = known.get(Integer.valueOf(first));
+            final GroundColumn right = known.get(Integer.valueOf(second));
+            if (left != null && right != null)
             {
-                slopes.add(Integer.valueOf(Math.abs(left.slope())));
+                learn(left, right, Math.min(learner.getUses(first), learner.getUses(second)), counts);
             }
         }
+        final double total = counts.values().stream().mapToInt(Integer::intValue).sum();
+        counts.forEach((slope, count) ->
+        {
+            if (count.intValue() >= Math.max(FEWEST, COMMON * total))
+            {
+                slopes.add(slope);
+            }
+        });
+        for (final GroundColumn column : columns)
+        {
+            count(sides, column.slope(), column.left(), 1);
+        }
+    }
+
+    /**
+     * Learn from two columns that follow each other.
+     * 
+     * @param left The left one.
+     * @param right The right one.
+     * @param uses How many times they do.
+     * @param counts How many times each slope goes on, changed.
+     */
+    private void learn(GroundColumn left, GroundColumn right, int uses, Map<Integer, Integer> counts)
+    {
+        changes.add(List.of(Integer.valueOf(left.slope()), Integer.valueOf(right.slope())));
+        if (left.slope() == 0 || right.slope() == 0)
+        {
+            count(ends, left.slope(), left.right(), uses);
+            count(ends, right.slope(), right.left(), uses);
+        }
+        else if (left.slope() == right.slope())
+        {
+            counts.merge(Integer.valueOf(left.slope()), Integer.valueOf(uses), Integer::sum);
+        }
+    }
+
+    /**
+     * Count a height where a slope is seen.
+     * 
+     * @param counts The counts by slope, even heights first, changed.
+     * @param slope The slope.
+     * @param height The height, half tiles.
+     * @param uses How many times it is seen.
+     */
+    private static void count(Map<Integer, int[]> counts, int slope, int height, int uses)
+    {
+        counts.computeIfAbsent(Integer.valueOf(slope), key -> new int[2])[height & 1] += uses;
+    }
+
+    /**
+     * Tell whether a line can end at a height: where its slope meets a floor in the maps, on a tile or in its middle,
+     * else where its tiles start.
+     * 
+     * @param slope The slope, half tiles a column.
+     * @param height The height, half tiles.
+     * @return {@code true} if it can.
+     */
+    boolean isEnd(int slope, int height)
+    {
+        final Integer key = Integer.valueOf(slope);
+        final int[] seen = slope == 0 ? sides.get(key) : ends.getOrDefault(key, sides.get(key));
+        return seen != null && seen[height & 1] >= COMMON * (seen[0] + seen[1]);
+    }
+
+    /**
+     * Tell whether the style draws a slope.
+     * 
+     * @param slope The half tiles a column goes up, from the left to the right.
+     * @return {@code true} for a floor, unless the style is a rope, and for the slopes the maps repeat.
+     */
+    boolean hasSlope(int slope)
+    {
+        return slope == 0 ? floors : slopes.contains(Integer.valueOf(slope));
+    }
+
+    /**
+     * Tell whether a slope follows another one somewhere in the maps.
+     * 
+     * @param left The slope at the left, half tiles a column.
+     * @param right The slope at the right.
+     * @return {@code true} if it does, or if they are the same.
+     */
+    boolean isFollowed(int left, int right)
+    {
+        return left == right || changes.contains(List.of(Integer.valueOf(left), Integer.valueOf(right)));
     }
 
     /**
@@ -167,7 +284,7 @@ public final class GroundStyle
     /**
      * Get the slopes the style draws.
      * 
-     * @return The half tiles a column takes, the gentlest first.
+     * @return The half tiles a column goes up from the left to the right, without the floors.
      */
     NavigableSet<Integer> getSlopes()
     {
@@ -218,24 +335,26 @@ public final class GroundStyle
     }
 
     /**
-     * Get what it costs to put each column on the right of one.
+     * Get what it costs to put a column on the right of another one of the same height there.
      * 
      * @param left The index of the left one.
-     * @return The costs by index, infinite where the heights do not meet.
+     * @param right The index of the right one.
+     * @return The cost, infinite where the heights do not meet.
      */
-    double[] getJoins(int left)
+    double getJoin(int left, int right)
     {
         double[] join = joins[left];
         if (join == null)
         {
             join = new double[columns.length];
-            for (int right = 0; right < join.length; right++)
-            {
-                join[right] = measure(left, right);
-            }
+            Arrays.fill(join, Double.NaN);
             joins[left] = join;
         }
-        return join;
+        if (Double.isNaN(join[right]))
+        {
+            join[right] = measure(left, right);
+        }
+        return join[right];
     }
 
     /**
@@ -257,13 +376,37 @@ public final class GroundStyle
         }
         else if (learner.isFollowing(indexes[left], indexes[right]))
         {
-            cost = first.decorated() == second.decorated() ? 0.0 : measure(first, second, shift / 2);
+            cost = getGap(first, second)
+                   + (first.decorated() == second.decorated() ? 0.0 : measure(first, second, shift / 2));
         }
         else
         {
-            cost = JUMP + measure(first, second, shift / 2);
+            cost = JUMP + getGap(first, second) + measure(first, second, shift / 2);
         }
         return cost;
+    }
+
+    /**
+     * Get what the gap between two columns costs.
+     * 
+     * @param first The left one.
+     * @param second The right one.
+     * @return The cost, 0 unless the maps end a ground with the first one and start one with the second.
+     */
+    private double getGap(GroundColumn first, GroundColumn second)
+    {
+        return ended && isEnding(first) && pairs.getBeside(pairs.getOutside(), second.surface()) <= 0.0 ? GAP : 0.0;
+    }
+
+    /**
+     * Tell whether the maps end a ground with a column.
+     * 
+     * @param column The column.
+     * @return {@code true} if nothing is on the right of its surface somewhere.
+     */
+    private boolean isEnding(GroundColumn column)
+    {
+        return pairs.getBeside(column.surface(), pairs.getOutside()) <= 0.0;
     }
 
     /**

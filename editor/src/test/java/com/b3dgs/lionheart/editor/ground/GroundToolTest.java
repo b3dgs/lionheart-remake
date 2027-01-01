@@ -16,16 +16,15 @@
  */
 package com.b3dgs.lionheart.editor.ground;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -50,8 +49,15 @@ final class GroundToolTest
     private static final int SIDE = 2;
     /** The height of a line, half tiles. */
     private static final int LOW = 30;
-    /** The height of a higher line. */
-    private static final int HIGH = 38;
+    /** The first column of a slope. */
+    private static final int LEFT = 14;
+    /** The columns of a slope. */
+    private static final int LENGTH = 8;
+
+    /** The joins never seen in the maps a slope between two floors has at most. */
+    private static final int UNSEEN = 70;
+    /** The slopes of the main ground of the first world: two columns for a tile, and the slide. */
+    private static final List<Integer> SLOPES = List.of(-4, -1, 1, 4);
 
     /** The tab. */
     private static ToolBench bench;
@@ -134,8 +140,25 @@ final class GroundToolTest
     }
 
     /**
-     * Test a flat line, a slope linked to its end, another line linked to the top, in each world that has slopes: the
-     * surface goes from one to another without a hole nor a step.
+     * Draw on a map with a style, solid if the style is.
+     * 
+     * @param set The grounds.
+     * @param example The style.
+     * @param map The map.
+     * @param stroke The line.
+     * @return The map with the line.
+     */
+    private static GroundMap draw(GroundSet set, GroundSet.Example example, GroundMap map, GroundStroke stroke)
+    {
+        final GroundStyle style = example.style();
+        return new GroundBrush(set.pairs(), set.walls(), map).draw(style,
+                                                                   stroke,
+                                                                   new GroundOptions(style.isFilled(), false, 1L));
+    }
+
+    /**
+     * Test each slope of each style between two floors, in each world that has slopes: the surface goes from one to
+     * another without a hole nor a step, and the slope is the same from an end to the other.
      * 
      * @param level The level.
      * @throws IOException If it cannot be read.
@@ -143,25 +166,128 @@ final class GroundToolTest
     @ParameterizedTest
     @ValueSource(strings =
     {
-        LEVEL, "worlds/world-3/levels/3-1/level.json"
+        LEVEL, "worlds/world-3/levels/3-1/level.json", "worlds/world-4/levels/4-1/level.json",
+        "worlds/world-5/levels/5-e/level.json", "worlds/world-8/levels/8-1/level.json",
+        "worlds/desert/levels/d-1/level.json", "worlds/underworld/levels/u-1/level.json"
     })
-    void testLineSlopeLink(String level) throws IOException
+    void testSlopes(String level) throws IOException
     {
         final GroundSet set = learn(level);
-        final GroundMap empty = new GroundMap(SIZE, SIZE, set.pairs().getOutside());
-
-        final GroundMap flat = draw(set, empty, new GroundStroke(4, LOW, 12, LOW), false);
-        assertArrayEquals(IntStream.generate(() -> LOW).limit(9).toArray(), read(set, flat, 4, 12, LOW));
-        assertEquals(0, GroundChange.of(set.pairs(), empty, flat).unseen(), "Only joins of the original");
-
-        final GroundMap slope = draw(set, flat, new GroundStroke(12, LOW, 24, HIGH), false);
-        final GroundMap all = draw(set, slope, new GroundStroke(24, HIGH, 34, HIGH), false);
-        final int[] heights = read(set, all, 4, 34, LOW);
-        assertEquals(LOW, heights[0]);
-        assertEquals(HIGH, heights[heights.length - 1]);
-        for (int i = 1; i < heights.length; i++)
+        for (final GroundSet.Example example : set.examples())
         {
-            assertTrue(heights[i] >= heights[i - 1], "Never down on the way up");
+            for (final Integer slope : example.style().getSlopes())
+            {
+                final int half = example.style().isEnd(slope.intValue(), LOW) ? 0 : 1;
+                final int low = half + (slope.intValue() > 0 ? LOW : LOW - LENGTH * slope.intValue());
+                final int high = low + LENGTH * slope.intValue();
+                final int top = LEFT + LENGTH;
+                final boolean joined = example.style().isFollowed(0, slope.intValue())
+                                       && example.style().isFollowed(slope.intValue(), 0);
+                GroundMap map = new GroundMap(SIZE, 2 * SIZE, set.pairs().getOutside());
+                if (joined)
+                {
+                    map = draw(set, example, map, new GroundStroke(2, low, LEFT, low));
+                    map = draw(set, example, map, new GroundStroke(top, high, SIZE - 2, high));
+                }
+                map = draw(set, example, map, new GroundStroke(LEFT, low, top, high));
+                final int first = joined ? 2 : LEFT;
+                final int last = joined ? SIZE - 2 : top;
+                final int[] heights = read(set, map, first, last, low);
+                for (int x = first; x < last; x++)
+                {
+                    final int wanted = x < LEFT || x >= top ? 0 : slope.intValue();
+                    assertEquals(wanted,
+                                 heights[x + 1 - first] - heights[x - first],
+                                 level + " slope " + slope + " at " + x);
+                }
+                final GroundMap empty = new GroundMap(SIZE, 2 * SIZE, set.pairs().getOutside());
+                final int unseen = GroundChange.of(set.pairs(), empty, map).unseen();
+                assertTrue(unseen <= UNSEEN, level + " slope " + slope + ": " + unseen + " joins never seen");
+            }
+        }
+    }
+
+    /**
+     * Test that the line follows the pointer to the nearest slope of the ground, and that there is none between two
+     * slopes: nothing goes straight up, nor between the gentle slope and the slide.
+     * 
+     * @throws IOException If a map cannot be read.
+     */
+    @Test
+    void testTrail() throws IOException
+    {
+        final GroundSet set = learn(LEVEL);
+        final GroundStyle style = set.examples().get(0).style();
+        final GroundMap empty = new GroundMap(SIZE, 2 * SIZE, set.pairs().getOutside());
+        final GroundTrail trail = new GroundTrail(style, new GroundBrush(set.pairs(), set.walls(), empty), empty);
+
+        assertEquals(SLOPES, List.copyOf(style.getSlopes()));
+        assertEquals(0, trail.find(LEFT, LOW, LEFT + 0.3, 15.2).width());
+        assertEquals(new GroundStroke(LEFT, LOW, LEFT + LENGTH, LOW),
+                     trail.find(LEFT, LOW, LEFT + LENGTH, LOW / 2.0 + 0.4));
+        for (final Integer slope : SLOPES)
+        {
+            final int height = LOW + LENGTH * slope.intValue();
+            assertEquals(slope.intValue(), trail.find(LEFT, LOW, LEFT + LENGTH, height / 2.0 + 0.3).slope());
+            assertEquals(-slope.intValue(), trail.find(LEFT, LOW, LEFT - LENGTH, height / 2.0 + 0.3).slope());
+        }
+        assertNull(trail.find(LEFT, LOW, LEFT, LOW / 2.0 + LENGTH));
+        assertNull(trail.find(LEFT, LOW, LEFT + LENGTH, LOW / 2.0 + LENGTH));
+        assertNull(trail.find(LEFT, LOW, LEFT - LENGTH, LOW / 2.0 + LENGTH));
+        assertEquals("floors, slopes 2x y, x 2y", GroundTrail.describe(style));
+    }
+
+    /**
+     * Test that the brush draws nothing for a slope the style has not, or whose columns do not go up by the same height.
+     * 
+     * @throws IOException If a map cannot be read.
+     */
+    @Test
+    void testImpossible() throws IOException
+    {
+        final GroundSet set = learn(LEVEL);
+        final GroundMap empty = new GroundMap(SIZE, 2 * SIZE, set.pairs().getOutside());
+        for (final int height : new int[]
+        {
+            LOW + 2 * LENGTH, LOW + 3 * LENGTH, LOW + 1, LOW + 6 * LENGTH
+        })
+        {
+            final GroundMap drawn = draw(set, empty, new GroundStroke(LEFT, LOW, LEFT + LENGTH, height), false);
+
+            assertTrue(GroundChange.of(set.pairs(), empty, drawn).isEmpty(), () -> "Height " + height);
+        }
+    }
+
+    /**
+     * Test that a rope is a style of its own: it has no floor, and it is drawn over a ground without changing it.
+     * 
+     * @throws IOException If a map cannot be read.
+     */
+    @Test
+    void testRope() throws IOException
+    {
+        final GroundSet set = learn(LEVEL);
+        final GroundMap empty = new GroundMap(SIZE, 2 * SIZE, set.pairs().getOutside());
+        final GroundMap floor = draw(set, empty, new GroundStroke(2, LOW, SIZE - 2, LOW), false);
+        final List<GroundSet.Example> ropes = set.examples().stream().filter(one -> !one.style().hasSlope(0)).toList();
+
+        assertEquals(List.of(List.of(2), List.of(-1)),
+                     ropes.stream().map(one -> List.copyOf(one.style().getSlopes())).toList());
+        for (final GroundSet.Example rope : ropes)
+        {
+            final int slope = rope.style().getSlopes().first().intValue();
+            final int low = LOW + LENGTH;
+            final int start = rope.style().isEnd(slope, low) ? low : low + 1;
+            final GroundTrail trail = new GroundTrail(rope.style(),
+                                                      new GroundBrush(set.pairs(), set.walls(), floor),
+                                                      floor);
+            assertNull(trail.find(LEFT, start, LEFT + LENGTH, start / 2.0));
+
+            final GroundStroke line = new GroundStroke(LEFT, start, LEFT + LENGTH, start + LENGTH * slope);
+            final GroundMap drawn = draw(set, rope, floor, line);
+
+            assertFalse(GroundChange.of(set.pairs(), floor, drawn).isEmpty());
+            read(set, drawn, 2, SIZE - 2, LOW);
         }
     }
 
@@ -278,15 +404,15 @@ final class GroundToolTest
         final GroundMap empty = new GroundMap(SIZE, SIZE, set.pairs().getOutside());
         for (final GroundSet.Example example : set.examples())
         {
+            final int slope = example.style().hasSlope(0) ? 0 : example.style().getSlopes().last().intValue();
+            final int start = example.style().isEnd(slope, LOW) ? LOW : LOW + 1;
+            final GroundStroke line = new GroundStroke(5, start, 25, start + 20 * slope);
             final GroundMap drawn = new GroundBrush(set.pairs(), set.walls(), empty).draw(example.style(),
-                                                                                          new GroundStroke(5,
-                                                                                                           LOW,
-                                                                                                           25,
-                                                                                                           LOW),
+                                                                                          line,
                                                                                           new GroundOptions(false,
                                                                                                             true,
                                                                                                             1L));
-            assertFalse(GroundChange.of(set.pairs(), empty, drawn).isEmpty());
+            assertFalse(GroundChange.of(set.pairs(), empty, drawn).isEmpty(), () -> GroundTrail.describe(example.style()));
         }
     }
 
@@ -320,6 +446,60 @@ final class GroundToolTest
             bench.undo();
         }
         assertEquals(before, getMap());
+    }
+
+    /**
+     * Test that the tool changes nothing and says what the ground has when the mouse goes where it cannot, then that
+     * another look of nothing changes nothing.
+     * 
+     * @throws IOException If a map cannot be read.
+     */
+    @Test
+    void testRefused() throws IOException
+    {
+        learn(LEVEL);
+        final GroundTool tool = new GroundTool(bench, library);
+        bench.show(tool);
+        final TileLayer before = getMap();
+
+        bench.drag(false, 30.0, 45.0, 30.0, 52.0);
+        assertEquals("This ground does not go that way. It has: floors, slopes 2x y, x 2y", bench.getMessage());
+        bench.drag(false, 30.0, 45.0, 37.0, 52.0);
+        assertEquals("This ground does not go that way. It has: floors, slopes 2x y, x 2y", bench.getMessage());
+        tool.redraw();
+
+        assertEquals(0, bench.getChanges());
+        assertEquals(before, getMap());
+    }
+
+    /**
+     * Test that a ground is cut beside a rope, which has no end to change.
+     * 
+     * @throws IOException If a map cannot be read.
+     */
+    @Test
+    void testCutBesideRope() throws IOException
+    {
+        final GroundSet set = learn(LEVEL);
+        final GroundMap empty = new GroundMap(SIZE, 2 * SIZE, set.pairs().getOutside());
+        final GroundSet.Example rope = set.examples()
+                                          .stream()
+                                          .filter(one -> !one.style().hasSlope(0))
+                                          .findFirst()
+                                          .orElseThrow();
+        final int slope = rope.style().getSlopes().first().intValue();
+        final int start = rope.style().isEnd(slope, LOW) ? LOW : LOW + 1;
+        final GroundStroke line = new GroundStroke(LEFT, start, LEFT + LENGTH, start + LENGTH * slope);
+        final GroundMap drawn = draw(set, rope, empty, line);
+
+        final GroundStroke half = new GroundStroke(LEFT, start, LEFT + 4, start + 4 * slope);
+        final GroundMap cut = new GroundBrush(set.pairs(), set.walls(), drawn).erase(set.examples().get(0).style(),
+                                                                                     half,
+                                                                                     1L);
+
+        final List<GroundScan.Found> left = new GroundScan(set.pairs(), cut).getFound();
+        assertFalse(left.isEmpty());
+        assertTrue(left.stream().allMatch(found -> found.x() >= LEFT + 4), left::toString);
     }
 
     /**

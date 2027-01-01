@@ -33,8 +33,6 @@ final class GroundStyles
     static final int THIN = 2;
     /** How much more than chance two styles must follow each other to be one: the lower, the larger the styles. */
     private static final double RESOLUTION = 0.2;
-    /** The columns a style has at least. */
-    private static final int FEWEST = 12;
 
     /** The columns. */
     private final GroundLearner learner;
@@ -180,39 +178,12 @@ final class GroundStyles
     }
 
     /**
-     * Get the styles, the most used first.
+     * Get the style of each surface.
      * 
-     * @return The indexes of the columns of each.
+     * @return The styles by surface, a style being named by one of its surfaces.
      */
-    List<List<Integer>> getStyles()
+    Map<Integer, Integer> getStyles()
     {
-        final Map<Integer, List<Integer>> sorted = new HashMap<>();
-        for (int i = 0; i < learner.getColumns().size(); i++)
-        {
-            final Integer style = styles.get(learner.getColumns().get(i).surface());
-            if (style != null)
-            {
-                sorted.computeIfAbsent(style, key -> new ArrayList<>()).add(i);
-            }
-        }
-        return sorted.values()
-                     .stream()
-                     .filter(style -> countUses(style) >= FEWEST)
-                     .sorted(Comparator.comparingInt(this::countUses).reversed())
-                     .toList();
-    }
-
-    /**
-     * Get the number of times the floors of a style were seen: a style of slopes only draws no line.
-     * 
-     * @param style The columns.
-     * @return The number of times.
-     */
-    private int countUses(List<Integer> style)
-    {
-        return style.stream()
-                    .filter(index -> learner.getColumns().get(index).slope() == 0)
-                    .mapToInt(learner::getUses)
-                    .sum();
+        return styles;
     }
 }

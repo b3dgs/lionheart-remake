@@ -16,6 +16,7 @@
  */
 package com.b3dgs.lionheart.editor.scenery;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -36,6 +37,7 @@ import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
+import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
@@ -44,6 +46,7 @@ import javax.swing.JSlider;
 import javax.swing.JSpinner;
 import javax.swing.JTextField;
 import javax.swing.JToggleButton;
+import javax.swing.SpinnerNumberModel;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -51,13 +54,17 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.b3dgs.lionengine.editor.EditorLauncher;
+import com.b3dgs.lionengine.editor.ViewScene;
 import com.b3dgs.lionengine.editor.Workspace;
 import com.b3dgs.lionengine.editor.inspector.InspectorModel;
 import com.b3dgs.lionengine.editor.view.GamePreview;
 import com.b3dgs.lionengine.render.CommandBuffer;
+import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
 import com.b3dgs.lionheart.editor.Editor;
+import com.b3dgs.lionheart.editor.RandomHand;
 import com.b3dgs.lionheart.editor.ToolBench;
+import com.b3dgs.lionheart.theme.ThemeAmbience;
 import com.b3dgs.lionheart.theme.ThemeFile;
 import com.b3dgs.lionheart.theme.ThemeParts;
 import com.b3dgs.lionheart.view.ViewSize;
@@ -69,6 +76,10 @@ final class ThemeEditorTest
 {
     /** The first theme. */
     private static final String SWAMP = "worlds/world-1/theme/1-1.json";
+    /** The button that writes a file. */
+    private static final String KEEP = "Keep as my version";
+    /** The gestures on a form. */
+    private static final int GESTURES = 60;
     /** The list of the page of the background. */
     private static final String ITEMS = "sceneItems";
 
@@ -177,6 +188,153 @@ final class ThemeEditorTest
         preview.render(buffer, 1.0);
         assertNull(preview.getRefusal());
         preview.close();
+    }
+
+    /**
+     * Test that a theme is offered the stages made of its tiles only, that its view draws each of them, and that
+     * using its form at random fails nowhere and is never refused.
+     * 
+     * @param key The key of the theme file.
+     * @throws IOException If it cannot be read.
+     */
+    @ParameterizedTest
+    @MethodSource("getThemes")
+    void testEverything(String key) throws IOException
+    {
+        open(ToolBench.DATA, key);
+        final File file = model.getFile();
+        final JComboBox<?> stages = find(JComboBox.class, "stage");
+        final ViewScene view = ToolBench.createView(workspace, file);
+        for (int i = stages.getItemCount() - 1; i >= 0; i--)
+        {
+            stages.setSelectedIndex(i);
+            assertNotEquals("random", stages.getSelectedItem());
+            view.update(0.02);
+            view.render(new CommandBuffer(320, 240, 1), 1.0);
+        }
+        view.close();
+        final RandomHand hand = new RandomHand(3L);
+        for (int i = 0; i < GESTURES; i++)
+        {
+            assertDoesNotThrow(() -> hand.use(form, List.of(KEEP)), hand::toString);
+            form = editor.create(model, null);
+            final List<String> refusals = ToolBench.findAll(form, JLabel.class)
+                                                   .stream()
+                                                   .map(JLabel::getText)
+                                                   .filter(text -> text != null && text.contains("Not changed"))
+                                                   .toList();
+            assertEquals(List.of(), refusals, hand::toString);
+        }
+        ThemeLook.of(new ThemePictures(model).getKey()).setStage(null);
+    }
+
+    /**
+     * Test the stages offered to a theme: those made of its tiles, never the random one, which has no level until it is
+     * played.
+     * 
+     * @throws IOException If the theme cannot be read.
+     */
+    @Test
+    void testStages() throws IOException
+    {
+        open(ToolBench.DATA, "worlds/desert/theme/desert.json");
+        final ThemeStages desert = new ThemePictures(model).getStages();
+        assertEquals(List.of("worlds/desert/levels/d-1/stage.json",
+                             "worlds/desert/levels/d-2/stage.json",
+                             "worlds/desert/levels/d-e/stage.json"),
+                     desert.getStages().stream().map(ResourceKey::path).toList());
+        assertEquals("worlds/desert/levels/d-1/stage.json", desert.getUsual().path());
+
+        open(ToolBench.DATA, "worlds/custom/theme/dawn.json");
+        final ThemeStages dawn = new ThemePictures(model).getStages();
+        assertEquals("worlds/custom/levels/dusk/stage.json", dawn.getUsual().path());
+        assertTrue(dawn.getStages().contains(new ResourceKey("worlds/world-1/levels/1-1/stage.json")));
+        assertFalse(dawn.getStages().contains(new ResourceKey("worlds/random/stage.json")));
+        assertFalse(dawn.getStages().contains(new ResourceKey("worlds/world-3/levels/3-1/stage.json")));
+    }
+
+    /**
+     * Test that the view keeps the stage it shows when another one cannot be opened.
+     * 
+     * @throws IOException If the theme cannot be read.
+     */
+    @Test
+    void testStageRefused() throws IOException
+    {
+        open(ToolBench.DATA, SWAMP);
+        final File file = model.getFile();
+        final ThemeLook look = ThemeLook.of(new ResourceKey(SWAMP));
+        final ViewScene view = ToolBench.createView(workspace, file);
+        try
+        {
+            look.setStage(new ResourceKey("worlds/random/stage.json"));
+            final CommandBuffer buffer = new CommandBuffer(320, 240, 1);
+            view.update(0.02);
+            view.update(0.02);
+            view.render(buffer, 1.0);
+            assertTrue(buffer.size() > 0);
+        }
+        finally
+        {
+            view.close();
+            look.setStage(null);
+        }
+    }
+
+    /**
+     * Test that a colour of the palette that a shift replaces can be changed: the shift goes with the colour.
+     * 
+     * @throws IOException If the theme cannot be read.
+     */
+    @Test
+    void testShift() throws IOException
+    {
+        open(ToolBench.DATA, "worlds/world-2/theme/2-3.json");
+        final ThemeDraft draft = new ThemeDraft(model);
+        draft.read();
+        final String before = (String) draft.getList(ThemePage.PALETTE).get(3);
+        assertTrue(draft.getObject("tints/shift").containsKey(before), before);
+
+        assertTrue(draft.set(PaletteEdit.TINTS, PaletteEdit.set(draft, 3, "f0f")), draft.getRefusal());
+        draft.read();
+
+        assertEquals("f0f", draft.getList(ThemePage.PALETTE).get(3));
+        assertFalse(draft.getObject("tints/shift").containsKey(before));
+        assertEquals(0xFF00FF, draft.getColor(ThemePage.PALETTE + "/3") & 0xFFFFFF);
+    }
+
+    /**
+     * Test the limits of the air: the least density is taken by the game, one tone at least stays, eight at most.
+     * 
+     * @throws IOException If the theme cannot be read.
+     */
+    @Test
+    void testAmbience() throws IOException
+    {
+        open(ToolBench.DATA, SWAMP);
+        choose("Ambience: leaves, rain, snow, fog...");
+        final JSpinner density = find(JSpinner.class, "Density");
+        density.setValue(((SpinnerNumberModel) density.getModel()).getMinimum());
+        assertEquals(ThemeAmbience.MIN_DENSITY, read().ambience().density());
+
+        for (int i = 1; i < 16; i++)
+        {
+            final JToggleButton tone = find(JToggleButton.class, "tone" + i);
+            if (!tone.isSelected() && tone.isEnabled())
+            {
+                tone.doClick();
+            }
+        }
+        assertEquals(ThemeAmbience.MAX_REGISTERS, read().ambience().registers().size());
+        for (int i = 1; i < 16; i++)
+        {
+            final JToggleButton tone = find(JToggleButton.class, "tone" + i);
+            if (tone.isSelected() && tone.isEnabled())
+            {
+                tone.doClick();
+            }
+        }
+        assertEquals(1, read().ambience().registers().size());
     }
 
     /**
@@ -339,7 +497,7 @@ final class ThemeEditorTest
 
         ToolBench.findAll(form, JButton.class)
                  .stream()
-                 .filter(button -> "Keep as my version".equals(button.getText()))
+                 .filter(button -> KEEP.equals(button.getText()))
                  .findFirst()
                  .orElseThrow()
                  .doClick();

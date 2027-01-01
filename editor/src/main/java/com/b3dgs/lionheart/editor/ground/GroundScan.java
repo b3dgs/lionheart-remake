@@ -38,6 +38,9 @@ final class GroundScan
     /** The cells around one, and itself, in a row and in a column. */
     private static final int AROUND = 3;
 
+    /** The half tiles a column of a slide goes up. */
+    static final int STEEP = 4;
+
     /** The pairs seen. */
     private final GroundPairs pairs;
     /** The map. */
@@ -65,6 +68,7 @@ final class GroundScan
         {
             find(x);
         }
+        joinTops();
         findSmall();
     }
 
@@ -174,6 +178,53 @@ final class GroundScan
             body[(top + 1) * map.getWidth() + x] = true;
         }
         return y;
+    }
+
+    /**
+     * Join each slide to the floor at its top: the tiles hold no collision in the last column, whose floor is as high
+     * as the slide would be at its other side. This column is then the last one of the slide.
+     */
+    private void joinTops()
+    {
+        for (int i = 0; i < found.size(); i++)
+        {
+            final Found floor = found.get(i);
+            final boolean flat = floor.left == floor.right;
+            if (flat && isTop(floor, -1))
+            {
+                found.set(i, new Found(floor.x, floor.y, floor.left - STEEP, floor.right, floor.end));
+            }
+            else if (flat && isTop(floor, 1))
+            {
+                found.set(i, new Found(floor.x, floor.y, floor.left, floor.right - STEEP, floor.end));
+            }
+        }
+    }
+
+    /**
+     * Tell whether a slide ends under a floor.
+     * 
+     * @param floor The floor.
+     * @param side -1 for a slide at its left, 1 at its right.
+     * @return {@code true} if it does, and if nothing else continues the slide nor the floor there.
+     */
+    private boolean isTop(Found floor, int side)
+    {
+        final int top = floor.left - STEEP;
+        boolean slide = false;
+        boolean continued = false;
+        for (final Found one : found)
+        {
+            final int near = side < 0 ? one.right : one.left;
+            if (one.x == floor.x + side)
+            {
+                slide |= near == top && (one.right - one.left) * -side == STEEP;
+                continued |= near == floor.left;
+            }
+            final int inner = side < 0 ? one.left : one.right;
+            continued |= one.x == floor.x && inner == top;
+        }
+        return slide && !continued;
     }
 
     /**
