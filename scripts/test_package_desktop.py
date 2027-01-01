@@ -62,20 +62,30 @@ class PackageDesktopTest(unittest.TestCase):
             PACKAGE.java_feature("jpackage")
 
     def test_java_options(self):
-        """LWJGL gets its options from Java 24 on, another JAR and an earlier runtime get none."""
+        """Every application gets the memory options; LWJGL its own from Java 24 on, another JAR and an earlier runtime
+        none of them."""
+        memory = list(PACKAGE.MEMORY_OPTIONS)
         with tempfile.TemporaryDirectory() as folder:
             plain, native = Path(folder) / "plain.jar", Path(folder) / "native.jar"
             for jar, entry in ((plain, "com/example/Game.class"), (native, "org/lwjgl/glfw/GLFW.class")):
                 with zipfile.ZipFile(jar, "w") as zipped:
                     zipped.writestr(entry, b"")
-            self.assertEqual([], PACKAGE.java_options(native, 21, "Linux"))
-            self.assertEqual([], PACKAGE.java_options(plain, 25, "Darwin"))
-            self.assertEqual([PACKAGE.FIRST_THREAD], PACKAGE.java_options(native, 21, "Darwin"))
+            self.assertEqual(memory, PACKAGE.java_options(native, 21, "Linux"))
+            self.assertEqual(memory, PACKAGE.java_options(plain, 25, "Darwin"))
+            self.assertEqual([*memory, PACKAGE.FIRST_THREAD], PACKAGE.java_options(native, 21, "Darwin"))
             options = PACKAGE.java_options(native, 24, "Linux")
-            self.assertEqual(list(PACKAGE.LWJGL_OPTIONS), options)
+            self.assertEqual([*memory, *PACKAGE.LWJGL_OPTIONS], options)
             command = PACKAGE.jpackage_command(folder, "Linux", "MyApp", native, "2.0.0", "input", "dist", options=options)
-            self.assertEqual(len(options), command.count("--java-options"))
-            self.assertEqual(options[0], value(command, "--java-options"))
+            given = [command[index + 1] for index, word in enumerate(command) if word == "--java-options"]
+            self.assertEqual(options, given)
+
+    def test_memory_options(self):
+        """The heap has a first size and a limit, and the memory document names every option."""
+        sizes = {option[:4]: int(option[4:-1]) for option in PACKAGE.MEMORY_OPTIONS if option.startswith("-Xm")}
+        self.assertLess(sizes["-Xms"], sizes["-Xmx"])
+        text = (ROOT / "docs/memory.md").read_text(encoding="utf-8")
+        for option in PACKAGE.MEMORY_OPTIONS:
+            self.assertIn(f"`{option}`", text)
 
     def test_runtime_modules(self):
         """The runtime holds the modules of the last line of jdeps and the locale data; other output is refused."""
