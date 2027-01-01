@@ -359,22 +359,34 @@ the files of its stage they changed.
 | Objects | J | Places, moves, copies, edits and removes the objects | The placement file of the level |
 | Checkpoints | C | Adds, moves, orders and removes the checkpoints and the start | The stage and the level files |
 
-**Ground.** The palette shows the styles of ground of the tileset, each with a picture drawn by the brush itself. They are learnt
-from the maps of the game with this tileset, nothing is set by hand (`GroundLibrary`, `GroundStyles`).
+**Ground.** The palette shows the styles of ground of the tileset, each with a picture drawn by the brush itself and the slopes it
+has. They are learnt from the maps of the game with this tileset, nothing is set by hand: `GroundLibrary` reads the maps, `GroundStyles`
+groups the surfaces that follow each other, `GroundFamilies` gives each floor the slopes the maps join to it.
 
-- Drag sideways for a floor, up or down for a slope: the line takes the gentlest slope the style has that reaches the pointer. The
-  result is shown before the button is released; Escape gives it up.
-- A line that starts or ends on a ground joins it, and up to three of its columns change when the join needs it. An end in the open
-  gets the edge of the style. A ground met within four tiles over or six under the line is replaced. A trunk, too steep to be walked,
-  is covered and never cut.
+- A style draws only the slopes that the maps repeat for it, a line being one slope from an end to the other:
+
+  | Slope | For a tile up | Where |
+  |---|---|---|
+  | `2x y` | two columns | the gentle slope of most grounds |
+  | `x y` | one column | worlds 3 and 4, the underworld, a rope of world 1 |
+  | `x 2y` | half a column | the slide of world 1, which the hero goes down by itself |
+
+- Drag sideways for a floor, up or down for a slope: the line follows the pointer on the nearest slope the style has, and ends where the
+  maps end it. Where the pointer is near none of them the line is red, and releasing the button changes nothing: the line below the
+  view names the slopes of the style. There is no slope between two of them, and no line mixes two slopes.
+- A rope is a style of its own, without floor. It meets and replaces ropes only, and passes behind the grounds.
+- A line that starts or ends on a ground of its style joins it, and up to three of its columns change when the join needs it. Two slopes
+  meet only if the maps make them meet. An end in the open gets the edge of the style. A ground met within four tiles over or six under the line is
+  replaced. A trunk, too steep to be walked, is covered and never cut.
+- The result is shown before the button is released; Escape gives it up.
 - `Fill down to the next ground` makes a solid ground with its sides; without it the ground hangs.
 - `Erase`, or Ctrl held, takes the ground near the line away and gives new ends to what is left. `Another look` draws the last line
   with other tiles.
 - The line under the view counts the joins the original maps never show. They are where to look first, and `Another look` may have
   fewer.
 
-Limits: the tilesets of 5-1 and 6-1 have no ground the brush can learn. Those of 2-1, 7-1 and u-1 give floors only, without slope.
-The steepest slopes and the corners of the filled grounds hold most of the joins never seen.
+Limits: the tilesets of 5-1 and 6-1 have no ground the brush can learn. Those of 2-1 and 7-1 give floors only, without slope. The
+corners of the filled grounds hold most of the joins never seen.
 
 **Objects.** The palette lists the types of objects of the stage by group, with their picture, and a field to search them. Choose one and
 click to place it. Click an object to select it, drag it to move it, hold Ctrl while dragging to copy it, press Delete to remove
@@ -384,17 +396,24 @@ handles in the view move what a parameter places, such as the ends of a path. Th
 `Show the parts other objects make` is set.
 
 **Checkpoints.** The list follows the order of the stage, the start first. `Add checkpoints` then a click adds one. Drag a checkpoint to
-move it with the point where the hero comes back, or this point alone. `Sort by distance` puts them in the order of the route.
+move it with the point where the hero comes back, or this point alone; it stays in the level. `Sort by distance` puts them in the order of the route.
+
+`EverythingTest` opens every file of the game with its view, then uses each tool at random on every level; `ThemeEditorTest` does the
+same with the form of each theme in each stage it is offered. Nothing may fail, and no change offered may be refused. A failure names
+the last gestures.
 
 ## The theme editor
 
 A theme file opens as a picture of the game with the theme, which follows each change while the mouse moves, and three tabs. `Shown in`
-chooses the stage of the picture, `Along` and `Height` the place of the camera.
+chooses the stage of the picture, `Along` and `Height` the place of the camera. The stages offered are those made of the same tiles as the
+stages that use the theme (`ThemeStages`): the colours of a theme mean nothing on other tiles. The random stage has no level until it is
+played, so it is not offered. A stage that cannot be opened leaves the picture as it is.
 
 - **Sky**: the copper colours as a vertical bar. Drag a handle to move a colour, double click the bar to add one; the line, the red, green and blue
   and the hexadecimal value are beside it. `Start from` takes the sky of another theme, `Colours of the Amiga` keeps the 4,096 of the
   machine.
-- **Colours**: the colours of the pictures of the background and of the water.
+- **Colours**: the colours of the pictures of the background and of the water. A colour that leaves the palette takes its entry of `shift`
+  and `objects` with it, and the colour chosen is the one shown.
 - **Background**: the ambience, the water, the ground in perspective, the layers and the moon or sun, from the nearest to the farthest, with
   their picture. `Add`, `Remove`, `Nearer` and `Farther` change the list; the settings of the chosen one are under it. A
   layer added from a picture already used is a copy of this layer with its colours.

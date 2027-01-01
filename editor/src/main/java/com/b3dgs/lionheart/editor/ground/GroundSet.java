@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.editor.ground;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The grounds a tileset can draw, learnt from the maps that use it.
@@ -32,6 +33,8 @@ public record GroundSet(GroundPairs pairs, GroundWalls walls, List<Example> exam
 {
     /** The columns of an example. */
     private static final int WIDTH = 10;
+    /** The columns of the one of a rope. */
+    private static final int ROPE = 6;
     /** The columns around it. */
     private static final int SIDE = 1;
     /** The rows of its map. */
@@ -55,9 +58,10 @@ public record GroundSet(GroundPairs pairs, GroundWalls walls, List<Example> exam
         final GroundLearner learner = new GroundLearner(pairs);
         maps.forEach(learner::learn);
         final List<Example> examples = new ArrayList<>();
-        for (final List<Integer> columns : new GroundStyles(learner, pairs.getOutside()).getStyles())
+        final Map<Integer, Integer> styles = new GroundStyles(learner, pairs.getOutside()).getStyles();
+        for (final GroundFamilies.Family family : new GroundFamilies(learner, styles).getFamilies())
         {
-            final Example example = draw(new GroundStyle(pairs, learner, columns), pairs, walls);
+            final Example example = draw(new GroundStyle(pairs, learner, family), pairs, walls);
             if (example != null)
             {
                 examples.add(example);
@@ -78,15 +82,34 @@ public record GroundSet(GroundPairs pairs, GroundWalls walls, List<Example> exam
     {
         final GroundMap map = new GroundMap(WIDTH + 2 * SIDE, HEIGHT, pairs.getOutside());
         final GroundBrush brush = new GroundBrush(pairs, walls, map);
-        final GroundStroke stroke = new GroundStroke(SIDE, LINE, SIDE + WIDTH, LINE);
+        final GroundStroke stroke = getLine(style);
         final boolean filled = style.isFilled();
         final GroundMap drawn = brush.draw(style, stroke, new GroundOptions(filled, false, 1));
         int own = 0;
-        for (int x = SIDE; x < SIDE + WIDTH; x++)
+        for (final GroundScan.Found found : new GroundScan(pairs, drawn).getFound())
         {
-            own += style.isOwn(drawn.get(x, LINE / 2 - 1)) ? 1 : 0;
+            own += style.isOwn(drawn.get(found.x(), found.y())) ? 1 : 0;
         }
-        return own >= OWN * WIDTH ? new Example(style, drawn) : null;
+        return own >= OWN * stroke.width() ? new Example(style, drawn) : null;
+    }
+
+    /**
+     * Get the line of an example: a floor, or the first slope of a rope.
+     * 
+     * @param style The style.
+     * @return The line.
+     */
+    private static GroundStroke getLine(GroundStyle style)
+    {
+        int slope = 0;
+        int width = WIDTH;
+        if (!style.hasSlope(0) && !style.getSlopes().isEmpty())
+        {
+            slope = style.getSlopes().last().intValue();
+            width = ROPE;
+        }
+        final int start = (slope < 0 ? LINE : LINE - slope * width) - (style.isEnd(slope, 0) ? 0 : 1);
+        return new GroundStroke(SIDE, start, SIDE + width, start + slope * width);
     }
 
     /**

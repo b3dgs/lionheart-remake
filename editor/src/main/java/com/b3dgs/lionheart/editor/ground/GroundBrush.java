@@ -18,7 +18,7 @@ package com.b3dgs.lionheart.editor.ground;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.NavigableSet;
+import java.util.Objects;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
 
@@ -71,42 +71,100 @@ public final class GroundBrush
     }
 
     /**
-     * Draw a line.
+     * Draw a line: one slope of the style from an end to the other.
      * 
      * @param style The style.
      * @param stroke The line.
      * @param options How to draw it.
-     * @return The map with the line, as before if nothing fits.
+     * @return The map with the line, as before if the style has no such slope or if nothing fits.
      */
     public GroundMap draw(GroundStyle style, GroundStroke stroke, GroundOptions options)
     {
-        final GroundMap map = before.copy();
-        if (stroke.width() > 0)
+        GroundMap map = null;
+        if (stroke.width() > 0 && style.hasSlope(stroke.slope()))
         {
-            final int[] line = stroke.heights(getSlope(style, stroke));
-            final List<Integer> heights = new ArrayList<>();
-            final Kept kept = link(stroke.left(), line, heights);
-            final int first = stroke.left() - kept.left();
-            final int[] all = heights.stream().mapToInt(Integer::intValue).toArray();
-            final boolean[] filled = new boolean[all.length - 1];
-            final GroundTarget target = new GroundTarget(first, all, kept, filled, options.decorated(), options.seed());
-            for (int i = 0; i < filled.length; i++)
+            final int[] line = stroke.heights();
+            final List<Integer> former = follow(style, stroke.left() - 1, line[0], -1);
+            final List<Integer> after = follow(style, stroke.left() + stroke.width(), line[line.length - 1], 1);
+            final boolean from = former.size() < 2
+                                 || style.isFollowed(former.get(0) - former.get(1), stroke.slope());
+            final boolean to = after.size() < 2 || style.isFollowed(stroke.slope(), after.get(1) - after.get(0));
+            if (from && to)
             {
-                final boolean old = target.isKept(i);
-                final int low = Math.min(all[i], all[i + 1]) - (old ? 0 : UNDER);
-                final int high = Math.max(all[i], all[i + 1]) + (old ? 0 : OVER);
-                filled[i] = clear(map, first + i, old, height -> height >= low && height <= high)
-                            || options.filled() && !old;
+                final Linked alone = new Linked(IntStream.of(line).boxed().toList(), Kept.NONE);
+                map = Objects.requireNonNullElseGet(draw(style, link(line, former, after), stroke, options),
+                                                    () -> drawOr(style, alone, stroke, options));
             }
-            Placed[] placed = new GroundSolver(style, pairs, target, map, before).solve();
-            if (fill(target, placed))
-            {
-                placed = new GroundSolver(style, pairs, target, map, before).solve();
-            }
-            write(map, target, placed);
+        }
+        return map == null ? before.copy() : map;
+    }
+
+    /**
+     * Draw a line with the columns it is linked to.
+     * 
+     * @param style The style.
+     * @param linked The heights with those of these columns.
+     * @param stroke The line.
+     * @param options How to draw it.
+     * @return The map with the line, as before if nothing fits.
+     */
+    private GroundMap drawOr(GroundStyle style, Linked linked, GroundStroke stroke, GroundOptions options)
+    {
+        final GroundMap map = draw(style, linked, stroke, options);
+        return map == null ? before.copy() : map;
+    }
+
+    /**
+     * Get what makes a drag a line of a style over this map.
+     * 
+     * @param style The style.
+     * @return The trail.
+     */
+    GroundTrail getTrail(GroundStyle style)
+    {
+        return new GroundTrail(style, this, before);
+    }
+
+    /**
+     * Draw a line with the columns it is linked to.
+     * 
+     * @param style The style.
+     * @param linked The heights with those of these columns.
+     * @param stroke The line.
+     * @param options How to draw it.
+     * @return The map with the line, {@code null} if nothing fits.
+     */
+    private GroundMap draw(GroundStyle style, Linked linked, GroundStroke stroke, GroundOptions options)
+    {
+        final GroundMap map = before.copy();
+        final int first = stroke.left() - linked.kept().left();
+        final int[] all = linked.heights().stream().mapToInt(Integer::intValue).toArray();
+        final boolean[] filled = new boolean[all.length - 1];
+        final GroundTarget target = new GroundTarget(first,
+                                                     all,
+                                                     linked.kept(),
+                                                     filled,
+                                                     options.decorated(),
+                                                     options.seed());
+        for (int i = 0; i < filled.length; i++)
+        {
+            final boolean old = target.isKept(i);
+            final int low = Math.min(all[i], all[i + 1]) - (old ? 0 : UNDER);
+            final int high = Math.max(all[i], all[i + 1]) + (old ? 0 : OVER);
+            filled[i] = clear(map, style, first + i, old, height -> height >= low && height <= high)
+                        || options.filled() && !old;
+        }
+        Placed[] placed = new GroundSolver(style, pairs, target, map, before).solve();
+        if (fill(target, placed))
+        {
+            placed = new GroundSolver(style, pairs, target, map, before).solve();
+        }
+        if (placed != null)
+        {
+            write(map, target, placed, style.hasSlope(0));
             IntStream.range(0, filled.length).forEach(i -> restore(map, first + i, target.isKept(i)));
         }
-        return map;
+        return placed == null ? null : map;
     }
 
     /**
@@ -140,15 +198,15 @@ public final class GroundBrush
      */
     public GroundMap erase(GroundStyle style, GroundStroke stroke, long seed)
     {
-        final GroundMap map = before.copy();
-        final int[] line = stroke.heights(getSlope(style, stroke));
+        GroundMap map = before.copy();
+        final int[] line = stroke.heights();
         final int left = stroke.left();
         final int right = left + stroke.width();
         for (int x = left; x < right; x++)
         {
             final int low = Math.min(line[x - left], line[x - left + 1]) - NEAR;
             final int high = Math.max(line[x - left], line[x - left + 1]) + NEAR;
-            clear(map, x, false, height -> height >= low && height <= high);
+            clear(map, style, x, false, height -> height >= low && height <= high);
         }
         if (stroke.width() > 0)
         {
@@ -156,12 +214,12 @@ public final class GroundBrush
             {
                 if (found.x() == left - 1 && Math.abs(found.right() - line[0]) <= NEAR)
                 {
-                    final List<Integer> heights = follow(left - 1, found.right(), -1).reversed();
-                    end(map, style, heights, left - heights.size() + 1, seed);
+                    final List<Integer> heights = follow(style, left - 1, found.right(), -1).reversed();
+                    map = end(map, style, heights, left - heights.size() + 1, seed);
                 }
                 else if (found.x() == right && Math.abs(found.left() - line[line.length - 1]) <= NEAR)
                 {
-                    end(map, style, follow(right, found.left(), 1), right, seed);
+                    map = end(map, style, follow(style, right, found.left(), 1), right, seed);
                 }
             }
         }
@@ -171,14 +229,16 @@ public final class GroundBrush
     /**
      * Give a new end to a ground cut.
      * 
-     * @param map The map changed.
+     * @param cut The map without the ground.
      * @param style The style.
      * @param heights The heights of its last columns, from the left.
      * @param first The first of these columns.
      * @param seed The seed of the choice among grounds as good.
+     * @return The map with the end, as cut if the style has none that fits.
      */
-    private void end(GroundMap map, GroundStyle style, List<Integer> heights, int first, long seed)
+    private GroundMap end(GroundMap cut, GroundStyle style, List<Integer> heights, int first, long seed)
     {
+        final GroundMap map = cut.copy();
         final int width = heights.size() - 1;
         final int[] all = heights.stream().mapToInt(Integer::intValue).toArray();
         final boolean[] filled = new boolean[width];
@@ -186,32 +246,12 @@ public final class GroundBrush
         {
             final int low = Math.min(all[i], all[i + 1]);
             final int high = Math.max(all[i], all[i + 1]);
-            filled[i] = clear(map, first + i, true, height -> height >= low && height <= high);
+            filled[i] = clear(map, style, first + i, true, height -> height >= low && height <= high);
         }
         final GroundTarget target = new GroundTarget(first, all, new Kept(width, 0), filled, false, seed);
-        write(map, target, new GroundSolver(style, pairs, target, map, before).solve());
-    }
-
-    /**
-     * Get the slope of a stroke: the gentlest one the style has that reaches its end.
-     * 
-     * @param style The style.
-     * @param stroke The stroke.
-     * @return The half tiles a column takes, 0 for a style without slope.
-     */
-    private static int getSlope(GroundStyle style, GroundStroke stroke)
-    {
-        final NavigableSet<Integer> slopes = style.getSlopes();
-        final int rise = Math.abs(stroke.toY() - stroke.fromY());
-        int slope = slopes.isEmpty() ? 0 : slopes.last().intValue();
-        for (final Integer one : slopes.descendingSet())
-        {
-            if (one.intValue() * stroke.width() >= rise)
-            {
-                slope = one.intValue();
-            }
-        }
-        return slope;
+        final Placed[] placed = width == 0 ? null : new GroundSolver(style, pairs, target, map, before).solve();
+        write(map, target, placed, style.hasSlope(0));
+        return placed == null ? cut : map;
     }
 
     /**
@@ -242,35 +282,48 @@ public final class GroundBrush
     }
 
     /**
+     * Tell whether a ground has a side at a height.
+     * 
+     * @param x The side.
+     * @param y The height, half tiles.
+     * @return {@code true} if it has.
+     */
+    boolean isGround(int x, int y)
+    {
+        return scan.getFound()
+                   .stream()
+                   .anyMatch(found -> found.x() == x && found.left() == y || found.x() == x - 1 && found.right() == y);
+    }
+
+    /**
      * Link a line to the grounds beside it.
      * 
-     * @param left The first column of the line.
      * @param line The heights of the line.
-     * @param heights The heights with those of the last columns of these grounds, filled.
-     * @return The number of these columns at each end.
+     * @param former The heights of the ground at its left, from the line.
+     * @param after The heights of the ground at its right, from the line.
+     * @return The heights with those of these grounds.
      */
-    private Kept link(int left, int[] line, List<Integer> heights)
+    private static Linked link(int[] line, List<Integer> former, List<Integer> after)
     {
-        final List<Integer> former = follow(left - 1, line[0], -1);
-        final List<Integer> after = follow(left + line.length - 1, line[line.length - 1], 1);
-        heights.addAll(former.reversed());
+        final List<Integer> heights = new ArrayList<>(former.reversed());
         for (int i = 1; i < line.length; i++)
         {
             heights.add(Integer.valueOf(line[i]));
         }
         heights.addAll(after.subList(1, after.size()));
-        return new Kept(former.size() - 1, after.size() - 1);
+        return new Linked(heights, new Kept(former.size() - 1, after.size() - 1));
     }
 
     /**
      * Follow the surface of a ground from a side.
      * 
+     * @param style The style of the line.
      * @param start The first column.
      * @param height The height of its side.
      * @param way 1 for to the right, -1 for to the left.
      * @return The heights of the sides along the way, the first one included, for {@value #LINK} columns at most.
      */
-    private List<Integer> follow(int start, int height, int way)
+    private List<Integer> follow(GroundStyle style, int start, int height, int way)
     {
         final List<Integer> heights = new ArrayList<>();
         heights.add(Integer.valueOf(height));
@@ -278,10 +331,11 @@ public final class GroundBrush
         for (int i = 0; i < LINK && going; i++)
         {
             going = false;
+            final int last = heights.getLast().intValue();
             for (final GroundScan.Found found : scan.getFound())
             {
                 final int near = way > 0 ? found.left() : found.right();
-                if (!going && found.x() == start + i * way && near == heights.getLast().intValue())
+                if (!going && found.x() == start + i * way && near == last && isLike(style, found))
                 {
                     heights.add(Integer.valueOf(way > 0 ? found.right() : found.left()));
                     going = true;
@@ -295,25 +349,39 @@ public final class GroundBrush
      * Take the grounds of a column away, but those too steep to be walked, as a trunk: the line is drawn over them.
      * 
      * @param map The map changed.
+     * @param style The style of the line: a rope replaces ropes only.
      * @param x The column.
      * @param kept {@code true} to keep what grows on them.
      * @param concerned Tells whether a surface is taken, by its height.
      * @return {@code true} if a ground taken was filled.
      */
-    private boolean clear(GroundMap map, int x, boolean kept, IntPredicate concerned)
+    private boolean clear(GroundMap map, GroundStyle style, int x, boolean kept, IntPredicate concerned)
     {
         boolean filled = false;
         for (final GroundScan.Found found : scan.getFound())
         {
-            final boolean near = concerned.test(Math.min(found.left(), found.right()))
+            final boolean near = found.x() == x
+                                 && concerned.test(Math.min(found.left(), found.right()))
                                  && concerned.test(Math.max(found.left(), found.right()));
-            if (found.x() == x && near && (kept || !isTrunk(found)))
+            if (near && isLike(style, found) && (kept || !isTrunk(found)))
             {
                 clear(map, found, kept);
                 filled |= isFilled(x, found.end());
             }
         }
         return filled;
+    }
+
+    /**
+     * Tell whether a line of a style can take the place of a ground.
+     * 
+     * @param style The style.
+     * @param found The surface of the ground.
+     * @return {@code true} if it can: a rope only meets itself.
+     */
+    private boolean isLike(GroundStyle style, GroundScan.Found found)
+    {
+        return style.hasSlope(0) || style.isOwn(before.get(found.x(), found.y()));
     }
 
     /**
@@ -429,13 +497,14 @@ public final class GroundBrush
      * @param map The map changed.
      * @param target The line.
      * @param placed The columns, {@code null} for none.
+     * @param over {@code true} to write over the grounds, {@code false} for a rope, which goes behind them.
      */
-    private void write(GroundMap map, GroundTarget target, Placed[] placed)
+    private void write(GroundMap map, GroundTarget target, Placed[] placed, boolean over)
     {
         for (int i = 0; placed != null && i < placed.length; i++)
         {
             final int x = target.x() + i;
-            final int end = write(map, x, placed[i]);
+            final int end = write(map, x, placed[i], over);
             if (placed[i].column().bottom() == Bottom.FILLED && pairs.getInside() >= 0)
             {
                 fill(map, x, end);
@@ -450,9 +519,10 @@ public final class GroundBrush
      * @param map The map changed.
      * @param x The column of the map.
      * @param placed The column written.
+     * @param over {@code true} to write over the grounds.
      * @return The row under the last one written.
      */
-    private int write(GroundMap map, int x, Placed placed)
+    private int write(GroundMap map, int x, Placed placed, boolean over)
     {
         final int base = placed.row() - GroundColumn.DOWN;
         int y = base + GroundColumn.ROWS - 1;
@@ -460,8 +530,8 @@ public final class GroundBrush
         {
             final int value = placed.column().cells()[y - base];
             final boolean free = map.isIn(x, y) && map.get(x, y) == pairs.getOutside();
-            final boolean grown = y > placed.row() + 2;
-            if (value != pairs.getOutside() && (free || !grown && !pairs.isInside(value)))
+            final boolean behind = !over || y > placed.row() + 2;
+            if (value != pairs.getOutside() && (free || !behind && !pairs.isInside(value)))
             {
                 map.set(x, y, value, placed.column().marks()[y - base]);
             }
@@ -502,5 +572,16 @@ public final class GroundBrush
             met |= found.x() == x && found.y() == y && y < row - APART && map.get(x, y) == before.get(x, y);
         }
         return met;
+    }
+
+    /**
+     * The heights of a line with those of the columns it is linked to.
+     * 
+     * @param heights The heights of the sides, from the left.
+     * @param kept The number of these columns at each end.
+     */
+    private record Linked(List<Integer> heights, Kept kept)
+    {
+        // Data only.
     }
 }

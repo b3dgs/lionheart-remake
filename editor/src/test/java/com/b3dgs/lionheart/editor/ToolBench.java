@@ -31,13 +31,16 @@ import com.b3dgs.lionengine.edit.OperationGroup;
 import com.b3dgs.lionengine.editor.EditorLauncher;
 import com.b3dgs.lionengine.editor.LevelPen;
 import com.b3dgs.lionengine.editor.LevelShown;
+import com.b3dgs.lionengine.editor.ViewScene;
 import com.b3dgs.lionengine.editor.Workspace;
 import com.b3dgs.lionengine.editor.swing.GameTool;
 import com.b3dgs.lionengine.editor.swing.GameToolContext;
 import com.b3dgs.lionengine.editor.swing.GameToolPress;
+import com.b3dgs.lionengine.editor.view.PreviewScenes;
 import com.b3dgs.lionengine.editor.view.level.LevelEdit;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.LevelLoader;
+import com.b3dgs.lionengine.testsupport.RecordingBackend;
 
 /**
  * The tab of a level without a window: it gives a tool the documents of the game, changed in memory only, and presses
@@ -56,6 +59,8 @@ public final class ToolBench implements GameToolContext
     private final File file;
     /** The documents changed, the last one last. */
     private final List<File> changed = new ArrayList<>();
+    /** Why changes were refused. */
+    private final List<String> refusals = new ArrayList<>();
     /** The last message, {@code null} for none. */
     private String message;
     /** The tool, {@code null} until it is given. */
@@ -129,6 +134,23 @@ public final class ToolBench implements GameToolContext
             }
         }
         return found;
+    }
+
+    /**
+     * Create the view of a file, 320 pixels by 240.
+     * 
+     * @param workspace The project.
+     * @param file The file, open.
+     * @return The view, to close.
+     */
+    public static ViewScene createView(Workspace workspace, File file)
+    {
+        return PreviewScenes.create(workspace.getDocument(file),
+                                    workspace.getRegistry(),
+                                    workspace.getEditedResources(file),
+                                    new RecordingBackend().getTextureStore(),
+                                    320,
+                                    240);
     }
 
     /**
@@ -224,6 +246,16 @@ public final class ToolBench implements GameToolContext
     }
 
     /**
+     * Get why changes were refused: a tool offers only what the game takes.
+     * 
+     * @return The reasons, empty if each change was taken.
+     */
+    public List<String> getRefusals()
+    {
+        return List.copyOf(refusals);
+    }
+
+    /**
      * Tell whether the properties are shown.
      * 
      * @return {@code true} if the tool asked for them.
@@ -313,6 +345,10 @@ public final class ToolBench implements GameToolContext
         {
             changed.add(other);
             tool.update();
+        }
+        else
+        {
+            refusals.add(refused);
         }
         return refused == null;
     }

@@ -32,6 +32,8 @@ final class ThemeLook
 
     /** The stage, {@code null} for the one of the theme. */
     private ResourceKey stage;
+    /** The one of the theme, {@code null} if it is not known. */
+    private ResourceKey usual;
     /** The place across the map, from 0 to 1, below 0 for the start of the stage. */
     private double across = -1.0;
     /** The height of the camera in the map, from 0 for the bottom to 1, below 0 for the start of the stage. */
@@ -66,6 +68,26 @@ final class ThemeLook
     ResourceKey getStage()
     {
         return stage;
+    }
+
+    /**
+     * Get the stage of the theme.
+     * 
+     * @return The key of its file, {@code null} if it is not known.
+     */
+    ResourceKey getUsual()
+    {
+        return usual;
+    }
+
+    /**
+     * Set the stage of the theme, shown while no other one is chosen.
+     * 
+     * @param key The key of its file.
+     */
+    void setUsual(ResourceKey key)
+    {
+        usual = key;
     }
 
     /**

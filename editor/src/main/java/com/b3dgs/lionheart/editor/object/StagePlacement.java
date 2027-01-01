@@ -150,7 +150,7 @@ final class StagePlacement
      */
     boolean create()
     {
-        boolean created = stage != null;
+        boolean created = stage != null && context.getLevel() != null;
         if (created && !getResources().exists(getKey()))
         {
             final Level level = context.getLevel();

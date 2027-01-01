@@ -16,7 +16,6 @@
  */
 package com.b3dgs.lionheart.editor.ground;
 
-import java.util.Arrays;
 import java.util.Random;
 import java.util.stream.IntStream;
 
@@ -29,10 +28,6 @@ import com.b3dgs.lionheart.editor.ground.GroundColumn.Bottom;
  */
 final class GroundSolver
 {
-    /** How far from the height wanted a side can be, half tiles. */
-    private static final int AWAY = 2;
-    /** What each half tile away costs. */
-    private static final double FAR = 1.1;
     /** What a ground that does not end as wanted costs. */
     private static final double WRONG_BOTTOM = 9.0;
     /** What a ground cut at the bottom of its map costs where the map goes on. */
@@ -43,8 +38,6 @@ final class GroundSolver
     private static final double CHANCE = 0.12;
     /** What something that grows costs, to keep it rare. */
     private static final double GROWN = 0.05;
-    /** The heights of a joint. */
-    private static final int STEPS = 2 * AWAY + 1;
 
     /** The style. */
     private final GroundStyle style;
@@ -77,28 +70,21 @@ final class GroundSolver
     }
 
     /**
-     * Choose the columns.
+     * Choose the columns: each one starts and ends at the heights of the line, so that no other slope comes in.
      * 
      * @return The index of each column and the row of its surface, {@code null} if nothing fits.
      */
     Placed[] solve()
     {
-        final int width = target.width();
-        final int count = style.size();
         final Random random = new Random(target.seed());
-        final int[][] from = new int[width][];
-        double[] costs = new double[count * STEPS];
-        Arrays.fill(costs, Double.POSITIVE_INFINITY);
-        for (int column = 0; column < width; column++)
+        final int[][] from = new int[target.width()][];
+        double[] costs = null;
+        for (int column = 0; column < from.length; column++)
         {
             final double[] own = getOwn(column, random);
-            final double[] next = new double[count * STEPS];
-            final int[] back = new int[count * STEPS];
-            final double[] last = costs;
-            final int place = column;
-            IntStream.range(0, STEPS).parallel().forEach(step -> advance(place, step, last, own, next, back));
+            final int[] back = new int[style.size()];
+            costs = advance(column, costs, own, back);
             from[column] = back;
-            costs = next;
         }
         return trace(costs, from);
     }
@@ -130,83 +116,59 @@ final class GroundSolver
     }
 
     /**
-     * Extend the chains by a column whose left side is at a height.
+     * Extend the chains by a column.
      * 
      * @param column The place of the column.
-     * @param step The height of its left side, from the lowest one allowed.
-     * @param last The cost of each chain so far, by column then height of its left side.
+     * @param last The cost of each chain so far, by its last column, {@code null} for none.
      * @param own The cost of each column.
-     * @param next The cost of each chain with the column.
-     * @param back The column before in the best chain.
+     * @param back The column before in the best chain, filled.
+     * @return The cost of each chain with the column.
      */
-    private void advance(int column, int step, double[] last, double[] own, double[] next, int[] back)
+    private double[] advance(int column, double[] last, double[] own, int[] back)
     {
-        final int count = style.size();
-        final int height = target.heights()[column] + step - AWAY;
-        final double[] best = new double[count];
-        final int[] previous = new int[count];
-        Arrays.fill(best, column == 0 && step == AWAY ? 0.0 : Double.POSITIVE_INFINITY);
-        if (column > 0)
+        final double[] next = new double[own.length];
+        final int height = target.heights()[column];
+        final int slope = target.heights()[column + 1] - height;
+        IntStream.range(0, next.length).parallel().forEach(i ->
         {
-            reach(column, height, last, best, previous);
-        }
-        for (int i = 0; i < count; i++)
-        {
-            final int state = i * STEPS + step;
-            back[state] = previous[i];
-            next[state] = Double.POSITIVE_INFINITY;
             final GroundColumn one = style.get(i);
-            final int away = Math.abs(height + one.slope() - target.heights()[column + 1]);
-            final boolean end = column == target.width() - 1;
-            if (best[i] < Double.POSITIVE_INFINITY && (height - one.left() & 1) == 0 && away <= (end ? 0 : AWAY))
+            next[i] = Double.POSITIVE_INFINITY;
+            if (one.slope() == slope && (height - one.left() & 1) == 0)
             {
-                next[state] = best[i] + own[i] + away * FAR + place(column, one, (height - one.left()) / 2);
+                final double way = last == null ? 0.0 : join(last, i, back);
+                if (way < Double.POSITIVE_INFINITY)
+                {
+                    next[i] = way + own[i] + place(column, one, (height - one.left()) / 2);
+                }
             }
-        }
+        });
+        return next;
     }
 
     /**
-     * Find the best chain that reaches each column at a height.
+     * Find the best chain a column continues.
      * 
-     * @param column The place of the column.
-     * @param height The height.
-     * @param last The cost of each chain so far.
-     * @param best The cost of the best chain for each column, filled.
-     * @param before The last column of that chain, filled.
+     * @param last The cost of each chain, by its last column.
+     * @param column The column.
+     * @param back The last column of that chain, filled for this column.
+     * @return Its cost with the join, infinite for none.
      */
-    private void reach(int column, int height, double[] last, double[] best, int[] before)
+    private double join(double[] last, int column, int[] back)
     {
-        final int count = style.size();
-        for (int i = 0; i < count; i++)
+        double best = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < last.length; i++)
         {
-            final int step = height - style.get(i).slope() - target.heights()[column - 1] + AWAY;
-            if (step >= 0 && step < STEPS && last[i * STEPS + step] < Double.POSITIVE_INFINITY)
+            if (last[i] < best)
             {
-                final double cost = last[i * STEPS + step];
-                join(i, cost, best, before);
+                final double cost = last[i] + style.getJoin(i, column);
+                if (cost < best)
+                {
+                    best = cost;
+                    back[column] = i;
+                }
             }
         }
-    }
-
-    /**
-     * Keep a chain for each column it reaches at a lower cost.
-     * 
-     * @param last The last column of the chain.
-     * @param cost The cost of the chain.
-     * @param best The cost of the best chain for each column, changed.
-     * @param before The last column of that chain, changed.
-     */
-    private void join(int last, double cost, double[] best, int[] before)
-    {
-        final double[] joins = style.getJoins(last);
-        for (int i = 0; i < best.length; i++)
-        {
-            if (cost + joins[i] < best[i])
-            {
-                best[i] = cost + joins[i];
-                before[i] = last;
-            }
-        }
+        return best;
     }
 
     /**
@@ -322,17 +284,12 @@ final class GroundSolver
         if (costs[best] < Double.POSITIVE_INFINITY)
         {
             placed = new Placed[target.width()];
-            int column = best / STEPS;
-            int height = target.heights()[target.width() - 1] + best % STEPS - AWAY;
+            int column = best;
             for (int i = placed.length - 1; i >= 0; i--)
             {
                 final GroundColumn one = style.get(column);
-                placed[i] = new Placed(one, (height - one.left()) / 2);
-                if (i > 0)
-                {
-                    column = from[i][column * STEPS + height - target.heights()[i] + AWAY];
-                    height -= style.get(column).slope();
-                }
+                placed[i] = new Placed(one, (target.heights()[i] - one.left()) / 2);
+                column = from[i][column];
             }
         }
         return placed;

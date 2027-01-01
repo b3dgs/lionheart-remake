@@ -36,7 +36,9 @@ import javax.swing.ImageIcon;
 
 import com.b3dgs.lionengine.editor.ProjectPaths;
 import com.b3dgs.lionengine.editor.inspector.InspectorModel;
+import com.b3dgs.lionengine.resources.FileProvider;
 import com.b3dgs.lionengine.resources.ResourceKey;
+import com.b3dgs.lionengine.resources.Resources;
 
 /**
  * The pictures a theme can use: those of its folder, with their thumbnails.
@@ -89,6 +91,18 @@ final class ThemePictures
                   .log(System.Logger.Level.WARNING, "Files not listed", exception);
             return List.of();
         }
+    }
+
+    /**
+     * Get the stages the theme can be shown in.
+     * 
+     * @return The stages.
+     */
+    ThemeStages getStages()
+    {
+        final String path = model.getFile().getAbsolutePath();
+        final File data = new File(path.substring(0, Math.max(1, path.length() - key.path().length() - 1)));
+        return new ThemeStages(new Resources(new FileProvider(data)), getKeys(), key);
     }
 
     /**

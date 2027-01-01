@@ -67,7 +67,7 @@ final class ThemeForm
         super();
         draft = new ThemeDraft(model);
         final ThemePictures pictures = new ThemePictures(model);
-        look = new LookControls(pictures.getKeys(), pictures.getKey());
+        look = new LookControls(pictures.getStages(), pictures.getKey());
         final ThemePage.Change change = this::change;
         sky = new SkyPage(draft, change);
         colors = new ColorsPage(draft, change);

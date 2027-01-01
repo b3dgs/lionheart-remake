@@ -31,6 +31,7 @@ import com.b3dgs.lionengine.editor.swing.EditorIcon;
 import com.b3dgs.lionengine.editor.swing.GameTool;
 import com.b3dgs.lionengine.editor.swing.GameToolContext;
 import com.b3dgs.lionengine.editor.swing.GameToolPress;
+import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
 import com.b3dgs.lionheart.editor.ActorFrame;
@@ -492,7 +493,7 @@ public final class ObjectTool implements GameTool
         }
         if (start != null && handle >= 0)
         {
-            new ObjectHandles(with(current), placement.getKind(current), context.getLevel().height()).draw(pen);
+            new ObjectHandles(with(current), placement.getKind(current), getLevelHeight()).draw(pen);
         }
         else
         {
@@ -562,7 +563,18 @@ public final class ObjectTool implements GameTool
      */
     private ObjectHandles getHandles(Placed placed)
     {
-        return new ObjectHandles(placed, placement.getKind(placed), context.getLevel().height());
+        return new ObjectHandles(placed, placement.getKind(placed), getLevelHeight());
+    }
+
+    /**
+     * Get the height of the level.
+     * 
+     * @return The height, tiles, 0 while its file is not valid.
+     */
+    private int getLevelHeight()
+    {
+        final Level level = context.getLevel();
+        return level == null ? 0 : level.height();
     }
 
     /**

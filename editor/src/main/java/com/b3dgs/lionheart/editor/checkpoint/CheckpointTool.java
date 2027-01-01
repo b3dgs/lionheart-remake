@@ -238,7 +238,22 @@ public final class CheckpointTool implements GameTool
         else if (isStartSelected())
         {
             final LevelEntry entry = places.getStart();
-            apply(places.moveStart(entry.x(), places.findGround(entry.x(), entry.y()) + LevelPlaces.FEET));
+            moveStart(entry.x(), places.findGround(entry.x(), entry.y()) + LevelPlaces.FEET);
+        }
+    }
+
+    /**
+     * Move the start, unless it is there.
+     * 
+     * @param x The horizontal place, tiles.
+     * @param y The vertical place, tiles.
+     */
+    private void moveStart(double x, double y)
+    {
+        final LevelEntry entry = places.getStart();
+        if (entry != null && (Double.compare(entry.x(), x) != 0 || Double.compare(entry.y(), y) != 0))
+        {
+            apply(places.moveStart(x, y));
         }
     }
 
@@ -251,7 +266,7 @@ public final class CheckpointTool implements GameTool
     {
         final List<LevelCheckpoint> checkpoints = places.getCheckpoints();
         final int to = selected + steps;
-        if (getSelected() != null && to >= 0 && to < checkpoints.size())
+        if (steps != 0 && getSelected() != null && to >= 0 && to < checkpoints.size())
         {
             checkpoints.add(to, checkpoints.remove(selected));
             selected = to;
@@ -270,7 +285,10 @@ public final class CheckpointTool implements GameTool
         {
             selected = sorted.indexOf(checkpoint);
         }
-        apply(places.order(sorted));
+        if (!sorted.equals(places.getCheckpoints()))
+        {
+            apply(places.order(sorted));
+        }
     }
 
     @Override
@@ -286,7 +304,7 @@ public final class CheckpointTool implements GameTool
             restart = found >= 0 && isOnRestart(places.getCheckpoints().get(found), press);
             select(found);
         }
-        else if (list.isAdding() && places.isUsable())
+        else if (list.isAdding() && places.isUsable() && places.isIn(press.x(), press.y()))
         {
             selected = places.getCheckpoints().size();
             pointer = null;
@@ -322,6 +340,17 @@ public final class CheckpointTool implements GameTool
             found = START_INDEX;
         }
         return found;
+    }
+
+    /**
+     * Tell whether a checkpoint can be added at the pointer.
+     * 
+     * @param press The pointer.
+     * @return {@code true} if it is in the level, over no other place.
+     */
+    private boolean isFree(GameToolPress press)
+    {
+        return places.isIn(press.x(), press.y()) && find(press) == NONE;
     }
 
     /**
@@ -376,12 +405,11 @@ public final class CheckpointTool implements GameTool
         pointer = press;
         if (start != null)
         {
-            final double dx = getStep(press.x() - start.x(), press.free());
-            final double dy = getStep(press.y() - start.y(), press.free());
+            final double[] offset = getOffset(press);
             start = null;
-            if (Math.abs(dx) + Math.abs(dy) > 0.0)
+            if (Math.abs(offset[0]) + Math.abs(offset[1]) > 0.0)
             {
-                drop(dx, dy);
+                drop(offset[0], offset[1]);
             }
         }
         context.repaint();
@@ -402,8 +430,51 @@ public final class CheckpointTool implements GameTool
         }
         else if (isStartSelected())
         {
-            apply(places.moveStart(places.getStart().x() + dx, places.getStart().y() + dy));
+            moveStart(places.getStart().x() + dx, places.getStart().y() + dy);
         }
+    }
+
+    /**
+     * Get the offset of the drag in progress: the place dragged stays in the level.
+     * 
+     * @param press The pointer.
+     * @return The horizontal and the vertical offsets, tiles.
+     */
+    private double[] getOffset(GameToolPress press)
+    {
+        final LevelCheckpoint checkpoint = getSelected();
+        final LevelEntry entry = places.getStart();
+        double x = press.x();
+        double y = press.y();
+        if (checkpoint != null)
+        {
+            x = checkpoint.restartX();
+            y = checkpoint.restartY();
+        }
+        else if (entry != null)
+        {
+            x = entry.x();
+            y = entry.y();
+        }
+        return new double[]
+        {
+            keep(x, getStep(press.x() - start.x(), press.free()), places.getWidth()),
+            keep(y, getStep(press.y() - start.y(), press.free()), places.getHeight())
+        };
+    }
+
+    /**
+     * Keep a place dragged in the level.
+     * 
+     * @param value The place, tiles.
+     * @param offset The offset, tiles.
+     * @param size The size of the level, tiles.
+     * @return The offset, shorter at the sides of the level; as given for a place that is already out.
+     */
+    private static double keep(double value, double offset, double size)
+    {
+        final boolean in = value >= 0.0 && value <= size;
+        return in ? Math.clamp(value + offset, 0.0, size) - value : offset;
     }
 
     /**
@@ -493,8 +564,9 @@ public final class CheckpointTool implements GameTool
     public void update()
     {
         final Level level = context.getLevel();
+        final List<LevelLayer> layers = level == null ? List.of() : level.layers();
         TileLayer ground = null;
-        for (final LevelLayer layer : level.layers())
+        for (final LevelLayer layer : layers)
         {
             if (ground == null && layer instanceof final TileLayer tiles)
             {
@@ -549,8 +621,8 @@ public final class CheckpointTool implements GameTool
         final LevelCheckpoint checkpoint = getSelected();
         if (start != null)
         {
-            final double dx = getStep(pointer.x() - start.x(), pointer.free());
-            final double dy = getStep(pointer.y() - start.y(), pointer.free());
+            final double dx = getOffset(pointer)[0];
+            final double dy = getOffset(pointer)[1];
             if (checkpoint != null)
             {
                 draw(pen, move(checkpoint, dx, dy), COLOR, "");
@@ -561,7 +633,7 @@ public final class CheckpointTool implements GameTool
                 pen.circle(places.getStart().x() + dx, places.getStart().y() + dy, RADIUS);
             }
         }
-        else if (list.isAdding() && places.isUsable() && find(pointer) == NONE)
+        else if (list.isAdding() && places.isUsable() && isFree(pointer))
         {
             draw(pen, places.create(pointer.x(), pointer.y()), COLOR, "New");
         }

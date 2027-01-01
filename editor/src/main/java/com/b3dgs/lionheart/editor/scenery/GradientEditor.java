@@ -151,8 +151,9 @@ final class GradientEditor implements GradientBar.Listener
     }
 
     @Override
-    public void add(int at)
+    public void add(int wanted)
     {
+        final int at = Math.clamp(wanted, 0, MAX_LINE);
         final List<ColorKey> next = new ArrayList<>(keys);
         int index = 0;
         while (index < next.size() && next.get(index).line() < at)
