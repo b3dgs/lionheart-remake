@@ -18,10 +18,12 @@ package com.b3dgs.lionheart.scene;
 
 import java.util.Arrays;
 
+import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.traits.Transformable;
 import com.b3dgs.lionheart.core.Scale;
 import com.b3dgs.lionheart.hero.Hero;
+import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.panel.Prompt;
 
 /**
@@ -34,6 +36,9 @@ final class CheatFlight
     static final int POINTER_MAX = 127;
     /** Smallest move of the mouse in a step, pixels. */
     static final int POINTER_MIN = -128;
+
+    /** Move of a flying hero in a step by the pad of a touch screen, pixels on each axis. */
+    static final int PAD_SPEED = 6;
 
     /** Flying by the mouse, by player. */
     private final boolean[] flying;
@@ -241,6 +246,29 @@ final class CheatFlight
             final double density = play.getView(player).getDensity();
             setPointer(player, state.getPointerX(0) / density, state.getPointerY(0) / density);
         }
+    }
+
+    /**
+     * Read the directions of the first player in place of a mouse, for a touch screen: a flying hero moves by them.
+     *
+     * @param input The actions of the player in this step.
+     */
+    void readPad(ActionFrame input)
+    {
+        final double x = toNumber(input.isDown(Actions.RIGHT)) - toNumber(input.isDown(Actions.LEFT));
+        final double y = toNumber(input.isDown(Actions.DOWN)) - toNumber(input.isDown(Actions.UP));
+        setMotion(0, x * PAD_SPEED, y * PAD_SPEED);
+    }
+
+    /**
+     * Get a direction as a number.
+     *
+     * @param held {@code true} if held.
+     * @return 1 if held, else 0.
+     */
+    private static double toNumber(boolean held)
+    {
+        return held ? 1.0 : 0.0;
     }
 
     /**
