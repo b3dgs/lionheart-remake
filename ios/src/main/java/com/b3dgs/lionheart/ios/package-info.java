@@ -15,6 +15,6 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * Tests of the web launcher which need no browser.
+ * iOS launcher of the game, over the one of the engine.
  */
-package com.b3dgs.lionheart.web;
+package com.b3dgs.lionheart.ios;

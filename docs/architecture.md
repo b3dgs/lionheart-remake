@@ -9,13 +9,14 @@ How the code of the remake is organised. Every session reads this page; [game.md
 | `game` | All the logic and drawing, platform-free, and all the resources | In both launchers |
 | `desktop` | Desktop launcher, over the launchers of the engine: `LwjglLauncher` (an OpenGL window), or `AwtLauncher` without OpenGL or with the argument `--awt`, as `DesktopLauncher.isOpenGl` chooses. The engine opens and closes the window, the renderer, the keyboard and the mouse, the gamepads (SDL, its natives in the jar; without them the game starts with the keyboard) and the sound. `Desktop` gives it the options of the launch and the factory of the game (`Game.createFactory`); it keeps the choice of the window, asked once and before the display request, whose vertical synchronization depends on it, the storage `FileStorageProvider.forUserData("lionheart-remake")`, and the folders of the data and of the screenshots (`DesktopFolders`) | Yes |
 | `android` | Gradle build of the sources of `game` with its activity, `ApplicationStorage.forFilesFolder(context)` | Yes |
-| `web` | Gradle build of the sources of `game` with TeaVM, over the launcher of the engine for a browser (`WebLauncher`): the page in `web/build/web`, WebAssembly and JavaScript. No class path, native library nor socket there, so it has an edition of its own (`scene.Edition`): the resources in one ZIP file read into the memory (`PagePackage`), the songs of the modules rendered by the build to one pack of OGG songs per module (`SongPacker`, read by `SongPackDecoder`), no network play. The saves are kept by the browser | Yes, published nowhere |
+| `web` | Gradle build of the sources of `game` with TeaVM, over the launcher of the engine for a browser (`WebLauncher`): the page in `web/build/web`, WebAssembly and JavaScript. No class path, native library nor socket there, so it has an edition of its own (`scene.Edition`): the resources in one ZIP file read into the memory (`PagePackage`), the songs of the modules rendered by the build to one pack of OGG songs per module (`SongPacker`, read by `sound.SongPackDecoder`), no network play. The saves are kept by the browser | Yes, published nowhere |
+| `ios` | Gradle build of the sources of `game` with RoboVM, over the launcher of the engine for iOS (`GameApplication`). No native library of sc68 there: the edition of `Lionheart` plays the packs of songs of `web`, and has no network play | Yes, not signed |
 | `editor` | Editor of the data of `game`, with the playtest hook | Never |
 | `convert` | Converters from `original/` to the resources of `game`, `java -jar convert/target/lionheart-remake-convert.jar <converter...\|all> [--check]` | Never |
 
 Each module has its own package tree under `com.b3dgs.lionheart`, with a `package-info.java` in each package. `game` never calls another module.
 
-The versions of the engine modules come from its `lionengine-bom`, imported once in the root `pom.xml`, once in `android/build.gradle.kts` and once in `web/build.gradle.kts`: a module
+The versions of the engine modules come from its `lionengine-bom`, imported once in the root `pom.xml`, once in each of `android/build.gradle.kts`, `ios/build.gradle.kts` and `web/build.gradle.kts`: a module
 names the engine modules it uses without a version.
 
 ## Packages of `game` and what each may call
@@ -76,7 +77,7 @@ boss part with `BossPlace` (cage and camera), `BossMap` (a part with a map of it
 the ride, the orders to the dragon and the cheat flight.
 
 A start is wired on the `GameWiring` of the engine, which holds the loop, the scenes and the command buffer of the frame. `scene.Startup` is the one wiring code, over a
-`scene.FrontEnd` that comes from a launcher of the engine (the desktop and the web page: `Game.createFactory`, over a `GameContext`) or from the launcher of the game
+`scene.FrontEnd` that comes from a launcher of the engine (the desktop, iOS and the web page: `Game.createFactory`, over a `GameContext`) or from the launcher of the game
 (Android and the tests: `Game.create`, over a `scene.Launch`). What only the game knows of its start is in `scene.GameSetup`, the same for all; what a platform
 does in its own way (the files of the game, its music, the network) is the `scene.Edition` of the setup. `scene.FrameRender` is the
 `LoopHook` of the wiring: the scaling of the window before the scene is drawn, black or the statistics over it, the screenshot and the cursor after it, and the time of a load dropped.

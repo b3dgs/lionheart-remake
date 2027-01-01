@@ -7,8 +7,9 @@ Reads game/src/main/resources/panel/face.png (16 x 16 pixels, converted from the
   desktop/src/main/package/icon.ico   16, 32, 48, 64, 128 and 256 pixels, the icon of the Windows application
   desktop/src/main/package/icon.icns  32 to 1024 pixels, the icon of the macOS application
   android/src/main/res/mipmap-<density>/ic_launcher.png   48 to 192 pixels, the launcher icon of the Android application
+  ios/src/main/icons/icon-<size>@<scale>.png   120 to 180 pixels, the icons of the iOS application, without transparency
 The files are committed: this script is run again only when the face or the background changes. The provenance of the
-desktop files is desktop/src/main/package/provenance.json, which also covers the Android ones (same script, same source).
+desktop files is desktop/src/main/package/provenance.json, which also covers the Android and iOS ones (same script, same source).
 """
 from pathlib import Path
 import sys
@@ -25,6 +26,8 @@ ICO_SIZES = [(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
 # The other pictures of the macOS icon, each enlarged or reduced from the one of BIG pixels.
 ICNS_SIZES = (32, 64, 128, 512, 1024)
 ANDROID = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+# The icons of the iPhone (@2x, @3x) and of the iPad (@2x), named as ios/Info.plist and iOS want them.
+IOS = {"icon-60@2x": 120, "icon-60@3x": 180, "icon-76@2x~ipad": 152, "icon-83.5@2x~ipad": 167}
 
 
 def draw(root):
@@ -51,7 +54,11 @@ def main(root):
         folder = root / "android/src/main/res" / f"mipmap-{density}"
         folder.mkdir(parents=True, exist_ok=True)
         icon.resize((size, size), Image.LANCZOS).save(folder / "ic_launcher.png", optimize=True)
-    print(f"Wrote {3 + len(ANDROID)} icons")
+    folder = root / "ios/src/main/icons"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, size in IOS.items():
+        icon.convert("RGB").resize((size, size), Image.LANCZOS).save(folder / f"{name}.png", optimize=True)
+    print(f"Wrote {3 + len(ANDROID) + len(IOS)} icons")
     return 0
 
 

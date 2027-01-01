@@ -73,6 +73,7 @@ Central's snapshot repository and the install step becomes optional.
 | [desktop](desktop) | `lionheart-remake-desktop`: desktop launcher (an OpenGL window, or an AWT one where OpenGL is not available or with `--awt`), its display tests and the executable JAR |
 | [android](android) | Gradle application: Android launcher, compiled with the sources of `game` |
 | [web](web) | Gradle application: the game in a web page, WebAssembly with a JavaScript build for older browsers, compiled with the sources of `game` by [TeaVM](https://teavm.org) |
+| [ios](ios) | Gradle application: iOS launcher, compiled with the sources of `game` by [RoboVM](https://github.com/MobiVM/robovm) |
 | [editor](editor) | `lionheart-remake-editor`: editor launcher of the game data (validate, serve, playtest), never shipped |
 | [convert](convert) | `lionheart-remake-convert`: converters of `original/` to the resources of `game` (`<converter...\|all> [--check]`), never shipped |
 | [trailer](trailer/README.md) | The trailer of the game: the recorders that play it without a window, the edit list drawn by `scripts/trailer.py` of the engine, and its tools; the takes, the music and the video are not committed |
@@ -80,7 +81,7 @@ Central's snapshot repository and the install step becomes optional.
 
 Checkstyle runs in every build with the [b3dgs-buildtools](https://github.com/b3dgs/b3dgs-buildtools)
 rules and license header: in the Maven `validate` phase for every module,
-and before the Gradle build for `android` and `web`. A violation fails the build.
+and before the Gradle build for `android`, `ios` and `web`. A violation fails the build.
 
 [.mcp.json](.mcp.json) starts the editor agent server (`serve`), which needs the editor jar built first.
 
@@ -139,6 +140,30 @@ with libvorbis: the player of the original modules is a native library. `?build=
 only: Safari, a phone and a gamepad are not tried. The website holds the game of main, at [b3dgs.github.io/lionheart-remake/play/](https://b3dgs.github.io/lionheart-remake/play/)
 ([website.yml](.github/workflows/website.yml)).
 
+## iOS
+
+The application needs the checkout made by `scripts/install-engine.sh` and the songs rendered for the page, since no native library plays
+the original modules on iOS. It is built on macOS with Xcode only; any system tells whether the game uses something iOS lacks.
+
+```sh
+./ios/gradlew -p ios iosCheck                       # any system
+./web/gradlew -p web webSongs
+./ios/gradlew -p ios iosSimulatorApp iosPackage     # macOS: the simulator, then ios/build/LionheartRemake-iOS.ipa
+python3 -I scripts/check-ios.py                     # macOS: starts the game in the simulator
+```
+
+The package is not signed, unless `-Pios.identity=<identity>` names a signature: iOS installs a signed application only. There is no network
+play, and the game never ran on a real device.
+
+## Every package of a release
+
+The workflow [release-all.yml](.github/workflows/release-all.yml), started by hand (Actions, release-all, Run workflow), makes the package of
+every platform, starts each one on its system and gathers them in one artifact with their checksums: Windows and Linux on
+x86-64, 32-bit x86 and ARM64, macOS on Apple silicon and Intel, Android, iOS and web. It publishes nothing. The desktop packages
+hold a Java 25 runtime, Java 21 where no later one exists (32-bit x86, BellSoft Liberica). The Android release is signed with the key of the
+secrets `KEYSTORE_B64`, `KEYSTORE_ALIAS` and `KEYSTORE_PASS`, one password for the keystore and the key; a build without them is not signed.
+GitHub sometimes has no Apple silicon or ARM64 runner: each package can be downloaded from the run as soon as it is made.
+
 ## Verify the initial scene
 
 The first scene check is [first-scene-check.json](game/src/test/resources/first-scene-check.json).
@@ -154,7 +179,7 @@ The first scene check is [first-scene-check.json](game/src/test/resources/first-
   starts **no build**: [docs-check.yml](.github/workflows/docs-check.yml) checks it, as it
   checks every pull request. The **short** build, for every other pull request and for
   main after a merge, runs on Linux with JDK 21: compilation, checkstyle,
-  headless tests, data checks, the Android compilation and the web page run in Chrome. Both builds send the
+  headless tests, data checks, the Android compilation, the check of the iOS sources and the web page run in Chrome. Both builds send the
   [SonarCloud analysis](https://sonarcloud.io/summary/overall?id=b3dgs_lionheart-remake)
   from Linux with JDK 21 when the secret `SONAR_TOKEN` is available (not for
   pull requests from forks): a failed quality gate fails the build. The **long** build

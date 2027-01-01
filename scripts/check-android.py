@@ -1,4 +1,6 @@
-"""Install the debug game on a dedicated emulator, check the first scene on launch and resume, and tap a row of it.
+"""Install the game on a dedicated emulator, check the first scene on launch and resume, and tap a row of it.
+
+Usage: python3 scripts/check-android.py [<file.apk>]   (the debug APK built by Gradle without one; the APK must be signed)
 
 The first scene check is game/src/test/resources/first-scene-check.json, the one the desktop screen test reads:
 the share of the pixels within "tolerance" of "color" (per channel) must be between "coverage" and "most".
@@ -11,6 +13,7 @@ from pathlib import Path
 import json
 import re
 import subprocess
+import sys
 import time
 
 from PIL import Image
@@ -102,11 +105,12 @@ def check_frame(application, check):
     raise RuntimeError(f"First scene check {check['name']} failed: {check['description']} Coverage {share}")
 
 
-def main():
+def main(package=None):
     check = json.loads(CHECK.read_text(encoding="utf-8"))
     application = re.search(r'applicationId = "([^"]+)"', BUILD.read_text(encoding="utf-8"))[1]
-    apk, = Path("android/build/outputs/apk/debug").glob("*.apk")
-    adb("install", "-r", str(apk))
+    if package is None:
+        package, = Path("android/build/outputs/apk/debug").glob("*.apk")
+    adb("install", "-r", str(package))
     adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
     adb("shell", "wm", "dismiss-keyguard")
     # A new device shows a system hint over the first immersive window, which would take the focus.
@@ -121,4 +125,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:2])

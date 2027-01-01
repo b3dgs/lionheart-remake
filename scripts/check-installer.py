@@ -1,8 +1,11 @@
-"""Install the desktop package of this system, start the game it installed, then uninstall it.
+"""Install the desktop package of this system, start the game it installed, then uninstall it, or start its archive.
 
 Usage (after scripts/package-desktop.py --installer; under a display, xvfb-run on Linux):
     python3 -I scripts/check-installer.py --name <Name> [--seconds 10] [--opengl-agent <file>]
-        [--screens <folder>]
+        [--screens <folder>] [--archive <file>]
+
+With --archive, the .zip or .tar.gz of the application is unpacked in a temporary folder and the game started from it:
+nothing is installed.
 
 The game must still run after the given seconds, on macOS with a window on the screen. It changes the machine while it
 runs: use it on a build server or a machine made for it. Linux needs the rights of sudo; Windows installs for the current
@@ -68,6 +71,20 @@ def install(system, name, folder):
     return [awt, launcher] if awt.is_file() else [launcher], lambda: None
 
 
+def unpack(system, name, archive, folder):
+    """Unpack the archive of the application; return its launchers, as install does, and nothing to uninstall."""
+    if system == "Windows":
+        shutil.unpack_archive(archive, folder)
+        return [Path(folder) / name / f"{name}.exe"], lambda: None
+    # The tar of the system keeps the rights and the links.
+    run("tar", "-xf", Path(archive).resolve(), "-C", folder)
+    if system == "Linux":
+        return [Path(folder) / name / "bin" / name], lambda: None
+    launcher = Path(folder) / f"{name}.app" / "Contents" / "MacOS" / name
+    awt = launcher.with_name(f"{name}-AWT")
+    return [awt, launcher] if awt.is_file() else [launcher], lambda: None
+
+
 def has_window(game):
     """Tell whether the game shows a window on macOS, where a game that hangs at its start still runs. Without one, the
     JVM writes its threads, which tell where it waits."""
@@ -110,11 +127,14 @@ def stays_open(launcher, seconds, agent=None, screens=None):
             game.wait(30)
 
 
-def main(name, seconds, agent=None, screens=None):
-    """Install, start and uninstall."""
+def main(name, seconds, agent=None, screens=None, archive=None):
+    """Install, start and uninstall, or unpack the archive and start."""
     folder = tempfile.mkdtemp()
     try:
-        launchers, uninstall = install(platform.system(), name, folder)
+        if archive:
+            launchers, uninstall = unpack(platform.system(), name, archive, folder)
+        else:
+            launchers, uninstall = install(platform.system(), name, folder)
         try:
             if not launchers[0].is_file():
                 print(f"The package installed no {launchers[0]}")
@@ -124,13 +144,13 @@ def main(name, seconds, agent=None, screens=None):
                 opened = stays_open(launchers[1], seconds, agent, screens)
         finally:
             uninstall()
-        if platform.system() != "Darwin" and launchers[0].exists():
+        if not archive and platform.system() != "Darwin" and launchers[0].exists():
             print(f"{launchers[0]} is still there after the uninstallation")
             return 1
     finally:
         shutil.rmtree(folder, ignore_errors=True)
     if opened:
-        print(f"{name} was installed, ran {seconds} seconds and was uninstalled")
+        print(f"{name} ran {seconds} seconds from its {'archive' if archive else 'installation, then was uninstalled'}")
     return 0 if opened else 1
 
 
@@ -139,4 +159,4 @@ if __name__ == "__main__":
     if "--name" not in flags:
         raise SystemExit("Missing --name")
     sys.exit(main(flags["--name"], int(flags.get("--seconds", "10")), flags.get("--opengl-agent"),
-                  flags.get("--screens")))
+                  flags.get("--screens"), flags.get("--archive")))

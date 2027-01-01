@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package com.b3dgs.lionheart.web;
+package com.b3dgs.lionheart.sound;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -33,7 +33,7 @@ import com.b3dgs.lionengine.audio.PcmBuffer;
 import com.b3dgs.lionengine.audio.PcmSource;
 
 /**
- * Test the packs of songs of the web edition.
+ * Test the packs of songs of the platforms without sc68.
  */
 final class SongPackDecoderTest
 {
@@ -109,15 +109,22 @@ final class SongPackDecoderTest
     }
 
     /**
-     * Test that a track out of the pack, and what is no pack, are refused.
+     * Test that a track out of the pack, what is no pack and a pack cut before the song are refused.
+     * 
+     * @throws IOException Never.
      */
     @Test
-    void testRefused()
+    void testRefused() throws IOException
     {
-        assertThrows(AudioDecodingException.class, () -> decoder.open(pack(), 0));
-        assertThrows(AudioDecodingException.class, () -> decoder.open(pack(), SONGS.length + 1));
-        assertThrows(AudioDecodingException.class,
-                     () -> decoder.open(new ByteArrayInputStream(new byte[]{'O', 'g', 'g', 'S'})));
-        assertThrows(IOException.class, () -> decoder.open(new ByteArrayInputStream(new byte[1])));
+        final InputStream before = pack();
+        assertThrows(AudioDecodingException.class, () -> decoder.open(before, 0));
+        final InputStream after = pack();
+        assertThrows(AudioDecodingException.class, () -> decoder.open(after, SONGS.length + 1));
+        final InputStream other = new ByteArrayInputStream(new byte[]{'O', 'g', 'g', 'S'});
+        assertThrows(AudioDecodingException.class, () -> decoder.open(other));
+        final InputStream cut = new ByteArrayInputStream(new byte[1]);
+        assertThrows(IOException.class, () -> decoder.open(cut));
+        final InputStream missing = new ByteArrayInputStream(new byte[]{0, 0, 0, 2, 0, 0, 0, 9, 0, 0, 0, 1, 5});
+        assertThrows(IOException.class, () -> decoder.open(missing, 2));
     }
 }

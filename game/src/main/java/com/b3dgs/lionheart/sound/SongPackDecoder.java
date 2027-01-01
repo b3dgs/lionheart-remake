@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package com.b3dgs.lionheart.web;
+package com.b3dgs.lionheart.sound;
 
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -24,18 +24,17 @@ import com.b3dgs.lionengine.audio.AudioDecodingException;
 import com.b3dgs.lionengine.audio.AudioStreamDecoder;
 import com.b3dgs.lionengine.audio.PcmBuffer;
 import com.b3dgs.lionengine.audio.PcmSource;
-import com.b3dgs.lionengine.audio.codec.ogg.OggVorbisDecoder;
 
 /**
- * Decoder of the modules of music of the web edition. A browser cannot run the emulator of sc68, a native library: the
- * build of the page plays each song with it and writes, under the name of the module, the pack of its songs in OGG
- * Vorbis ({@code SongPacker} of the tools). The songs loop from their first frame, as those of the original do.
+ * Decoder of the modules of music of a platform without the emulator of sc68, a native library: a browser and iOS. The
+ * build plays each song with it and writes, under the name of the module, the pack of its songs in OGG Vorbis
+ * ({@code SongPacker} of the tools of web/). The songs loop from their first frame, as those of the original do.
  * 
  * <p>
  * A pack is the number of songs, the size of each one in bytes, on 32 bits, then the songs: the track 1 first.
  * </p>
  */
-final class SongPackDecoder implements AudioStreamDecoder
+public final class SongPackDecoder implements AudioStreamDecoder
 {
     /** Most songs of a pack. */
     static final int MAX_SONGS = 64;
@@ -44,19 +43,11 @@ final class SongPackDecoder implements AudioStreamDecoder
     private final AudioStreamDecoder songs;
 
     /**
-     * Create the decoder.
-     */
-    SongPackDecoder()
-    {
-        this(new OggVorbisDecoder());
-    }
-
-    /**
      * Create the decoder over the one of a song.
      * 
-     * @param songs The decoder of a song.
+     * @param songs The decoder of a song, of OGG Vorbis for the packs of the build.
      */
-    SongPackDecoder(AudioStreamDecoder songs)
+    public SongPackDecoder(AudioStreamDecoder songs)
     {
         super();
 
@@ -118,8 +109,34 @@ final class SongPackDecoder implements AudioStreamDecoder
                 size = length;
             }
         }
-        data.skipNBytes(before);
+        skip(data, before);
         return new Song(data, size);
+    }
+
+    /**
+     * Skip bytes: the class library of iOS lacks {@code skipNBytes}.
+     * 
+     * @param data The stream.
+     * @param count The number of bytes.
+     * @throws IOException If the stream ends before, or cannot be read.
+     */
+    private static void skip(DataInputStream data, long count) throws IOException
+    {
+        long left = count;
+        while (left > 0L)
+        {
+            final long skipped = data.skip(left);
+            if (skipped > 0L)
+            {
+                left -= skipped;
+            }
+            else
+            {
+                // The end of the stream, or nothing to skip at the moment
+                data.readByte();
+                left--;
+            }
+        }
     }
 
     /**
