@@ -131,6 +131,9 @@ public final class Actions
     public static final Action ZOOM_OUT = new Action(ZOOM_IN.id() + 1, "zoom-out", ActionKind.DIGITAL);
     /** The picture of the play back at its own size (middle button of the mouse). */
     public static final Action ZOOM_RESET = new Action(ZOOM_OUT.id() + 1, "zoom-reset", ActionKind.DIGITAL);
+    /** Debug view: the play goes faster while held (tabulation key). */
+    public static final Action DEBUG_FAST_FORWARD = new Action(ZOOM_RESET.id() + 1,
+                                                               "debug-fast-forward", ActionKind.DIGITAL);
     /** Every action, by id. */
     public static final List<Action> LIST = List.copyOf(createList());
     /** The keys of the stages of the cheat mode: F1 to F10, then 1 to 4. */
@@ -193,6 +196,7 @@ public final class Actions
                            .bind(ZOOM_IN, PointerButton.WHEEL_UP)
                            .bind(ZOOM_OUT, PointerButton.WHEEL_DOWN)
                            .bind(ZOOM_RESET, PointerButton.MIDDLE)
+                           .bind(DEBUG_FAST_FORWARD, Key.TAB)
                            .build();
     }
 
@@ -285,7 +289,8 @@ public final class Actions
                             DEBUG_STATISTICS,
                             ZOOM_IN,
                             ZOOM_OUT,
-                            ZOOM_RESET));
+                            ZOOM_RESET,
+                            DEBUG_FAST_FORWARD));
         return list;
     }
 

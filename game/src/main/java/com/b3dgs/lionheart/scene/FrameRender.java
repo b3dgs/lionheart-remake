@@ -46,7 +46,8 @@ import com.b3dgs.lionheart.menu.MenuScene;
  * ({@link FrameSwitch#follow(Scene)}), then once the frame is presented the screenshot asked by the key F12 of the
  * first player ({@link Screenshots}, owner 2026-12-21) and the system cursor shown over the menus, which take the
  * clicks of the mouse, and the gallery, hidden over the play, the cinematics and the loading pictures (owner,
- * 2026-12-21). With the debug view, the statistics of the frames are drawn over every scene ({@link DebugStatistics}).
+ * 2026-12-21). With the debug view, the statistics of the frames are drawn over every scene ({@link DebugStatistics})
+ * and a key accelerates the play ({@link FastForward}).
  * 
  * <p>
  * The time a load of a stage took is not caught up: after a step or a frame that loaded a stage (a scene of the play
@@ -78,6 +79,8 @@ final class FrameRender implements LoopHook, AutoCloseable
     private final InputState input;
     /** The statistics of the frames, {@code null} without the debug view. */
     private DebugStatistics statistics;
+    /** The fast forward, {@code null} without the debug view. */
+    private FastForward fast;
     /** {@code true} when the key was pressed in a step since the last frame drawn. */
     private boolean tapped;
     /** {@code true} when the scene is seen in the frame drawn, {@code false} for black. */
@@ -114,6 +117,16 @@ final class FrameRender implements LoopHook, AutoCloseable
     void setStatistics(DebugStatistics counted)
     {
         statistics = counted;
+    }
+
+    /**
+     * Follow the key of the fast forward from now on: the debug view.
+     * 
+     * @param forward The fast forward.
+     */
+    void setFastForward(FastForward forward)
+    {
+        fast = forward;
     }
 
     /**
@@ -178,7 +191,8 @@ final class FrameRender implements LoopHook, AutoCloseable
 
     /**
      * Keep the press of the key seen by the step just run: the edge of a step is seen by that step only, so a tap
-     * shorter than a frame, or a frame of several steps, would be missed at the render. The statistics count the step.
+     * shorter than a frame, or a frame of several steps, would be missed at the render. The statistics count the step,
+     * and the fast forward follows its key.
      */
     @Override
     public void afterStep()
@@ -187,6 +201,10 @@ final class FrameRender implements LoopHook, AutoCloseable
         if (statistics != null)
         {
             statistics.step(input);
+        }
+        if (fast != null)
+        {
+            fast.step(scenes.getActive());
         }
         dropLoad();
     }

@@ -52,7 +52,8 @@ import com.b3dgs.lionheart.view.ViewSize;
  * stage takes is not caught up ({@link FrameRender}). The key F12 takes a screenshot of the frame drawn
  * ({@code debug.Screenshots}); the system cursor shows over the menus only ({@link FrameRender}). The dynamic effects
  * of the cinematics are registered on the renderer, and shown if the options ask for them, never on the original
- * display ({@link CinematicEffects}). With the debug view the frames are counted ({@link DebugStatistics}).
+ * display ({@link CinematicEffects}). With the debug view the frames are counted ({@link DebugStatistics})
+ * and a key accelerates the play ({@link FastForward}).
  */
 final class Startup
 {
@@ -94,6 +95,7 @@ final class Startup
         if (setup.developer().hasDebug())
         {
             render.setStatistics(DebugStatistics.create(resources, renderer.getTextureStore()));
+            render.setFastForward(FastForward.create(wiring.getLoop(), players.get(0).getState()));
         }
         final AudioSetup audio = new AudioSetup(frontEnd.audio(),
                                                 setup.edition().music().apply(resources, log),

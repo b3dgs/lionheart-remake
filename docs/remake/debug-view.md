@@ -1,7 +1,7 @@
 # Debug view
 
 What a start with the debug view (`--debug`, or a development build) draws over the play to show its state: eight families, each with its
-switch. A normal start has none of it.
+switch; and a key that plays it faster. A normal start has none of it.
 
 ## Scope
 
@@ -15,7 +15,7 @@ Decided (owner, 2026-12-25): the window of the logic and its limits are an inset
 window is as large as the widest view and its edges are never inside a smaller one; the statistics of the engine are a family, off at the
 start.
 
-The rule of all of it: **draw only**. The debug view reads the play between two steps. It never steps, seeds, creates or moves anything, so
+The rule of the eight families: **draw only**. They read the play between two steps. They never step, seed, create or move anything, so
 a play with every family shown is the play of a normal build (`PlayDebugTest.testPlayUnchanged`).
 
 ## State
@@ -98,6 +98,21 @@ default binding, and act with the debug view only. Without a keyboard, on Androi
 adb shell input keyevent KEYCODE_T   # H, E, L, T, B, K, W or F
 ```
 
+## Fast forward
+
+The tabulation key held (action `debug-fast-forward`, `input.Actions.DEBUG_FAST_FORWARD`) plays 20 times faster
+(`scene.FastForward.SPEED`), to reach a place far in a stage or to look for a defect that comes with time: the flight of 6-1, 22095 steps to
+the metal dragon, takes 22 seconds in place of 7 minutes 22. With the cheat mode and its free flight (left control key), nothing hurts the
+hero on the way; the flight must be ended, by the same key, when the sky is empty before the dragon: a hero in free flight does not set the
+fight off and leaves the screen, at any speed.
+
+- The steps are those of the play at its pace, in the same order, none skipped. The frames there is no time for are not drawn: a machine
+  that cannot hold the speed runs the steps as fast as it can and draws about ten frames a second (`GameLoop.setFastForward` of the engine).
+- The first step that reads the key released goes on at the pace of the play. A release acts within a tenth of a second.
+- It works in the play, its loading pictures and its pause included, and in the cinematics. The menus and the gallery stay at their pace, and so
+  does every network game, whose machines follow the same time.
+- The music stays at its pace, since it follows the sound device; the effects of the steps played are all asked at once.
+
 ## Each step
 
 1. `scene.PlayDebug.step` reads the actions and switches the families pressed.
@@ -127,6 +142,8 @@ at the end of the last step, what the creation of the actors read.
 
 | Test | Rules |
 |---|---|
+| `scene.FastForwardTest` | The steps by frame with the key held and released; nothing without the debug view nor in another scene |
+| `scene.NetworkGameTest.testSilence` | No fast forward on the machine of the host nor of the guest |
 | `scene.PlayDebugTest` | Switch of each family; what each one draws and where; every view with one and two players; the map changed; the play unchanged |
 | `scene.PlaySceneTest.testDebugInEachView` | The text of the families shown, in each view |
 | `debug.DebugStatisticsTest` | Switch and place of the statistics |
