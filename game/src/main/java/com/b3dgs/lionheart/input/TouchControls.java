@@ -21,12 +21,13 @@ import java.util.Arrays;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.input.PointerButton;
 
 /**
  * The touch controls of a player (requirement G6): the touches of his input state held on the pad and the buttons of a
  * {@link TouchLayout} become the actions {@link Actions#LEFT}, {@link Actions#RIGHT}, {@link Actions#UP},
- * {@link Actions#DOWN}, {@link Actions#JUMP} and {@link Actions#ATTACK}, added to the actions of his devices with their
- * own presses and releases. Any number of fingers: each holds what is under it.
+ * {@link Actions#DOWN}, {@link Actions#JUMP}, {@link Actions#ATTACK} and {@link Actions#PAUSE}, added to the actions
+ * of his devices with their own presses and releases. Any number of fingers: each holds what is under it.
  * 
  * <p>
  * At each step, after the input state advanced and was captured in a frame: {@link #read(InputState)}, then
@@ -166,7 +167,17 @@ public final class TouchControls
     }
 
     /**
-     * Read the touches of this step.
+     * Get the horizontal centre of the pause.
+     * 
+     * @return The centre, pixels of the frame.
+     */
+    public double getPauseX()
+    {
+        return clearLeft + layout.getPauseX(width - clearLeft - clearRight);
+    }
+
+    /**
+     * Read the touches of this step, a tap of the first finger that ended before it included.
      * 
      * @param state The input state of the player, advanced.
      */
@@ -176,7 +187,9 @@ public final class TouchControls
         Arrays.fill(held, false);
         for (int pointer = 0; pointer < InputState.POINTERS; pointer++)
         {
-            if (state.isPointerInside(pointer))
+            // A tap shorter than a step is lifted already: only its press tells it
+            final boolean tapped = pointer == 0 && state.getPressedCode() == PointerButton.LEFT;
+            if (tapped || state.isPointerInside(pointer))
             {
                 touch(state.getPointerX(pointer), state.getPointerY(pointer));
             }
@@ -213,6 +226,10 @@ public final class TouchControls
         else if (jump <= reach)
         {
             held[Actions.JUMP.id()] = true;
+        }
+        else if (Math.hypot(x - getPauseX(), y - TouchLayout.PAUSE_Y) <= TouchLayout.PAUSE / 2.0 * TouchLayout.REACH)
+        {
+            held[Actions.PAUSE.id()] = true;
         }
     }
 

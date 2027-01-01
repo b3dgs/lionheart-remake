@@ -20,8 +20,8 @@ import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.Shapes;
 
 /**
- * Draws the touch controls over the frame: the pad and its held directions, the jump and the stroke, brighter while
- * held. It changes nothing of the controls.
+ * Draws the touch controls over the frame: the pad and its held directions, the jump, the stroke and the pause,
+ * brighter while held. It changes nothing of the controls.
  * 
  * <p>
  * The colours and sizes are choices of the remake, no spec of the original gives them.
@@ -43,6 +43,13 @@ public final class TouchView
     private static final float MARK_RADIUS = 5.0F;
     /** Radius of the inner disc of a button, as a part of its radius. */
     private static final float INNER = 0.5F;
+
+    /** Width of a bar of the pause, pixels. */
+    private static final float BAR_WIDTH = 2.0F;
+    /** Height of a bar of the pause, pixels. */
+    private static final float BAR_HEIGHT = 8.0F;
+    /** Pixels between the centre of the pause and each bar. */
+    private static final float BAR_GAP = 1.0F;
 
     /** The shapes. */
     private final Shapes shapes;
@@ -81,6 +88,23 @@ public final class TouchView
         final double radius = layout.button() / 2.0;
         button(commands, controls.isHeld(Actions.JUMP), controls.getJumpX(), controls.getJumpY(), radius);
         button(commands, controls.isHeld(Actions.ATTACK), controls.getStrokeX(), controls.getStrokeY(), radius);
+        pause(commands, controls.isHeld(Actions.PAUSE), controls.getPauseX(), TouchLayout.PAUSE_Y);
+    }
+
+    /**
+     * Draw the pause: two bars in a circle.
+     * 
+     * @param commands The buffer.
+     * @param held {@code true} if held.
+     * @param x The centre.
+     * @param y The centre.
+     */
+    private void pause(CommandBuffer commands, boolean held, double x, double y)
+    {
+        shapes.color(held ? HELD : IDLE).circle(commands, (float) x, (float) y, (float) (TouchLayout.PAUSE / 2.0));
+        final float top = (float) (y - BAR_HEIGHT / 2.0);
+        shapes.fillRectangle(commands, (float) (x - BAR_GAP - BAR_WIDTH), top, BAR_WIDTH, BAR_HEIGHT);
+        shapes.fillRectangle(commands, (float) (x + BAR_GAP), top, BAR_WIDTH, BAR_HEIGHT);
     }
 
     /**

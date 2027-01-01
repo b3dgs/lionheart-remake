@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.input.PointerButton;
 
 /**
  * Test {@link TouchControls} and {@link TouchLayout}: the touches held on the pad and the buttons become actions with
@@ -117,6 +118,44 @@ final class TouchControlsTest
 
         step(new double[] {x}, new double[] {y + far});
         assertTrue(frame.isDown(Actions.DOWN));
+    }
+
+    /**
+     * Test the pause: at the right for both hands, pressed once by a finger, apart from the other controls.
+     */
+    @Test
+    void testPause()
+    {
+        assertEquals(WIDTH - layout.margin() - TouchLayout.PAUSE / 2.0, layout.getPauseX(WIDTH));
+        step(new double[] {controls.getPauseX()}, new double[] {TouchLayout.PAUSE_Y});
+        assertTrue(frame.wasPressed(Actions.PAUSE));
+        assertFalse(frame.isDown(Actions.JUMP));
+        assertFalse(frame.isDown(Actions.ATTACK));
+        step(new double[] {controls.getPauseX()}, new double[] {TouchLayout.PAUSE_Y});
+        assertFalse(frame.wasPressed(Actions.PAUSE));
+        step(new double[0], new double[0]);
+        assertTrue(frame.wasReleased(Actions.PAUSE));
+    }
+
+    /**
+     * Test a tap shorter than a step: pressed in one step, released in the next one.
+     */
+    @Test
+    void testShortTap()
+    {
+        state.setPointer(0, controls.getPauseX(), TouchLayout.PAUSE_Y, true);
+        state.press(PointerButton.LEFT);
+        state.release(PointerButton.LEFT);
+        state.setPointer(0, controls.getPauseX(), TouchLayout.PAUSE_Y, false);
+        state.advance();
+        frame.clear();
+        state.capture(frame);
+        controls.read(state);
+        controls.merge(frame);
+        assertTrue(frame.wasPressed(Actions.PAUSE));
+        step(new double[0], new double[0]);
+        assertTrue(frame.wasReleased(Actions.PAUSE));
+        assertFalse(frame.isDown(Actions.PAUSE));
     }
 
     /**

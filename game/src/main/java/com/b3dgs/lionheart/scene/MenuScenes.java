@@ -90,6 +90,8 @@ public final class MenuScenes
     private final MenuSounds sounds;
     /** What the platform offers. */
     private final MenuModel.Features features;
+    /** The game runs in a browser. */
+    private boolean browser;
     /** The services given to the play, with these scenes. */
     private PlayServices services;
     /** The introduction, given the scene that follows; {@code null} for none. */
@@ -196,6 +198,26 @@ public final class MenuScenes
     static boolean isFlickerOffered(int refreshRate)
     {
         return refreshRate > 0 && refreshRate % FLICKER_RATE == 0;
+    }
+
+    /**
+     * Tell the scenes that the game runs in a browser ({@link Edition#browser()}).
+     * 
+     * @param browser {@code true} in a browser.
+     */
+    void setBrowser(boolean browser)
+    {
+        this.browser = browser;
+    }
+
+    /**
+     * Tell if the game runs in a browser.
+     * 
+     * @return {@code true} in a browser.
+     */
+    boolean isBrowser()
+    {
+        return browser;
     }
 
     /**
