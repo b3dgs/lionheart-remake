@@ -1,5 +1,6 @@
 *.bat text eol=crlf
 android/gradlew text eol=lf
+ios/gradlew text eol=lf
 .claude/skills/lionengine/** text eol=lf
 original/** -text
 # Data compared byte for byte (convert --check, tests that edit the examples): the same bytes on every system.

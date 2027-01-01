@@ -26,6 +26,18 @@ android {
         versionCode = 200
         versionName = "2.0.0-SNAPSHOT"
     }
+    // The release is signed when the environment names the key: KEYSTORE_FILE, KEYSTORE_ALIAS and KEYSTORE_PASS, the
+    // password of both the keystore and its key. Unsigned otherwise.
+    val keystore = providers.environmentVariable("KEYSTORE_FILE").orNull
+    if (!keystore.isNullOrEmpty()) {
+        signingConfigs.create("release") {
+            storeFile = file(keystore)
+            storePassword = providers.environmentVariable("KEYSTORE_PASS").get()
+            keyAlias = providers.environmentVariable("KEYSTORE_ALIAS").get()
+            keyPassword = storePassword
+        }
+        buildTypes["release"].signingConfig = signingConfigs["release"]
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21

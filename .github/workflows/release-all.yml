@@ -1,0 +1,306 @@
+# The packages of a release for every platform of the game, in one artifact: started by hand only (Actions, release-all,
+# Run workflow), from the branch or the tag chosen there. Nothing is published: the files are downloaded from the run.
+# - Desktop: Windows and Linux on x86-64, 32-bit x86 and ARM64, macOS on Apple silicon and Intel, each with its own Java
+#   runtime: the latest long-term version, 25, or 21 where it does not exist (32-bit x86). The JAR is the same
+#   everywhere: one job builds it, each system packages it and starts the package. A hosted Mac or Windows has no
+#   graphics card, so these starts say nothing about the drivers of a real one.
+# - Linux x86 has no OpenGL library (LWJGL publishes none): the game is drawn by the processor there, without gamepad.
+# - Android: the release APK, signed with the key of the secrets KEYSTORE_B64 (the keystore in base64), KEYSTORE_ALIAS and
+#   KEYSTORE_PASS, started in the emulator, and the bundle of Google Play.
+# - iOS: the application for a device, not signed (iOS installs it once signed), and its start in the simulator.
+# - Web: the page.
+# A job without runner (Apple silicon and ARM64 are sometimes missing) holds the last job: each package can be downloaded
+# from the run as soon as it is made, and "Re-run failed jobs" makes the missing ones only.
+name: release-all
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  NAME: LionheartRemake
+  VENDOR: Byron 3D Games Studio
+jobs:
+  jar:
+    # The JAR of the desktop game, which holds the natives of every system.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build
+      # Without the tests: the job "tests" runs them at the same time, and the release needs it.
+      - run: mvn -B -ntp verify -DskipTests
+      - run: python3 -I scripts/check-apk.py desktop/target/lionheart-remake.jar
+      - id: version
+        run: |
+          version=$(mvn -B -ntp -q help:evaluate -Dexpression=project.version -DforceStdout -N)
+          echo "version=${version%-SNAPSHOT}" | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: input-jar
+          path: desktop/target/lionheart-remake.jar
+          if-no-files-found: error
+          retention-days: 7
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build
+      - run: xvfb-run -a mvn -B -ntp verify -DscreenTest=true
+  desktop:
+    needs: jar
+    name: desktop (${{ matrix.system }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Temurin where the runner holds it, BellSoft Liberica elsewhere: it has every architecture, and the 32-bit JDK.
+        include:
+          - {system: windows-x64, runner: windows-latest, distribution: temurin, java: '25', made: Windows.zip}
+          - {system: windows-x86, runner: windows-latest, distribution: liberica, java: '21', architecture: x86, made: Windows.zip}
+          - {system: windows-arm64, runner: windows-11-arm, distribution: liberica, java: '25', made: Windows.zip}
+          - {system: linux-x64, runner: ubuntu-latest, distribution: temurin, java: '25', made: Linux.tar.gz}
+          - {system: linux-x86, runner: ubuntu-latest, distribution: liberica, java: '21', architecture: x86, made: Linux.tar.gz}
+          - {system: linux-arm64, runner: ubuntu-24.04-arm, distribution: liberica, java: '25', made: Linux.tar.gz}
+          - {system: macos-arm64, runner: macos-26, distribution: liberica, java: '25', made: macOS.dmg}
+          - {system: macos-x64, runner: macos-15-intel, distribution: liberica, java: '25', made: macOS.dmg}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      PYTHON: ${{ startsWith(matrix.system, 'windows') && 'python' || 'python3' }}
+      SYSTEM: ${{ matrix.system }}
+      VERSION: ${{ needs.jar.outputs.version }}
+      MADE: ${{ matrix.made }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: input-jar
+          path: input
+      # The libraries of the 32-bit Java on a 64-bit system: C, compression, fonts, windows and sound.
+      - if: matrix.system == 'linux-x86'
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get -o Acquire::Retries=3 update -q
+          sudo apt-get -o Acquire::Retries=3 install -y -q --no-install-recommends \
+            libc6:i386 zlib1g:i386 libfontconfig1:i386 libfreetype6:i386 libx11-6:i386 libxext6:i386 libxi6:i386 \
+            libxrender1:i386 libxtst6:i386 libasound2t64:i386
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update -q
+          sudo apt-get -o Acquire::Retries=3 install -y -q --no-install-recommends xvfb
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: ${{ matrix.distribution }}
+          java-version: ${{ matrix.java }}
+          architecture: ${{ matrix.architecture || '' }}
+      - name: Package
+        run: |
+          options=()
+          if [ "$RUNNER_OS" = macOS ]; then options=(--installer); fi
+          "$PYTHON" -I scripts/package-desktop.py --name "$NAME" --jar input/lionheart-remake.jar --vendor "$VENDOR" ${options[@]+"${options[@]}"}
+          echo "Java $(java -XshowSettings:properties -version 2>&1 | grep -E 'os\.arch|java\.runtime\.version' | tr -s ' ' | tr '\n' ' ')" |
+            tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Start the package
+        run: |
+          case "$RUNNER_OS" in
+            Linux) xvfb-run -a "$PYTHON" -I scripts/check-installer.py --name "$NAME" --seconds 20 --archive "$NAME-$MADE" ;;
+            Windows) "$PYTHON" -I scripts/check-installer.py --name "$NAME" --seconds 20 --archive "$NAME-$MADE" ;;
+            macOS)
+              # OpenGL on the software renderer of macOS, by an agent of the engine that no package holds.
+              source scripts/engine.env
+              curl -fsSL --retry 3 -o software-gl.m \
+                "https://raw.githubusercontent.com/b3dgs/lionengine/$ENGINE_REF/scripts/mac-software-gl/software-gl.m"
+              clang -dynamiclib -framework AppKit -o software-gl.dylib software-gl.m
+              "$PYTHON" -I scripts/check-installer.py --name "$NAME" --seconds 45 --opengl-agent software-gl.dylib --screens screens
+              ;;
+          esac
+      - run: |
+          mkdir package
+          mv "$NAME-$MADE" "package/$NAME-$VERSION-$SYSTEM.${MADE#*.}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: package-${{ matrix.system }}
+          path: package
+          if-no-files-found: error
+          retention-days: 30
+      - if: always() && runner.os == 'macOS'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: screens-${{ matrix.system }}
+          path: screens
+          retention-days: 7
+  android:
+    needs: jar
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.jar.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build
+      - run: >-
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
+      # The secrets are given to this step only, and the keystore stays out of the workspace.
+      - name: Release signed
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          for name in KEYSTORE_B64 KEYSTORE_ALIAS KEYSTORE_PASS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The secret $name is not available to this workflow"
+              exit 1
+            fi
+          done
+          export KEYSTORE_FILE="$RUNNER_TEMP/release.keystore"
+          trap 'rm -f "$KEYSTORE_FILE"' EXIT
+          base64 --decode --ignore-garbage <<< "$KEYSTORE_B64" > "$KEYSTORE_FILE"
+          unset KEYSTORE_B64
+          ./android/gradlew --no-daemon -p android -PengineDir="$PWD/.engine" assembleRelease bundleRelease
+      - name: Signature and content
+        run: |
+          mkdir package
+          cp android/build/outputs/apk/release/*-release.apk "package/$NAME-$VERSION-android.apk"
+          cp android/build/outputs/bundle/release/*-release.aab "package/$NAME-$VERSION-android-google-play.aab"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs package/*.apk
+          jarsigner -verify package/*.aab | grep -q 'jar verified'
+          python3 -I scripts/check-apk.py package/*.apk package/*.aab
+      - name: Allow the runner to use KVM
+        run: |
+          echo "KERNEL==\"kvm\", GROUP=\"kvm\", MODE=\"0666\"" | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: >-
+          python3 -m pip install --only-binary :all: --require-hashes -r .github/check-android-requirements.txt
+      # The release itself: the other builds start the debug application only.
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 26
+          target: default
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 scripts/check-android.py package/$NAME-$VERSION-android.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: package-android
+          path: package
+          if-no-files-found: error
+          retention-days: 30
+  web:
+    needs: jar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.jar.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build
+      - run: |
+          sudo apt-get -o Acquire::Retries=3 update -q
+          sudo apt-get -o Acquire::Retries=3 install -y -q --no-install-recommends ffmpeg
+      - run: ./web/gradlew -p web -PengineDir="$PWD/.engine" webPage
+      - run: python3 -I scripts/check-web.py
+      - run: |
+          mkdir package
+          (cd web/build/web && zip -q -r "$GITHUB_WORKSPACE/package/$NAME-$VERSION-web.zip" .)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: package-web
+          path: package
+          if-no-files-found: error
+          retention-days: 30
+      # The songs of the iOS application, rendered for the page.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: input-songs
+          path: web/build/web-songs
+          if-no-files-found: error
+          retention-days: 7
+  ios:
+    needs: [jar, web]
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      VERSION: ${{ needs.jar.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-build
+        with:
+          distribution: liberica
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: input-songs
+          path: songs
+      - run: ./ios/gradlew --no-daemon -p ios -PengineDir="$PWD/.engine" -PsongsDir="$PWD/songs" iosSimulatorApp iosPackage
+      - run: python3 -I scripts/check-apk.py ios/build/LionheartRemake-iOS.ipa ios/build/ios/resources.jar
+      - name: Start in the simulator
+        run: python3 -I scripts/check-ios.py --save screens
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: screens-ios
+          path: screens
+          retention-days: 7
+      - run: |
+          mkdir package
+          mv ios/build/LionheartRemake-iOS.ipa "package/$NAME-$VERSION-ios-unsigned.ipa"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: package-ios
+          path: package
+          if-no-files-found: error
+          retention-days: 30
+  release:
+    # Every package made, with its checksum. Fails when one is missing, after it has gathered the others.
+    needs: [jar, tests, desktop, android, web, ios]
+    if: ${{ !cancelled() && needs.jar.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RESULTS: ${{ toJSON(needs.*.result) }}
+      VERSION: ${{ needs.jar.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: release
+      - run: |
+          cd release
+          sha256sum -- * > SHA256SUMS
+          {
+            echo "## $NAME $VERSION"
+            echo '| File | Size |'
+            echo '|---|---|'
+            for file in *; do echo "| $file | $(du -h "$file" | cut -f1) |"; done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: LionheartRemake-${{ needs.jar.outputs.version }}-all
+          path: release
+          if-no-files-found: error
+          retention-days: 30
+      - run: |
+          if jq -e 'any(. != "success")' <<< "$RESULTS" > /dev/null; then
+            echo "::error::A job failed: a package is missing, or the tests did not pass"
+            exit 1
+          fi

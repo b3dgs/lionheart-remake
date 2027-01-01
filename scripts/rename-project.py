@@ -109,7 +109,7 @@ def rules(old, new):
         (rf"(?<=%2F){o_owner}%2F{o_project}(?=%2F)", f"{owner}%2F{project}", everywhere),
         (rf"(?<![\w.-]){o_owner}_{o_project}(?![\w.-])", f"{owner}_{project}", everywhere),
         (rf"(sonar\.organization=|ORGANIZATION = \"){o_owner}(?![\w.-])", rf"\g<1>{owner}", everywhere),
-        (rf"(?<![\w.-]){o_name}(?=-(game|desktop|editor|debug|web)\b)", name, everywhere),
+        (rf"(?<![\w.-]){o_name}(?=-(game|desktop|editor|debug|web|ios)\b)", name, everywhere),
         (rf"(?<![\w.-]){o_name}(?=\.(jar|apk|png)\b)", name, everywhere),
         (rf"<(artifactId|finalName)>{o_name}</", rf"<\1>{name}</", everywhere),
         (rf'rootProject\.name = "{o_name}"', f'rootProject.name = "{name}"', everywhere),
@@ -118,7 +118,9 @@ def rules(old, new):
         (rf'"@title@", "{o_title}"', f'"@title@", "{title}"', everywhere),
         (rf'"game\.title": "{o_title}"', f'"game.title": {json.dumps(title, ensure_ascii=False)}', everywhere),
         (rf"^(#+ .*?)(?<!\w){o_title}(?!\w)", rf"\g<1>{title}", lambda p: p.suffix == ".md"),
-        (rf"(?<![\w-]){o_app}(?![\w])", app_name(title), lambda p: p.suffix in (".yml", ".yaml")),
+        (rf"<string>{o_title}</string>", f"<string>{title}</string>", lambda p: p.suffix == ".plist"),
+        (rf"(?<![\w-]){o_app}(?![\w])", app_name(title),
+         lambda p: p.suffix in (".yml", ".yaml", ".plist") or p.name in ("build.gradle.kts", "check-ios.py")),
         (rf"(?<!\w){o_title}( Project)?(?= Version)", title, lambda p: "ISSUE_TEMPLATE" in p.parts),
     ]
 

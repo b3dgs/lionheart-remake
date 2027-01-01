@@ -22,6 +22,7 @@ import org.teavm.jso.JSBody;
 
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.LoopDriver;
+import com.b3dgs.lionengine.audio.codec.ogg.OggVorbisDecoder;
 import com.b3dgs.lionengine.composition.LaunchOptions;
 import com.b3dgs.lionengine.launcher.web.WebLauncher;
 import com.b3dgs.lionengine.platform.DisplayMode;
@@ -39,6 +40,7 @@ import com.b3dgs.lionheart.scene.DeveloperMode;
 import com.b3dgs.lionheart.scene.Edition;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.scene.GameSetup;
+import com.b3dgs.lionheart.sound.SongPackDecoder;
 import com.b3dgs.lionheart.view.ViewSize;
 
 /**
@@ -135,6 +137,7 @@ public final class Web
                                                   .withCommandCapacity(Game.COMMAND_CAPACITY)
                                                   .withShaders(files.createResources())
                                                   .withLog(log);
+        final SongPackDecoder songs = new SongPackDecoder(new OggVorbisDecoder());
         final GameSetup setup = new GameSetup(store,
                                               DeveloperMode.OFF,
                                               isTouchFirst() ? TouchLayout.DEFAULT : null,
@@ -142,7 +145,7 @@ public final class Web
                                               null,
                                               DisplayMode.UNKNOWN,
                                               null,
-                                              new Edition(files, (resources, warned) -> new SongPackDecoder(), null));
+                                              new Edition(files, (resources, warned) -> songs, null));
         try
         {
             WebLauncher.launch(launch, Game.createFactory(setup));

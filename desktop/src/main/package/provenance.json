@@ -10,7 +10,7 @@
         "scripts/make-icons.py",
         "Pillow"
       ],
-      "comment": "The face of the hero of the panel (game/src/main/resources/panel/face.png, converted from original/), enlarged, on a dark square. Icon of the Linux application. The Android launcher icons, android/src/main/res/mipmap-*/ic_launcher.png, are the same picture scaled by the same script"
+      "comment": "The face of the hero of the panel (game/src/main/resources/panel/face.png, converted from original/), enlarged, on a dark square. Icon of the Linux application. The Android launcher icons, android/src/main/res/mipmap-*/ic_launcher.png, and the iOS ones, ios/src/main/icons/*.png, are the same picture scaled by the same script"
     },
     "icon.ico": {
       "author": "Thalion Software GmbH, 1993",
