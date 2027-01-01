@@ -136,6 +136,12 @@ final class LevelHooksTest
             calls.add("sprite " + sprite.sheet().path() + " " + sprite.animation() + " " + frame + " " + mirror);
         }
 
+        @Override
+        public void tile(ResourceKey tileset, int tile, double x, double y)
+        {
+            calls.add("tile " + tileset.path() + " " + tile);
+        }
+
         /**
          * Get the sprite calls.
          * 
