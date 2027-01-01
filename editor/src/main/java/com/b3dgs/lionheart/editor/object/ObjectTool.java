@@ -31,11 +31,11 @@ import com.b3dgs.lionengine.editor.swing.EditorIcon;
 import com.b3dgs.lionengine.editor.swing.GameTool;
 import com.b3dgs.lionengine.editor.swing.GameToolContext;
 import com.b3dgs.lionengine.editor.swing.GameToolPress;
+import com.b3dgs.lionengine.editor.swing.checkpoint.StartView;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.PlacedArea;
 import com.b3dgs.lionheart.editor.ActorFrame;
-import com.b3dgs.lionheart.editor.StartView;
 
 /**
  * The tool of the objects of a stage in the level tab: the palette gives an object, a click places it on the cell of
