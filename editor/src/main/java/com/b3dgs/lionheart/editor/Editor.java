@@ -23,6 +23,7 @@ import com.b3dgs.lionengine.editor.EditorExtension;
 import com.b3dgs.lionengine.editor.EditorRegistry;
 import com.b3dgs.lionengine.editor.LevelData;
 import com.b3dgs.lionengine.editor.swing.CustomInspector;
+import com.b3dgs.lionengine.editor.swing.GameToolFactory;
 import com.b3dgs.lionengine.editor.swing.SwingLauncher;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
@@ -35,6 +36,12 @@ import com.b3dgs.lionheart.cinematic.Credits;
 import com.b3dgs.lionheart.cinematic.PictureTable;
 import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.core.Scale;
+import com.b3dgs.lionheart.editor.checkpoint.CheckpointTool;
+import com.b3dgs.lionheart.editor.ground.GroundLibrary;
+import com.b3dgs.lionheart.editor.ground.GroundTool;
+import com.b3dgs.lionheart.editor.object.ObjectTool;
+import com.b3dgs.lionheart.editor.scenery.ThemeEditor;
+import com.b3dgs.lionheart.editor.scenery.ThemePreview;
 import com.b3dgs.lionheart.editor.theme.ThemeChoices;
 import com.b3dgs.lionheart.editor.theme.ThemeInspector;
 import com.b3dgs.lionheart.fight.StrokesFile;
@@ -60,6 +67,7 @@ import com.b3dgs.lionheart.theme.ThemeParts;
 import com.b3dgs.lionheart.view.HeroColors;
 import com.b3dgs.lionheart.view.HeroFrames;
 import com.b3dgs.lionheart.view.ViewMode;
+import com.b3dgs.lionheart.view.ViewSize;
 
 /**
  * The editor launcher of the game: the desktop editor of the engine, its window or its command line, with the
@@ -74,7 +82,9 @@ import com.b3dgs.lionheart.view.ViewMode;
  * game is at the root of the class path ({@link Game#RESOURCES} is empty), so the root of the keys added here is the
  * folder {@code resources} itself: {@code game/src/main/resources}, given to a command or found in a project.
  */
+// CHECKSTYLE OFF: ClassDataAbstractionCoupling
 public final class Editor implements EditorExtension
+// CHECKSTYLE ON: ClassDataAbstractionCoupling
 {
     /**
      * The names of the marks of the cells, by bit from the lowest: the bits of {@link Marks}, which the converter
@@ -114,7 +124,18 @@ public final class Editor implements EditorExtension
      */
     static Map<String, CustomInspector> getInspectors()
     {
-        return Map.of(ThemeInspector.NAME, new ThemeInspector());
+        return Map.of(ThemeInspector.NAME, new ThemeInspector(), ThemeEditor.NAME, new ThemeEditor());
+    }
+
+    /**
+     * Get the tools of the level tab of the game, in the order of their buttons.
+     * 
+     * @return What creates them.
+     */
+    static List<GameToolFactory> getTools()
+    {
+        final GroundLibrary grounds = new GroundLibrary();
+        return List.of(context -> new GroundTool(context, grounds), ObjectTool::new, CheckpointTool::new);
     }
 
     /**
@@ -126,7 +147,7 @@ public final class Editor implements EditorExtension
      */
     public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
-        SwingLauncher.run(args, getInspectors(), new Editor());
+        SwingLauncher.run(args, getInspectors(), getTools(), new Editor());
     }
 
     /**
@@ -170,6 +191,7 @@ public final class Editor implements EditorExtension
         registry.addFormat(MusicTable.FORMAT, MusicTable.getSchema(), file -> MusicTable.read(file.root()));
         registry.addFormat(Contents.FORMAT, Contents.getSchema(), file -> Contents.read(file.root()));
         registerCinematics(registry);
+        GameFormats.describe(registry.getFormatData());
     }
 
     /**
@@ -205,6 +227,14 @@ public final class Editor implements EditorExtension
     private static void registerThemes(EditorRegistry registry)
     {
         registry.addFormat(ThemeFile.FORMAT, ThemeFile.getSchema(), file -> ThemeParts.of(ThemeFile.read(file.root())));
+        registry.addInspector(ThemeFile.getSchema(), ThemeEditor.NAME);
+        registry.addPreview(ThemeFile.FORMAT,
+                            (document, owner, resources, textures, width, height) ->
+                            {
+                                final ThemeParts parts = ThemeParts.of(ThemeFile.read(document.getRoot()));
+                                final ViewSize size = new ViewSize(width, height);
+                                return new ThemePreview(document.getKey(), parts, resources, textures, size);
+                            });
         registry.addFormat(ThemeChoices.FORMAT, ThemeChoices.getSchema(), file -> ThemeChoices.read(file.root()));
         registry.addInspector(ThemeChoices.getSourceSchema(), ThemeInspector.NAME);
     }

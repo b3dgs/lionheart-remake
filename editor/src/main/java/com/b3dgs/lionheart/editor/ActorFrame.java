@@ -43,7 +43,7 @@ import com.b3dgs.lionheart.actor.ActorTypeFile;
  * @param sprite The sheet and the animation.
  * @param frame The index of the frame in the animation, from 0.
  */
-record ActorFrame(ObjectSprite sprite, int frame)
+public record ActorFrame(ObjectSprite sprite, int frame)
 {
     /** The animation shown first. */
     static final String IDLE = "idle";
@@ -52,7 +52,7 @@ record ActorFrame(ObjectSprite sprite, int frame)
     /** The first cell of a sheet. */
     static final int FIRST_CELL = 0;
     /** The frame is drawn as in the sheet. */
-    static final boolean MIRROR = false;
+    public static final boolean MIRROR = false;
 
     /**
      * Get the default frame of a sheet.
@@ -60,7 +60,7 @@ record ActorFrame(ObjectSprite sprite, int frame)
      * @param sheet The sheet.
      * @return The default frame, {@code null} for a sheet without animation.
      */
-    static ActorFrame choose(ActorSheet sheet)
+    public static ActorFrame choose(ActorSheet sheet)
     {
         final Map<String, Animation> animations = sheet.animations();
         String name = animations.containsKey(IDLE) ? IDLE : null;
@@ -116,7 +116,7 @@ record ActorFrame(ObjectSprite sprite, int frame)
      * @throws DefinitionException If the type file or the sheet file is not valid.
      * @throws ResourceException If the type file or the sheet file cannot be read.
      */
-    static ActorFrame load(Resources resources, ResourceKey type)
+    public static ActorFrame load(Resources resources, ResourceKey type)
     {
         if (!resources.exists(type))
         {

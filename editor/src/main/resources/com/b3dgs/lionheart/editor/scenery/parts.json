@@ -1,0 +1,128 @@
+{
+  "horizon": {
+    "kind": "map",
+    "divisor": 4,
+    "offset": -14,
+    "max": 128
+  },
+  "layer": {
+    "name": "",
+    "image": "",
+    "order": 0,
+    "playfield": 2,
+    "planes": 3,
+    "place": {
+      "anchor": "horizon",
+      "offset": 0,
+      "lines": 0
+    },
+    "scroll": {
+      "terms": [
+        {
+          "num": 1,
+          "den": 4
+        }
+      ],
+      "wrap": 0,
+      "origin": 0
+    }
+  },
+  "plain": {
+    "name": "plain",
+    "color": "345",
+    "order": 0,
+    "playfield": 2,
+    "planes": 3,
+    "place": {
+      "anchor": "horizon",
+      "offset": 32,
+      "lines": 32
+    }
+  },
+  "ground": {
+    "image": "",
+    "place": {
+      "anchor": "horizon",
+      "offset": 64,
+      "lines": 96
+    },
+    "scroll": {
+      "terms": [
+        {
+          "num": 1,
+          "den": 2
+        }
+      ],
+      "wrap": 128,
+      "origin": 7
+    },
+    "divisor": 256,
+    "speeds": {
+      "far": 0.3145,
+      "near": 1.0566,
+      "stretch": 1
+    }
+  },
+  "light": {
+    "image": "panel/moon.png",
+    "x": 169,
+    "line": 18,
+    "colors": [
+      {
+        "source": "888",
+        "offset": 39
+      },
+      {
+        "source": "bbb",
+        "offset": 32
+      },
+      {
+        "source": "eee",
+        "offset": 22
+      }
+    ]
+  },
+  "water": {
+    "line": -48,
+    "shift": 3,
+    "climb": 0,
+    "color": "014",
+    "fade": "7501",
+    "surface": [
+      "164",
+      "043",
+      "021"
+    ],
+    "steps": 4,
+    "wobble": true,
+    "cover": false,
+    "margin": 64
+  },
+  "lava": {
+    "line": -48,
+    "shift": 5,
+    "climb": 0,
+    "color": "d20",
+    "fade": "3a66",
+    "surface": [
+      "fb0",
+      "f80",
+      "f50"
+    ],
+    "steps": 8,
+    "wobble": false,
+    "cover": true,
+    "margin": 64
+  },
+  "ambience": {
+    "kind": "leaves",
+    "density": 0.0063,
+    "registers": [
+      3,
+      2,
+      1
+    ],
+    "wind": 0.8,
+    "gusts": 0.5
+  }
+}
