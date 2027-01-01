@@ -43,12 +43,16 @@ the decision of the owner, after playing the whole game ([game.md](game.md), "Wa
 
 ### Packages
 
-Made by the long build of [build.yml](../.github/workflows/build.yml), as artifacts of the run:
+Made by [release-all.yml](../.github/workflows/release-all.yml), started by hand, in one artifact with the checksums (`SHA256SUMS`):
 
-| Artifact | Content |
+| File | Content |
 |---|---|
-| `LionheartRemake-Windows`, `LionheartRemake-Linux` | The application with its own Java runtime |
-| `LionheartRemake-Android` | The debug APK, for testing, and the unsigned release bundle (Android 8 and later) |
+| `windows-x64.zip`, `windows-arm64.zip`, `linux-x64.tar.gz`, `linux-arm64.tar.gz` | The application with its own Java 25 runtime |
+| `windows-x86.zip`, `linux-x86.tar.gz` | The same for a 32-bit system, with Java 21, the last one there. On Linux x86 the processor draws the game, and no gamepad is read: no OpenGL nor SDL library is published for it |
+| `macos-arm64.dmg`, `macos-x64.dmg` | The disk image for Apple silicon and for Intel, with Java 25, not signed |
+| `android.apk`, `android-google-play.aab` | The signed release (Android 8 and later), and the bundle for Google Play |
+| `ios-unsigned.ipa` | The application for iOS 15 and later. iOS installs it only once it is signed with an Apple account. No network play |
+| `web.zip` | The page, for any static server |
 
 What a machine needs, 1 GB of memory at least on the desktop and on Android, 2 GB for the page: [memory.md](memory.md).
 

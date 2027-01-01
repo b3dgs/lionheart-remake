@@ -47,7 +47,8 @@ Android are the steps of the CI runners, the others were measured with another b
 | Data files and assets (needs the editor JAR) | `python3 -I scripts/check-assets.py` | seconds |
 | Converted files equal to their converters | `java -jar convert/target/lionheart-remake-convert.jar all --check` | 8 s |
 | Android: compile, lint | `./android/gradlew -q -p android -PengineDir="$PWD/.engine" assembleDebug lintDebug` | 1.5 minutes, more at the first run |
-| Web: the page, then run in Chrome | `./web/gradlew -q -p web -PengineDir="$PWD/.engine" test webPage` then `python3 -I scripts/check-web.py` | 1.5 minutes |
+| iOS: what its class library lacks | `./ios/gradlew -q -p ios -PengineDir="$PWD/.engine" iosCheck` | 0.5 minute |
+| Web: the page, then run in Chrome | `./web/gradlew -q -p web -PengineDir="$PWD/.engine" webPage` then `python3 -I scripts/check-web.py` | 1.5 minutes |
 
 - With `-q` a successful run prints nothing. Send the output to a file of the scratchpad and read the failing lines
   only: `grep -E "ERROR|FAIL|Tests run:.*(Failures: [1-9]|Errors: [1-9])"`; checkstyle in

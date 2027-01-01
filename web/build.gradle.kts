@@ -60,9 +60,6 @@ dependencies {
     for (system in listOf("linux", "linux-arm64", "macos", "windows")) {
         "toolsRuntimeOnly"("com.b3dgs:sc68:$sc68Version:natives-$system")
     }
-    testImplementation(platform("org.junit:junit-bom:6.1.3"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     buildtools("com.b3dgs:b3dgs-buildtools:$buildtoolsVersion")
 }
 
@@ -168,16 +165,9 @@ tasks.withType<Checkstyle>().configureEach {
     classpath = files()
 }
 
-// The tests have other rules, those of the Maven modules only.
-tasks.named("checkstyleTest") { enabled = false }
-
 tasks.named<Checkstyle>("checkstyleMain") {
     // Those of game are checked by its Maven module.
     setSource("src/main/java")
 }
 
 tasks.named("compileJava") { dependsOn("checkstyleMain", "checkstyleTools") }
-
-tasks.withType<Test>().configureEach {
-    useJUnitPlatform()
-}
