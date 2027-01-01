@@ -53,7 +53,6 @@ section "To be defined".
 | Strength of the fog and the dust of the intro, look of the launcher menu, the 27 blocks of the random levels | As they are |
 | Texts in fr, es, de, pt and it, of the game and of the website: machine translations, to be read by a speaker | Shipped as they are |
 | Texts in English only: INFO page of the options (not shown) | The Info row is hidden |
-| Credits of `old`: no Portuguese text, and in the other languages some messages and lines left in English ([credits.md](remake/credits.md), "To be defined") | Shown as `old` gives them |
 | Website: the Pages source "GitHub Actions" in the settings of the repository, the domain `lionheart.b3dgs.com` (the site of the old remake), a logo and icons | https://b3dgs.github.io/lionheart-remake/, no logo |
 | Who drew the pictures of Underworld | The provenance says "author to be confirmed" |
 

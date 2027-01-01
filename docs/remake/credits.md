@@ -35,6 +35,9 @@ An entry that no part names is the one of the original. The texts are those of t
 - The fonts have no `@` and no double quote: `tarr@EnglishAmigaBoard` is `tarr (EnglishAmigaBoard)`, a double quote is an apostrophe.
 - The waits are those the original uses for the same kind of line.
 
+The texts stay as the people of the old remake wrote them, typing slips and lines left in English included (owner, 2027-01-01): the
+whole Portuguese file, most of the new messages but in Spanish, the roles of the translators but in Spanish.
+
 ## Screens, or Placement
 
 | Place | Addition |
@@ -56,11 +59,3 @@ The additions take about 2300 lines, 3 minutes, after the 5597 lines of the orig
 |---|---|
 | `cinematic.CreditsLanguageTest` | The entries of the original all there and in their order, the places of the additions, the translations, the width and the characters of every text |
 | `scene.MenuScenesTest` | The language of the player, the additions left out in the original game |
-
-## To be defined
-
-| Point | Choice taken |
-|---|---|
-| The Portuguese file of `old` is in English | Shown in English |
-| Lines that `old` leaves in English: the messages of Henk Nieborg, Erik Simon and Matthias Steinwachs but in Spanish, that of Pierre-Alexandre in German and Italian, the roles of the translators but in Spanish, "Personal messages" and the end in Italian | Shown in English |
-| Typing slips of `old` ("hard-boiledand", "form X-Zone", "los los creadores", "ideee") | Kept word for word |
