@@ -16,7 +16,9 @@ The version is the one of pom.xml without -SNAPSHOT (jpackage wants numbers: 1.0
 icon is desktop/src/main/package/icon.ico (Windows), icon.png (Linux) or icon.icns (macOS) when the game has one, the one
 of jpackage otherwise.
 The Java runtime of the application is the one of the JDK of the PATH, 25 in the build workflow, linked by jlink with
-only the modules jdeps finds in the JAR, and the locale data of the languages of the game. When the JAR holds LWJGL:
+only the modules jdeps finds in the JAR, and the locale data of the languages of the game.
+The application starts with the memory options below (MEMORY_OPTIONS), chosen by the measures of docs/memory.md: without
+them Java sizes its heap after the machine of the player, not after the game. When the JAR holds LWJGL:
 - on Java 24 or later, the application starts with the options the engine gives its own packages for such a runtime
   (scripts/package-showcase.sh of the engine): the JNI bindings of LWJGL as Java 21 reads them, and no warning of the JDK
   about JNI and sun.misc.Unsafe. A Java 21 runtime needs none, and would refuse the last one;
@@ -44,6 +46,10 @@ INSTALLERS = {"Windows": ("msi", ("--win-per-user-install", "--win-menu", "--win
 # The first Java version whose runtime needs the options below to run LWJGL as Java 21 does, and the options.
 LATER_JAVA = 24
 LWJGL = "org/lwjgl/"
+# The memory of the application (docs/memory.md, "The options of the desktop package"): one thread for the collections, a
+# first heap above the largest stage, a limit far above what was ever used, no full collection when the classes reach
+# their first size, and the first compiler only, whose code is enough for the game and which keeps far less memory.
+MEMORY_OPTIONS = ("-XX:+UseSerialGC", "-Xms48m", "-Xmx256m", "-XX:MetaspaceSize=48m", "-XX:TieredStopAtLevel=1")
 LWJGL_OPTIONS = ("-Djdk.util.jar.version=21", "--enable-native-access=ALL-UNNAMED",
                  "--sun-misc-unsafe-memory-access=allow")
 FIRST_THREAD = "-XstartOnFirstThread"
@@ -75,11 +81,14 @@ def java_feature(text):
 
 
 def java_options(jar, feature, system):
-    """Return the JVM options of the application when the JAR holds LWJGL: those of a later runtime and of macOS."""
+    """Return the JVM options of the application: those of its memory and, when the JAR holds LWJGL, those of a later
+    runtime and of macOS."""
+    options = list(MEMORY_OPTIONS)
     with zipfile.ZipFile(jar) as zipped:
         if not any(entry.startswith(LWJGL) for entry in zipped.namelist()):
-            return []
-    options = list(LWJGL_OPTIONS) if feature >= LATER_JAVA else []
+            return options
+    if feature >= LATER_JAVA:
+        options += LWJGL_OPTIONS
     if system == "Darwin":
         options.append(FIRST_THREAD)
     return options
