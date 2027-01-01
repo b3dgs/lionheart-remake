@@ -21,13 +21,18 @@ import java.util.Arrays;
 import com.b3dgs.lionengine.input.Action;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
-import com.b3dgs.lionengine.input.PointerButton;
 
 /**
  * The touch controls of a player (requirement G6): the touches of his input state held on the pad and the buttons of a
  * {@link TouchLayout} become the actions {@link Actions#LEFT}, {@link Actions#RIGHT}, {@link Actions#UP},
  * {@link Actions#DOWN}, {@link Actions#JUMP}, {@link Actions#ATTACK} and {@link Actions#PAUSE}, added to the actions
- * of his devices with their own presses and releases. Any number of fingers: each holds what is under it.
+ * of his devices with their own presses and releases. Any number of fingers, in the borders beside the frame too.
+ * 
+ * <p>
+ * No finger has to look for a control. The side of the pad is the pad: a thumb that lands beside its circle brings it
+ * under itself, and the circle follows a thumb that goes past its edge, until the thumb is lifted. The other side is
+ * the buttons: a finger holds the nearer of the jump and the stroke. What a finger plays is told by where it landed.
+ * </p>
  * 
  * <p>
  * At each step, after the input state advanced and was captured in a frame: {@link #read(InputState)}, then
@@ -36,6 +41,19 @@ import com.b3dgs.lionengine.input.PointerButton;
  */
 public final class TouchControls
 {
+    /** What a finger plays: nothing yet. */
+    private static final int NONE = 0;
+    /** What a finger plays: the pad. */
+    private static final int PAD = 1;
+    /** What a finger plays: the jump and the stroke. */
+    private static final int BUTTONS = 2;
+    /** What a finger plays: the pause. */
+    private static final int PAUSE = 3;
+    /** What a finger plays: nothing until it is lifted. */
+    private static final int AWAY = 4;
+
+    /** What each finger plays. */
+    private final int[] roles = new int[InputState.POINTERS];
     /** The actions held by touch, by id. */
     private final boolean[] held = new boolean[Actions.LIST.size()];
     /** The actions held by touch at the previous step, by id. */
@@ -52,6 +70,12 @@ public final class TouchControls
     private int clearRight;
     /** Pixels at the bottom of the frame that the system keeps for its gestures. */
     private int clearBottom;
+    /** The finger on the pad, {@code -1} for none. */
+    private int padFinger = -1;
+    /** The horizontal centre of the pad under its finger. */
+    private double heldX;
+    /** The vertical centre of the pad under its finger. */
+    private double heldY;
 
     /**
      * Create the controls.
@@ -107,23 +131,23 @@ public final class TouchControls
     }
 
     /**
-     * Get the horizontal centre of the pad.
+     * Get the horizontal centre of the pad, under the thumb that holds it.
      * 
      * @return The centre, pixels of the frame.
      */
     public double getPadX()
     {
-        return clearLeft + layout.getPadX(width - clearLeft - clearRight);
+        return padFinger >= 0 ? heldX : clearLeft + layout.getPadX(width - clearLeft - clearRight);
     }
 
     /**
-     * Get the vertical centre of the pad.
+     * Get the vertical centre of the pad, under the thumb that holds it.
      * 
      * @return The centre, pixels of the frame.
      */
     public double getPadY()
     {
-        return layout.getPadY(height - clearBottom);
+        return padFinger >= 0 ? heldY : layout.getPadY(height - clearBottom);
     }
 
     /**
@@ -177,7 +201,7 @@ public final class TouchControls
     }
 
     /**
-     * Read the touches of this step, a tap of the first finger that ended before it included.
+     * Read the touches of this step, a tap that ended before it included.
      * 
      * @param state The input state of the player, advanced.
      */
@@ -185,52 +209,145 @@ public final class TouchControls
     {
         System.arraycopy(held, 0, previous, 0, held.length);
         Arrays.fill(held, false);
+        state.getTouchAreas().setBorders(true);
         for (int pointer = 0; pointer < InputState.POINTERS; pointer++)
         {
-            // A tap shorter than a step is lifted already: only its press tells it
-            final boolean tapped = pointer == 0 && state.getPressedCode() == PointerButton.LEFT;
-            if (tapped || state.isPointerInside(pointer))
+            final boolean landed = state.wasPointerLanded(pointer);
+            final boolean touching = state.isPointerTouching(pointer);
+            if (landed || !touching)
             {
-                touch(state.getPointerX(pointer), state.getPointerY(pointer));
+                leave(pointer);
+            }
+            if (landed)
+            {
+                land(pointer, state.getLandingX(pointer), state.getLandingY(pointer));
+            }
+            else if (touching && roles[pointer] == NONE)
+            {
+                land(pointer, state.getPointerX(pointer), state.getPointerY(pointer));
+            }
+            hold(roles[pointer], state.getPointerX(pointer), state.getPointerY(pointer));
+            if (!touching)
+            {
+                leave(pointer);
             }
         }
     }
 
     /**
-     * Hold what is under a touch.
+     * Forget a finger.
+     * 
+     * @param pointer The finger.
+     */
+    private void leave(int pointer)
+    {
+        roles[pointer] = NONE;
+        if (padFinger == pointer)
+        {
+            padFinger = -1;
+        }
+    }
+
+    /**
+     * Give a finger what it plays until it is lifted, by where it landed.
+     * 
+     * @param pointer The finger.
+     * @param x The horizontal place, pixels of the frame.
+     * @param y The vertical place, pixels of the frame.
+     */
+    private void land(int pointer, double x, double y)
+    {
+        if (x >= getPauseX() - TouchLayout.PAUSE && Math.abs(y - TouchLayout.PAUSE_Y) <= TouchLayout.PAUSE)
+        {
+            roles[pointer] = PAUSE;
+        }
+        else if (y < TouchLayout.PAUSE_Y)
+        {
+            roles[pointer] = AWAY;
+        }
+        else if (x < width / 2.0 == layout.leftHanded())
+        {
+            roles[pointer] = BUTTONS;
+        }
+        else
+        {
+            roles[pointer] = PAD;
+            landPad(pointer, x, y);
+        }
+    }
+
+    /**
+     * Put a finger on the pad, in the place of the one that holds it: in the circle drawn it plays at once, beside it
+     * the circle comes under it.
+     * 
+     * @param pointer The finger.
+     * @param x The horizontal place, pixels of the frame.
+     * @param y The vertical place, pixels of the frame.
+     */
+    private void landPad(int pointer, double x, double y)
+    {
+        if (padFinger >= 0)
+        {
+            roles[padFinger] = AWAY;
+            padFinger = -1;
+        }
+        final double padX = getPadX();
+        final double padY = getPadY();
+        final boolean on = Math.hypot(x - padX, y - padY) <= layout.pad() / 2.0 * TouchLayout.REACH;
+        heldX = on ? padX : x;
+        heldY = on ? padY : y;
+        padFinger = pointer;
+    }
+
+    /**
+     * Hold the actions of what a finger plays.
+     * 
+     * @param role What it plays.
+     * @param x The horizontal place, pixels of the frame.
+     * @param y The vertical place, pixels of the frame.
+     */
+    private void hold(int role, double x, double y)
+    {
+        if (role == PAD)
+        {
+            holdPad(x, y);
+        }
+        else if (role == BUTTONS)
+        {
+            final double stroke = Math.hypot(x - getStrokeX(), y - getStrokeY());
+            final double jump = Math.hypot(x - getJumpX(), y - getJumpY());
+            held[stroke <= jump ? Actions.ATTACK.id() : Actions.JUMP.id()] = true;
+        }
+        else if (role == PAUSE)
+        {
+            held[Actions.PAUSE.id()] = true;
+        }
+    }
+
+    /**
+     * Hold the directions of the pad, which follows a finger past its edge: the way back stays as short. A diagonal
+     * takes a clear slant, so that a thumb that runs does not crouch.
      * 
      * @param x The horizontal place, pixels of the frame.
      * @param y The vertical place, pixels of the frame.
      */
-    public void touch(double x, double y)
+    private void holdPad(double x, double y)
     {
-        final double padRadius = layout.pad() / 2.0;
-        final double dx = x - getPadX();
-        final double dy = y - getPadY();
-        if (Math.hypot(dx, dy) <= padRadius * TouchLayout.REACH)
+        final double radius = layout.pad() / 2.0;
+        final double dx = x - heldX;
+        final double dy = y - heldY;
+        final double way = Math.hypot(dx, dy);
+        if (way > radius)
         {
-            final double dead = padRadius * TouchLayout.DEAD_ZONE;
-            held[Actions.LEFT.id()] |= dx < -dead;
-            held[Actions.RIGHT.id()] |= dx > dead;
-            held[Actions.UP.id()] |= dy < -dead;
-            held[Actions.DOWN.id()] |= dy > dead;
-            return;
+            heldX = x - dx / way * radius;
+            heldY = y - dy / way * radius;
         }
-        final double reach = layout.button() / 2.0 * TouchLayout.REACH;
-        final double stroke = Math.hypot(x - getStrokeX(), y - getStrokeY());
-        final double jump = Math.hypot(x - getJumpX(), y - getJumpY());
-        if (stroke <= reach && stroke <= jump)
-        {
-            held[Actions.ATTACK.id()] = true;
-        }
-        else if (jump <= reach)
-        {
-            held[Actions.JUMP.id()] = true;
-        }
-        else if (Math.hypot(x - getPauseX(), y - TouchLayout.PAUSE_Y) <= TouchLayout.PAUSE / 2.0 * TouchLayout.REACH)
-        {
-            held[Actions.PAUSE.id()] = true;
-        }
+        final double across = Math.max(radius * TouchLayout.DEAD_ZONE, Math.abs(dy) * TouchLayout.SLANT);
+        final double along = Math.max(radius * TouchLayout.DEAD_ZONE, Math.abs(dx) * TouchLayout.SLANT);
+        held[Actions.LEFT.id()] = dx < -across;
+        held[Actions.RIGHT.id()] = dx > across;
+        held[Actions.UP.id()] = dy < -along;
+        held[Actions.DOWN.id()] = dy > along;
     }
 
     /**

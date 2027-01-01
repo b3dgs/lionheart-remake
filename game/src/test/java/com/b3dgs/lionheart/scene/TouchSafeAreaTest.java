@@ -17,7 +17,6 @@
 package com.b3dgs.lionheart.scene;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -30,6 +29,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.b3dgs.lionengine.Log;
 import com.b3dgs.lionengine.input.ActionFrame;
 import com.b3dgs.lionengine.input.InputState;
+import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.platform.DisplayRequest;
 import com.b3dgs.lionengine.platform.FakeSafeArea;
 import com.b3dgs.lionengine.platform.SafeArea;
@@ -94,6 +94,7 @@ final class TouchSafeAreaTest
     private void step(PlayTouch touch, double x, double y)
     {
         state.setPointer(0, x, y, true);
+        state.press(PointerButton.LEFT);
         state.advance();
         actions.clear();
         touch.apply(state, actions);
@@ -163,20 +164,21 @@ final class TouchSafeAreaTest
     }
 
     /**
-     * Test a finger on the stroke where it is drawn, clear of the gestures, then where it was.
+     * Test a finger on the stroke where it is drawn, clear of the gestures, then in the corner it left, still held by
+     * the nearer button.
      */
     @Test
     void testTouch()
     {
         final PlayTouch touch = create(TouchLayout.DEFAULT, gestures);
         gestures.setInsets(100, 0, 100, 80);
-        step(touch, 0.0, 0.0);
+        step(touch, FRAME.width() - 1.0, FRAME.height() - 1.0);
         final TouchControls controls = touch.getControls();
 
         step(touch, controls.getStrokeX(), controls.getStrokeY());
         assertTrue(actions.isDown(Actions.ATTACK));
 
         step(touch, TouchLayout.DEFAULT.getStrokeX(FRAME.width()), TouchLayout.DEFAULT.getStrokeY(FRAME.height()));
-        assertFalse(actions.isDown(Actions.ATTACK));
+        assertTrue(actions.isDown(Actions.ATTACK));
     }
 }
