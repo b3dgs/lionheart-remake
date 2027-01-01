@@ -22,8 +22,10 @@ import java.util.function.IntConsumer;
 
 import javax.swing.JPanel;
 
-import com.b3dgs.lionheart.editor.form.Form;
-import com.b3dgs.lionheart.editor.form.FormNumber;
+import com.b3dgs.lionengine.editor.swing.Form;
+import com.b3dgs.lionengine.editor.swing.FormNumber;
+import com.b3dgs.lionengine.editor.swing.color.ColorButton;
+import com.b3dgs.lionengine.editor.swing.color.ColorDigits;
 import com.b3dgs.lionheart.theme.ThemePlace;
 
 /**
@@ -168,7 +170,8 @@ final class ThemeFields
     {
         final ColorButton button = new ColorButton(name,
                                                    () -> draft.getColor(path),
-                                                   (color, held) -> change.set(path, CopperSteps.format(color), held));
+                                                   true,
+                                                   (color, held) -> change.set(path, ColorDigits.format(color), held));
         form.onRefresh(button::refresh);
         return button;
     }

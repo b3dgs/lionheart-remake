@@ -19,13 +19,14 @@ package com.b3dgs.lionheart.editor.scenery;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+import com.b3dgs.lionengine.editor.swing.color.ColorDigits;
+import com.b3dgs.lionengine.editor.swing.color.ColorKey;
 import com.b3dgs.lionheart.theme.ThemeColor;
 
 /**
@@ -37,37 +38,6 @@ final class CopperStepsTest
     private static final int RED = 0xCC0000;
     /** A blue. */
     private static final int BLUE = 0x0000CC;
-
-    /**
-     * Test that an even change of a colour drawn line by line is read as its two ends.
-     */
-    @Test
-    void testFit()
-    {
-        final List<ColorKey> ends = List.of(new ColorKey(0, RED), new ColorKey(100, BLUE));
-        final List<ColorKey> steps = new ArrayList<>();
-        for (int line = 0; line <= 100; line++)
-        {
-            steps.add(new ColorKey(line, ColorKey.colorAt(ends, line)));
-        }
-
-        assertEquals(ends, ColorKey.fit(steps, 4));
-    }
-
-    /**
-     * Test the colour of a line: before, between and after the keys.
-     */
-    @Test
-    void testColorAt()
-    {
-        final List<ColorKey> keys = List.of(new ColorKey(10, 0), new ColorKey(20, 0x646464), new ColorKey(40, RED));
-
-        assertEquals(0, ColorKey.colorAt(keys, 0));
-        assertEquals(0x323232, ColorKey.colorAt(keys, 15));
-        assertEquals(0x646464, ColorKey.colorAt(keys, 20));
-        assertEquals(RED, ColorKey.colorAt(keys, 90));
-        assertEquals(0xCC, ColorKey.distance(RED, BLUE));
-    }
 
     /**
      * Test that the keys of a sky are written and read the same.
@@ -112,8 +82,8 @@ final class CopperStepsTest
     @Test
     void testFormat()
     {
-        assertEquals("c00", CopperSteps.format(RED));
-        assertEquals("123456", CopperSteps.format(0x123456));
-        assertEquals(0x123456, ThemeColor.parse(CopperSteps.format(0x123456)));
+        assertEquals("c00", ColorDigits.format(RED));
+        assertEquals("123456", ColorDigits.format(0x123456));
+        assertEquals(0x123456, ThemeColor.parse(ColorDigits.format(0x123456)));
     }
 }

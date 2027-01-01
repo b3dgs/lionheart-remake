@@ -80,7 +80,7 @@ The desktop versions include their own Java runtime, as before.
 - Touch controls in three sizes, for right-handed or left-handed players, with a pause button
 
 **Editor**
-- New level editor: draw the ground with a brush that finds the right tiles, place objects, edit color themes, and play from the cursor
+- New level editor: draw the ground or the clouds with a brush that finds the right tiles, put trees and plants on it, move a whole piece of ground, place objects, edit color themes, and play from the cursor
 - It is built from the source code and no longer comes as a download
 
 ### Performance

@@ -40,15 +40,12 @@ import com.b3dgs.lionengine.editor.ViewScene;
 import com.b3dgs.lionengine.editor.Workspace;
 import com.b3dgs.lionengine.editor.swing.GameTool;
 import com.b3dgs.lionengine.editor.swing.GameToolFactory;
+import com.b3dgs.lionengine.editor.swing.ground.GroundLibrary;
 import com.b3dgs.lionengine.editor.view.PreviewScenes;
 import com.b3dgs.lionengine.level.Level;
 import com.b3dgs.lionengine.level.TileLayer;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.resources.ResourceKey;
-import com.b3dgs.lionheart.editor.checkpoint.CheckpointTool;
-import com.b3dgs.lionheart.editor.ground.GroundLibrary;
-import com.b3dgs.lionheart.editor.ground.GroundTool;
-import com.b3dgs.lionheart.editor.object.ObjectTool;
 
 /**
  * Open everything the editor can open and use each tool at random on every level, without a window: nothing fails, and
@@ -66,7 +63,7 @@ final class EverythingTest
     private static final long SEED = 7L;
 
     /** The grounds, learned once for each tileset. */
-    private static final GroundLibrary GROUNDS = new GroundLibrary();
+    private static final GroundLibrary GROUNDS = Editor.createGrounds();
 
     /** The files of the game. */
     private static List<String> keys;
@@ -176,7 +173,7 @@ final class EverythingTest
     }
 
     /**
-     * Test that the objects and the checkpoints of a level can be used at random: no gesture fails, and no change is
+     * Test that each tool of a level can be used at random: no gesture fails, and no change is
      * refused.
      * 
      * @param level The level.
@@ -186,12 +183,10 @@ final class EverythingTest
     @MethodSource("getLevels")
     void testTools(String level) throws IOException
     {
-        for (final GameToolFactory factory : List.<GameToolFactory>of(context -> new GroundTool(context, GROUNDS),
-                                                                      ObjectTool::new,
-                                                                      CheckpointTool::new))
+        final ToolBench bench = new ToolBench(ToolBench.DATA, level);
+        GROUNDS.learn(bench.getWorkspace(), getTileset(bench.getLevel()));
+        for (final GameToolFactory factory : Editor.getTools(GROUNDS))
         {
-            final ToolBench bench = new ToolBench(ToolBench.DATA, level);
-            GROUNDS.learn(GroundLibrary.getSources(bench.getWorkspace()), getTileset(bench.getLevel()));
             final GameTool tool = factory.create(bench);
             bench.show(tool);
             final RandomHand hand = new RandomHand(SEED);
@@ -199,6 +194,10 @@ final class EverythingTest
             {
                 assertDoesNotThrow(() -> use(bench, tool, hand), () -> tool.getName() + ", " + hand);
                 assertEquals(List.of(), bench.getRefusals(), () -> tool.getName() + ", " + hand);
+            }
+            while (bench.getChanges() > 0)
+            {
+                bench.undo();
             }
         }
     }

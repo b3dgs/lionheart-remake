@@ -21,6 +21,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.b3dgs.lionengine.editor.swing.color.ColorDigits;
+import com.b3dgs.lionengine.editor.swing.color.ColorKey;
 import com.b3dgs.lionheart.theme.ThemeColor;
 
 /**
@@ -87,7 +89,7 @@ final class CopperSteps
         {
             final Map<String, Object> stop = new LinkedHashMap<>();
             stop.put(LINE, Integer.valueOf(key.line()));
-            stop.put(FIRST, format(key.color()));
+            stop.put(FIRST, ColorDigits.format(key.color()));
             stops.add(stop);
         }
         sky.put(FILL, Boolean.TRUE);
@@ -138,18 +140,5 @@ final class CopperSteps
             }
         }
         return changes;
-    }
-
-    /**
-     * Write a colour: three digits when the Amiga has it, else six.
-     * 
-     * @param color The colour, {@code 0xRRGGBB}.
-     * @return The digits.
-     */
-    static String format(int color)
-    {
-        final String name = ThemeColor.name(color);
-        final int rgb = color & RGB;
-        return ThemeColor.parse(name) == rgb ? name : String.format("%06x", Integer.valueOf(rgb));
     }
 }
