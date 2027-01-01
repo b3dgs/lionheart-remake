@@ -18,6 +18,9 @@ from the root (a window with a display, else a command: `validate`, `playtest`, 
 | Line tool | A line of ground drawn as a polyline, its ends and its fill written with columns learnt from the maps, and the cut of what has no solution | `LineBrush`, `LineCut`, `LineMeasure` |
 | Dusk stage | A short stage drawn with the brush, its theme from the generator | `DuskStage` |
 | Themes | A theme made from an hour, warm or cold, a contrast, inside the limits of the Amiga (below) | `theme.ThemeTool`, `theme.ThemeInspector`, `theme.AmigaLimits` |
+| Tools of the window | `Ground`, `Objects` and `Checkpoints`, in the tool strip of a level ([below](#the-tools-of-the-window)) | `ground.GroundTool`, `object.ObjectTool`, `checkpoint.CheckpointTool` |
+| Theme editor | The sky, the colours and the background of a theme, with its live picture ([below](#the-theme-editor)) | `scenery.ThemeEditor`, `scenery.ThemePreview` |
+| Names and icons | Each format has a name and an icon in the file tree and the tabs | `GameFormats` |
 | Stages that meet | The two stages of the passage without interruption, and the check of their edges (below) | `MeetStages`, `SeamChecks` |
 | Random blocks | The blocks of the random levels cut from the maps of the swamp (below) | `RandomBlocks`, `RandomBlocksTable`, `RandomBlocksPicture` |
 
@@ -310,7 +313,7 @@ The generator (T3, package `editor.theme`) makes a theme from a base theme and a
   not there is made and its choices kept.
 - Window: open `choices/<theme>.json`, set the choices, press `Make the theme`. The theme is made from the choices shown; save the file to
   keep them.
-- Each colour can then be changed by hand in the theme file. A file that is not the one its choices gave was changed by hand: the command
+- Each colour can then be changed in the [theme editor](#the-theme-editor) or by hand in the theme file. A file that is not the one its choices gave was changed by hand: the command
   refuses and names it (`--force` writes over it), the window asks.
 - Limits of the Amiga (`AmigaLimits`): 4,096 colours, and one colour change per line in each list of the gradation. The mean of the two
   colours of the sky is not checked: it is what the eye sees of two colours shown in turn. A theme out of the limits is not written, each
@@ -344,11 +347,72 @@ only; after: the default frame of each actor type under its data. The pictures a
 | 3-1 | [before-3-1.png](pictures/editor-frames/before-3-1.png) | [after-3-1.png](pictures/editor-frames/after-3-1.png) |
 | 1-e | [before-1-e.png](pictures/editor-frames/before-1-e.png) | [after-1-e.png](pictures/editor-frames/after-1-e.png) |
 
+## The tools of the window
+
+A level opens with three tools of the game at the top of its tool strip. Each one shows its own palette at the right and
+says at the bottom what the mouse does. Undo and redo cover them all, whatever the file they write; saving the level saves
+the files of its stage they changed.
+
+| Tool | Key | What it does | What it writes |
+|---|---|---|---|
+| Ground | D | Draws the ground with the mouse, its tiles chosen alone | The `ground` layer of the level |
+| Objects | J | Places, moves, copies, edits and removes the objects | The placement file of the level |
+| Checkpoints | C | Adds, moves, orders and removes the checkpoints and the start | The stage and the level files |
+
+**Ground.** The palette shows the styles of ground of the tileset, each with a picture drawn by the brush itself. They are learnt
+from the maps of the game with this tileset, nothing is set by hand (`GroundLibrary`, `GroundStyles`).
+
+- Drag sideways for a floor, up or down for a slope: the line takes the gentlest slope the style has that reaches the pointer. The
+  result is shown before the button is released; Escape gives it up.
+- A line that starts or ends on a ground joins it, and up to three of its columns change when the join needs it. An end in the open
+  gets the edge of the style. A ground met within four tiles over or six under the line is replaced. A trunk, too steep to be walked,
+  is covered and never cut.
+- `Fill down to the next ground` makes a solid ground with its sides; without it the ground hangs.
+- `Erase`, or Ctrl held, takes the ground near the line away and gives new ends to what is left. `Another look` draws the last line
+  with other tiles.
+- The line under the view counts the joins the original maps never show. They are where to look first, and `Another look` may have
+  fewer.
+
+Limits: the tilesets of 5-1 and 6-1 have no ground the brush can learn. Those of 2-1, 7-1 and u-1 give floors only, without slope.
+The steepest slopes and the corners of the filled grounds hold most of the joins never seen.
+
+**Objects.** The palette lists the types of objects of the stage by group, with their picture, and a field to search them. Choose one and
+click to place it. Click an object to select it, drag it to move it, hold Ctrl while dragging to copy it, press Delete to remove
+it. The form of the selected object holds its position and the parameters its type reads, with their names and units; its
+handles in the view move what a parameter places, such as the ends of a path. The names, groups and parameters are in
+`editor/src/main/resources/com/b3dgs/lionheart/editor/object/kinds.json`. The objects that others make are hidden until
+`Show the parts other objects make` is set.
+
+**Checkpoints.** The list follows the order of the stage, the start first. `Add checkpoints` then a click adds one. Drag a checkpoint to
+move it with the point where the hero comes back, or this point alone. `Sort by distance` puts them in the order of the route.
+
+## The theme editor
+
+A theme file opens as a picture of the game with the theme, which follows each change while the mouse moves, and three tabs. `Shown in`
+chooses the stage of the picture, `Along` and `Height` the place of the camera.
+
+- **Sky**: the copper colours as a vertical bar. Drag a handle to move a colour, double click the bar to add one; the line, the red, green and blue
+  and the hexadecimal value are beside it. `Start from` takes the sky of another theme, `Colours of the Amiga` keeps the 4,096 of the
+  machine.
+- **Colours**: the colours of the pictures of the background and of the water.
+- **Background**: the ambience, the water, the ground in perspective, the layers and the moon or sun, from the nearest to the farthest, with
+  their picture. `Add`, `Remove`, `Nearer` and `Farther` change the list; the settings of the chosen one are under it. A
+  layer added from a picture already used is a copy of this layer with its colours.
+
+A theme converted from the original may be converted again. `Keep as my version` writes the changes in `<name>-override.json` beside it, which
+the game reads instead of the file of the original.
+
+![The objects and their palette](pictures/editor-tools/objects.png)
+
+![A ground drawn across a trunk](pictures/editor-tools/ground.png)
+
+![The sky of 4-1](pictures/editor-tools/sky.png)
+
 ## Known missing
 
 | What (E4) | State |
 |---|---|
-| Objects placed from a list with their picture; drawing of what a type does (path, reach, generator) | Drawing partial (`editor.PlacementDrawing`, toggle `Game` of the level tab): for the stage file beside the level shown (or in the folder above, for the level of a difficulty), each record of its placement file is drawn with the default frame of its actor type under its data (`editor.ActorFrame`: the first frame of `idle`, else of the first of `stand`, `move`, `walk`, `fly` the sheet has, else the cell 0 of the sheet through the first animation that shows it; its pivot at the start; never mirrored, as the game draws no actor mirrored and a record has no facing; a type without type file or sheet keeps the data only; pictures below, "Objects drawn with their frame"), its creation area (grey), its start, the top left of the area, with the name of its actor type file or its record number (yellow), a line to its attached record (cyan), and the path of a linear platform, type 0 (green). The reach of a shooter and the area of a generator are TO BE DEFINED per type, with their parameters. Placing objects from a list: not done, with the move of the placements into the level |
+| Drawing of what a type does (path, reach, generator) | Drawing partial (`editor.PlacementDrawing`, toggle `Game` of the level tab): for the stage file beside the level shown (or in the folder above, for the level of a difficulty), each record of its placement file is drawn with the default frame of its actor type under its data (`editor.ActorFrame`: the first frame of `idle`, else of the first of `stand`, `move`, `walk`, `fly` the sheet has, else the cell 0 of the sheet through the first animation that shows it; its pivot at the start; never mirrored, as the game draws no actor mirrored and a record has no facing; a type without type file or sheet keeps the data only; pictures below, "Objects drawn with their frame"), its creation area (grey), its start, the top left of the area, with the name of its actor type file or its record number (yellow), a line to its attached record (cyan), and the path of a linear platform, type 0 (green). The reach of a shooter and the area of a generator are TO BE DEFINED per type, with their parameters. |
 | Play from the cursor | Done (`editor.CursorPlay`, `Game > Play from cursor`, F5 in the level tab): the stage beside the level, as edited, alone in a window of the original frame three times, 50 frames per second, the keys of the default options, without sound, the hero of the first player at the cell under the pointer (the middle of its bottom); a death restarts at the farthest checkpoint or the start of the stage. Closing the window goes back to the editor. A level without a stage beside it is refused under the view |
 | Checks: object without ground | TO BE DEFINED with the move of the placements into the level |
 | Stage map | Drawn from the exits of the levels, which the converter writes from the story file: the map follows the story (1-1 exits to 2-1, the secret exit of 4-1 to 8-1) |

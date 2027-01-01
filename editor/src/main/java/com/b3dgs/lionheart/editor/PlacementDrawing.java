@@ -55,6 +55,8 @@ final class PlacementDrawing implements LevelDrawing
     static final int PATH = 0xFF40FF60;
     /** Radius of a start point, meters. */
     static final double START_RADIUS = 0.125;
+    /** Half of an area. */
+    private static final double HALF = 0.5;
     /** Parameters of a waypoint of a linear platform. */
     private static final int WAYPOINT = 3;
     /** Suffix of the name of an actor type file, not shown. */
@@ -179,7 +181,7 @@ final class PlacementDrawing implements LevelDrawing
         }
         if (placed.getType() == PlatformRegistry.PATH_PLATFORM)
         {
-            drawPath(pen, placed, x, y);
+            drawPath(pen, placed, x + placed.getWidth() * HALF, y - placed.getHeight() * HALF);
         }
         if (placed.getType() != Placed.NO_TYPE)
         {

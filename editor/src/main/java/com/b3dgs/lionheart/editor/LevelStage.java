@@ -30,7 +30,7 @@ import com.b3dgs.lionheart.stage.StageFile;
  * @param file The stage file.
  * @param difficulty The difficulty whose version is the level, {@code null} for the level of the stage.
  */
-record LevelStage(ResourceKey key, StageFile file, StageDifficulty difficulty)
+public record LevelStage(ResourceKey key, StageFile file, StageDifficulty difficulty)
 {
     /** Name of the stage file beside a level file. */
     static final String STAGE_FILE = "stage.json";
@@ -44,7 +44,7 @@ record LevelStage(ResourceKey key, StageFile file, StageDifficulty difficulty)
      * @throws com.b3dgs.lionengine.DefinitionException If a stage file there is not valid.
      * @throws com.b3dgs.lionengine.resources.ResourceException If a stage file there cannot be read.
      */
-    static LevelStage find(Resources resources, ResourceKey level)
+    public static LevelStage find(Resources resources, ResourceKey level)
     {
         final String folder = getFolder(level.path());
         LevelStage found = find(resources, new ResourceKey(folder + STAGE_FILE), level);
@@ -117,7 +117,7 @@ record LevelStage(ResourceKey key, StageFile file, StageDifficulty difficulty)
      * 
      * @return The key of its placement file, which may not exist.
      */
-    ResourceKey placement()
+    public ResourceKey placement()
     {
         return file.getPlacement(difficulty);
     }

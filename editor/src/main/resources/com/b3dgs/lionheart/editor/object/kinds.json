@@ -1,0 +1,1709 @@
+{
+  "format": "lionheart.editor-kinds",
+  "version": 1,
+  "kinds": [
+    {
+      "type": 0,
+      "name": "Moving platform",
+      "group": "Platforms",
+      "about": "Goes through its points and carries the hero.",
+      "parameters": [
+        {
+          "name": "Speed",
+          "unit": "speed100",
+          "tip": "",
+          "initial": 100
+        }
+      ],
+      "repeated": [
+        {
+          "name": "To the right",
+          "unit": "pixels",
+          "tip": "From the point before, negative to the left.",
+          "initial": 64
+        },
+        {
+          "name": "Downwards",
+          "unit": "pixels",
+          "tip": "From the point before, negative upwards.",
+          "initial": 0
+        },
+        {
+          "name": "Pause",
+          "unit": "steps",
+          "tip": "At this point. Below 0: no shake before it leaves.",
+          "initial": 50,
+          "min": -32768
+        }
+      ],
+      "flags": [
+        {
+          "bit": 1,
+          "name": "Back through the same points",
+          "tip": "Else it goes from the last point straight to the first."
+        },
+        {
+          "bit": 2,
+          "name": "Springs under the hero",
+          "tip": "It gives way when he lands on it."
+        }
+      ],
+      "shape": "waypoints"
+    },
+    {
+      "type": 2,
+      "name": "Freezable platform",
+      "group": "Platforms",
+      "about": "A creature the sword freezes: the hero stands on it meanwhile.",
+      "parameters": [
+        {
+          "name": "Frozen",
+          "unit": "steps",
+          "tip": "How long it stays frozen.",
+          "initial": 150
+        }
+      ]
+    },
+    {
+      "type": 3,
+      "name": "Hole jumper",
+      "group": "Enemies",
+      "about": "Walks to and fro between two columns, jumps over holes and slopes.",
+      "parameters": [
+        {
+          "name": "Speed",
+          "unit": "speed100",
+          "tip": "",
+          "initial": 75
+        },
+        {
+          "name": "Other end",
+          "unit": "tiles",
+          "tip": "The column where it turns, from the left of the map.",
+          "initial": 0
+        },
+        {
+          "name": "Not used",
+          "unit": "raw",
+          "tip": "",
+          "initial": 0
+        },
+        {
+          "name": "Not used",
+          "unit": "raw",
+          "tip": "",
+          "initial": 10
+        }
+      ],
+      "shape": "column"
+    },
+    {
+      "type": 4,
+      "name": "Block crawler",
+      "group": "Enemies",
+      "about": "Crawls around a block; the hero can stand on it.",
+      "parameters": [
+        {
+          "name": "Speed",
+          "unit": "speed100",
+          "tip": "",
+          "initial": 50
+        },
+        {
+          "name": "First way",
+          "unit": "choice",
+          "tip": "",
+          "initial": 0,
+          "choices": [
+            "Right",
+            "Down",
+            "Left",
+            "Up"
+          ]
+        }
+      ],
+      "repeated": [
+        {
+          "name": "Goes on for",
+          "unit": "steps",
+          "tip": "At its speed.",
+          "initial": 64
+        },
+        {
+          "name": "Then turns",
+          "unit": "choice",
+          "tip": "",
+          "initial": 1,
+          "choices": [
+            "Anticlockwise",
+            "Straight on",
+            "Clockwise"
+          ],
+          "first": -1
+        }
+      ],
+      "flags": [
+        {
+          "bit": 0,
+          "name": "Back through the same moves",
+          "tip": "Else it starts again from the first move."
+        },
+        {
+          "bit": 1,
+          "name": "Can be hit",
+          "tip": "The sword freezes it."
+        },
+        {
+          "bit": 2,
+          "name": "Cannot be stood on while it turns",
+          "tip": ""
+        }
+      ],
+      "shape": "moves"
+    },
+    {
+      "type": 5,
+      "name": "Crystal",
+      "group": "Bonuses",
+      "about": "Gathered by the hero; enough of them give a life.",
+      "flags": [
+        {
+          "bit": 7,
+          "name": "Falls to the ground",
+          "tip": ""
+        }
+      ]
+    },
+    {
+      "type": 6,
+      "name": "Target",
+      "group": "Devices",
+      "about": "Flashes when it is hit, nothing else."
+    },
+    {
+      "type": 7,
+      "name": "Slope walker",
+      "group": "Enemies",
+      "about": "Heavy: turns at the walls, slides down the steep slopes, falls into the holes.",
+      "parameters": [
+        {
+          "name": "Speed",
+          "unit": "speed100",
+          "tip": "",
+          "initial": 75
+        },
+        {
+          "name": "First way",
+          "unit": "choice",
+          "tip": "",
+          "initial": 0,
+          "choices": [
+            "Left",
+            "Right"
+          ]
+        },
+        {
+          "name": "Hit points",
+          "unit": "count",
+          "tip": "What the strokes of the sword take away.",
+          "initial": 15
+        }
+      ]
+    },
+    {
+      "type": 8,
+      "name": "Man-eating plant",
+      "group": "Traps",
+      "about": "Eats the hero who stands on it."
+    },
+    {
+      "type": 10,
+      "name": "Big explosion",
+      "group": "Parts",
+      "about": "Made by an enemy that dies."
+    },
+    {
+      "type": 11,
+      "name": "Small explosion",
+      "group": "Parts",
+      "about": "Made by an enemy that dies."
+    },
+    {
+      "type": 12,
+      "name": "Revive point",
+      "group": "Devices",
+      "about": "Counts once the hero touches it. The checkpoints of the level have their own tool.",
+      "parameters": [
+        {
+          "name": "Meaning",
+          "unit": "number",
+          "tip": "0 or more: a checkpoint. 5555 or 7777: the boss starts. Below 0: the stage -n starts; -8888: the secret stage; -9998 and -9999: the water.",
+          "initial": 0
+        }
+      ]
+    },
+    {
+      "type": 13,
+      "name": "Generator",
+      "group": "Devices",
+      "about": "Makes copies of the object linked to it, away from the eyes.",
+      "parameters": [
+        {
+          "name": "Number",
+          "unit": "count",
+          "tip": "How many it makes.",
+          "initial": 1,
+          "min": 1
+        },
+        {
+          "name": "Every",
+          "unit": "steps",
+          "tip": "Between two attempts; 0 for a single one.",
+          "initial": 150
+        }
+      ],
+      "flags": [
+        {
+          "bit": 0,
+          "name": "Ends once all are made",
+          "tip": "Else it starts again when the hero comes back."
+        },
+        {
+          "bit": 1,
+          "name": "Makes even in view",
+          "tip": ""
+        }
+      ]
+    },
+    {
+      "type": 14,
+      "name": "Breakable blocks",
+      "group": "Devices",
+      "about": "Puts a part to break on each destructible cell near a hero. One is enough for the blocks around it."
+    },
+    {
+      "type": 15,
+      "name": "Part to break",
+      "group": "Parts",
+      "about": "Put by the breakable blocks."
+    },
+    {
+      "type": 16,
+      "name": "Debris",
+      "group": "Parts",
+      "about": "What is left of a broken part."
+    },
+    {
+      "type": 17,
+      "name": "Spike",
+      "group": "Traps",
+      "about": "Comes out of the ground, waits, goes back.",
+      "parameters": [
+        {
+          "name": "Hidden",
+          "unit": "steps",
+          "tip": "",
+          "initial": 50
+        },
+        {
+          "name": "Out",
+          "unit": "steps",
+          "tip": "",
+          "initial": 50
+        }
+      ]
+    },
+    {
+      "type": 18,
+      "name": "Shooting pod",
+      "group": "Traps",
+      "about": "Hangs and shoots at the hero at a rhythm.",
+      "parameters": [
+        {
+          "name": "Every",
+          "unit": "steps",
+          "tip": "Between two shots.",
+          "initial": 150
+        },
+        {
+          "name": "Speed of the shots",
+          "unit": "speed100",
+          "tip": "",
+          "initial": 100
+        },
+        {
+          "name": "Hit points",
+          "unit": "count",
+          "tip": "What the strokes of the sword take away.",
+          "initial": 15
+        }
+      ]
+    },
+    {
+      "type": 19,
+      "name": "Shot",
+      "group": "Parts",
+      "about": "Made by the shooters."
+    },
+    {
+      "type": 20,
+      "name": "Nest",
+      "group": "Enemies",
+      "about": "Lets wasps out, which follow the hero.",
+      "parameters": [
+        {
+          "name": "Every",
+          "unit": "steps",
+          "tip": "Between two wasps.",
+          "initial": 200
+        },
+        {
+          "name": "Wasps at once",
+          "unit": "count",
+          "tip": "",
+          "initial": 2
+        },
+        {
+          "name": "Homing",
+          "unit": "count",
+          "tip": "How fast a wasp turns to the hero, 2 to 5.",
+          "initial": 3
+        },
+        {
+          "name": "Top speed",
+          "unit": "speed100",
+          "tip": "Of a wasp.",
+          "initial": 100
+        }
+      ]
+    },
+    {
+      "type": 21,
+      "name": "Jumping shooter",
+      "group": "Enemies",
+      "about": "Walks to the hero, stops, shoots three times, jumps over what blocks it.",
+      "parameters": [
+        {
+          "name": "Speed",
+          "unit": "speed100",
+          "tip": "",
+          "initial": 100
+        },
+        {
+          "name": "Hit points",
+          "unit": "count",
+          "tip": "What the strokes of the sword take away.",
+          "initial": 15
+        },
+        {
+          "name": "Stops at",
+          "unit": "pixels",
+          "tip": "Its distance to the hero when it shoots.",
+          "initial": 160
+        },
+        {
+          "name": "Speed of the shots",
+          "unit": "speed100",
+          "tip": "",
+          "initial": 100
+        },
+        {
+          "name": "Pause",
+          "unit": "steps",
+          "tip": "After three shots.",
+          "initial": 200
+        },
+        {
+          "name": "Between the shots",
+          "unit": "steps",
+          "tip": "",
+          "initial": 50
+        }
+      ],
+      "shape": "reach",
+      "handle": 3
+    },
+    {
+      "type": 22,
+      "name": "Sinking platform",
+      "group": "Platforms",
+      "about": "Floats on the water, sinks while the hero stands on it."
+    },
+    {
+      "type": 23,
+      "name": "Straight flyer",
+      "group": "Enemies",
+      "about": "Flies to its target and back, or once when the hero comes near.",
+      "parameters": [
+        {
+          "name": "Target column",
+          "unit": "tiles",
+          "tip": "From the left of the map.",
+          "initial": 0
+        },
+        {
+          "name": "Target row",
+          "unit": "tiles",
+          "tip": "From the top of the map.",
+          "initial": 0
+        },
+        {
+          "name": "Speed",
+          "unit": "speed16",
+          "tip": "",
+          "initial": 16
+        },
+        {
+          "name": "Starts at",
+          "unit": "pixels",
+          "tip": "0: to and fro all the time. Else the distance to the hero at which it leaves, once.",
+          "initial": 0
+        }
+      ],
+      "shape": "target"
+    },
+    {
+      "type": 24,
+      "name": "Tongue riser",
+      "group": "Enemies",
+      "about": "Comes out of the ground when the hero is near; its tongue is a bridge.",
+      "parameters": [
+        {
+          "name": "Tongue",
+          "unit": "count",
+          "tip": "Pieces of its tongue.",
+          "initial": 5
+        },
+        {
+          "name": "Tongue out",
+          "unit": "steps",
+          "tip": "",
+          "initial": 150
+        },
+        {
+          "name": "Comes at",
+          "unit": "pixels",
+          "tip": "The distance to the hero.",
+          "initial": 128
+        },
+        {
+          "name": "Hit points",
+          "unit": "count",
+          "tip": "What the strokes of the sword take away.",
+          "initial": 30
+        }
+      ],
+      "shape": "reach",
+      "handle": 3
+    },
+    {
+      "type": 25,
+      "name": "Part",
+      "group": "Parts",
+      "about": "A piece of another object, which moves it."
+    },
+    {
+      "type": 26,
+      "name": "Flying shell",
+      "group": "Platforms",
+      "about": "Flies between two points; a stroke stuns it, and it carries the hero.",
+      "parameters": [
+        {
+          "name": "Target column",
+          "unit": "tiles",
+          "tip": "From the left of the map.",
+          "initial": 0
+        },
+        {
+          "name": "Target row",
+          "unit": "tiles",
+          "tip": "From the top of the map.",
+          "initial": 0
+        },
+        {
+          "name": "Speed",
+          "unit": "speed16",
+          "tip": "",
+          "initial": 16
+        },
+        {
+          "name": "Stunned",
+          "unit": "steps",
+          "tip": "",
+          "initial": 150
+        }
+      ],
+      "shape": "target"
+    },
+    {
+      "type": 27,
+      "name": "Small spider",
+      "group": "Enemies",
+      "about": "Walks on the ground or on the ceiling, drops on the hero.",
+      "parameters": [
+        {
+          "name": "Speed",
+          "unit": "speed16",
+          "tip": "",
+          "initial": 16
+        },
+        {
+          "name": "Hunts at",
+          "unit": "pixels",
+          "tip": "The distance at which it runs to the hero, 0 never.",
+          "initial": 0
+        },
+        {
+          "name": "Walks over",
+          "unit": "pixels",
+          "tip": "To each side of its place, 0: it waits.",
+          "initial": 24
+        },
+        {
+          "name": "Hit points",
+          "unit": "count",
+          "tip": "What the strokes of the sword take away.",
+          "initial": 10
+        }
+      ],
+      "flags": [
+        {
+          "bit": 0,
+          "name": "On the ceiling",
+          "tip": ""
+        }
+      ],
+      "shape": "range",
+      "handle": 3
+    },
+    {
+      "type": 28,
+      "name": "Big spider",
+      "group": "Bosses",
+      "about": "The boss of the spider cave.",
+      "parameters": [
+        {
+          "name": "Every",
+          "unit": "steps",
+          "tip": "Between two attacks.",
+          "initial": 150
+        },
+        {
+          "name": "Hit points",
+          "unit": "count",
+          "tip": "What the strokes of the sword take away.",
+          "initial": 50
+        },
+        {
+          "name": "Area",
+          "unit": "pixels",
+          "tip": "How far it goes to the left.",
+          "initial": 220
+        }
+      ],
+      "shape": "left",
+      "handle": 3
+    },
+    {
+      "type": 29,
+      "name": "Ball launcher",
+      "group": "Traps",
+      "about": "Spits balls that roll.",
+      "parameters": [
+        {
+          "name": "Every",
+          "unit": "steps",
+          "tip": "",
+          "initial": 150
+        },
+        {
+          "name": "Speed of the balls",
+          "unit": "speed16",
+          "tip": "Negative to the left.",
+          "initial": 24
+        },
+        {
+          "name": "Hit points",
+          "unit": "count",
+          "tip": "What the strokes of the sword take away.",
+          "initial": 70
+        }
+      ]
+    },
+    {
+      "type": 30,
+      "name": "Bouncing ball",
+      "group": "Traps",
+      "about": "Bounces on the ground, turns at the walls.",
+      "parameters": [
+        {
+          "name": "Speed",
+          "unit": "speed16",
+          "tip": "Negative to the left.",
+          "initial": 8
+        },
+        {
+          "name": "Hit points",
+          "unit": "number",
+          "tip": "Below 0: it cannot be hit.",
+          "initial": -1
+        }
+      ]
+    },
+    {
+      "type": 31,
+      "name": "Kettle",
+      "group": "Traps",
+      "about": "Lifts its lid and throws two shots, one to each side.",
+      "parameters": [
+        {
+          "name": "Every",
+          "unit": "steps",
+          "tip": "",
+          "initial": 150
+        },
+        {
+          "name": "Speed of the shots",
+          "unit": "speed16",
+          "tip": "To each side.",
+          "initial": 16
+        },
+        {
+          "name": "Thrown upwards",
+          "unit": "speed32",
+          "tip": "",
+          "initial": 32
+        }
+      ]
+    },
+    {
+      "type": 32,
+      "name": "Shot of a kettle",
+      "group": "Parts",
+      "about": "Made by the kettle."
+    },
+    {
+      "type": 33,
+      "name": "Wall cannon",
+      "group": "Traps",
+      "about": "Shoots at the hero from its wall.",
+      "parameters": [
+        {
+          "name": "Every",
+          "unit": "steps",
+          "tip": "",
+          "initial": 200
+        },
+        {
+          "name": "Speed of the shots",
+          "unit": "speed16",
+          "tip": "",
+          "initial": 16
+        }
+      ]
+    },
+    {
+      "type": 34,
+      "name": "Turning chain",
+      "group": "Traps",
+      "about": "Balls of fire on a chain that turns.",
+      "parameters": [
+        {
+          "name": "Turns at",
+          "unit": "turn",
+          "tip": "For each step; negative the other way.",
+          "initial": 4
+        },
+        {
+          "name": "Between the balls",
+          "unit": "pixels",
+          "tip": "",
+          "initial": 16
+        },
+        {
+          "name": "Balls",
+          "unit": "count",
+          "tip": "",
+          "initial": 4,
+          "min": 1
+        }
+      ],
+      "shape": "chain"
+    },
+    {
+      "type": 35,
+      "name": "Ball of a chain",
+      "group": "Parts",
+      "about": "Made by the turning chain."
+    },
+    {
+      "type": 36,
+      "name": "Swinging platform",
+      "group": "Platforms",
+      "about": "A platform or a spiked ball at the end of a chain.",
+      "parameters": [
+        {
+          "name": "Starts at",
+          "unit": "angle",
+          "tip": "0 to the right, 90 downwards.",
+          "initial": 128
+        },
+        {
+          "name": "Other limit",
+          "unit": "angle",
+          "tip": "Equal to the start: none.",
+          "initial": 128
+        },
+        {
+          "name": "Start speed",
+          "unit": "count",
+          "tip": "16 for 1 unit of a turn each step.",
+          "initial": 0
+        },
+        {
+          "name": "Between the links",
+          "unit": "pixels",
+          "tip": "",
+          "initial": 16
+        },
+        {
+          "name": "Moves by",
+          "unit": "choice",
+          "tip": "",
+          "initial": 1,
+          "choices": [
+            "Constant speed",
+            "Its weight",
+            "Its weight, the hero pumps"
+          ]
+        },
+        {
+          "name": "Links",
+          "unit": "count",
+          "tip": "",
+          "initial": 4,
+          "min": 1
+        }
+      ],
+      "flags": [
+        {
+          "bit": 0,
+          "name": "A spiked ball",
+          "tip": "Instead of a platform: it hurts."
+        }
+      ],
+      "shape": "swing"
+    },
+    {
+      "type": 37,
+      "name": "Link of a chain",
+      "group": "Parts",
+      "about": "Made by the swinging platform."
+    },
+    {
+      "type": 38,
+      "name": "Small potion",
+      "group": "Bonuses",
+      "about": "Gives some life back.",
+      "flags": [
+        {
+          "bit": 7,
+          "name": "Falls to the ground",
+          "tip": ""
+        }
+      ]
+    },
+    {
+      "type": 39,
+      "name": "Big potion",
+      "group": "Bonuses",
+      "about": "Gives much life back.",
+      "flags": [
+        {
+          "bit": 7,
+          "name": "Falls to the ground",
+          "tip": ""
+        }
+      ]
+    },
+    {
+      "type": 40,
+      "name": "Extra life",
+      "group": "Bonuses",
+      "about": "One more life.",
+      "flags": [
+        {
+          "bit": 7,
+          "name": "Falls to the ground",
+          "tip": ""
+        }
+      ]
+    },
+    {
+      "type": 41,
+      "name": "Hooded fighter",
+      "group": "Bosses",
+      "about": "A duel with the hero; a post closes the way behind.",
+      "parameters": [
+        {
+          "name": "Area",
+          "unit": "pixels",
+          "tip": "How far it goes to the left.",
+          "initial": 200
+        },
+        {
+          "name": "Hit points",
+          "unit": "count",
+          "tip": "What the strokes of the sword take away.",
+          "initial": 50
+        }
+      ],
+      "shape": "left",
+      "handle": 1
+    },
+    {
+      "type": 42,
+      "name": "Post of the duel",
+      "group": "Parts",
+      "about": "Put by the hooded fighter."
+    },
+    {
+      "type": 43,
+      "name": "Man at the window",
+      "group": "Enemies",
+      "about": "Rises, throws a stone, hides.",
+      "parameters": [
+        {
+          "name": "Hidden",
+          "unit": "steps",
+          "tip": "",
+          "initial": 50
+        }
+      ]
+    },
+    {
+      "type": 44,
+      "name": "Thrown stone",
+      "group": "Parts",
+      "about": "Made by the man at the window."
+    },
+    {
+      "type": 45,
+      "name": "Boss of the swamp",
+      "group": "Bosses",
+      "about": "The flying creature that lays eggs."
+    },
+    {
+      "type": 46,
+      "name": "Egg",
+      "group": "Parts",
+      "about": "Laid by the boss of the swamp."
+    },
+    {
+      "type": 47,
+      "name": "Hatchling",
+      "group": "Parts",
+      "about": "Comes out of an egg."
+    },
+    {
+      "type": 48,
+      "name": "Fountain of lava",
+      "group": "Traps",
+      "about": "A column that rises and falls.",
+      "parameters": [
+        {
+          "name": "Down",
+          "unit": "steps",
+          "tip": "",
+          "initial": 75
+        },
+        {
+          "name": "Up",
+          "unit": "steps",
+          "tip": "",
+          "initial": 50
+        },
+        {
+          "name": "Height",
+          "unit": "count",
+          "tip": "Pieces of 2 tiles.",
+          "initial": 2,
+          "min": 1
+        },
+        {
+          "name": "Speed",
+          "unit": "count",
+          "tip": "Pixels for each step.",
+          "initial": 3,
+          "min": 1
+        }
+      ],
+      "flags": [
+        {
+          "bit": 0,
+          "name": "Carries a stone",
+          "tip": "The hero can stand on it."
+        },
+        {
+          "bit": 1,
+          "name": "Waits for the hero",
+          "tip": "It rises once he stands on the stone."
+        }
+      ],
+      "shape": "fountain"
+    },
+    {
+      "type": 49,
+      "name": "Piece of a fountain",
+      "group": "Parts",
+      "about": "Made by the fountain."
+    },
+    {
+      "type": 50,
+      "name": "Stone of a fountain",
+      "group": "Parts",
+      "about": "Made by the fountain."
+    },
+    {
+      "type": 51,
+      "name": "Flutterer",
+      "group": "Parts",
+      "about": "Sent by the boss of the swamp."
+    },
+    {
+      "type": 52,
+      "name": "Following box",
+      "group": "Parts",
+      "about": "Of the boss of the swamp."
+    },
+    {
+      "type": 53,
+      "name": "Rising explosion",
+      "group": "Parts",
+      "about": "Of a boss that dies."
+    },
+    {
+      "type": 54,
+      "name": "Sword",
+      "group": "Bonuses",
+      "about": "A better sword.",
+      "parameters": [
+        {
+          "name": "Sword",
+          "unit": "count",
+          "tip": "Its level, 2 to 4.",
+          "initial": 2,
+          "min": 2,
+          "max": 4
+        }
+      ]
+    },
+    {
+      "type": 55,
+      "name": "Burning platform",
+      "group": "Platforms",
+      "about": "Burns and falls once the hero stood on it.",
+      "parameters": [
+        {
+          "name": "Burns after",
+          "unit": "steps",
+          "tip": "",
+          "initial": 5
+        }
+      ]
+    },
+    {
+      "type": 56,
+      "name": "Arc of fire",
+      "group": "Traps",
+      "about": "Throws balls of fire in an arc when the hero comes near.",
+      "parameters": [
+        {
+          "name": "Starts at",
+          "unit": "pixels",
+          "tip": "The distance to the hero.",
+          "initial": 300
+        },
+        {
+          "name": "Pause",
+          "unit": "steps",
+          "tip": "After a series.",
+          "initial": 75
+        },
+        {
+          "name": "Balls",
+          "unit": "count",
+          "tip": "Of a series.",
+          "initial": 5,
+          "min": 1
+        },
+        {
+          "name": "Between the balls",
+          "unit": "steps",
+          "tip": "",
+          "initial": 4
+        },
+        {
+          "name": "Speed",
+          "unit": "speed16",
+          "tip": "Negative to the left.",
+          "initial": 0
+        },
+        {
+          "name": "Thrown upwards",
+          "unit": "speed16",
+          "tip": "",
+          "initial": 150
+        },
+        {
+          "name": "Burns out after",
+          "unit": "number",
+          "tip": "Steps; 0 or less: never.",
+          "initial": 4
+        }
+      ],
+      "flags": [
+        {
+          "bit": 0,
+          "name": "Balls go through the ground",
+          "tip": ""
+        }
+      ],
+      "shape": "reach",
+      "handle": 1
+    },
+    {
+      "type": 57,
+      "name": "Ball of an arc",
+      "group": "Parts",
+      "about": "Made by the arc of fire."
+    },
+    {
+      "type": 58,
+      "name": "Boss of the lava",
+      "group": "Bosses",
+      "about": "A head and its twelve parts."
+    },
+    {
+      "type": 59,
+      "name": "Floating stone",
+      "group": "Platforms",
+      "about": "The strokes of the hero push it away."
+    },
+    {
+      "type": 60,
+      "name": "Amulet",
+      "group": "Bonuses",
+      "about": "The end of the secret stage."
+    },
+    {
+      "type": 61,
+      "name": "Ghost",
+      "group": "Enemies",
+      "about": "Waits, then rushes past the hero.",
+      "parameters": [
+        {
+          "name": "Waits",
+          "unit": "steps",
+          "tip": "",
+          "initial": 50
+        },
+        {
+          "name": "Speed",
+          "unit": "speed16",
+          "tip": "",
+          "initial": 32
+        },
+        {
+          "name": "Past the hero",
+          "unit": "pixels",
+          "tip": "How far it goes on.",
+          "initial": 20
+        }
+      ]
+    },
+    {
+      "type": 62,
+      "name": "Water marker",
+      "group": "Devices",
+      "about": "Invisible: changes how the water of the tower rises.",
+      "parameters": [
+        {
+          "name": "Effect",
+          "unit": "number",
+          "tip": "0 or more: the speed of the water once it reaches the marker, 50 for about half a pixel each step. Below 0: once the hero is as high, the water jumps up to this many pixels under the marker.",
+          "initial": 50
+        }
+      ]
+    },
+    {
+      "type": 63,
+      "name": "Spitting head",
+      "group": "Traps",
+      "about": "Opens its mouth and spits.",
+      "parameters": [
+        {
+          "name": "Every",
+          "unit": "steps",
+          "tip": "",
+          "initial": 150
+        },
+        {
+          "name": "Speed of the shots",
+          "unit": "speed16",
+          "tip": "Negative to the left.",
+          "initial": 32
+        }
+      ]
+    },
+    {
+      "type": 64,
+      "name": "Leaping fish",
+      "group": "Enemies",
+      "about": "Leaps out of the water and shoots. Made by a generator."
+    },
+    {
+      "type": 65,
+      "name": "Turret",
+      "group": "Traps",
+      "about": "A head of the airship, opens its mouth and shoots.",
+      "parameters": [
+        {
+          "name": "Every",
+          "unit": "steps",
+          "tip": "",
+          "initial": 150
+        }
+      ]
+    },
+    {
+      "type": 66,
+      "name": "Catapult",
+      "group": "Traps",
+      "about": "Throws a stone when the hero is near.",
+      "parameters": [
+        {
+          "name": "Thrown to the right",
+          "unit": "speed16",
+          "tip": "Negative to the left.",
+          "initial": 38
+        },
+        {
+          "name": "Thrown upwards",
+          "unit": "speed16",
+          "tip": "",
+          "initial": 120
+        }
+      ]
+    },
+    {
+      "type": 67,
+      "name": "Stone of a catapult",
+      "group": "Parts",
+      "about": "Made by the catapult."
+    },
+    {
+      "type": 68,
+      "name": "Barrel thrower",
+      "group": "Enemies",
+      "about": "Throws barrels.",
+      "parameters": [
+        {
+          "name": "Every",
+          "unit": "steps",
+          "tip": "",
+          "initial": 75
+        }
+      ]
+    },
+    {
+      "type": 69,
+      "name": "Barrel",
+      "group": "Parts",
+      "about": "Made by the barrel thrower."
+    },
+    {
+      "type": 70,
+      "name": "Blast",
+      "group": "Parts",
+      "about": "An explosion that hurts."
+    },
+    {
+      "type": 71,
+      "name": "Laser",
+      "group": "Traps",
+      "about": "Warns, then burns downwards.",
+      "parameters": [
+        {
+          "name": "Off",
+          "unit": "steps",
+          "tip": "",
+          "initial": 75
+        },
+        {
+          "name": "Burns",
+          "unit": "steps",
+          "tip": "",
+          "initial": 100
+        }
+      ]
+    },
+    {
+      "type": 72,
+      "name": "Flash of the laser",
+      "group": "Parts",
+      "about": "Made by the laser."
+    },
+    {
+      "type": 73,
+      "name": "Beam of the laser",
+      "group": "Parts",
+      "about": "Made by the laser."
+    },
+    {
+      "type": 74,
+      "name": "Dust of the laser",
+      "group": "Parts",
+      "about": "Made by the laser."
+    },
+    {
+      "type": 75,
+      "name": "Diving flyer",
+      "group": "Enemies",
+      "about": "Speeds up across the deck. Made by a generator.",
+      "parameters": [
+        {
+          "name": "Speed",
+          "unit": "speed16",
+          "tip": "To the left, negative to the right.",
+          "initial": 32
+        },
+        {
+          "name": "Dives",
+          "unit": "pixels",
+          "tip": "How far it goes down.",
+          "initial": 80
+        }
+      ]
+    },
+    {
+      "type": 76,
+      "name": "Guard of the ship",
+      "group": "Enemies",
+      "about": "Keeps its area.",
+      "parameters": [
+        {
+          "name": "Hit points",
+          "unit": "count",
+          "tip": "What the strokes of the sword take away.",
+          "initial": 90
+        },
+        {
+          "name": "Area",
+          "unit": "pixels",
+          "tip": "To the right of its place.",
+          "initial": 224
+        }
+      ],
+      "flags": [
+        {
+          "bit": 0,
+          "name": "The helmsman",
+          "tip": "The boss of the airship."
+        }
+      ],
+      "shape": "right",
+      "handle": 2
+    },
+    {
+      "type": 77,
+      "name": "Last boss",
+      "group": "Bosses",
+      "about": "From the throne to the demon."
+    },
+    {
+      "type": 78,
+      "name": "Flyer of the last boss",
+      "group": "Parts",
+      "about": "Made by the last boss."
+    },
+    {
+      "type": 79,
+      "name": "Statue of the last boss",
+      "group": "Parts",
+      "about": "Made by the last boss."
+    },
+    {
+      "type": 80,
+      "name": "Shot of the statue",
+      "group": "Parts",
+      "about": "Made by the statue."
+    },
+    {
+      "type": 81,
+      "name": "Post of the last boss",
+      "group": "Devices",
+      "about": "One of the four posts."
+    },
+    {
+      "type": 82,
+      "name": "Dragon of the hero",
+      "group": "Parts",
+      "about": "The hero rides it."
+    },
+    {
+      "type": 83,
+      "name": "Aiming flyer",
+      "group": "Enemies",
+      "about": "Comes, drops balls on the hero, leaves.",
+      "parameters": [
+        {
+          "name": "Balls",
+          "unit": "count",
+          "tip": "",
+          "initial": 5,
+          "min": 1
+        },
+        {
+          "name": "Between the balls",
+          "unit": "steps",
+          "tip": "",
+          "initial": 50
+        },
+        {
+          "name": "Comes over",
+          "unit": "pixels",
+          "tip": "Negative to the left.",
+          "initial": -250
+        },
+        {
+          "name": "Comes down",
+          "unit": "pixels",
+          "tip": "",
+          "initial": 150
+        }
+      ]
+    },
+    {
+      "type": 84,
+      "name": "Circling shooter",
+      "group": "Enemies",
+      "about": "Stops and shoots around itself.",
+      "parameters": [
+        {
+          "name": "Comes over",
+          "unit": "pixels",
+          "tip": "",
+          "initial": 100
+        },
+        {
+          "name": "First shot to",
+          "unit": "angle",
+          "tip": "0 to the right, 90 downwards.",
+          "initial": 384
+        },
+        {
+          "name": "Turns",
+          "unit": "number",
+          "tip": "Between two shots, 8192 for a whole turn.",
+          "initial": 0
+        },
+        {
+          "name": "Speed of the shots",
+          "unit": "speed16",
+          "tip": "",
+          "initial": 48
+        },
+        {
+          "name": "Between the shots",
+          "unit": "steps",
+          "tip": "",
+          "initial": 50
+        },
+        {
+          "name": "Shots",
+          "unit": "count",
+          "tip": "",
+          "initial": 3,
+          "min": 1
+        }
+      ]
+    },
+    {
+      "type": 85,
+      "name": "Dropped ball",
+      "group": "Parts",
+      "about": "Made by the aiming flyer."
+    },
+    {
+      "type": 86,
+      "name": "Ball of the dragon",
+      "group": "Parts",
+      "about": "Made by the dragon of the hero."
+    },
+    {
+      "type": 87,
+      "name": "Thrown platform",
+      "group": "Parts",
+      "about": "Made by the last boss."
+    },
+    {
+      "type": 88,
+      "name": "Ball of the demon",
+      "group": "Parts",
+      "about": "Made by the last boss."
+    },
+    {
+      "type": 89,
+      "name": "Metal dragon",
+      "group": "Bosses",
+      "about": "The boss of the ride."
+    },
+    {
+      "type": 90,
+      "name": "Waving flyer",
+      "group": "Enemies",
+      "about": "Waves across the screen, 0 to 8 tiles under its place."
+    },
+    {
+      "type": 91,
+      "name": "Shadow caster",
+      "group": "Enemies",
+      "about": "Flies around the hero and throws magic fire."
+    },
+    {
+      "type": 92,
+      "name": "Fire spitter",
+      "group": "Enemies",
+      "about": "Stops on the right of the screen and spits.",
+      "parameters": [
+        {
+          "name": "Every",
+          "unit": "steps",
+          "tip": "",
+          "initial": 50
+        },
+        {
+          "name": "Shots",
+          "unit": "count",
+          "tip": "",
+          "initial": 4,
+          "min": 1
+        },
+        {
+          "name": "Speed of the shots",
+          "unit": "speed16",
+          "tip": "",
+          "initial": 48
+        }
+      ]
+    },
+    {
+      "type": 93,
+      "name": "Turning fire spitter",
+      "group": "Enemies",
+      "about": "Flies to three places and shoots at the hero."
+    },
+    {
+      "type": 94,
+      "name": "Crossing flyer",
+      "group": "Enemies",
+      "about": "Comes from behind the hero and crosses the screen."
+    },
+    {
+      "type": 95,
+      "name": "Mine",
+      "group": "Traps",
+      "about": "Lit when the hero comes near, then explodes."
+    },
+    {
+      "type": 96,
+      "name": "Explosion of a mine",
+      "group": "Parts",
+      "about": "Made by the mine."
+    },
+    {
+      "type": 97,
+      "name": "Magic fire",
+      "group": "Parts",
+      "about": "Made by the shadow caster."
+    },
+    {
+      "type": 98,
+      "name": "Beam of the dragon",
+      "group": "Parts",
+      "about": "Made by the metal dragon."
+    },
+    {
+      "type": 99,
+      "name": "Grenade thrower",
+      "group": "Enemies",
+      "about": "On the deck of the metal dragon."
+    },
+    {
+      "type": 100,
+      "name": "Grenade",
+      "group": "Parts",
+      "about": "Made by the grenade thrower."
+    },
+    {
+      "type": 101,
+      "name": "Lantern of the dragon",
+      "group": "Bosses",
+      "about": "The life of the metal dragon."
+    },
+    {
+      "type": 102,
+      "name": "Tide swimmer",
+      "group": "Enemies",
+      "about": "Swims under the line of the water, to and fro.",
+      "parameters": [
+        {
+          "name": "Way",
+          "unit": "pixels",
+          "tip": "Its length.",
+          "initial": 80
+        },
+        {
+          "name": "Speed",
+          "unit": "speed100",
+          "tip": "Negative: to the left first.",
+          "initial": 80
+        },
+        {
+          "name": "Hit points",
+          "unit": "count",
+          "tip": "What the strokes of the sword take away.",
+          "initial": 20
+        }
+      ],
+      "shape": "right",
+      "handle": 1
+    },
+    {
+      "type": 103,
+      "name": "Boss of the pit",
+      "group": "Bosses",
+      "about": "The eye of the underworld."
+    },
+    {
+      "type": 104,
+      "name": "Aimed bubble",
+      "group": "Parts",
+      "about": "Made by the boss of the pit."
+    },
+    {
+      "type": 105,
+      "name": "Scorpion",
+      "group": "Enemies",
+      "about": "Walks between two ends, strikes the hero in front of it.",
+      "parameters": [
+        {
+          "name": "Speed",
+          "unit": "speed100",
+          "tip": "",
+          "initial": 50
+        },
+        {
+          "name": "Left end",
+          "unit": "pixels",
+          "tip": "From the left of the map.",
+          "initial": 0
+        },
+        {
+          "name": "Right end",
+          "unit": "pixels",
+          "tip": "From the left of the map.",
+          "initial": 0
+        },
+        {
+          "name": "Strikes at",
+          "unit": "pixels",
+          "tip": "The distance to the hero.",
+          "initial": 48
+        },
+        {
+          "name": "Hit points",
+          "unit": "count",
+          "tip": "What the strokes of the sword take away.",
+          "initial": 15
+        }
+      ],
+      "shape": "ends"
+    },
+    {
+      "type": 106,
+      "name": "Sand worm",
+      "group": "Enemies",
+      "about": "Hidden in the ground, rises when the hero comes near.",
+      "parameters": [
+        {
+          "name": "Rises at",
+          "unit": "pixels",
+          "tip": "The distance to the hero.",
+          "initial": 128
+        },
+        {
+          "name": "Out, then hidden",
+          "unit": "steps",
+          "tip": "",
+          "initial": 150
+        },
+        {
+          "name": "Hit points",
+          "unit": "count",
+          "tip": "What the strokes of the sword take away.",
+          "initial": 30
+        }
+      ],
+      "shape": "reach",
+      "handle": 1
+    },
+    {
+      "type": 107,
+      "name": "Vulture",
+      "group": "Enemies",
+      "about": "Flies in waves, dives at the hero under it.",
+      "parameters": [
+        {
+          "name": "Flies over",
+          "unit": "pixels",
+          "tip": "To each side of its place.",
+          "initial": 96
+        },
+        {
+          "name": "Speed",
+          "unit": "speed16",
+          "tip": "",
+          "initial": 16
+        },
+        {
+          "name": "Dives",
+          "unit": "pixels",
+          "tip": "At most.",
+          "initial": 128
+        },
+        {
+          "name": "Hit points",
+          "unit": "count",
+          "tip": "What the strokes of the sword take away.",
+          "initial": 1
+        }
+      ],
+      "shape": "range",
+      "handle": 1
+    },
+    {
+      "type": 108,
+      "name": "Boss of bones",
+      "group": "Bosses",
+      "about": "The skeleton of the desert."
+    },
+    {
+      "type": 109,
+      "name": "Thrown bone",
+      "group": "Parts",
+      "about": "Made by the boss of bones."
+    }
+  ]
+}

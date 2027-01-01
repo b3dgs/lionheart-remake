@@ -41,6 +41,7 @@ import com.b3dgs.lionengine.editor.EditorLauncher;
 import com.b3dgs.lionengine.editor.LevelData;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionheart.core.Marks;
+import com.b3dgs.lionheart.editor.scenery.ThemeEditor;
 import com.b3dgs.lionheart.editor.theme.ThemeChoices;
 import com.b3dgs.lionheart.scene.Game;
 import com.b3dgs.lionheart.theme.ThemeFile;
@@ -360,7 +361,7 @@ final class EditorTest
     {
         final String name = EditorLauncher.createRegistry(new Editor()).getInspector(ThemeChoices.getSourceSchema());
 
-        assertEquals(Set.of(name), Editor.getInspectors().keySet());
+        assertEquals(Set.of(name, ThemeEditor.NAME), Editor.getInspectors().keySet());
     }
 
     /**
