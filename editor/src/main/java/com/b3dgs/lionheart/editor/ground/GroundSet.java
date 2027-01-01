@@ -24,13 +24,13 @@ import java.util.List;
  * 
  * @param pairs The pairs seen in the maps.
  * @param walls The sides of the filled grounds.
- * @param samples The styles, the most used first, each with a line drawn with it.
+ * @param examples The styles, the most used first, each with a line drawn with it.
  */
 // CHECKSTYLE OFF: ClassDataAbstractionCoupling
-public record GroundSet(GroundPairs pairs, GroundWalls walls, List<Sample> samples)
+public record GroundSet(GroundPairs pairs, GroundWalls walls, List<Example> examples)
 // CHECKSTYLE ON: ClassDataAbstractionCoupling
 {
-    /** The columns of a sample. */
+    /** The columns of an example. */
     private static final int WIDTH = 10;
     /** The columns around it. */
     private static final int SIDE = 1;
@@ -38,7 +38,7 @@ public record GroundSet(GroundPairs pairs, GroundWalls walls, List<Sample> sampl
     private static final int HEIGHT = 24;
     /** The height of its line, half tiles. */
     private static final int LINE = 32;
-    /** The part of the columns of a sample that belong to its style. */
+    /** The part of the columns of an example that belong to its style. */
     private static final double OWN = 0.7;
 
     /**
@@ -54,27 +54,27 @@ public record GroundSet(GroundPairs pairs, GroundWalls walls, List<Sample> sampl
         final GroundWalls walls = new GroundWalls(pairs, maps);
         final GroundLearner learner = new GroundLearner(pairs);
         maps.forEach(learner::learn);
-        final List<Sample> samples = new ArrayList<>();
+        final List<Example> examples = new ArrayList<>();
         for (final List<Integer> columns : new GroundStyles(learner, pairs.getOutside()).getStyles())
         {
-            final Sample sample = draw(new GroundStyle(pairs, learner, columns), pairs, walls);
-            if (sample != null)
+            final Example example = draw(new GroundStyle(pairs, learner, columns), pairs, walls);
+            if (example != null)
             {
-                samples.add(sample);
+                examples.add(example);
             }
         }
-        return new GroundSet(pairs, walls, samples);
+        return new GroundSet(pairs, walls, examples);
     }
 
     /**
-     * Draw a sample of a style.
+     * Draw an example of a style.
      * 
      * @param style The style.
      * @param pairs The pairs seen.
      * @param walls The sides of the filled grounds.
-     * @return The sample, {@code null} if the style draws no line by itself.
+     * @return The example, {@code null} if the style draws no line by itself.
      */
-    private static Sample draw(GroundStyle style, GroundPairs pairs, GroundWalls walls)
+    private static Example draw(GroundStyle style, GroundPairs pairs, GroundWalls walls)
     {
         final GroundMap map = new GroundMap(WIDTH + 2 * SIDE, HEIGHT, pairs.getOutside());
         final GroundBrush brush = new GroundBrush(pairs, walls, map);
@@ -86,7 +86,7 @@ public record GroundSet(GroundPairs pairs, GroundWalls walls, List<Sample> sampl
         {
             own += style.isOwn(drawn.get(x, LINE / 2 - 1)) ? 1 : 0;
         }
-        return own >= OWN * WIDTH ? new Sample(style, drawn) : null;
+        return own >= OWN * WIDTH ? new Example(style, drawn) : null;
     }
 
     /**
@@ -95,7 +95,7 @@ public record GroundSet(GroundPairs pairs, GroundWalls walls, List<Sample> sampl
      * @param style The style.
      * @param map A map with a line of it.
      */
-    public record Sample(GroundStyle style, GroundMap map)
+    public record Example(GroundStyle style, GroundMap map)
     {
         // Data only.
     }

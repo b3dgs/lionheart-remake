@@ -55,7 +55,7 @@ final class ColorPicker
     private static final int STEPS = 15;
     /** A step of the Amiga. */
     private static final int STEP = 17;
-    /** Side of the sample. */
+    /** Side of the square that shows the colour. */
     private static final int SAMPLE_SIDE = 48;
     /** Side of a colour of the theme. */
     private static final int SMALL = 18;
@@ -72,8 +72,8 @@ final class ColorPicker
     private final JSlider[] sliders = new JSlider[NAMES.size()];
     /** The digits. */
     private final JTextField digits = new JTextField(DIGIT_COLUMNS);
-    /** The sample. */
-    private final Swatch sample = new Swatch(SAMPLE_SIDE);
+    /** The square that shows the colour. */
+    private final Swatch shade = new Swatch(SAMPLE_SIDE);
     /** The colours of the theme. */
     private final JPanel used = new JPanel(new FlowLayout(FlowLayout.LEADING, 2, 2));
     /** The colours of the theme shown. */
@@ -119,7 +119,7 @@ final class ColorPicker
         digits.getAccessibleContext().setAccessibleName("Colour in hexadecimal");
         digits.addActionListener(event -> type());
         final JPanel side = new JPanel(new BorderLayout(GAP, GAP));
-        side.add(sample, BorderLayout.CENTER);
+        side.add(shade, BorderLayout.CENTER);
         side.add(digits, BorderLayout.SOUTH);
         component.add(side, BorderLayout.LINE_START);
         component.add(rows, BorderLayout.CENTER);
@@ -147,7 +147,7 @@ final class ColorPicker
     {
         final int before = color;
         color = shown;
-        sample.setBackground(new Color(shown));
+        shade.setBackground(new Color(shown));
         showing = true;
         for (int i = 0; i < sliders.length; i++)
         {

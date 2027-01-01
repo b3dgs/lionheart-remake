@@ -39,7 +39,7 @@ import com.b3dgs.lionengine.editor.inspector.InspectorModel;
 import com.b3dgs.lionengine.resources.ResourceKey;
 
 /**
- * The pictures a theme can use: those of its folder, with their samples.
+ * The pictures a theme can use: those of its folder, with their thumbnails.
  */
 final class ThemePictures
 {
@@ -174,16 +174,16 @@ final class ThemePictures
     }
 
     /**
-     * Get the sample of a picture.
+     * Get the thumbnail of a picture.
      * 
      * @param name Its name in the folder of the theme, or its key.
      * @param width The largest width.
      * @param height The largest height.
-     * @return The sample, empty for a picture that cannot be read.
+     * @return The thumbnail, empty for a picture that cannot be read.
      */
     Icon getSample(String name, int width, int height)
     {
-        final BufferedImage sample = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        final BufferedImage reduced = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         final BufferedImage picture = name.isEmpty() ? null : get(name);
         if (picture != null)
         {
@@ -192,12 +192,12 @@ final class ThemePictures
                                                    height / (double) picture.getHeight()));
             final int wide = Math.max(1, (int) Math.round(picture.getWidth() * scale));
             final int high = Math.max(1, (int) Math.round(picture.getHeight() * scale));
-            final Graphics2D g = sample.createGraphics();
+            final Graphics2D g = reduced.createGraphics();
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             g.drawImage(picture, (width - wide) / 2, (height - high) / 2, wide, high, null);
             g.dispose();
         }
-        return new ImageIcon(sample);
+        return new ImageIcon(reduced);
     }
 
     /**

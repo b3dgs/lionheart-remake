@@ -42,7 +42,7 @@ import javax.swing.SwingConstants;
 
 import com.b3dgs.lionengine.editor.swing.EditorIcon;
 import com.b3dgs.lionengine.resources.ResourceKey;
-import com.b3dgs.lionheart.editor.ground.GroundSet.Sample;
+import com.b3dgs.lionheart.editor.ground.GroundSet.Example;
 
 /**
  * The styles of ground of the tileset, each with a picture of a line drawn with it, and how the brush draws.
@@ -63,7 +63,7 @@ final class GroundPalette
     /** The panel. */
     private final JPanel component = new JPanel(new BorderLayout(0, GAP));
     /** The styles. */
-    private final JList<Sample> styles = new JList<>();
+    private final JList<Example> styles = new JList<>();
     /** Erases. */
     private final JToggleButton erasing = new JToggleButton("Erase", EditorIcon.ERASE);
     /** Draws the last stroke again. */
@@ -75,7 +75,7 @@ final class GroundPalette
     /** What to do now. */
     private final JLabel hint = new JLabel();
     /** The pictures of the styles. */
-    private final Map<Sample, ImageIcon> pictures = new HashMap<>();
+    private final Map<Example, ImageIcon> pictures = new HashMap<>();
     /** The grounds shown, {@code null} for none. */
     private GroundSet shown;
 
@@ -131,7 +131,7 @@ final class GroundPalette
      * 
      * @return The style, {@code null} for none.
      */
-    Sample getStyle()
+    Example getStyle()
     {
         return styles.getSelectedValue();
     }
@@ -194,8 +194,8 @@ final class GroundPalette
         if (set == null || !set.equals(shown))
         {
             shown = set;
-            final DefaultListModel<Sample> model = new DefaultListModel<>();
-            model.addAll(set == null ? List.of() : set.samples());
+            final DefaultListModel<Example> model = new DefaultListModel<>();
+            model.addAll(set == null ? List.of() : set.examples());
             styles.setModel(model);
             if (!model.isEmpty())
             {
@@ -229,7 +229,7 @@ final class GroundPalette
     private void tell()
     {
         final String text;
-        if (shown != null && shown.samples().isEmpty())
+        if (shown != null && shown.examples().isEmpty())
         {
             text = "The maps of this tileset have no ground to learn: use the tiles.";
         }
@@ -257,7 +257,7 @@ final class GroundPalette
     }
 
     /**
-     * Draw the map of a sample.
+     * Draw the map of an example.
      * 
      * @param pairs The pairs, which know the tiles and the value around the ground.
      * @param map The map.
@@ -319,12 +319,12 @@ final class GroundPalette
                                                       boolean focus)
         {
             super.getListCellRendererComponent(list, "", index, selected, focus);
-            final Sample sample = (Sample) value;
-            setIcon(getPicture(sample));
+            final Example example = (Example) value;
+            setIcon(getPicture(example));
             setHorizontalAlignment(SwingConstants.CENTER);
             setBorder(BorderFactory.createCompoundBorder(getBorder(),
                                                          BorderFactory.createEmptyBorder(GAP, GAP, GAP, GAP)));
-            final String slopes = sample.style().getSlopes().isEmpty() ? "floors only" : "floors and slopes";
+            final String slopes = example.style().getSlopes().isEmpty() ? "floors only" : "floors and slopes";
             final String name = "Ground " + (index + 1);
             getAccessibleContext().setAccessibleName(name + ", " + slopes);
             setToolTipText(name + ": " + slopes);
@@ -334,12 +334,12 @@ final class GroundPalette
         /**
          * Get the picture of a style.
          * 
-         * @param sample The style.
+         * @param example The style.
          * @return Its picture.
          */
-        private ImageIcon getPicture(Sample sample)
+        private ImageIcon getPicture(Example example)
         {
-            return pictures.computeIfAbsent(sample, key -> new ImageIcon(draw(shown.pairs(), key.map())));
+            return pictures.computeIfAbsent(example, key -> new ImageIcon(draw(shown.pairs(), key.map())));
         }
     }
 }

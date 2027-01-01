@@ -128,7 +128,7 @@ final class GroundToolTest
      */
     private static GroundMap draw(GroundSet set, GroundMap map, GroundStroke stroke, boolean filled)
     {
-        return new GroundBrush(set.pairs(), set.walls(), map).draw(set.samples().get(0).style(),
+        return new GroundBrush(set.pairs(), set.walls(), map).draw(set.examples().get(0).style(),
                                                                    stroke,
                                                                    new GroundOptions(filled, false, 1L));
     }
@@ -241,7 +241,7 @@ final class GroundToolTest
     void testErase() throws IOException
     {
         final GroundSet set = learn(LEVEL);
-        final GroundStyle style = set.samples().get(0).style();
+        final GroundStyle style = set.examples().get(0).style();
         final GroundMap empty = new GroundMap(SIZE, SIZE, set.pairs().getOutside());
         final GroundMap line = draw(set, empty, new GroundStroke(4, LOW, 30, LOW), false);
 
@@ -274,11 +274,11 @@ final class GroundToolTest
     void testStyles(String level) throws IOException
     {
         final GroundSet set = learn(level);
-        assertFalse(set.samples().isEmpty());
+        assertFalse(set.examples().isEmpty());
         final GroundMap empty = new GroundMap(SIZE, SIZE, set.pairs().getOutside());
-        for (final GroundSet.Sample sample : set.samples())
+        for (final GroundSet.Example example : set.examples())
         {
-            final GroundMap drawn = new GroundBrush(set.pairs(), set.walls(), empty).draw(sample.style(),
+            final GroundMap drawn = new GroundBrush(set.pairs(), set.walls(), empty).draw(example.style(),
                                                                                           new GroundStroke(5,
                                                                                                            LOW,
                                                                                                            25,
