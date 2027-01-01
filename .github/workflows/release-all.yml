@@ -14,6 +14,8 @@
 name: release-all
 on:
   workflow_dispatch:
+  push:
+    branches: [claude/project-thread-etz1mz]
 permissions:
   contents: read
 env:
