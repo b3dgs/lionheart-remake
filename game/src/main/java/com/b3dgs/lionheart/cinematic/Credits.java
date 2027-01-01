@@ -30,7 +30,7 @@ import com.b3dgs.lionheart.core.DataFiles;
 /**
  * The credits of the extro (specs/cinematics.md 11.4), written by the
  * converter from {@code original/programs/texts.tsv}: in English, as the original gives them, with the names of its
- * authors.
+ * authors. A language translates a part of them and adds those of the remake ({@link CreditsLanguage}).
  * 
  * @param entries The entries, in order.
  */
@@ -46,7 +46,7 @@ public record Credits(List<Credits.Entry> entries)
     public static final Credits NONE = new Credits(List.of());
 
     /** Members of an entry. */
-    private static final Schema ENTRY = new Schema();
+    static final Schema ENTRY = new Schema();
     /** Wait. */
     private static final Parameter<Integer> WAIT = ENTRY.integer("wait")
                                                         .description("Lines from this entry to the next.")
@@ -120,16 +120,61 @@ public record Credits(List<Credits.Entry> entries)
     public static Credits read(JsonValue root)
     {
         final Configuration configuration = DataFiles.open(root, FORMAT, VERSION);
+        final List<Entry> entries = readEntries(ENTRY_LIST.read(configuration));
+        configuration.checkAllRead();
+        return new Credits(entries);
+    }
+
+    /**
+     * Read a list of entries.
+     * 
+     * @param list The members of each entry.
+     * @return The entries.
+     */
+    static List<Entry> readEntries(List<Configuration> list)
+    {
         final List<Entry> entries = new ArrayList<>();
-        for (final Configuration entry : ENTRY_LIST.read(configuration))
+        for (final Configuration entry : list)
         {
             entries.add(new Entry(WAIT.readInt(entry),
                                   X.readInt(entry),
                                   LARGE.read(entry).booleanValue(),
                                   TEXT.read(entry)));
         }
-        configuration.checkAllRead();
-        return new Credits(entries);
+        return entries;
+    }
+
+    /**
+     * Get these credits, those of the original, in a language.
+     * 
+     * @param language The translations of the language and the additions of the remake.
+     * @param additions {@code true} with the additions of the remake, {@code false} with the translations only.
+     * @return The credits: each entry not translated is the one of the original, in its order.
+     */
+    public Credits with(CreditsLanguage language, boolean additions)
+    {
+        final List<Entry> shown = new ArrayList<>();
+        int next = 0;
+        for (final CreditsLanguage.Part part : language.parts())
+        {
+            shown.addAll(entries.subList(next, part.at()));
+            next = part.at() + part.count();
+            if (!part.isAddition())
+            {
+                shown.addAll(part.credits());
+            }
+            else if (additions)
+            {
+                final int before = shown.size() - 1;
+                final int left = shown.get(before).lines() - part.after();
+                shown.set(before, shown.get(before).withLines(part.after()));
+                shown.addAll(part.credits());
+                final Entry last = shown.get(shown.size() - 1);
+                shown.set(shown.size() - 1, last.withLines(last.lines() + left));
+            }
+        }
+        shown.addAll(entries.subList(next, entries.size()));
+        return new Credits(shown);
     }
 
     /**
@@ -157,6 +202,15 @@ public record Credits(List<Credits.Entry> entries)
      */
     public record Entry(int lines, int x, boolean large, String text)
     {
-        // Values only.
+        /**
+         * Get this entry with another wait.
+         * 
+         * @param wait The lines from this entry to the next.
+         * @return The entry.
+         */
+        Entry withLines(int wait)
+        {
+            return new Entry(wait, x, large, text);
+        }
     }
 }

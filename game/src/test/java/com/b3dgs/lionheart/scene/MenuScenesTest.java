@@ -37,6 +37,8 @@ import com.b3dgs.lionengine.resources.MemoryProvider;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionengine.runtime.Scene;
 import com.b3dgs.lionengine.testsupport.RecordingBackend;
+import com.b3dgs.lionheart.cinematic.Credits;
+import com.b3dgs.lionheart.cinematic.CreditsLanguage;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.menu.MenuScene;
 import com.b3dgs.lionheart.save.Options;
@@ -182,6 +184,43 @@ final class MenuScenesTest
         assertTrue(menus.getServices().pictureOptions().flicker());
         assertTrue(menus.getServices().pictureOptions().halfRate());
         assertFalse(menus.getServices().dynamicEffects());
+    }
+
+    /**
+     * Test the credits of the extro: in the language of the texts, with the additions of the remake but in the original
+     * game, which keeps the translations (docs/remake/credits.md).
+     */
+    @Test
+    void testCredits()
+    {
+        final Saves saves = saves();
+        final PlayServices base = new PlayServices(RESOURCES,
+                                                   new RecordingBackend(),
+                                                   Strings.load(RESOURCES, "fr"),
+                                                   AudioSetup.createSilent(RESOURCES),
+                                                   null,
+                                                   null,
+                                                   false,
+                                                   saves);
+        final Credits original = Credits.load(RESOURCES, Credits.EXTRO);
+        final CreditsLanguage french = CreditsLanguage.load(RESOURCES, "fr");
+        for (final boolean originalGame : new boolean[]
+        {
+            true, false
+        })
+        {
+            final MenuScenes menus = new MenuScenes(base,
+                                                    switched::add,
+                                                    new CommandBuffer(SIZE.width(), SIZE.height(), 1024),
+                                                    SIZE,
+                                                    Actions.createPlayers(1),
+                                                    originalGame,
+                                                    filter -> true,
+                                                    50);
+            assertEquals(original.with(french, !originalGame),
+                         CinematicScene.loadCredits(menus.getServices(), Credits.EXTRO));
+        }
+        assertEquals(Credits.NONE, CinematicScene.loadCredits(base, null));
     }
 
     /**

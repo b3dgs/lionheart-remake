@@ -154,6 +154,7 @@ All under `game/src/main/resources/`, lowercase hyphenated, a `provenance.json` 
 | `playtests/` | Editor playtest scripts | The searches of [levels.md](levels.md), "Finding a playtest" |
 | `menu/` | Pictures of the menu screens, from `original/programs/x_x_opt`, with those of the launcher menu in the same gold: `launcher-title.png`, the logo of `original/programs/x_1_int/title.png`, and `launcher-frame.png`, built from the frame of `original/programs/x_3_ext/hall.png` | `convert.menu` |
 | `cinematics/intro/`, `cinematics/extro/` | Timelines of the intro and the extro, their pictures and the credits, from `original/programs/x_*_int`, `x_*_ext` | `convert.cinematic`; `intro.json` and `extro.json` by hand |
+| `cinematics/credits/` | What each language translates in the credits and what the remake adds to them ([remake/credits.md](remake/credits.md)) | By hand, from the texts of `old` |
 | `cinematics/effects/` | Fragment shaders of the dynamic effects of the cinematics, read by a renderer on the GPU from the resources of the game | By hand, each with its CPU version in `cinematic.effect` |
 | `gallery/<converter>.json` | List of the files each converter wrote (`gallery.Contents`) | `convert`, each run |
 
@@ -197,6 +198,7 @@ Data files ([0006](decisions/0006-data-formats.md)): strict JSON, `format` and `
 | `cinematics/<program>/<program>.json` | `lionheart.cinematic` 1 | `cinematic.CinematicFile` | `cinematics/intro/intro.json` |
 | `cinematics/<program>/pictures.json` | `lionheart.cinematic-pictures` 1 | `cinematic.PictureTable` | `cinematics/intro/pictures.json` |
 | `cinematics/extro/credits.json` | `lionheart.cinematic-credits` 1 | `cinematic.Credits` | `cinematics/extro/credits.json` |
+| `cinematics/credits/<language>.json` | `lionheart.cinematic-credits-language` 1 | `cinematic.CreditsLanguage` | `cinematics/credits/fr.json` |
 
 Examples under `game/src/test/resources/`. The editor registers every format but `lionheart.offsets`, so `validate` checks them.
 

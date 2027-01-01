@@ -31,6 +31,7 @@ import com.b3dgs.lionheart.cinematic.CinematicFile;
 import com.b3dgs.lionheart.cinematic.CinematicOptions;
 import com.b3dgs.lionheart.cinematic.CinematicPlayer;
 import com.b3dgs.lionheart.cinematic.Credits;
+import com.b3dgs.lionheart.cinematic.CreditsLanguage;
 import com.b3dgs.lionheart.cinematic.PictureTable;
 import com.b3dgs.lionheart.input.Actions;
 import com.b3dgs.lionheart.sound.Sounds;
@@ -333,6 +334,25 @@ public final class CinematicScene implements Scene
         return player;
     }
 
+    /**
+     * Load credits in the language of the player: with the additions of the remake, except in the
+     * original game.
+     * 
+     * @param current The services.
+     * @param credits The credits of the original, {@code null} for none.
+     * @return The credits, {@link Credits#NONE} for none.
+     */
+    static Credits loadCredits(PlayServices current, ResourceKey credits)
+    {
+        if (credits == null)
+        {
+            return Credits.NONE;
+        }
+        final boolean additions = current.menus() == null || !current.menus().isOriginalGame();
+        return Credits.load(current.resources(), credits)
+                      .with(CreditsLanguage.load(current.resources(), current.strings().getLanguage()), additions);
+    }
+
     @Override
     public void enter()
     {
@@ -347,8 +367,7 @@ public final class CinematicScene implements Scene
                                      pictures,
                                      System.nanoTime(),
                                      program.flags(),
-                                     program.credits() == null ? Credits.NONE
-                                                               : Credits.load(current.resources(), program.credits()),
+                                     loadCredits(current, program.credits()),
                                      CinematicOptions.of(shown, size.width()));
         if (current.menus() == null || !current.menus().isOriginalMode())
         {

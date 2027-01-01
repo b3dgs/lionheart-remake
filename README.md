@@ -234,7 +234,8 @@ Lionheart was made by Thalion Software and published in 1993 for the Amiga. Its 
 
 Testing and help: Manfred Trenz, Karsten Koeper, Matthias Rieke, Frans Beumer, Marcel Vloetgraven, Wolfgang Breyha and Reinhardt
 Franz. The game shows the first five in its intro and all of them in the credits of both endings
-([credits.json](game/src/main/resources/cinematics/extro/credits.json), converted from the original).
+([credits.json](game/src/main/resources/cinematics/extro/credits.json), converted from the original), with
+the names and the messages of the remake added ([credits.md](docs/remake/credits.md)).
 
 The remake is written by Byron 3D Games Studio on [LionEngine](https://github.com/b3dgs/lionengine), under the
 [GNU General Public License 3](LICENSE). The pictures, levels, sounds and music of [original](original/README.md) are the work
