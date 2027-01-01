@@ -31,6 +31,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 import com.b3dgs.lionengine.input.InputState;
 import com.b3dgs.lionengine.input.Key;
+import com.b3dgs.lionengine.input.PointerButton;
 import com.b3dgs.lionengine.input.Player;
 import com.b3dgs.lionengine.render.CommandBuffer;
 import com.b3dgs.lionengine.render.RenderCommand;
@@ -196,9 +197,11 @@ final class PlaySceneTest
 
         final TouchLayout layout = TouchLayout.DEFAULT;
         state.setPointer(0, layout.getStrokeX(SIZE.width()), layout.getStrokeY(SIZE.height()), true);
+        state.press(PointerButton.LEFT);
         scene.update(Scale.STEP_SECONDS);
         assertTrue(scene.getTouch().isHeld(Actions.ATTACK));
         state.setPointer(0, 0.0, 0.0, false);
+        state.release(PointerButton.LEFT);
         scene.update(Scale.STEP_SECONDS);
 
         state.press(Key.ESCAPE);

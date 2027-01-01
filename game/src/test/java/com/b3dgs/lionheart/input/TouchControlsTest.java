@@ -56,10 +56,14 @@ final class TouchControlsTest
      */
     private void step(double[] x, double[] y)
     {
-        for (int pointer = 0; pointer < InputState.POINTERS; pointer++)
+        state.getTouchAreas().setBorders(true);
+        for (int finger = 0; finger < InputState.POINTERS - 1; finger++)
         {
-            final boolean inside = pointer < x.length;
-            state.setPointer(pointer, inside ? x[pointer] : 0.0, inside ? y[pointer] : 0.0, inside);
+            // The first pointer is the mouse too, which touches with its button
+            final boolean touch = finger < x.length;
+            final double placeX = touch ? x[finger] : state.getPointerX(finger + 1);
+            final double placeY = touch ? y[finger] : state.getPointerY(finger + 1);
+            state.setPointer(finger + 1, placeX, placeY, touch && placeX >= 0.0 && placeX < WIDTH, touch);
         }
         state.advance();
         frame.clear();
@@ -112,12 +116,74 @@ final class TouchControlsTest
         assertFalse(frame.isDown(Actions.LEFT));
         assertTrue(frame.wasReleased(Actions.LEFT));
 
+        step(new double[0], new double[0]);
         step(new double[] {x + 1.0}, new double[] {y + 1.0});
         assertFalse(frame.isDown(Actions.RIGHT));
         assertFalse(frame.isDown(Actions.DOWN));
 
         step(new double[] {x}, new double[] {y + far});
         assertTrue(frame.isDown(Actions.DOWN));
+    }
+
+    /**
+     * Test the pad that comes under a thumb landed beside the frame, follows it past its edge and goes back to its
+     * place, and a thumb that runs a little down without a crouch.
+     */
+    @Test
+    void testFloatingPad()
+    {
+        final double radius = layout.pad() / 2.0;
+        final double restX = controls.getPadX();
+        step(new double[] {-30.0}, new double[] {100.0});
+        assertEquals(-30.0, controls.getPadX());
+        assertEquals(100.0, controls.getPadY());
+        assertFalse(controls.isHeld(Actions.LEFT));
+        assertFalse(controls.isHeld(Actions.RIGHT));
+
+        step(new double[] {-30.0 + 2.0 * radius}, new double[] {100.0});
+        assertTrue(controls.isHeld(Actions.RIGHT));
+        assertEquals(-30.0 + radius, controls.getPadX(), 1.0E-9);
+
+        step(new double[] {-30.0 + radius * 0.5}, new double[] {100.0});
+        assertTrue(controls.isHeld(Actions.LEFT), "The way back");
+
+        step(new double[] {-30.0 + radius * 1.9}, new double[] {100.0 + radius * 0.35});
+        assertTrue(controls.isHeld(Actions.RIGHT));
+        assertFalse(controls.isHeld(Actions.DOWN));
+
+        step(new double[0], new double[0]);
+        assertEquals(restX, controls.getPadX());
+        assertFalse(controls.isHeld(Actions.RIGHT));
+    }
+
+    /**
+     * Test a second thumb that lands on the side of the pad: it takes it, the first one plays nothing any more.
+     */
+    @Test
+    void testSecondThumb()
+    {
+        step(new double[] {100.0}, new double[] {100.0});
+        step(new double[] {100.0, 40.0}, new double[] {100.0, 90.0});
+        assertEquals(40.0, controls.getPadX());
+        step(new double[] {130.0, 40.0}, new double[] {100.0, 90.0});
+        assertFalse(controls.isHeld(Actions.RIGHT));
+        step(new double[] {130.0, 10.0}, new double[] {100.0, 90.0});
+        assertTrue(controls.isHeld(Actions.LEFT));
+    }
+
+    /**
+     * Test the side of the buttons: the nearer one is held from anywhere, the border beside the frame included, and a
+     * finger that slides goes from one to the other.
+     */
+    @Test
+    void testNearerButton()
+    {
+        step(new double[] {WIDTH + 30.0}, new double[] {150.0});
+        assertTrue(controls.isHeld(Actions.ATTACK));
+        assertFalse(controls.isHeld(Actions.JUMP));
+        step(new double[] {WIDTH / 2.0 + 20.0}, new double[] {150.0});
+        assertTrue(controls.isHeld(Actions.JUMP));
+        assertFalse(controls.isHeld(Actions.ATTACK));
     }
 
     /**
@@ -187,7 +253,7 @@ final class TouchControlsTest
         assertTrue(frame.wasReleased(Actions.ATTACK));
         assertTrue(frame.wasReleased(Actions.JUMP));
 
-        step(new double[] {WIDTH / 2.0}, new double[] {HEIGHT / 2.0});
+        step(new double[] {WIDTH / 2.0}, new double[] {TouchLayout.PAUSE_Y - 1.0});
         for (final Action action : Actions.LIST)
         {
             assertFalse(frame.isDown(action), action.toString());
@@ -218,7 +284,7 @@ final class TouchControlsTest
 
         frame.clear();
         frame.setDigital(Actions.ATTACK, true, false, false);
-        state.setPointer(0, 0.0, 0.0, false);
+        state.setPointer(1, 0.0, 0.0, false);
         state.advance();
         controls.read(state);
         controls.merge(frame);

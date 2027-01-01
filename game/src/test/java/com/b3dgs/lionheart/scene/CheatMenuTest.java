@@ -358,6 +358,7 @@ final class CheatMenuTest
         final double y = getPlay().getPlace(0).getY();
         final double far = TouchLayout.DEFAULT.pad() / 2.5;
         state.setPointer(0, scene.getTouch().getPadX() + far, scene.getTouch().getPadY() - far, true);
+        state.press(PointerButton.LEFT);
         steps(FLIGHT);
         final double moved = Scale.toMeters(CheatFlight.PAD_SPEED * FLIGHT);
         assertEquals(x + moved, getPlay().getPlace(0).getX(), 1.0E-6);

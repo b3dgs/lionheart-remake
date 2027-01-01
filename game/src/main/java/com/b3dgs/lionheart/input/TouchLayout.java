@@ -32,7 +32,9 @@ public record TouchLayout(int pad, int button, int margin, boolean leftHanded)
     public static final TouchLayout DEFAULT = new TouchLayout(76, 36, 10, false);
     /** Part of the radius of the pad where no direction is held. */
     public static final double DEAD_ZONE = 0.25;
-    /** Part of the radius of a control where a touch still counts, beyond its circle. */
+    /** Least slant of a diagonal, the smaller way over the greater one: 24 degrees. */
+    public static final double SLANT = 0.45;
+    /** Part of the radius of the pad where a thumb that lands is on it, beyond its circle. */
     public static final double REACH = 1.35;
     /** Diameter of the pause, the same for every size of the other controls. */
     public static final int PAUSE = 20;
