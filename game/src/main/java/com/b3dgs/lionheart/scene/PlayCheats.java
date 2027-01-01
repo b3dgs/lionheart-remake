@@ -69,6 +69,8 @@ final class PlayCheats
     private boolean on;
     /** The pause shown started while a hero kneeled. */
     private boolean kneeling;
+    /** The cheat menu ends the pause in this step. */
+    private boolean ending;
     /** The mode was switched in this step: its keys are not read before the next step. */
     private boolean switched;
     /** The number of the test sound. */
@@ -185,7 +187,8 @@ final class PlayCheats
      */
     boolean pause(StagePlay play, ActionFrame input, Prompt before, Prompt now)
     {
-        boolean end = false;
+        boolean end = ending;
+        ending = false;
         if (now != Prompt.PAUSE)
         {
             kneeling = false;
@@ -393,9 +396,9 @@ final class PlayCheats
      */
     private void readKeys(StagePlay play, int player, ActionFrame input)
     {
-        if (input.wasPressed(Actions.POSE) && pose == 0 && !extro)
+        if (input.wasPressed(Actions.POSE))
         {
-            startPose(play);
+            pose(play);
         }
         if (input.wasPressed(Actions.CONTROL))
         {
@@ -404,11 +407,7 @@ final class PlayCheats
         }
         if (input.wasPressed(Actions.HELP))
         {
-            final Hero hero = getHero(play, player);
-            if (hero != null)
-            {
-                hero.getStick().setJumpWithUp(!hero.getStick().isJumpWithUp());
-            }
+            switchJump(play, player);
         }
         readSwitches(play, player, input);
     }
@@ -477,9 +476,113 @@ final class PlayCheats
         }
         if (input.wasPressed(Actions.SOUND_TEST))
         {
-            final Transformable place = play.getPlace(player);
-            play.getSimulation().getEvents().heroSound(player, sound, place.getX(), place.getY());
+            playSound(play, player);
         }
+    }
+
+    /**
+     * End the pause in this step, from the cheat menu.
+     */
+    void endPause()
+    {
+        ending = true;
+    }
+
+    /**
+     * Do what a button of the cheat menu does for the first player: the one of its key. The test sound is then the
+     * next one, from the last to the first, the menu having no key to choose it.
+     *
+     * @param play The play.
+     * @param item The button, one of the cheats and not a page.
+     */
+    void choose(StagePlay play, CheatItem item)
+    {
+        switch (item)
+        {
+            case MODE -> toggle(play);
+            case JUMP -> switchJump(play, 0);
+            case MUSIC -> switchMusic(play);
+            case SKY -> skySwitched = !skySwitched;
+            case STEP -> stepping = !stepping;
+            default -> run(play, item);
+        }
+    }
+
+    /**
+     * Do what a button of the cheat menu starts.
+     *
+     * @param play The play.
+     * @param item The button.
+     */
+    private void run(StagePlay play, CheatItem item)
+    {
+        switch (item)
+        {
+            case FLIGHT -> flight.fly(play, 0, !flight.isFlying(0));
+            case DIE -> play.getFights().kill(0);
+            case POSE -> pose(play);
+            case SOUND ->
+            {
+                playSound(play, 0);
+                sound = (sound + 1) % StagePlay.EFFECTS;
+            }
+            case QUAKE -> quake(play);
+            default -> throw new IllegalArgumentException("Not a cheat: " + item);
+        }
+    }
+
+    /**
+     * Jump to a stage chosen in the cheat menu, as at the release of its key.
+     *
+     * @param play The play.
+     * @param stage The index of the stage in {@link #getStages()}.
+     */
+    void jump(StagePlay play, int stage)
+    {
+        held = NONE;
+        jump = stage;
+        blackout = true;
+        play.getMusic().stop();
+    }
+
+    /**
+     * Start the pose, unless it is started.
+     *
+     * @param play The play.
+     */
+    private void pose(StagePlay play)
+    {
+        if (pose == 0 && !extro)
+        {
+            startPose(play);
+        }
+    }
+
+    /**
+     * Switch the jump on a second button.
+     *
+     * @param play The play.
+     * @param player The index of the player.
+     */
+    private static void switchJump(StagePlay play, int player)
+    {
+        final Hero hero = getHero(play, player);
+        if (hero != null)
+        {
+            hero.getStick().setJumpWithUp(!hero.getStick().isJumpWithUp());
+        }
+    }
+
+    /**
+     * Play the test sound at the hero.
+     *
+     * @param play The play.
+     * @param player The index of the player.
+     */
+    private void playSound(StagePlay play, int player)
+    {
+        final Transformable place = play.getPlace(player);
+        play.getSimulation().getEvents().heroSound(player, sound, place.getX(), place.getY());
     }
 
     /**

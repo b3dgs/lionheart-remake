@@ -118,6 +118,7 @@ final class Startup
                                                 setup.original(),
                                                 renderer::isSupported,
                                                 setup.refreshRate());
+        menus.setBrowser(setup.edition().browser());
         menus.setOverlay(scenes::push, scenes::pop);
         final CinematicEffects effects = new CinematicEffects(renderer,
                                                               () -> !setup.original()

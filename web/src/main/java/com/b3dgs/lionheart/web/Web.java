@@ -142,7 +142,10 @@ public final class Web
                                               null,
                                               DisplayMode.UNKNOWN,
                                               null,
-                                              new Edition(files, (resources, warned) -> new SongPackDecoder(), null));
+                                              new Edition(files,
+                                                          (resources, warned) -> new SongPackDecoder(),
+                                                          null,
+                                                          true));
         try
         {
             WebLauncher.launch(launch, Game.createFactory(setup));

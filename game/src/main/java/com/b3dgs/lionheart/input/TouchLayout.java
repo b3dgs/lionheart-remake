@@ -34,6 +34,10 @@ public record TouchLayout(int pad, int button, int margin, boolean leftHanded)
     public static final double DEAD_ZONE = 0.25;
     /** Part of the radius of a control where a touch still counts, beyond its circle. */
     public static final double REACH = 1.35;
+    /** Diameter of the pause, the same for every size of the other controls. */
+    public static final int PAUSE = 20;
+    /** Vertical centre of the pause, under the panel of a player. */
+    public static final int PAUSE_Y = 46;
     /** Smallest size of a control. */
     public static final int MIN_SIZE = 16;
 
@@ -111,6 +115,17 @@ public record TouchLayout(int pad, int button, int margin, boolean leftHanded)
     {
         final double shift = button + margin / 2.0;
         return leftHanded ? getStrokeX(width) + shift : getStrokeX(width) - shift;
+    }
+
+    /**
+     * Get the horizontal centre of the pause, at the right, on the side of a right thumb for both hands.
+     * 
+     * @param width The width of the frame.
+     * @return The centre, pixels.
+     */
+    public double getPauseX(int width)
+    {
+        return width - margin - PAUSE / 2.0;
     }
 
     /**
