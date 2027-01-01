@@ -23,7 +23,7 @@ A remake of the Amiga game Lionheart (Thalion, 1993) on [LionEngine](https://git
 with a desktop (OpenGL, AWT as its fallback), an Android and a web launcher. The gameplay follows the original, with a picture as close as possible. The whole
 story is played, from the intro to both endings, in four difficulties (beginner, normal, hard, lionhard). What the owner asked for
 is in [docs/requirements.md](docs/requirements.md), how the game is made in [docs/game.md](docs/game.md), and what is still to do in
-[docs/batches](docs/batches/README.md); the memory it takes and the least a machine needs are in [docs/memory.md](docs/memory.md); the notes of the release candidate are in [docs/release-notes.md](docs/release-notes.md).
+[docs/batches](docs/batches/README.md); the memory it takes and the least a machine needs are in [docs/memory.md](docs/memory.md); the notes of the release candidate are in [docs/release-notes.md](docs/release-notes.md), and what changed in each version in [CHANGELOG.md](CHANGELOG.md).
 
 The previous remake is kept on the branch [`old`](https://github.com/b3dgs/lionheart-remake/tree/old); its releases, up to `v1.3.0`,
 stay available. The decoded material of the original is in [original](original/README.md), what the original does in
