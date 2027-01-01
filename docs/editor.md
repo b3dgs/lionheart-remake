@@ -390,9 +390,12 @@ has. They are learnt from every map of the original with this tileset, nothing i
 - The line under the view counts the joins the original maps never show. They are where to look first, and `Another look` may have
   fewer.
 - 6-1 and 5-1 have no ground to walk on but a skyline: drag along the top wanted, and the clouds, or the trees, rocks and bushes of the
-  ride, follow the hand with pieces that always join. The ride keeps the height it has in the original.
+  ride, follow the hand with pieces that always join. The ride keeps the height it has in the original. Clouds join at many heights and a cloud does not
+  come back at once, but none is taller than those of the original: its tiles hold no more.
 
-**Decorations.** The palette shows what the maps put on their grounds, each once. Choose one and click a ground: it stands on the nearest
+**Decorations.** The palette shows what the maps put on their grounds, each alone and once: in the swamp the very small tree,
+the medium one and the big one leaning to the left or to the right. What has its own drawing for a slope is there once for each slope
+and for the flat, as far as the maps show it: no map has the big tree leaning to the right on a flat ground. Choose one and click a ground: it stands on the nearest
 place that has the same kind of ground under its foot and room for it. Its border is red where none does, and the click changes nothing.
 Ctrl and a click takes one away and leaves a clean ground.
 
@@ -411,7 +414,8 @@ only, as the game reads them.
 | 5-1, 6-1 | A skyline. 5-1 (the ride) and 5-e (the ship) are two tilesets and never mix |
 | 7-2, 6-e | Nothing: the tools say so. 7-2 is the place of a boss |
 
-Places of the original cut by hand, seen once, teach nothing. The corners of the filled grounds hold most of the joins never seen.
+Places where an original map is cut in the open, as at the start of 3-3 or on the ship, teach nothing: a ground drawn there again gets
+its real border. The corners of the filled grounds hold most of the joins never seen.
 
 **Objects.** The palette lists the types of objects of the stage by group, with their picture, and a field to search them. Choose one and
 click to place it. Click an object to select it, drag it to move it, hold Ctrl while dragging to copy it, press Delete to remove
@@ -449,6 +453,8 @@ the game reads instead of the file of the original.
 ![The objects and their palette](pictures/editor-tools/objects.png)
 
 ![A ground, its slide and a tree](pictures/editor-tools/ground.png)
+
+![Each decoration of the swamp alone](pictures/editor-tools/decorations.png)
 
 ![A ground that does not fit where it is dragged](pictures/editor-tools/parts.png)
 
