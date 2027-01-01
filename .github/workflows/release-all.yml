@@ -14,8 +14,6 @@
 name: release-all
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-etz1mz]
 permissions:
   contents: read
 env:
@@ -121,10 +119,14 @@ jobs:
             macOS)
               # OpenGL on the software renderer of macOS, by an agent of the engine that no package holds.
               source scripts/engine.env
-              curl -fsSL --retry 3 -o software-gl.m \
+              curl -fsSL --proto '=https' --retry 3 -o software-gl.m \
                 "https://raw.githubusercontent.com/b3dgs/lionengine/$ENGINE_REF/scripts/mac-software-gl/software-gl.m"
               clang -dynamiclib -framework AppKit -o software-gl.dylib software-gl.m
               "$PYTHON" -I scripts/check-installer.py --name "$NAME" --seconds 45 --opengl-agent software-gl.dylib --screens screens
+              ;;
+            *)
+              echo "::error::Not a system of this workflow: $RUNNER_OS"
+              exit 1
               ;;
           esac
       - run: |
