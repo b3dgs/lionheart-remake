@@ -21,11 +21,11 @@ import java.util.List;
 import javax.swing.JComponent;
 
 import com.b3dgs.lionengine.editor.swing.EditorIcon;
+import com.b3dgs.lionengine.editor.swing.Form;
+import com.b3dgs.lionengine.editor.swing.FormNumber;
 import com.b3dgs.lionheart.actor.Placed;
 import com.b3dgs.lionheart.actor.device.DeviceRegistry;
 import com.b3dgs.lionheart.core.Scale;
-import com.b3dgs.lionheart.editor.form.Form;
-import com.b3dgs.lionheart.editor.form.FormNumber;
 
 /**
  * The properties of the selected object: its place, what its type does with each parameter in the unit a person reads,

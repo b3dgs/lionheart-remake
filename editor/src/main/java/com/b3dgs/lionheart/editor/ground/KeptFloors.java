@@ -16,23 +16,17 @@
  */
 package com.b3dgs.lionheart.editor.ground;
 
-import com.b3dgs.lionengine.physics.TileSides;
-import com.b3dgs.lionengine.tilemap.TileCollision;
+import com.b3dgs.lionengine.editor.swing.GroundSurface;
+import com.b3dgs.lionengine.editor.swing.GroundSurfaces;
 import com.b3dgs.lionengine.tilemap.TilesetDefinition;
 import com.b3dgs.lionheart.core.Marks;
 
 /**
- * The surface the hero stands on in a cell, by its heights at both sides from the bottom of the cell: 1 and 1 for a
- * floor, 0 and 0.5 for the start of a gentle slope. A cell with the mark {@link Marks#FLOOR} has the surface of its
- * marks, or none, any other the one of its tile.
- * 
- * @param left The height at the left, tiles.
- * @param right The height at the right, tiles.
+ * The surfaces the hero stands on, by the marks of the cells: a cell with the mark {@link Marks#FLOOR} has the surface
+ * of its marks, or none, any other the one of its tile.
  */
-public record Surface(double left, double right)
+public final class KeptFloors implements GroundSurfaces
 {
-    /** A floor at the top of the cell. */
-    public static final Surface FLOOR = new Surface(1.0, 1.0);
     /** Half a tile. */
     private static final double HALF = 0.5;
     /** The height where the slope of each kind starts: none, half a tile, one, two for a column. */
@@ -56,33 +50,17 @@ public record Surface(double left, double right)
     private static final int EVEN = 2;
 
     /**
-     * Get the surface of a cell.
-     * 
-     * @param tileset The tiles.
-     * @param tile The tile of the cell, below 0 for none.
-     * @param own The marks of the cell itself.
-     * @return The surface, {@code null} for none.
+     * Create the surfaces.
      */
-    public static Surface of(TilesetDefinition tileset, int tile, int own)
+    public KeptFloors()
     {
-        final Surface surface;
-        if ((own & Marks.FLOOR) != 0)
-        {
-            surface = ofMarks(own);
-        }
-        else if (tile < 0 || tile >= tileset.getTileCount())
-        {
-            surface = null;
-        }
-        else if (tileset.getCollision(tile) == TileCollision.SLOPE)
-        {
-            surface = new Surface(tileset.getSlopeLeft(tile), tileset.getSlopeRight(tile));
-        }
-        else
-        {
-            surface = (tileset.getSides(tile) & TileSides.TOP) == 0 ? null : FLOOR;
-        }
-        return surface;
+        super();
+    }
+
+    @Override
+    public GroundSurface get(TilesetDefinition tileset, int tile, int marks)
+    {
+        return (marks & Marks.FLOOR) == 0 ? GroundSurface.of(tileset, tile) : ofMarks(marks);
     }
 
     /**
@@ -91,36 +69,26 @@ public record Surface(double left, double right)
      * @param own The marks.
      * @return The surface, {@code null} for none.
      */
-    private static Surface ofMarks(int own)
+    private static GroundSurface ofMarks(int own)
     {
         final boolean half = (own & Marks.FLOOR_HALF) != 0;
         final int kind = ((own & Marks.FLOOR_SLOPE_LOW) == 0 ? 0 : GENTLE)
                          + ((own & Marks.FLOOR_SLOPE_HIGH) == 0 ? 0 : EVEN);
         final double first = FIRSTS[kind] - (half ? HALVES[kind] : 0.0);
         final double span = SPANS[kind];
-        final Surface surface;
+        final GroundSurface surface;
         if (kind == 0)
         {
-            surface = half ? FLOOR : null;
+            surface = half ? GroundSurface.FLOOR : null;
         }
         else if ((own & Marks.FLOOR_TO_LEFT) == 0)
         {
-            surface = new Surface(first, first - span);
+            surface = new GroundSurface(first, first - span);
         }
         else
         {
-            surface = new Surface(first - span, first);
+            surface = new GroundSurface(first - span, first);
         }
         return surface;
-    }
-
-    /**
-     * Tell whether the surface is flat.
-     * 
-     * @return {@code true} for a floor.
-     */
-    public boolean isFlat()
-    {
-        return Double.compare(left, right) == 0;
     }
 }

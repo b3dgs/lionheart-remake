@@ -19,8 +19,8 @@ package com.b3dgs.lionheart.editor.scenery;
 import java.util.List;
 import java.util.stream.IntStream;
 
-import com.b3dgs.lionheart.editor.form.Form;
-import com.b3dgs.lionheart.editor.form.FormNumber;
+import com.b3dgs.lionengine.editor.swing.Form;
+import com.b3dgs.lionengine.editor.swing.FormNumber;
 
 /**
  * The fields of the moon, of the water and of the horizon.

@@ -18,8 +18,8 @@ package com.b3dgs.lionheart.editor.scenery;
 
 import java.util.Map;
 
-import com.b3dgs.lionheart.editor.form.Form;
-import com.b3dgs.lionheart.editor.form.FormNumber;
+import com.b3dgs.lionengine.editor.swing.Form;
+import com.b3dgs.lionengine.editor.swing.FormNumber;
 import com.b3dgs.lionheart.theme.ThemeSpeeds;
 
 /**

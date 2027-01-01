@@ -18,6 +18,7 @@ package com.b3dgs.lionheart.editor;
 
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import com.b3dgs.lionengine.editor.EditorExtension;
 import com.b3dgs.lionengine.editor.EditorRegistry;
@@ -25,6 +26,12 @@ import com.b3dgs.lionengine.editor.LevelData;
 import com.b3dgs.lionengine.editor.swing.CustomInspector;
 import com.b3dgs.lionengine.editor.swing.GameToolFactory;
 import com.b3dgs.lionengine.editor.swing.SwingLauncher;
+import com.b3dgs.lionengine.editor.swing.checkpoint.CheckpointRules;
+import com.b3dgs.lionengine.editor.swing.checkpoint.CheckpointTool;
+import com.b3dgs.lionengine.editor.swing.ground.DecorationTool;
+import com.b3dgs.lionengine.editor.swing.ground.GroundLibrary;
+import com.b3dgs.lionengine.editor.swing.ground.GroundMoveTool;
+import com.b3dgs.lionengine.editor.swing.ground.GroundTool;
 import com.b3dgs.lionengine.resources.ResourceKey;
 import com.b3dgs.lionengine.resources.Resources;
 import com.b3dgs.lionheart.actor.ActorTypeFile;
@@ -37,9 +44,7 @@ import com.b3dgs.lionheart.cinematic.CreditsLanguage;
 import com.b3dgs.lionheart.cinematic.PictureTable;
 import com.b3dgs.lionheart.core.Marks;
 import com.b3dgs.lionheart.core.Scale;
-import com.b3dgs.lionheart.editor.checkpoint.CheckpointTool;
-import com.b3dgs.lionheart.editor.ground.GroundLibrary;
-import com.b3dgs.lionheart.editor.ground.GroundTool;
+import com.b3dgs.lionheart.editor.ground.KeptFloors;
 import com.b3dgs.lionheart.editor.object.ObjectTool;
 import com.b3dgs.lionheart.editor.scenery.ThemeEditor;
 import com.b3dgs.lionheart.editor.scenery.ThemePreview;
@@ -60,6 +65,7 @@ import com.b3dgs.lionheart.sound.SoundBank;
 import com.b3dgs.lionheart.stage.DifferencesFile;
 import com.b3dgs.lionheart.stage.DifficultyFile;
 import com.b3dgs.lionheart.stage.StageFile;
+import com.b3dgs.lionheart.stage.StageProgress;
 import com.b3dgs.lionheart.stage.StoryFile;
 import com.b3dgs.lionheart.stage.StoryIndex;
 import com.b3dgs.lionheart.stage.WorldFile;
@@ -105,6 +111,13 @@ public final class Editor implements EditorExtension
                                                    "wall-left",
                                                    "wall-right");
 
+    /** The height of the feet of the hero in the cell of the ground he comes back on, tiles. */
+    private static final double FEET = 0.875;
+    /** The height of the area of a new checkpoint, tiles: met by a hero who jumps over it. */
+    private static final int AREA_HEIGHT = 4;
+    /** The levels drawn for the remake, which are no models of the grounds of the original. */
+    private static final Pattern DRAWN = Pattern.compile("/(custom|test|arena|training|brush)/");
+
     /**
      * Get the level where the story starts: the level of the stage of the start of the story of the game.
      * 
@@ -129,14 +142,29 @@ public final class Editor implements EditorExtension
     }
 
     /**
+     * Create the grounds of the game, learned from the levels of the original.
+     * 
+     * @return The grounds, nothing learned yet.
+     */
+    static GroundLibrary createGrounds()
+    {
+        return new GroundLibrary(new KeptFloors(), level -> !DRAWN.matcher(level.path()).find());
+    }
+
+    /**
      * Get the tools of the level tab of the game, in the order of their buttons.
      * 
+     * @param grounds The grounds the tools share.
      * @return What creates them.
      */
-    static List<GameToolFactory> getTools()
+    static List<GameToolFactory> getTools(GroundLibrary grounds)
     {
-        final GroundLibrary grounds = new GroundLibrary();
-        return List.of(context -> new GroundTool(context, grounds), ObjectTool::new, CheckpointTool::new);
+        final CheckpointRules rules = new CheckpointRules(new KeptFloors(), StageProgress.START, FEET, AREA_HEIGHT);
+        return List.of(context -> new GroundTool(context, grounds),
+                       context -> new DecorationTool(context, grounds),
+                       context -> new GroundMoveTool(context, grounds),
+                       ObjectTool::new,
+                       context -> new CheckpointTool(context, rules));
     }
 
     /**
@@ -148,7 +176,7 @@ public final class Editor implements EditorExtension
      */
     public static void main(String[] args) // CHECKSTYLE IGNORE LINE: TrailingComment|UncommentedMain
     {
-        SwingLauncher.run(args, getInspectors(), getTools(), new Editor());
+        SwingLauncher.run(args, getInspectors(), getTools(createGrounds()), new Editor());
     }
 
     /**

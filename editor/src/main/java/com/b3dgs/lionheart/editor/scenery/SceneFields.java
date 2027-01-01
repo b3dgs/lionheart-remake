@@ -16,7 +16,7 @@
  */
 package com.b3dgs.lionheart.editor.scenery;
 
-import com.b3dgs.lionheart.editor.form.Form;
+import com.b3dgs.lionengine.editor.swing.Form;
 
 /**
  * The fields of each item of a scene, in the form of the page.

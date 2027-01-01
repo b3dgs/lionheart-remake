@@ -39,7 +39,8 @@ import javax.swing.JScrollPane;
 import javax.swing.ListSelectionModel;
 
 import com.b3dgs.lionengine.editor.swing.EditorIcon;
-import com.b3dgs.lionheart.editor.form.Form;
+import com.b3dgs.lionengine.editor.swing.Form;
+import com.b3dgs.lionengine.editor.swing.color.ColorSquare;
 import com.b3dgs.lionheart.editor.scenery.SceneItem.Kind;
 
 /**

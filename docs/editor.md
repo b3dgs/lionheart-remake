@@ -18,7 +18,7 @@ from the root (a window with a display, else a command: `validate`, `playtest`, 
 | Line tool | A line of ground drawn as a polyline, its ends and its fill written with columns learnt from the maps, and the cut of what has no solution | `LineBrush`, `LineCut`, `LineMeasure` |
 | Dusk stage | A short stage drawn with the brush, its theme from the generator | `DuskStage` |
 | Themes | A theme made from an hour, warm or cold, a contrast, inside the limits of the Amiga (below) | `theme.ThemeTool`, `theme.ThemeInspector`, `theme.AmigaLimits` |
-| Tools of the window | `Ground`, `Objects` and `Checkpoints`, in the tool strip of a level ([below](#the-tools-of-the-window)) | `ground.GroundTool`, `object.ObjectTool`, `checkpoint.CheckpointTool` |
+| Tools of the window | `Ground brush`, `Decorations`, `Move` and `Checkpoints` of LionEngine, `Objects` of the game, in the tool strip of a level ([below](#the-tools-of-the-window)) | `Editor.getTools`, `ground.KeptFloors`, `object.ObjectTool` |
 | Theme editor | The sky, the colours and the background of a theme, with its live picture ([below](#the-theme-editor)) | `scenery.ThemeEditor`, `scenery.ThemePreview` |
 | Names and icons | Each format has a name and an icon in the file tree and the tabs | `GameFormats` |
 | Stages that meet | The two stages of the passage without interruption, and the check of their edges (below) | `MeetStages`, `SeamChecks` |
@@ -349,20 +349,25 @@ only; after: the default frame of each actor type under its data. The pictures a
 
 ## The tools of the window
 
-A level opens with three tools of the game at the top of its tool strip. Each one shows its own palette at the right and
+A level opens with five tools at the top of its tool strip. All but `Objects` are tools of LionEngine, which learn from the maps of the
+game: the game gives them only what it alone knows (`Editor.getTools`: the floors its cells keep by their marks, the levels that are no
+models, the height where the hero comes back). Each one shows its own palette at the right and
 says at the bottom what the mouse does. Undo and redo cover them all, whatever the file they write; saving the level saves
 the files of its stage they changed.
 
 | Tool | Key | What it does | What it writes |
 |---|---|---|---|
-| Ground | D | Draws the ground with the mouse, its tiles chosen alone | The `ground` layer of the level |
+| Ground brush | D | Draws the ground, the clouds or the ride with the mouse, the tiles chosen alone | The `ground` layer of the level |
+| Decorations | T | Puts a tree, a plant, a spike on a ground that takes it, and takes it away | The `ground` layer of the level |
+| Move | V | Takes a whole ground, or a decoration, to drag it or to remove it | The `ground` layer of the level |
 | Objects | J | Places, moves, copies, edits and removes the objects | The placement file of the level |
 | Checkpoints | C | Adds, moves, orders and removes the checkpoints and the start | The stage and the level files |
 
-**Ground.** The palette shows the styles of ground of the tileset, each with a picture drawn by the brush itself and the slopes it
-has. They are learnt from the maps of the game with this tileset, nothing is set by hand: `GroundLibrary` reads the maps, `GroundStyles`
-groups the surfaces that follow each other, `GroundFamilies` gives each floor the slopes the maps join to it.
+**Ground brush.** The palette shows the styles of ground of the tileset, each with a picture drawn by the brush itself and the slopes it
+has. They are learnt from every map of the original with this tileset, nothing is set by hand. The levels made for the remake (`custom`,
+`test`, `arena`, `training`, the catalogue of the brush) are drawn on but teach nothing.
 
+- The tiles are clean: a spike, a plant or a tree is a decoration, never a part of a ground.
 - A style draws only the slopes that the maps repeat for it, a line being one slope from an end to the other:
 
   | Slope | For a tile up | Where |
@@ -376,17 +381,37 @@ groups the surfaces that follow each other, `GroundFamilies` gives each floor th
   view names the slopes of the style. There is no slope between two of them, and no line mixes two slopes.
 - A rope is a style of its own, without floor. It meets and replaces ropes only, and passes behind the grounds.
 - A line that starts or ends on a ground of its style joins it, and up to three of its columns change when the join needs it. Two slopes
-  meet only if the maps make them meet. An end in the open gets the edge of the style. A ground met within four tiles over or six under the line is
-  replaced. A trunk, too steep to be walked, is covered and never cut.
+  meet only if the maps make them meet. An end in the open gets the edge of the style, a steep slope a short floor with its edge. A ground
+  met within four tiles over or six under the line is replaced. A trunk, too steep to be walked, is covered and never cut.
 - The result is shown before the button is released; Escape gives it up.
 - `Fill down to the next ground` makes a solid ground with its sides; without it the ground hangs.
 - `Erase`, or Ctrl held, takes the ground near the line away and gives new ends to what is left. `Another look` draws the last line
   with other tiles.
 - The line under the view counts the joins the original maps never show. They are where to look first, and `Another look` may have
   fewer.
+- 6-1 and 5-1 have no ground to walk on but a skyline: drag along the top wanted, and the clouds, or the trees, rocks and bushes of the
+  ride, follow the hand with pieces that always join. The ride keeps the height it has in the original.
 
-Limits: the tilesets of 5-1 and 6-1 have no ground the brush can learn. Those of 2-1 and 7-1 give floors only, without slope. The
-corners of the filled grounds hold most of the joins never seen.
+**Decorations.** The palette shows what the maps put on their grounds, each once. Choose one and click a ground: it stands on the nearest
+place that has the same kind of ground under its foot and room for it. Its border is red where none does, and the click changes nothing.
+Ctrl and a click takes one away and leaves a clean ground.
+
+**Move.** Click a ground to take it from its left border to its right one, with what stands on it, or a decoration to take it alone (Ctrl
+takes the ground under it). Drag it: its border is green where it fits, red where it would touch or cover something it does not join,
+and there it goes back to its place. Delete removes it. A ground joined to another one has no end of its own: erase a piece between them
+first. Grounds and decorations are found again from the tiles each time a level is opened, those of the original too: the level holds tiles
+only, as the game reads them.
+
+| Tileset | What is learnt |
+|---|---|
+| 1-1, 3-1, 5-e, 8-1 | Floors, slopes and decorations |
+| 4-1, desert | One ground with its slopes, and decorations |
+| u-1 | Floors and the slope `x y`, no decoration |
+| 2-1, 7-1 | Floors only: the backgrounds painted in the tiles hide what stands on them |
+| 5-1, 6-1 | A skyline. 5-1 (the ride) and 5-e (the ship) are two tilesets and never mix |
+| 7-2, 6-e | Nothing: the tools say so. 7-2 is the place of a boss |
+
+Places of the original cut by hand, seen once, teach nothing. The corners of the filled grounds hold most of the joins never seen.
 
 **Objects.** The palette lists the types of objects of the stage by group, with their picture, and a field to search them. Choose one and
 click to place it. Click an object to select it, drag it to move it, hold Ctrl while dragging to copy it, press Delete to remove
@@ -398,7 +423,7 @@ handles in the view move what a parameter places, such as the ends of a path. Th
 **Checkpoints.** The list follows the order of the stage, the start first. `Add checkpoints` then a click adds one. Drag a checkpoint to
 move it with the point where the hero comes back, or this point alone; it stays in the level. `Sort by distance` puts them in the order of the route.
 
-`EverythingTest` opens every file of the game with its view, then uses each tool at random on every level; `ThemeEditorTest` does the
+`GroundsTest` holds what each tileset teaches. `EverythingTest` opens every file of the game with its view, then uses each tool at random on every level; `ThemeEditorTest` does the
 same with the form of each theme in each stage it is offered. Nothing may fail, and no change offered may be refused. A failure names
 the last gestures.
 
@@ -423,7 +448,11 @@ the game reads instead of the file of the original.
 
 ![The objects and their palette](pictures/editor-tools/objects.png)
 
-![A ground drawn across a trunk](pictures/editor-tools/ground.png)
+![A ground, its slide and a tree](pictures/editor-tools/ground.png)
+
+![A ground that does not fit where it is dragged](pictures/editor-tools/parts.png)
+
+![Clouds drawn in 6-1](pictures/editor-tools/clouds.png)
 
 ![The sky of 4-1](pictures/editor-tools/sky.png)
 

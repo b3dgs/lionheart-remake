@@ -23,7 +23,9 @@ import java.util.Map;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 
-import com.b3dgs.lionheart.editor.form.Form;
+import com.b3dgs.lionengine.editor.swing.Form;
+import com.b3dgs.lionengine.editor.swing.color.ColorKey;
+import com.b3dgs.lionengine.editor.swing.color.GradientEditor;
 import com.b3dgs.lionheart.theme.ThemeColor;
 import com.b3dgs.lionheart.theme.ThemeSky;
 

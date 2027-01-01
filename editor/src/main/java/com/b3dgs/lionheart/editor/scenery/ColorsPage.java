@@ -29,8 +29,14 @@ import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JToggleButton;
 
-import com.b3dgs.lionheart.editor.form.Form;
-import com.b3dgs.lionheart.editor.form.FormNumber;
+import com.b3dgs.lionengine.editor.swing.Form;
+import com.b3dgs.lionengine.editor.swing.FormNumber;
+import com.b3dgs.lionengine.editor.swing.color.ColorButton;
+import com.b3dgs.lionengine.editor.swing.color.ColorDigits;
+import com.b3dgs.lionengine.editor.swing.color.ColorKey;
+import com.b3dgs.lionengine.editor.swing.color.ColorPicker;
+import com.b3dgs.lionengine.editor.swing.color.ColorSquare;
+import com.b3dgs.lionengine.editor.swing.color.GradientEditor;
 import com.b3dgs.lionheart.theme.ThemeColor;
 
 /**
@@ -153,6 +159,7 @@ final class ColorsPage implements ThemePage, GradientEditor.Listener
         final String path = GROUPS + group;
         final ColorButton button = new ColorButton(name + " tint",
                                                    () -> draft.getColor(path + "/color"),
+                                                   true,
                                                    (color, held) -> tint(path, color, held));
         form.addRow(name, "Colour of the tint", button.getComponent(), "");
         form.addNumber(name + ", strength",
@@ -172,7 +179,7 @@ final class ColorsPage implements ThemePage, GradientEditor.Listener
     private void tint(String path, int color, boolean held)
     {
         final Map<String, Object> tint = draft.getObject(path);
-        tint.put(CopperSteps.COLOR, CopperSteps.format(color));
+        tint.put(CopperSteps.COLOR, ColorDigits.format(color));
         tint.putIfAbsent(ThemePath.AMOUNT, Double.valueOf(HALF));
         change.set(path, tint, held);
     }

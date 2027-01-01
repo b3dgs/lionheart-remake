@@ -23,8 +23,10 @@ import java.util.List;
 import javax.swing.JPanel;
 import javax.swing.JToggleButton;
 
-import com.b3dgs.lionheart.editor.form.Form;
-import com.b3dgs.lionheart.editor.form.FormNumber;
+import com.b3dgs.lionengine.editor.swing.Form;
+import com.b3dgs.lionengine.editor.swing.FormNumber;
+import com.b3dgs.lionengine.editor.swing.color.ColorKey;
+import com.b3dgs.lionengine.editor.swing.color.ColorSquare;
 import com.b3dgs.lionheart.theme.ThemeAmbience;
 import com.b3dgs.lionheart.theme.ThemeColor;
 
