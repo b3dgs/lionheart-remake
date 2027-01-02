@@ -123,6 +123,11 @@ jobs:
           # itself; build.yml computes its tier from the commit main was at before the merge, as for a push.
           gh workflow run build.yml --ref main -f base="$BEFORE"
           gh workflow run docs-check.yml --ref main
+      - name: Start the deletion of the merged branch
+        # The daily run of that workflow takes what a failed start leaves: the next steps run anyway.
+        if: steps.merge.outputs.merged == 'true'
+        continue-on-error: true
+        run: gh workflow run delete-merged-branches.yml --ref main
       - name: Start the website deployment of main
         if: steps.merge.outputs.merged == 'true'
         run: |

@@ -1,0 +1,84 @@
+# Deletes the merged branches of this repository. A branch is deleted only when its latest commit is the head of a merged
+# pull request from this repository: one with newer commits, or without a merged pull request, stays. The default branch,
+# a protected branch and a branch an open pull request comes from or targets always stay. The commits of a deleted branch
+# stay available in its pull request.
+# - After a merge: merge-agent-pr.yml starts it, because a merge made with the workflow token starts no workflow by
+#   itself; the trigger pull_request takes the merges made by a person.
+# - Once a day: what a failed or missed start left.
+# - By hand: with the input dry-run, it only lists the branches.
+# It runs no code of a branch: it has no checkout.
+name: Delete merged branches
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Only list the branches, delete nothing
+        type: boolean
+        default: false
+  pull_request:
+    types: [closed]
+  schedule:
+    - cron: '20 4 * * *'
+permissions: {}
+# A waiting run may be replaced by a newer one, which reads every branch again; a dry run never replaces a deletion.
+concurrency:
+  group: delete-merged-branches-${{ inputs.dry-run || false }}
+  cancel-in-progress: false
+jobs:
+  delete:
+    # The token of a pull request from a fork cannot delete, and its branch is not here.
+    if: >-
+      github.event_name == 'pull_request' && github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository ||
+      github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      DRY_RUN: ${{ inputs.dry-run || false }}
+    steps:
+      - name: Delete the branches whose pull request is merged
+        run: |
+          # A request that fails stops the run: nothing is deleted on an incomplete answer.
+          test -n "$DEFAULT_BRANCH"
+          git init -q "$RUNNER_TEMP/empty"
+          cd "$RUNNER_TEMP/empty"
+          say() { echo "$1"; echo "- $1" >> "$GITHUB_STEP_SUMMARY"; }
+          gh api --paginate "repos/$GH_REPO/branches?per_page=100" \
+            --jq '.[] | [.name, .commit.sha, .protected] | @tsv' > ../branches.tsv
+          failed=0
+          while IFS=$'\t' read -r branch sha protected; do
+            if [ "$branch" = "$DEFAULT_BRANCH" ]; then say "Kept: $branch (default branch)"; continue; fi
+            if [ "$protected" != false ]; then say "Kept: $branch (protected)"; continue; fi
+            onto=$(gh api -X GET "repos/$GH_REPO/pulls" -f state=open -f base="$branch" --jq length)
+            if [ "$onto" != 0 ]; then say "Kept: $branch (base of an open pull request)"; continue; fi
+            from=$(gh api -X GET "repos/$GH_REPO/pulls" -f state=open -f head="${GH_REPO%%/*}:$branch" --jq length)
+            if [ "$from" != 0 ]; then say "Kept: $branch (open pull request)"; continue; fi
+            closed=$(gh api -X GET "repos/$GH_REPO/pulls" -f state=closed -f per_page=100 -f head="${GH_REPO%%/*}:$branch")
+            pr=$(jq -r --arg sha "$sha" --arg repo "$GH_REPO" '[.[] | select(.merged_at != null and .head.sha == $sha and
+              .head.repo.full_name == $repo)][0].number // empty' <<< "$closed")
+            if [ -z "$pr" ]; then say "Kept: $branch (newer commits or no merged pull request)"; continue; fi
+            if [ "$DRY_RUN" = true ]; then say "Would delete: $branch (pull request $pr)"; continue; fi
+            # The lease makes the server refuse the deletion when a commit arrived since the branch was read.
+            if git -c credential.helper='!gh auth git-credential' push -q --force-with-lease="refs/heads/$branch:$sha" \
+              "https://github.com/$GH_REPO.git" ":refs/heads/$branch" < /dev/null; then
+              say "Deleted: $branch (pull request $pr)"
+              continue
+            fi
+            now=$(gh api "repos/$GH_REPO/git/matching-refs/heads/$branch" \
+              --jq ".[] | select(.ref == \"refs/heads/$branch\") | .object.sha")
+            if [ -z "$now" ]; then
+              say "Already deleted: $branch (pull request $pr)"
+            elif [ "$now" != "$sha" ]; then
+              say "Kept: $branch (newer commits)"
+            else
+              echo "::error::$branch (pull request $pr) was not deleted"
+              failed=1
+            fi
+          done < ../branches.tsv
+          exit "$failed"
