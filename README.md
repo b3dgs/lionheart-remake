@@ -217,6 +217,10 @@ never merged by itself. A repository admin can also start the workflow by hand;
 branch updates are manual. The repository must allow workflow writes and squash
 merges.
 
+After each merge and once a day, a workflow deletes the branches whose latest commit is the head of a merged pull
+request of this repository. It keeps the default branch, the protected ones and those an open pull request uses.
+Started by hand with `dry-run`, it only lists them: `gh workflow run delete-merged-branches.yml -f dry-run=true`.
+
 ## Credits
 
 Lionheart was made by Thalion Software and published in 1993 for the Amiga. Its authors, as the game names them in its ending:

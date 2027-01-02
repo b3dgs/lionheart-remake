@@ -13,7 +13,8 @@ description: Diagnose a failed GitHub Actions run of this game or change its wor
 | `.github/actions/setup-build/action.yml` | JDK, Maven cache (restored only; the `engine` job saves it), engine cache by `scripts/engine.env` and `scripts/install-engine.sh` |
 | `scripts/build-tier.py`, `.github/long-build-paths.txt`, `.github/no-build-paths.txt` | The tier of a list of changed paths: `none` (documents only), `short`, `long` |
 | `.github/workflows/docs-check.yml` | The check `docs`, on every pull request: `check-docs.py` and the rename test |
-| `.github/workflows/merge-agent-pr.yml` | The merge of an agent pull request, by itself once `required` and `docs` pass, or started by an admin; it then starts the build and the docs check of main, and the website and the presentation when the pull request changed them |
+| `.github/workflows/merge-agent-pr.yml` | The merge of an agent pull request, by itself once `required` and `docs` pass, or started by an admin; it then starts the build and the docs check of main, the deletion of the merged branch, and the website and the presentation when the pull request changed them |
+| `.github/workflows/delete-merged-branches.yml` | After each merge, once a day and by hand (`dry-run` only lists): deletes each branch whose latest commit is the head of a merged pull request of this repository, never a protected one nor one an open pull request uses |
 | `.github/workflows/release-all.yml` | By hand: the package of every platform, each started on its system, in one artifact; the Android release signed with the secrets `KEYSTORE_B64`, `KEYSTORE_ALIAS` and `KEYSTORE_PASS` |
 | `website.yml`, `benchmark.yml`, `mac-run.yml`, `claude-packet.yml`, `update-agent-branches.yml` | The site, and manual diagnostics |
 
