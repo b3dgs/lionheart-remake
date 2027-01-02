@@ -106,16 +106,16 @@ final class GroundsTest
     @ParameterizedTest
     @CsvSource(delimiter = '|', value =
     {
-        "world-1/levels/1-1 | 8 | 25 | floors, slopes 2x y, x 2y",
+        "world-1/levels/1-1 | 6 | 33 | floors, slopes 2x y, x 2y",
         "world-2/levels/2-1 | 3 | 0 | floors only",
-        "world-3/levels/3-1 | 8 | 27 | floors, slopes 2x y (up to the left), x y",
-        "world-4/levels/4-1 | 1 | 12 | floors, slopes 2x y, x y",
+        "world-3/levels/3-1 | 8 | 28 | floors, slopes 2x y (up to the left), x y",
+        "world-4/levels/4-1 | 1 | 11 | floors, slopes 2x y, x y",
         "world-5/levels/5-1 | 1 | 0 | a skyline whose height follows the hand",
-        "world-5/levels/5-e | 5 | 4 | slopes 2x y",
+        "world-5/levels/5-e | 5 | 1 | slopes 2x y",
         "world-6/levels/6-1 | 1 | 0 | a skyline whose height follows the hand",
         "world-7/levels/7-1 | 2 | 0 | floors only",
         "world-8/levels/8-1 | 5 | 7 | floors, slopes 2x y (up to the right)",
-        "desert/levels/d-1 | 1 | 13 | floors, slopes 2x y",
+        "desert/levels/d-1 | 1 | 15 | floors, slopes 2x y",
         "underworld/levels/u-1 | 4 | 0 | floors, slopes x y"
     })
     void testWorlds(String level, int styles, int things, String main) throws IOException
@@ -126,6 +126,19 @@ final class GroundsTest
         assertTrue(learned.contains(main), learned::toString);
         final JComponent palette = use(DECORATIONS).getPalette();
         assertEquals(things, ToolBench.findAll(palette, JList.class).get(0).getModel().getSize());
+    }
+
+    /**
+     * Test that the lianas of the swamp, level or hanging to either side, are a single choice.
+     * 
+     * @throws IOException If it cannot be read.
+     */
+    @Test
+    void testLianas() throws IOException
+    {
+        final List<String> learned = learn("world-1/levels/1-1");
+
+        assertEquals("floors, slopes 2x y (up to the left), x y (up to the right)", learned.get(learned.size() - 1));
     }
 
     /**

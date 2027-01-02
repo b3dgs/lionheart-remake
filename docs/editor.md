@@ -372,14 +372,15 @@ has. They are learnt from every map of the original with this tileset, nothing i
 
   | Slope | For a tile up | Where |
   |---|---|---|
-  | `2x y` | two columns | the gentle slope of most grounds |
-  | `x y` | one column | worlds 3 and 4, the underworld, a rope of world 1 |
+  | `2x y` | two columns | the gentle slope of most grounds, the lianas of world 1 to the left |
+  | `x y` | one column | worlds 3 and 4, the underworld, the lianas of world 1 to the right |
   | `x 2y` | half a column | the slide of world 1, which the hero goes down by itself |
 
 - Drag sideways for a floor, up or down for a slope: the line follows the pointer on the nearest slope the style has, and ends where the
   maps end it. Where the pointer is near none of them the line is red, and releasing the button changes nothing: the line below the
   view names the slopes of the style. There is no slope between two of them, and no line mixes two slopes.
-- A rope is a style of its own, without floor. It meets and replaces ropes only, and passes behind the grounds.
+- The ropes of a tileset are one choice, the last of the list: drag sideways for a level liana, up or down for a hanging one, and
+  the nearest the maps have is drawn. Ropes meet and replace ropes only, and pass behind the grounds.
 - A line that starts or ends on a ground of its style joins it, and up to three of its columns change when the join needs it. Two slopes
   meet only if the maps make them meet. An end in the open gets the edge of the style, a steep slope a short floor with its edge. A ground
   met within four tiles over or six under the line is replaced. A trunk, too steep to be walked, is covered and never cut.
@@ -395,8 +396,10 @@ has. They are learnt from every map of the original with this tileset, nothing i
 
 **Decorations.** The palette shows what the maps put on their grounds, each alone and once: in the swamp the very small tree,
 the medium one and the big one leaning to the left or to the right. What has its own drawing for a slope is there once for each slope
-and for the flat, as far as the maps show it: no map has the big tree leaning to the right on a flat ground. Choose one and click a ground: it stands on the nearest
-place that has the same kind of ground under its foot and room for it. Its border is red where none does, and the click changes nothing.
+and for the flat, as far as the maps show it: no map has the big tree leaning to the right on a flat ground. A stump of a
+slope of the swamp is one object, though its side is drawn in the tile of the slope. Choose one and click a ground: it stands on the
+nearest place whose ground has the shape of its foot (flat, or the same slope) and has room for it, anywhere but at the ends of the
+ground. It never changes the ground. Its border is red where none does, and the click changes nothing.
 Ctrl and a click takes one away and leaves a clean ground.
 
 **Move.** Click a ground to take it from its left border to its right one, with what stands on it, or a decoration to take it alone (Ctrl
@@ -452,9 +455,9 @@ the game reads instead of the file of the original.
 
 ![The objects and their palette](pictures/editor-tools/objects.png)
 
-![A ground, its slide and a tree](pictures/editor-tools/ground.png)
+![A liana drawn over a ground, one choice for all of them](pictures/editor-tools/ground.png)
 
-![Each decoration of the swamp alone](pictures/editor-tools/decorations.png)
+![Trees, a stump and spikes of the swamp on a floor and on a slope](pictures/editor-tools/decorations.png)
 
 ![A ground that does not fit where it is dragged](pictures/editor-tools/parts.png)
 
